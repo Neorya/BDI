@@ -7,10 +7,8 @@
 #ifndef BDI_TYPES_HPP
 #define BDI_TYPES_HPP
 
-#include <algorithm>
 #include <memory>
 #include <string>
-#include <tuple>
 #include <unordered_map>
 #include <variant>
 #include <vector>
