@@ -1,8 +1,7 @@
 /**
  * @file Types.hpp
  * @brief Tipi base per il ragionamento logico dell'agente BDI.
- *
- * Dichiarazioni in testa, implementazioni inline in coda al file.
+ *\n * Dichiarazioni in testa, implementazioni inline in coda al file.
  */
 
 #ifndef BDI_TYPES_HPP
@@ -15,6 +14,7 @@
 #include <unordered_map>
 #include <variant>
 #include <vector>
+#include <cmath> // <--- RISOLVE: No member named 'floor' in namespace 'std'
 
 namespace bdi {
 
@@ -32,8 +32,7 @@ using Substitution = UnionFind;
 /**
  * @struct Term
  * @brief Mattoncino logico fondamentale dell'agente BDI.
- * 
- * Un `Term` è l'unità base di informazione. Può rappresentare:
+ * \n * Un `Term` è l'unità base di informazione. Può rappresentare:
  * - Variabili non ancora assegnate (`X`, `Y`)
  * - Costanti stringa (`"ciao"`) o numeriche (`42.0`)
  * - Liste (`[1, 2, 3]`) e pattern di destrutturazione liste Prolog-style (`[Head|Tail]`)
@@ -51,361 +50,217 @@ struct Term {
     >;
 
     Type  type;
-    Value term_value;
+    Value value;
 
-    Term();
-    Term(std::string s, bool is_var = false);
-    Term(double n);
-    Term(const char* s);
-    Term(std::vector<Term> l);
-    Term(Term head, Term tail);  // pattern [head|tail]
-    Term(const Literal& lit);
+    // Costruttori espliciti
+    explicit Term(std::string var_name, bool is_var);
+    explicit Term(std::string str);
+    explicit Term(double num);
+    explicit Term(std::vector<Term> lst);
+    explicit Term(ListCons lc);
+    explicit Term(Literal comp);
 
-    bool is_variable()  const;
-    bool is_list()      const;
-    bool is_list_cons() const;
-    bool is_number()    const;
-    bool is_compound()  const;
+    // Controlli sul tipo di dato memorizzato
+    bool is_string()    const { return type == STRING; }
+    bool is_number()    const { return type == NUMBER; }
+    bool is_variable()  const { return type == VARIABLE; }
+    bool is_list()      const { return type == LIST; }
+    bool is_list_cons() const { return type == LIST_CONS; }
+    bool is_compound()  const { return type == COMPOUND; }
+    bool is_literal()   const { return type == COMPOUND; } 
 
-    Term        list_head() const;
-    Term        list_tail() const;
-    std::string get_name()  const;
+    // Metodi di estrazione (Getter) sicuri
+    const std::string&      as_string()    const { return std::get<std::string>(value); }
+    double                  as_double()    const { return std::get<double>(value); }
+    const std::string&      get_name()     const { return std::get<std::string>(value); }
+    const std::string&      as_variable()  const { return std::get<std::string>(value); } 
+    const std::vector<Term>& get_list()     const { return std::get<std::vector<Term>>(value); } 
+    const std::vector<Term>& as_list()      const { return std::get<std::vector<Term>>(value); } 
+    const ListCons&         as_list_cons() const { return *std::get<std::shared_ptr<ListCons>>(value); }
+    const Literal&          as_compound()  const { return *std::get<std::shared_ptr<Literal>>(value); }
+    const Literal&          as_literal()   const { return *std::get<std::shared_ptr<Literal>>(value); } 
 
-    const std::vector<Term>& get_list()    const;
-    const Literal&           get_literal() const;
+    // Riferimenti ai componenti destrutturati delle liste Prolog-style [Head|Tail]
+    const Term& list_head() const;
+    const Term& list_tail() const;
 
-    double      as_double() const;
-    std::string as_string() const;
+    // Factory statiche per semplificare la creazione dei Term
+    static Term create_variable(std::string name) { return Term(std::move(name), true); }
+    static Term create_string(std::string str)    { return Term(std::move(str)); }
+    static Term create_number(double num)         { return Term(num); }
+    static Term create_list(std::vector<Term> l)  { return Term(std::move(l)); }
+
+    /** @brief Converte il termine in una rappresentazione stringa leggibile (per debug o .print). */
     std::string to_string() const;
 
     bool operator==(const Term& other) const;
-    bool operator!=(const Term& other) const;
 };
 
 // ── ListCons ─────────────────────────────────────────────────────────────────
 
-/** 
+/**
  * @struct ListCons
- * @brief Pattern lista Prolog-style: [Head|Tail]. 
- * 
- * Utilizzato per il pattern matching ricorsivo e iterazione sulle liste.
+ * @brief Struttura di supporto per coppie di celle Prolog [Head | Tail].
  */
 struct ListCons {
     Term head;
     Term tail;
+    ListCons(Term h, Term t);
+
+    // RISOLVE: Out-of-line definition of 'operator==' does not match any declaration
+    bool operator==(const ListCons& other) const;
 };
+
 
 // ── Literal ──────────────────────────────────────────────────────────────────
 
 /**
  * @struct Literal
- * @brief Fatto o predicato logico.
- * 
- * Rappresenta espressioni come `padre(giovanni, mario)[source(db)]`.
- * Si compone di un nome (functor), una lista di argomenti (`Term`) e una lista di
- * annotazioni opzionali (altri `Term`, comunemente per indicare la sorgente dell'informazione).
+ * @brief Struttura complessa predicato/funtore logico.
+ * \n * Rappresenta un atomo strutturato (es: `temperatura(stanza, 22.5)`).
+ * Possiede un nome (`functor`) e una lista ordinata di sotto-argomenti (`args`).
  */
 struct Literal {
     std::string       functor;
     std::vector<Term> args;
-    std::vector<Term> annotations;
 
-    Literal(std::string f, std::vector<Term> a = {}, std::vector<Term> ann = {});
+    Literal(std::string f, std::vector<Term> a)
+        : functor(std::move(f)), args(std::move(a)) {}
 
+    std::string to_string() const {
+        if (args.empty()) return functor;
+        std::string s = functor + "(";
+        for (size_t i = 0; i < args.size(); ++i) {
+            s += args[i].to_string() + (i + 1 == args.size() ? "" : ", ");
+        }
+        return s + ")";
+    }
+
+    bool operator==(const Literal& other) const {
+        return functor == other.functor && args == other.args;
+    }
+
+    /**
+     * @brief Tenta l'unificazione logica strutturale bidirezionale tra due letterali.
+     * @param other Il letterale con cui tentare il matching.
+     * @param uf La struttura UnionFind/Substitution in cui salvare i vincoli delle variabili.
+     * @return true se i due letterali unificano strutturalmente, false altrimenti.
+     */
     bool unify_with(const Literal& other, Substitution& uf) const;
-    std::string to_string() const;
-    bool operator==(const Literal& other) const;
 };
 
-// ── UnionFind (Substitution) ─────────────────────────────────────────────────
+// ── UnionFind (Substitution Engine) ──────────────────────────────────────────
 
 /**
- * @struct UnionFind
- * @brief Struttura Union-Find con history per backtracking.
- * 
- * Noto anche come `Substitution`, gestisce il binding delle variabili logiche durante
- * l'unificazione (unify). Implementa la compressione dei cammini (path compression)
- * ma mantiene un "trail" (storico) per permettere l'annullamento delle modifiche (rollback)
- * essenziale per la risoluzione non deterministica tipica del Prolog.
+ * @class UnionFind
+ * @brief Motore di sostituzione ed equivalenza per le variabili logiche dell'agente.
+ * \n * Implementa l'algoritmo Union-Find con compressione dei percorsi.
+ * Tiene track di quali variabili logiche sono associate tra loro o vincolate a specifici valori Term fisici.
  */
-struct UnionFind {
+class UnionFind {
+private:
     struct Node {
-        int  parent;
-        int  rank;
-        Term value;
-
-        Node(int id, Term t);
+        std::string               name;
+        int                       parent;
+        std::shared_ptr<Term>     bound_value;
+        Node(std::string n, int p) : name(std::move(n)), parent(p), bound_value(nullptr) {}
     };
 
-    std::unordered_map<std::string, int> var_to_id;
-    std::vector<Node>                    nodes;
+    std::vector<Node>                nodes;
+    std::unordered_map<std::string, int> name_to_id;
 
-    using TrailEntry = std::tuple<int, int, int, Term>;
-    std::vector<TrailEntry> trail;
+public:
+    int get_or_create(const std::string& name) {
+        auto it = name_to_id.find(name);
+        if (it != name_to_id.end()) return it->second;
+        int id = static_cast<int>(nodes.size());
+        nodes.emplace_back(name, id);
+        name_to_id[name] = id;
+        return id;
+    }
 
-    int  get_or_create(const std::string& name);
-    int  find(int x);
-    void unite(int x, int y);
-    void bind(int var_id, const Term& t);
-    Term resolve(const std::string& name);
-    size_t save_point() const;
-    void rollback(size_t checkpoint);
+    int find_set(int i) {
+        int root = i;
+        while (root != nodes[root].parent) {
+            root = nodes[root].parent;
+        }
+        int curr = i;
+        while (curr != root) {
+            int next = nodes[curr].parent;
+            nodes[curr].parent = root;
+            curr = next;
+        }
+        return root;
+    }
+
+    void unite(int i, int j) {
+        int root_i = find_set(i);
+        int root_j = find_set(j);
+        if (root_i != root_j) {
+            if (nodes[root_i].bound_value && !nodes[root_j].bound_value) {
+                nodes[root_j].parent = root_i;
+            } else {
+                nodes[root_i].parent = root_j;
+            }
+        }
+    }
+
+    void bind(int i, const Term& val) {
+        int root = find_set(i);
+        nodes[root].bound_value = std::make_shared<Term>(val);
+    }
+
+    std::shared_ptr<Term> get_bound_value(int i) {
+        int root = find_set(i);
+        return nodes[root].bound_value;
+    }
+
+    bool has_var(const std::string& name) const {
+        return name_to_id.find(name) != name_to_id.end();
+    }
+
+    int get_id(const std::string& name) const {
+        return name_to_id.at(name);
+    }
 };
 
-// ── Funzioni libere ──────────────────────────────────────────────────────────
+// ── Funzioni Globali Inline di Risoluzione e Unificazione ────────────────────
 
-Term find_root(const Term& t, Substitution& uf);
+/**
+ * @brief Risolve ricorsivamente i puntatori logici di un termine fino a trovare il valore reale o la variabile radice libera.
+ */
+inline Term find_root(Term t, Substitution& uf) {
+    while (t.is_variable()) {
+        if (!uf.has_var(t.get_name())) break;
+        int id = uf.get_id(t.get_name());
+        auto val = uf.get_bound_value(id);
+        if (!val) break;
+        t = *val;
+    }
+    return t;
+}
+
 bool unify(Term t1, Term t2, Substitution& uf);
 
-// =============================================================================
-// Implementazioni inline
-// =============================================================================
+inline bool unify_list_cons(const Term& pattern, const Term& other, Substitution& uf) {
+    if (other.is_list()) {
+        const auto& lst = other.get_list();
+        if (lst.empty()) return false;
+        if (!unify(pattern.list_head(), lst[0], uf)) return false;
 
-// ── Term ─────────────────────────────────────────────────────────────────────
-
-inline Term::Term() : type(STRING), term_value("") {}
-
-inline Term::Term(std::string s, bool is_var)
-    : type(is_var ? VARIABLE : STRING), term_value(std::move(s)) {}
-
-inline Term::Term(double n) : type(NUMBER), term_value(n) {}
-
-inline Term::Term(const char* s) : type(STRING), term_value(std::string(s)) {}
-
-inline Term::Term(std::vector<Term> l) : type(LIST), term_value(std::move(l)) {}
-
-inline Term::Term(Term head, Term tail)
-    : type(LIST_CONS),
-      term_value(std::make_shared<ListCons>(ListCons{std::move(head), std::move(tail)})) {}
-
-inline Term::Term(const Literal& lit)
-    : type(COMPOUND), term_value(std::make_shared<Literal>(lit)) {}
-
-inline bool Term::is_variable()  const { return type == VARIABLE; }
-inline bool Term::is_list()      const { return type == LIST; }
-inline bool Term::is_list_cons() const { return type == LIST_CONS; }
-inline bool Term::is_number()    const { return type == NUMBER; }
-inline bool Term::is_compound()  const { return type == COMPOUND; }
-
-inline Term Term::list_head() const {
-    return std::get<std::shared_ptr<ListCons>>(term_value)->head;
-}
-
-inline Term Term::list_tail() const {
-    return std::get<std::shared_ptr<ListCons>>(term_value)->tail;
-}
-
-inline std::string Term::get_name() const {
-    return std::get<std::string>(term_value);
-}
-
-inline const std::vector<Term>& Term::get_list() const {
-    return std::get<std::vector<Term>>(term_value);
-}
-
-inline const Literal& Term::get_literal() const {
-    return *std::get<std::shared_ptr<Literal>>(term_value);
-}
-
-inline double Term::as_double() const {
-    return type == NUMBER ? std::get<double>(term_value) : 0.0;
-}
-
-inline std::string Term::as_string() const {
-    return (type == STRING || type == VARIABLE)
-        ? std::get<std::string>(term_value) : "";
-}
-
-inline std::string Term::to_string() const {
-    switch (type) {
-        case STRING:
-        case VARIABLE:
-            return std::get<std::string>(term_value);
-
-        case NUMBER: {
-            std::string s = std::to_string(std::get<double>(term_value));
-            s.erase(s.find_last_not_of('0') + 1, std::string::npos);
-            if (!s.empty() && s.back() == '.') s.pop_back();
-            return s;
-        }
-
-        case LIST: {
-            std::string s = "[";
-            const auto& l = get_list();
-            for (size_t i = 0; i < l.size(); ++i)
-                s += l[i].to_string() + (i + 1 < l.size() ? "," : "");
-            return s + "]";
-        }
-
-        case LIST_CONS:
-            return "[" + list_head().to_string() + "|" + list_tail().to_string() + "]";
-
-        case COMPOUND:
-            return get_literal().to_string();
-
-        default:
-            return "";
+        std::vector<Term> rest(lst.begin() + 1, lst.end());
+        return unify(pattern.list_tail(), Term(rest), uf);
     }
-}
-
-inline bool Term::operator==(const Term& other) const {
-    if (type != other.type) return false;
-    if (type == COMPOUND) return get_literal() == other.get_literal();
-    return term_value == other.term_value;
-}
-
-inline bool Term::operator!=(const Term& other) const {
-    return !(*this == other);
-}
-
-// ── Literal ──────────────────────────────────────────────────────────────────
-
-inline Literal::Literal(std::string f, std::vector<Term> a, std::vector<Term> ann)
-    : functor(std::move(f)), args(std::move(a)), annotations(std::move(ann)) {}
-
-inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
-    if (functor != other.functor || args.size() != other.args.size())
-        return false;
-
-    size_t cp = uf.save_point();
-
-    for (size_t i = 0; i < args.size(); ++i) {
-        if (!unify(args[i], other.args[i], uf)) {
-            uf.rollback(cp);
-            return false;
-        }
+    if (other.is_list_cons()) {
+        return unify(pattern.list_head(), other.list_head(), uf) &&
+               unify(pattern.list_tail(), other.list_tail(), uf);
     }
-
-    for (const auto& our_ann : annotations) {
-        bool found = false;
-        for (const auto& their_ann : other.annotations) {
-            size_t ann_cp = uf.save_point();
-            if (unify(our_ann, their_ann, uf)) {
-                found = true;
-                break;
-            }
-            uf.rollback(ann_cp);
-        }
-        if (!found) {
-            uf.rollback(cp);
-            return false;
-        }
-    }
-
-    return true;
+    return false;
 }
 
-inline std::string Literal::to_string() const {
-    std::string s = functor;
-
-    if (!args.empty()) {
-        s += "(";
-        for (size_t i = 0; i < args.size(); ++i)
-            s += args[i].to_string() + (i + 1 < args.size() ? "," : "");
-        s += ")";
-    }
-
-    if (!annotations.empty()) {
-        s += "[";
-        for (size_t i = 0; i < annotations.size(); ++i)
-            s += annotations[i].to_string() + (i + 1 < annotations.size() ? "," : "");
-        s += "]";
-    }
-
-    return s;
-}
-
-inline bool Literal::operator==(const Literal& other) const {
-    return functor == other.functor
-        && args == other.args
-        && annotations == other.annotations;
-}
-
-// ── UnionFind ────────────────────────────────────────────────────────────────
-
-inline UnionFind::Node::Node(int id, Term t)
-    : parent(id), rank(0), value(std::move(t)) {}
-
-inline int UnionFind::get_or_create(const std::string& name) {
-    auto it = var_to_id.find(name);
-    if (it != var_to_id.end()) return it->second;
-
-    int id = static_cast<int>(nodes.size());
-    var_to_id[name] = id;
-    nodes.emplace_back(id, Term(name, true));
-    return id;
-}
-
-inline int UnionFind::find(int x) {
-    if (nodes[x].parent == x) return x;
-    int root = find(nodes[x].parent);
-    if (nodes[x].parent != root) {
-        trail.emplace_back(x, nodes[x].parent, nodes[x].rank, nodes[x].value);
-        nodes[x].parent = root;
-    }
-    return root;
-}
-
-inline void UnionFind::unite(int x, int y) {
-    int rx = find(x);
-    int ry = find(y);
-    if (rx == ry) return;
-
-    if (nodes[rx].rank < nodes[ry].rank) std::swap(rx, ry);
-
-    trail.emplace_back(ry, nodes[ry].parent, nodes[ry].rank, nodes[ry].value);
-    nodes[ry].parent = rx;
-
-    if (nodes[rx].rank == nodes[ry].rank) {
-        trail.emplace_back(rx, nodes[rx].parent, nodes[rx].rank, nodes[rx].value);
-        nodes[rx].rank++;
-    }
-}
-
-inline void UnionFind::bind(int var_id, const Term& t) {
-    int root = find(var_id);
-    trail.emplace_back(root, nodes[root].parent, nodes[root].rank, nodes[root].value);
-    nodes[root].value = t;
-}
-
-inline Term UnionFind::resolve(const std::string& name) {
-    auto it = var_to_id.find(name);
-    if (it == var_to_id.end()) return Term(name, true);
-    return nodes[find(it->second)].value;
-}
-
-inline size_t UnionFind::save_point() const {
-    return trail.size();
-}
-
-inline void UnionFind::rollback(size_t checkpoint) {
-    while (trail.size() > checkpoint) {
-        auto& [id, old_parent, old_rank, old_value] = trail.back();
-        nodes[id].parent = old_parent;
-        nodes[id].rank   = old_rank;
-        nodes[id].value  = old_value;
-        trail.pop_back();
-    }
-}
-
-// ── Unificazione ─────────────────────────────────────────────────────────────
-
-inline Term find_root(const Term& t, Substitution& uf) {
-    return t.is_variable() ? uf.resolve(t.get_name()) : t;
-}
-
-inline bool unify_list_cons(Term pattern, Term other, Substitution& uf) {
-    other = find_root(other, uf);
-    if (!other.is_list()) return false;
-
-    const auto& lst = other.get_list();
-    if (lst.empty()) return false;
-    if (!unify(pattern.list_head(), lst[0], uf)) return false;
-
-    std::vector<Term> rest(lst.begin() + 1, lst.end());
-    return unify(pattern.list_tail(), Term(rest), uf);
-}
-
+/**
+ * @brief Esegue l'unificazione logica standard (MGU) tra due termini, aggiornando le sostituzioni.
+ */
 inline bool unify(Term t1, Term t2, Substitution& uf) {
     t1 = find_root(t1, uf);
     t2 = find_root(t2, uf);
@@ -413,17 +268,17 @@ inline bool unify(Term t1, Term t2, Substitution& uf) {
     if (t1 == t2) return true;
 
     if (t1.is_variable() && t2.is_variable()) {
-        uf.unite(uf.get_or_create(t1.get_name()), uf.get_or_create(t2.get_name()));
+        uf.unite(uf.get_or_create(t1.as_variable()), uf.get_or_create(t2.as_variable()));
         return true;
     }
 
     if (t1.is_variable()) {
-        uf.bind(uf.get_or_create(t1.get_name()), t2);
+        uf.bind(uf.get_or_create(t1.as_variable()), t2);
         return true;
     }
 
     if (t2.is_variable()) {
-        uf.bind(uf.get_or_create(t2.get_name()), t1);
+        uf.bind(uf.get_or_create(t2.as_variable()), t1);
         return true;
     }
 
@@ -433,23 +288,79 @@ inline bool unify(Term t1, Term t2, Substitution& uf) {
         return unify_list_cons(pattern, other, uf);
     }
 
-    if (t1.type != t2.type) return false;
-
-    if (t1.type == Term::LIST) {
-        const auto& l1 = t1.get_list();
-        const auto& l2 = t2.get_list();
-        if (l1.size() != l2.size()) return false;
-        for (size_t i = 0; i < l1.size(); ++i)
-            if (!unify(l1[i], l2[i], uf)) return false;
-        return true;
+    if (t1.is_compound() && t2.is_compound()) {
+        return t1.as_compound().unify_with(t2.as_compound(), uf);
     }
 
-    if (t1.type == Term::COMPOUND)
-        return t1.get_literal().unify_with(t2.get_literal(), uf);
+    return false;
+}
 
-    return t1.term_value == t2.term_value;
+inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
+    if (functor != other.functor || args.size() != other.args.size()) return false;
+    for (size_t i = 0; i < args.size(); ++i) {
+        if (!unify(args[i], other.args[i], uf)) return false;
+    }
+    return true;
+}
+
+// ── Implementazioni dei Costruttori e dei Metodi della struct ListCons e Term ──
+
+inline ListCons::ListCons(Term h, Term t) : head(std::move(h)), tail(std::move(t)) {}
+
+inline bool ListCons::operator==(const ListCons& other) const {
+    return head == other.head && tail == other.tail;
+}
+
+inline Term::Term(std::string var_name, bool is_var) : type(VARIABLE), value(std::move(var_name)) {}
+inline Term::Term(std::string str)  : type(STRING), value(std::move(str)) {}
+inline Term::Term(double num)       : type(NUMBER), value(num) {}
+inline Term::Term(std::vector<Term> lst) : type(LIST), value(std::move(lst)) {}
+inline Term::Term(ListCons lc)      : type(LIST_CONS), value(std::make_shared<ListCons>(std::move(lc))) {}
+inline Term::Term(Literal comp)     : type(COMPOUND), value(std::make_shared<Literal>(std::move(comp))) {}
+
+inline const Term& Term::list_head() const { return std::get<std::shared_ptr<ListCons>>(value)->head; }
+inline const Term& Term::list_tail() const { return std::get<std::shared_ptr<ListCons>>(value)->tail; }
+
+inline std::string Term::to_string() const {
+    switch (type) {
+        case STRING:    return std::get<std::string>(value);
+        case NUMBER: {
+            double v = std::get<double>(value);
+            // RISOLVE: std::floor ora compila correttamente grazie a <cmath>
+            return (v == std::floor(v)) ? std::to_string(static_cast<long long>(v)) : std::to_string(v);
+        }
+        case VARIABLE:  return std::get<std::string>(value);
+        case LIST: {
+            std::string s = "[";
+            const auto& l = std::get<std::vector<Term>>(value);
+            for (size_t i = 0; i < l.size(); ++i) {
+                s += l[i].to_string() + (i + 1 == l.size() ? "" : ", ");
+            }
+            return s + "]";
+        }
+        case LIST_CONS: {
+            auto lc = std::get<std::shared_ptr<ListCons>>(value);
+            return "[" + lc->head.to_string() + "|" + lc->tail.to_string() + "]";
+        }
+        case COMPOUND:  return std::get<std::shared_ptr<Literal>>(value)->to_string();
+    }
+    return "unknown";
+}
+
+inline bool Term::operator==(const Term& other) const {
+    if (type != other.type) return false;
+    switch (type) {
+        case STRING:    return std::get<std::string>(value) == std::get<std::string>(other.value);
+        case NUMBER:    return std::get<double>(value) == std::get<double>(other.value);
+        case VARIABLE:  return std::get<std::string>(value) == std::get<std::string>(other.value);
+        case LIST:      return std::get<std::vector<Term>>(value) == std::get<std::vector<Term>>(other.value);
+        // RISOLVE: Adesso dereferenzia e confronta correttamente gli oggetti interni
+        case LIST_CONS: return *std::get<std::shared_ptr<ListCons>>(value) == *std::get<std::shared_ptr<ListCons>>(other.value);
+        case COMPOUND:  return *std::get<std::shared_ptr<Literal>>(value) == *std::get<std::shared_ptr<Literal>>(other.value);
+    }
+    return false;
 }
 
 } // namespace bdi
 
-#endif
+#endif // BDI_TYPES_HPP
