@@ -222,6 +222,17 @@ public:
     int get_id(const std::string& name) const {
         return name_to_id.at(name);
     }
+
+    std::vector<std::pair<std::string, Term>> get_bindings() {
+        std::vector<std::pair<std::string, Term>> res;
+        for (const auto& pair : name_to_id) {
+            auto val = get_bound_value(pair.second);
+            if (val) {
+                res.emplace_back(pair.first, *val);
+            }
+        }
+        return res;
+    }
 };
 
 // ── Funzioni Globali Inline di Risoluzione e Unificazione ────────────────────

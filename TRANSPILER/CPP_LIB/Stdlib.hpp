@@ -51,7 +51,8 @@ inline bool unify_result(const std::vector<Term>& args, size_t res_idx, const Te
     if (res_idx >= args.size()) return false;
     Term root_target = find_root(args[res_idx], subst);
     if (root_target.is_variable()) {
-        subst[root_target.as_variable()] = res_val;
+        int var_id = subst.get_or_create(root_target.as_variable());
+        subst.bind(var_id, res_val);
         return true;
     }
     return root_target == res_val;
@@ -247,8 +248,9 @@ inline bool action_findall(AgentContext& ctx, const std::vector<Term>& args, Sub
 
     for (auto& s : solutions) {
         Substitution combined = subst;
-        for (auto& pair : s) {
-            combined[pair.first] = pair.second;
+        for (auto& pair : s.get_bindings()) {
+            int var_id = combined.get_or_create(pair.first);
+            combined.bind(var_id, pair.second);
         }
         output_list.push_back(find_root(template_term, combined));
     }

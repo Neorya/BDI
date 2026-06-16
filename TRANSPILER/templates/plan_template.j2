@@ -8,7 +8,7 @@
     {%- elif arg.type == 'list' -%}
         bdi::Term(std::vector<bdi::Term>{ {% for e in arg.elements %}{{ render_term_inline(e) }}{{ "," if not loop.last }}{% endfor %} })
     {%- elif arg.type == 'list_head_tail' -%}
-        bdi::Term({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }})
+        bdi::Term(bdi::ListCons({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }}))
     {%- elif arg.type == 'literal' and arg.args|length == 0 -%}
         bdi::Term("{{ arg.functor }}")
     {%- elif arg.type == 'literal' -%}
@@ -43,7 +43,7 @@
     {%- endfor %}
         {{ lit_var }}_args.push_back(bdi::Term({{ elems_var }}));
     {%- elif arg.type == 'list_head_tail' -%}
-        {{ lit_var }}_args.push_back(bdi::Term({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }}));
+        {{ lit_var }}_args.push_back(bdi::Term(bdi::ListCons({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }})));
     {%- elif arg.type in ('arith_add', 'arith_sub', 'arith_mul', 'arith_div', 'arith_neg') -%}
         {{ lit_var }}_args.push_back(bdi::Term({{ render_term_inline_eval(arg) }}));
     {%- else -%}
@@ -64,7 +64,7 @@
             {{ lit_var }}_args.push_back(bdi::Term({{ sub_var }}_elems));
         }
         {%- elif sub_arg.type == 'list_head_tail' -%}
-            {{ lit_var }}_args.push_back(bdi::Term({{ render_term_inline(sub_arg.head) }}, {{ render_term_inline(sub_arg.tail) }}));
+            {{ lit_var }}_args.push_back(bdi::Term(bdi::ListCons({{ render_term_inline(sub_arg.head) }}, {{ render_term_inline(sub_arg.tail) }})));
         {%- elif sub_arg.type == 'literal' -%}
         {%- if sub_arg.args|length == 0 -%}
             {{ lit_var }}_args.push_back(bdi::Term("{{ sub_arg.functor }}"));
@@ -96,7 +96,7 @@
         args.push_back(bdi::Term(_list_elems));
     }
     {%- elif arg.type == 'list_head_tail' -%}
-        args.push_back(bdi::Term({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }}));
+        args.push_back(bdi::Term(bdi::ListCons({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }})));
     {%- elif arg.type in ('arith_add', 'arith_sub', 'arith_mul', 'arith_div', 'arith_neg') -%}
         args.push_back(bdi::Term({{ render_term_inline_eval(arg) }}));
     {%- elif arg.type == 'literal' -%}

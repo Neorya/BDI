@@ -20,6 +20,8 @@ bdi::Term("{{ arg.value }}")
 bdi::Term({{ arg.value }})
 {%- elif arg.type == 'list' -%}
 bdi::Term(std::vector<bdi::Term>{ {% for e in arg.elements %}{{ render_belief_arg(e) }}{{ "," if not loop.last }}{% endfor %} })
+{%- elif arg.type == 'list_head_tail' -%}
+bdi::Term(bdi::ListCons({{ render_belief_arg(arg.head) }}, {{ render_belief_arg(arg.tail) }}))
 {%- elif arg.type == 'literal' and arg.args|length == 0 -%}
 bdi::Term("{{ arg.functor }}")
 {%- elif arg.type == 'literal' -%}

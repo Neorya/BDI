@@ -87,7 +87,7 @@ inline Clause::Clause(Literal h, std::vector<Literal> b)
 
 inline Term rename_term_vars(const Term& t, int suffix) {
     if (t.is_variable()) {
-        return Term(t.get_name() + "_" + std::to_string(suffix), true);
+        return Term::create_variable(t.get_name() + "_" + std::to_string(suffix));
     }
     if (t.is_list()) {
         std::vector<Term> new_list;
@@ -95,21 +95,16 @@ inline Term rename_term_vars(const Term& t, int suffix) {
         for (const auto& item : t.get_list()) {
             new_list.push_back(rename_term_vars(item, suffix));
         }
-        return Term(new_list);
+        return Term::create_list(new_list);
     }
     if (t.is_compound()) {
-        const auto& lit = t.get_literal();
+        const auto& lit = t.as_literal();
         std::vector<Term> new_args;
         new_args.reserve(lit.args.size());
         for (const auto& arg : lit.args) {
             new_args.push_back(rename_term_vars(arg, suffix));
         }
-        std::vector<Term> new_anns;
-        new_anns.reserve(lit.annotations.size());
-        for (const auto& ann : lit.annotations) {
-            new_anns.push_back(rename_term_vars(ann, suffix));
-        }
-        return Term(Literal(lit.functor, new_args, new_anns));
+        return Term(Literal(lit.functor, new_args));
     }
     return t; // Stringhe e Numeri rimangono invariati
 }
@@ -120,12 +115,7 @@ inline Literal rename_literal_vars(const Literal& lit, int suffix) {
     for (const auto& arg : lit.args) {
         new_args.push_back(rename_term_vars(arg, suffix));
     }
-    std::vector<Term> new_anns;
-    new_anns.reserve(lit.annotations.size());
-    for (const auto& ann : lit.annotations) {
-        new_anns.push_back(rename_term_vars(ann, suffix));
-    }
-    return Literal(lit.functor, new_args, new_anns);
+    return Literal(lit.functor, new_args);
 }
 
 // --- ResolutionEngine Implementations ---
@@ -152,18 +142,18 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> goals, Substituti
     std::vector<Literal> remaining_goals(goals.begin() + 1, goals.end());
 
     for (const auto& clause : database) {
-        size_t checkpoint = uf.save_point();
+        Substitution uf_copy = uf;
         Clause fresh_clause = standardize_apart(clause);
 
-        if (current_goal.unify_with(fresh_clause.head, uf)) {
+        if (current_goal.unify_with(fresh_clause.head, uf_copy)) {
             std::vector<Literal> next_goals = fresh_clause.body;
             next_goals.insert(next_goals.end(), remaining_goals.begin(), remaining_goals.end());
 
-            if (resolve_dfs(next_goals, uf)) {
+            if (resolve_dfs(next_goals, uf_copy)) {
+                uf = std::move(uf_copy);
                 return true;
             }
         }
-        uf.rollback(checkpoint);
     }
     return false;
 }
