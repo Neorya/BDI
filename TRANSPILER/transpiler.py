@@ -11,137 +11,10 @@ from lark import Lark, Transformer
 
 from cpp_template import cpp_main_template, cpp_plan_template_logic
 from grammar import agentspeak_grammar
-
-
-# ── AST Transformer ──────────────────────────────────────────────────────────
-
-class AgentSpeakToData(Transformer):
-    """
-    @class AgentSpeakToData
-    @brief Converte l'albero sintattico (AST) generato da Lark in dizionari Python tipizzati.
-    
-    Questa classe estende `lark.Transformer` e viene usata per processare i nodi
-    del parse tree e trasformarli in una struttura dati più semplice.
-    """
-
-    # Token di base
-    
-    def __init__(self):
-        super().__init__()
-        self.anon_counter = 0
-
-    """
-     @brief Trasforma un nodo functor nel suo valore stringa.
-     @param m Gli elementi del nodo.
-     @return Il nome del funtore come stringa.
-     """
-    def functor(self, m):       return str(m[0])
-    
-    """
-     @brief Trasforma un nodo variabile in un dizionario tipizzato.
-     @param m Gli elementi del nodo.
-     @return Un dizionario che rappresenta una variabile.
-     """
-    def var(self, m):
-        name = str(m[0])
-        if name == "_":
-            self.anon_counter += 1
-            name = f"__anon_{self.anon_counter}"
-        return {"type": "variable", "name": name}
-    
-    """
-    @brief Trasforma una costante stringa rimuovendo le virgolette.
-    @param m Gli elementi del nodo.
-    @return Un dizionario che rappresenta la stringa.
-    """
-    def string_const(self, m):  return {"type": "string", "value": str(m[0]).strip('"')}
-    
-    """
-    @brief Trasforma un nodo numero in un valore float.
-    @param m Gli elementi del nodo.
-    @return Un dizionario che rappresenta il numero.
-    """
-    def num_const(self, m):     return {"type": "number", "value": float(m[0])}
-
-    # Letterali e annotazioni
-    def annotations(self, m):   return list(m)
-
-    def literal(self, m):
-        functor, args, annots = m[0], [], []
-        for item in m[1:]:
-            if isinstance(item, list):
-                annots = item
-            elif isinstance(item, dict):
-                args.append(item)
-            elif item is not None:
-                args.append({"type": "literal", "functor": str(item), "args": [], "annotations": []})
-        return {"type": "literal", "functor": functor, "args": args, "annotations": annots}
-
-    def trigger(self, m):
-        return {"type": "trigger", "trigger_type": str(m[0]), **m[1]}
-
-    def belief_check(self, m):
-        return {"type": "belief_check", **m[0]}
-
-    # Logica di contesto
-    def logical_or(self, m):   return {"type": "logical_or",   "left": m[0], "right": m[1]}
-    def logical_and(self, m):  return {"type": "logical_and",  "left": m[0], "right": m[1]}
-    def logical_not(self, m):  return {"type": "logical_not",  "expr": m[0]}
-    def comparison(self, m):   return {"type": "comparison",   "left": m[0], "op": str(m[1]), "right": m[2]}
-    def context(self, m):      return m[0]
-    def true_context(self, m): return {"type": "true"}
-
-    # Goal e azioni
-    def achievement_goal(self, m):
-        return {"type": "achievement_goal", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
-
-    def parallel_goal(self, m):
-        return {"type": "parallel_goal", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
-
-    def test_goal(self, m):
-        return {"type": "test_goal", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
-
-    def mental_update(self, m):
-        return {"type": "mental_update", "op": str(m[0]), "functor": m[1], "args": [x for x in m[2:] if x is not None]}
-
-    def internal_action(self, m):
-        return {"type": "internal_action", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
-
-    def external_action(self, m):
-        return {"type": "external_action", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
-
-    # Liste
-    def list_contents(self, m):
-        return list(m)
-
-    def list_expr(self, m):
-        contents = m[0] if m else []
-        if contents is None:
-            contents = []
-        elif not isinstance(contents, list):
-            contents = [contents]
-        return {"type": "list", "elements": contents}
-
-    def list_head_tail(self, m):
-        return {"type": "list_head_tail", "head": m[0], "tail": m[1]}
-
-    # Aritmetica
-    def arith_add(self, m): return {"type": "arith_add", "left": m[0], "right": m[1]}
-    def arith_sub(self, m): return {"type": "arith_sub", "left": m[0], "right": m[1]}
-    def arith_mul(self, m): return {"type": "arith_mul", "left": m[0], "right": m[1]}
-    def arith_div(self, m): return {"type": "arith_div", "left": m[0], "right": m[1]}
-    def arith_neg(self, m): return {"type": "arith_neg", "operand": m[0]}
-
-    # Struttura
-    def body(self, m):   return list(m)
-    def plan(self, m):   return {"type": "plan", "trigger": m[0], "context": m[1], "body": m[2]}
-    def belief(self, m): res = m[0]; res["type"] = "belief"; return res
-    def source(self, m): return m
-
-
-# ── Post-processing AST ──────────────────────────────────────────────────────
+from AgentSpeakToData import AgentSpeakToData
 
 def normalize_logic_expr(expr):
+
     """
     @brief Converte i letterali usati come condizioni booleane in controlli espliciti sulle credenze (`belief_check`).
     @param expr L'espressione logica da normalizzare.
@@ -182,34 +55,39 @@ def link_logic_nodes(expr, parent_and=None):
         link_logic_nodes(expr["expr"], None)
 
 
-# ── Compilazione ───────────────────────────────────────────────────────────────
-
 def compile_mas(file_paths, output_dir="generated_cpp_file"):
     """
     @brief Compila i file sorgenti AgentSpeak in codice C++.
-    @param file_paths Lista dei percorsi dei file `.asl` da compilare.
-    @param output_dir Cartella di destinazione per i file C++ generati.
+    @param file_paths Lista dei percorsi dei file `.asl` da compilare. Valore di default: []
+    @param output_dir Cartella di destinazione per i file C++ generati. Valore di default: "generated_cpp_file"
     """
     parser      = Lark(agentspeak_grammar, parser="lalr")
     transformer = AgentSpeakToData()
     agents      = []
 
+    ## Cicla sui file da compilare path Percorso del file .asl
     for path in file_paths:
+
+        ## Verificha che il file esista stampando un errore se non esiste
         if not os.path.exists(path):
             print(f"[ERROR] File non trovato: {path}")
             continue
 
+        ## Estrae il nome dell'agente dal percorso del file
         agent_name = os.path.splitext(os.path.basename(path))[0]
         with open(path, "r", encoding="utf-8") as f:
             asl_code = f.read()
 
+        ## Trasforma il codice sorgente in un Abstract Syntax Tree (AST)
         extracted = transformer.transform(parser.parse(asl_code))
 
+        ## Normalizza le espressioni logiche e aggiunge i riferimenti ai nodi padre
         for node in extracted:
             if node["type"] == "plan" and node["context"]["type"] != "true":
                 node["context"] = normalize_logic_expr(node["context"])
                 link_logic_nodes(node["context"])
 
+        ## Aggiunge l'agente alla lista degli agenti
         agents.append({
             "name":    agent_name,
             "plans":   [d for d in extracted if d["type"] == "plan"],
@@ -235,6 +113,10 @@ def compile_mas(file_paths, output_dir="generated_cpp_file"):
 
 
 if __name__ == "__main__":
+    ## Si controlla che il numero di argomenti passati non sia minore di 2 
+    ## in tal caso stampo un messaggio d'errore e termino l'esecuzione
+    ## altrimenti chiamo la funzione compile_mas passando come argomenti
+    ## i file .asl passati come argomenti 
     if len(sys.argv) < 2:
         print("Utilizzo: python3 transpiler.py <file1.asl> [file2.asl ...]")
     else:

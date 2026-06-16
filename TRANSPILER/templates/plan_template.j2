@@ -1,120 +1,123 @@
-
 {%- macro render_term_inline(arg) -%}
-{%- if arg.type == 'variable' -%}
-bdi::Term("{{ arg.name }}", true)
-{%- elif arg.type == 'string' -%}
-bdi::Term("{{ arg.value }}")
-{%- elif arg.type == 'number' -%}
-bdi::Term({{ arg.value }})
-{%- elif arg.type == 'list' -%}
-bdi::Term(std::vector<bdi::Term>{ {% for e in arg.elements %}{{ render_term_inline(e) }}{{ "," if not loop.last }}{% endfor %} })
-{%- elif arg.type == 'list_head_tail' -%}
-bdi::Term({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }})
-{%- elif arg.type == 'literal' and arg.args|length == 0 -%}
-bdi::Term("{{ arg.functor }}")
-{%- elif arg.type == 'literal' -%}
-bdi::Term(bdi::Literal("{{ arg.functor }}", { {% for sub in arg.args %}{{ render_term_inline(sub) }}{{ "," if not loop.last }}{% endfor %} }))
-{%- else -%}
-bdi::Term("")
-{%- endif -%}
+    {%- if arg.type == 'variable' -%}
+        bdi::Term("{{ arg.name }}", true)
+    {%- elif arg.type == 'string' -%}
+        bdi::Term("{{ arg.value }}")
+    {%- elif arg.type == 'number' -%}
+        bdi::Term({{ arg.value }})
+    {%- elif arg.type == 'list' -%}
+        bdi::Term(std::vector<bdi::Term>{ {% for e in arg.elements %}{{ render_term_inline(e) }}{{ "," if not loop.last }}{% endfor %} })
+    {%- elif arg.type == 'list_head_tail' -%}
+        bdi::Term({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }})
+    {%- elif arg.type == 'literal' and arg.args|length == 0 -%}
+        bdi::Term("{{ arg.functor }}")
+    {%- elif arg.type == 'literal' -%}
+        bdi::Term(bdi::Literal("{{ arg.functor }}", { {% for sub in arg.args %}{{ render_term_inline(sub) }}{{ "," if not loop.last }}{% endfor %} }))
+    {%- else -%}
+        bdi::Term("")
+    {%- endif -%}
 {%- endmacro %}
+
 {%- macro render_term_inline_eval(arg, s='subst') -%}
-{%- if arg.type == 'arith_add' -%}
-(bdi::find_root({{ render_term_inline_eval(arg.left, s) }}, {{ s }}).as_double() + bdi::find_root({{ render_term_inline_eval(arg.right, s) }}, {{ s }}).as_double())
-{%- elif arg.type == 'arith_sub' -%}
-(bdi::find_root({{ render_term_inline_eval(arg.left, s) }}, {{ s }}).as_double() - bdi::find_root({{ render_term_inline_eval(arg.right, s) }}, {{ s }}).as_double())
-{%- elif arg.type == 'arith_mul' -%}
-(bdi::find_root({{ render_term_inline_eval(arg.left, s) }}, {{ s }}).as_double() * bdi::find_root({{ render_term_inline_eval(arg.right, s) }}, {{ s }}).as_double())
-{%- elif arg.type == 'arith_div' -%}
-(bdi::find_root({{ render_term_inline_eval(arg.left, s) }}, {{ s }}).as_double() / bdi::find_root({{ render_term_inline_eval(arg.right, s) }}, {{ s }}).as_double())
-{%- elif arg.type == 'arith_neg' -%}
-(-bdi::find_root({{ render_term_inline_eval(arg.operand, s) }}, {{ s }}).as_double())
-{%- else -%}
-bdi::find_root({{ render_term_inline(arg) }}, {{ s }})
-{%- endif -%}
+    {%- if arg.type == 'arith_add' -%}
+        (bdi::find_root({{ render_term_inline_eval(arg.left, s) }}, {{ s }}).as_double() + bdi::find_root({{ render_term_inline_eval(arg.right, s) }}, {{ s }}).as_double())
+    {%- elif arg.type == 'arith_sub' -%}
+        (bdi::find_root({{ render_term_inline_eval(arg.left, s) }}, {{ s }}).as_double() - bdi::find_root({{ render_term_inline_eval(arg.right, s) }}, {{ s }}).as_double())
+    {%- elif arg.type == 'arith_mul' -%}
+        (bdi::find_root({{ render_term_inline_eval(arg.left, s) }}, {{ s }}).as_double() * bdi::find_root({{ render_term_inline_eval(arg.right, s) }}, {{ s }}).as_double())
+    {%- elif arg.type == 'arith_div' -%}
+        (bdi::find_root({{ render_term_inline_eval(arg.left, s) }}, {{ s }}).as_double() / bdi::find_root({{ render_term_inline_eval(arg.right, s) }}, {{ s }}).as_double())
+    {%- elif arg.type == 'arith_neg' -%}
+        (-bdi::find_root({{ render_term_inline_eval(arg.operand, s) }}, {{ s }}).as_double())
+    {%- else -%}
+        bdi::find_root({{ render_term_inline(arg) }}, {{ s }})
+    {%- endif -%}
 {%- endmacro %}
+
 {%- macro render_literal_internal(lit_var, arg) -%}
-{%- if arg.type == 'list' -%}
-{%- set elems_var = lit_var ~ "_elems" -%}
-std::vector<bdi::Term> {{ elems_var }};
-{%- for e in arg.elements -%}
-{{ elems_var }}.push_back({{ render_term_inline(e) }});
-{%- endfor -%}
-{{ lit_var }}_args.push_back(bdi::Term({{ elems_var }}));
-{%- elif arg.type == 'list_head_tail' -%}
-{{ lit_var }}_args.push_back(bdi::Term({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }}));
-{%- elif arg.type in ('arith_add', 'arith_sub', 'arith_mul', 'arith_div', 'arith_neg') -%}
-{{ lit_var }}_args.push_back(bdi::Term({{ render_term_inline_eval(arg) }}));
-{%- else -%}
-{%- for sub_arg in arg.args -%}
-{%- set sub_var = lit_var ~ "_" ~ loop.index -%}
-{%- if sub_arg.type == 'variable' -%}
-{{ lit_var }}_args.push_back(bdi::find_root(bdi::Term("{{ sub_arg.name }}", true), subst));
-{%- elif sub_arg.type == 'string' -%}
-{{ lit_var }}_args.push_back(bdi::Term("{{ sub_arg.value }}"));
-{%- elif sub_arg.type == 'number' -%}
-{{ lit_var }}_args.push_back(bdi::Term({{ sub_arg.value }}));
-{%- elif sub_arg.type == 'list' -%}
-{
-    std::vector<bdi::Term> {{ sub_var }}_elems;
-    {%- for e in sub_arg.elements %}
-    {{ sub_var }}_elems.push_back({{ render_term_inline(e) }});
+    {%- if arg.type == 'list' -%}
+    {%- set elems_var = lit_var ~ "_elems" -%}
+        std::vector<bdi::Term> {{ elems_var }};
+    {%- for e in arg.elements -%}
+        {{ elems_var }}.push_back({{ render_term_inline(e) }});
     {%- endfor %}
-    {{ lit_var }}_args.push_back(bdi::Term({{ sub_var }}_elems));
-}
-{%- elif sub_arg.type == 'list_head_tail' -%}
-{{ lit_var }}_args.push_back(bdi::Term({{ render_term_inline(sub_arg.head) }}, {{ render_term_inline(sub_arg.tail) }}));
-{%- elif sub_arg.type == 'literal' -%}
-{%- if sub_arg.args|length == 0 -%}
-{{ lit_var }}_args.push_back(bdi::Term("{{ sub_arg.functor }}"));
-{%- else -%}
-{
-    std::vector<bdi::Term> {{ sub_var }}_args;
-    {{ render_literal_internal(sub_var, sub_arg) }}
-    {{ lit_var }}_args.push_back(bdi::Term(bdi::Literal("{{ sub_arg.functor }}", {{ sub_var }}_args)));
-}
-{%- endif -%}
-{%- endif -%}
-{%- endfor -%}
-{%- endif -%}
+        {{ lit_var }}_args.push_back(bdi::Term({{ elems_var }}));
+    {%- elif arg.type == 'list_head_tail' -%}
+        {{ lit_var }}_args.push_back(bdi::Term({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }}));
+    {%- elif arg.type in ('arith_add', 'arith_sub', 'arith_mul', 'arith_div', 'arith_neg') -%}
+        {{ lit_var }}_args.push_back(bdi::Term({{ render_term_inline_eval(arg) }}));
+    {%- else -%}
+    {%- for sub_arg in arg.args -%}
+        {%- set sub_var = lit_var ~ "_" ~ loop.index -%}
+        {%- if sub_arg.type == 'variable' -%}
+            {{ lit_var }}_args.push_back(bdi::find_root(bdi::Term("{{ sub_arg.name }}", true), subst));
+        {%- elif sub_arg.type == 'string' -%}
+            {{ lit_var }}_args.push_back(bdi::Term("{{ sub_arg.value }}"));
+        {%- elif sub_arg.type == 'number' -%}
+            {{ lit_var }}_args.push_back(bdi::Term({{ sub_arg.value }}));
+        {%- elif sub_arg.type == 'list' -%}
+        {
+            std::vector<bdi::Term> {{ sub_var }}_elems;
+            {%- for e in sub_arg.elements %}
+                {{ sub_var }}_elems.push_back({{ render_term_inline(e) }});
+            {%- endfor %}
+            {{ lit_var }}_args.push_back(bdi::Term({{ sub_var }}_elems));
+        }
+        {%- elif sub_arg.type == 'list_head_tail' -%}
+            {{ lit_var }}_args.push_back(bdi::Term({{ render_term_inline(sub_arg.head) }}, {{ render_term_inline(sub_arg.tail) }}));
+        {%- elif sub_arg.type == 'literal' -%}
+        {%- if sub_arg.args|length == 0 -%}
+            {{ lit_var }}_args.push_back(bdi::Term("{{ sub_arg.functor }}"));
+        {%- else -%}
+        {
+            std::vector<bdi::Term> {{ sub_var }}_args;
+            {{ render_literal_internal(sub_var, sub_arg) }}
+            {{ lit_var }}_args.push_back(bdi::Term(bdi::Literal("{{ sub_arg.functor }}", {{ sub_var }}_args)));
+        }
+        {%- endif -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {%- endif -%}
 {%- endmacro %}
+
 {%- macro render_term(arg) -%}
-{%- if arg.type == 'variable' -%}
-args.push_back(bdi::find_root(bdi::Term("{{ arg.name }}", true), subst));
-{%- elif arg.type == 'string' -%}
-args.push_back(bdi::Term("{{ arg.value }}"));
-{%- elif arg.type == 'number' -%}
-args.push_back(bdi::Term({{ arg.value }}));
-{%- elif arg.type == 'list' -%}
-{
-    std::vector<bdi::Term> _list_elems;
-    {%- for e in arg.elements %}
-    _list_elems.push_back({{ render_term_inline(e) }});
-    {%- endfor %}
-    args.push_back(bdi::Term(_list_elems));
-}
-{%- elif arg.type == 'list_head_tail' -%}
-args.push_back(bdi::Term({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }}));
-{%- elif arg.type in ('arith_add', 'arith_sub', 'arith_mul', 'arith_div', 'arith_neg') -%}
-args.push_back(bdi::Term({{ render_term_inline_eval(arg) }}));
-{%- elif arg.type == 'literal' -%}
-{%- if arg.args|length == 0 -%}
-args.push_back(bdi::Term("{{ arg.functor }}"));
-{%- else -%}
-{
-    std::vector<bdi::Term> lit_step_args;
-    {{ render_literal_internal("lit_step", arg) }}
-    args.push_back(bdi::Term(bdi::Literal("{{ arg.functor }}", lit_step_args)));
-}
-{%- endif -%}
-{%- endif -%}
+    {%- if arg.type == 'variable' -%}
+        args.push_back(bdi::find_root(bdi::Term("{{ arg.name }}", true), subst));
+    {%- elif arg.type == 'string' -%}
+        args.push_back(bdi::Term("{{ arg.value }}"));
+    {%- elif arg.type == 'number' -%}
+        args.push_back(bdi::Term({{ arg.value }}));
+    {%- elif arg.type == 'list' -%}
+    {
+        std::vector<bdi::Term> _list_elems;
+        {%- for e in arg.elements %}
+            _list_elems.push_back({{ render_term_inline(e) }});
+        {%- endfor %}
+        args.push_back(bdi::Term(_list_elems));
+    }
+    {%- elif arg.type == 'list_head_tail' -%}
+        args.push_back(bdi::Term({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }}));
+    {%- elif arg.type in ('arith_add', 'arith_sub', 'arith_mul', 'arith_div', 'arith_neg') -%}
+        args.push_back(bdi::Term({{ render_term_inline_eval(arg) }}));
+    {%- elif arg.type == 'literal' -%}
+    {%- if arg.args|length == 0 -%}
+        args.push_back(bdi::Term("{{ arg.functor }}"));
+    {%- else -%}
+    {
+        std::vector<bdi::Term> lit_step_args;
+        {{ render_literal_internal("lit_step", arg) }}
+        args.push_back(bdi::Term(bdi::Literal("{{ arg.functor }}", lit_step_args)));
+    }
+    {%- endif -%}
+    {%- endif -%}
 {%- endmacro %}
+
 {%- macro render_logic_next(expr) -%}
-{%- if expr._parent_and -%}
-{{ render_logic(expr._parent_and.right) }}
-{%- else -%}
-subst = current_subst; return true;
-{%- endif -%}
+    {%- if expr._parent_and -%}
+        {{ render_logic(expr._parent_and.right) }}
+    {%- else -%}
+        subst = current_subst; return true;
+    {%- endif -%}
 {%- endmacro %}
 
 {%- macro render_logic(expr) -%}
@@ -162,6 +165,7 @@ subst = current_subst; return true;
 {%- endif %}
 }
 {%- endmacro -%}
+
 class Plan_Static_{{ plan_id }} : public bdi::Plan {
 private:
     int current_step = 0;
