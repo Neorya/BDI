@@ -227,22 +227,32 @@ struct Literal {
     */
     std::string       functor;
     std::vector<Term> args;
+    std::vector<Term> annotations;
 
-    Literal(std::string f, std::vector<Term> a): functor(std::move(f)), args(std::move(a)) {}
+    Literal(std::string f, std::vector<Term> a, std::vector<Term> ann = {})
+        : functor(std::move(f)), args(std::move(a)), annotations(std::move(ann)) {}
 
     /*
     * @brief Converte il letterale in una stringa leggibile
     * @return Stringa leggibile del letterale
     */
     std::string to_string() const {
-        if (args.empty()) return functor;
-        std::string s = functor + "(";
-        for (size_t i = 0; i < args.size(); ++i) s += args[i].to_string() + (i + 1 == args.size() ? "" : ", ");
-        return s + ")";
+        std::string s = functor;
+        if (!args.empty()) {
+            s += "(";
+            for (size_t i = 0; i < args.size(); ++i) s += args[i].to_string() + (i + 1 == args.size() ? "" : ", ");
+            s += ")";
+        }
+        if (!annotations.empty()) {
+            s += "[";
+            for (size_t i = 0; i < annotations.size(); ++i) s += annotations[i].to_string() + (i + 1 == annotations.size() ? "" : ", ");
+            s += "]";
+        }
+        return s;
     }
 
     bool operator==(const Literal& other) const {
-        return functor == other.functor && args == other.args;
+        return functor == other.functor && args == other.args && annotations == other.annotations;
     }
 
     /**
@@ -408,9 +418,12 @@ inline bool unify(Term t1, Term t2, Substitution& uf) {
 }
 
 inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
-    if (functor != other.functor || args.size() != other.args.size()) return false;
+    if (functor != other.functor || args.size() != other.args.size() || annotations.size() != other.annotations.size()) return false;
     for (size_t i = 0; i < args.size(); ++i) {
         if (!unify(args[i], other.args[i], uf)) return false;
+    }
+    for (size_t i = 0; i < annotations.size(); ++i) {
+        if (!unify(annotations[i], other.annotations[i], uf)) return false;
     }
     return true;
 }

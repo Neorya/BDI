@@ -104,7 +104,12 @@ inline Term rename_term_vars(const Term& t, int suffix) {
         for (const auto& arg : lit.args) {
             new_args.push_back(rename_term_vars(arg, suffix));
         }
-        return Term(Literal(lit.functor, new_args));
+        std::vector<Term> new_anns;
+        new_anns.reserve(lit.annotations.size());
+        for (const auto& ann : lit.annotations) {
+            new_anns.push_back(rename_term_vars(ann, suffix));
+        }
+        return Term(Literal(lit.functor, new_args, new_anns));
     }
     return t; // Stringhe e Numeri rimangono invariati
 }
@@ -115,7 +120,12 @@ inline Literal rename_literal_vars(const Literal& lit, int suffix) {
     for (const auto& arg : lit.args) {
         new_args.push_back(rename_term_vars(arg, suffix));
     }
-    return Literal(lit.functor, new_args);
+    std::vector<Term> new_anns;
+    new_anns.reserve(lit.annotations.size());
+    for (const auto& ann : lit.annotations) {
+        new_anns.push_back(rename_term_vars(ann, suffix));
+    }
+    return Literal(lit.functor, new_args, new_anns);
 }
 
 // --- ResolutionEngine Implementations ---

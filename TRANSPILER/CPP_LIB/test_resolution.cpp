@@ -43,7 +43,7 @@ int main() {
         
         // Nella nostra query abbiamo usato la variabile "Risultato". 
         // Vediamo a cosa è stata legata estraendola dall'Union-Find tramite resolve()
-        Term final_binding = uf.resolve("Risultato");
+        Term final_binding = find_root(Term::create_variable("Risultato"), uf);
         std::cout << "Risultato = " << final_binding.to_string() << "\n"; 
         // Output atteso: giovanni
     } else {
