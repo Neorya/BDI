@@ -332,8 +332,6 @@ public:
     }
 };
 
-// ── Funzioni Globali Inline di Risoluzione e Unificazione ────────────────────
-
 /**
  * @brief Risolve ricorsivamente i puntatori logici di un termine fino a trovare il valore reale o la variabile radice libera.
  */
