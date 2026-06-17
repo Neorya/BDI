@@ -7,10 +7,6 @@
 
 namespace bdi {
 
-// ============================================================================
-// 1. CLASS DEFINITIONS (Interfaces)
-// ============================================================================
-
 /**
  * @struct Clause
  * @brief Rappresenta una regola o un fatto nel database di risoluzione Prolog.
@@ -67,23 +63,11 @@ public:
     bool query(const Literal& query, Substitution& uf);
 };
 
-// ============================================================================
-// 2. FREE FUNCTIONS DECLARATIONS
-// ============================================================================
-
 Term rename_term_vars(const Term& t, int suffix);
 Literal rename_literal_vars(const Literal& lit, int suffix);
 
-// ============================================================================
-// 3. INLINE IMPLEMENTATIONS
-// ============================================================================
-
-// --- Clause Implementations ---
-
 inline Clause::Clause(Literal h, std::vector<Literal> b) 
     : head(std::move(h)), body(std::move(b)) {}
-
-// --- Free Functions Implementations ---
 
 inline Term rename_term_vars(const Term& t, int suffix) {
     if (t.is_variable()) {
@@ -128,8 +112,6 @@ inline Literal rename_literal_vars(const Literal& lit, int suffix) {
     return Literal(lit.functor, new_args, new_anns);
 }
 
-// --- ResolutionEngine Implementations ---
-
 inline ResolutionEngine::ResolutionEngine() : variable_suffix_counter(0) {}
 
 inline Clause ResolutionEngine::standardize_apart(const Clause& clause) {
@@ -144,10 +126,8 @@ inline Clause ResolutionEngine::standardize_apart(const Clause& clause) {
 }
 
 inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> goals, Substitution& uf) {
-    if (goals.empty()) {
-        return true; 
-    }
-
+    if (goals.empty()) return true; 
+    
     Literal current_goal = goals.front();
     std::vector<Literal> remaining_goals(goals.begin() + 1, goals.end());
 
@@ -177,6 +157,6 @@ inline bool ResolutionEngine::query(const Literal& query_lit, Substitution& uf) 
     return resolve_dfs(goals, uf);
 }
 
-} // namespace bdi
+} 
 
-#endif // BDI_RESOLUTION_HPP
+#endif
