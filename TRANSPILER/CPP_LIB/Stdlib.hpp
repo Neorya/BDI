@@ -26,8 +26,6 @@
 
 namespace bdi {
 
-// ── Helper ───────────────────────────────────────────────────────────────────
-
 /**
  * @brief Risolve un termine fino al suo valore numerico radice.
  * @param t Il termine numerico (o variabile che unifica a numero).
@@ -81,8 +79,6 @@ inline Term make_list_term(const std::vector<Term>& elements) {
     return Term::create_list(elements);
 }
 
-// ── I/O, Sistema e Tempo ─────────────────────────────────────────────────────
-
 /**
  * @brief Stampa in standard output tutti i termini passati come argomento.
  * * Separa i termini con uno spazio e inserisce un newline alla fine.
@@ -120,7 +116,7 @@ inline bool action_printf(AgentContext& ctx, const std::vector<Term>& args, Subs
 
 /**
  * @brief Sospende temporaneamente l'esecuzione del piano corrente.
- * * Se riceve un numero, effettua una pausa non bloccante per l'agente chiamando suspend_for.
+ * Se riceve un numero, effettua una pausa non bloccante per l'agente chiamando suspend_for.
  * Se riceve un letterale, agisce in modalità cooperativa valutando la presenza della credenza.
  */
 inline bool action_wait(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
@@ -137,7 +133,7 @@ inline bool action_wait(AgentContext& ctx, const std::vector<Term>& args, Substi
         if (ctx.check_belief(query)) {
             return true;
         } else {
-            ctx.suspend_for(10); // Sospensione breve per riprovare al prossimo ciclo di ragionamento
+            ctx.suspend_for(10); 
             return false;
         }
     }

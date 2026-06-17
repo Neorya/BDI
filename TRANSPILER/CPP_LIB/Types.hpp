@@ -1,7 +1,6 @@
 /**
  * @file Types.hpp
  * @brief Tipi base per il ragionamento logico dell'agente BDI.
- *\n * Dichiarazioni in testa, implementazioni inline in coda al file.
  */
 
 #ifndef BDI_TYPES_HPP
@@ -12,11 +11,9 @@
 #include <unordered_map>
 #include <variant>
 #include <vector>
-#include <cmath> // <--- RISOLVE: No member named 'floor' in namespace 'std'
+#include <cmath>
 
 namespace bdi {
-
-// ── Forward declarations ─────────────────────────────────────────────────────
 
 struct Literal;
 struct Term;
@@ -24,8 +21,6 @@ struct ListCons;
 struct UnionFind;
 
 using Substitution = UnionFind;
-
-// ── Term ─────────────────────────────────────────────────────────────────────
 
 /**
  * @struct Term
@@ -37,8 +32,26 @@ using Substitution = UnionFind;
  * - Composti/Funtori (rappresentati internamente come un `Literal`)
  */
 struct Term {
+    /**
+     * @enum Type
+     * @brief Tipi di dati supportati da un `Term` in AgentSpeak:
+     * @li STRING: Costanti stringa (es: `"hello"`)
+     * @li NUMBER: Valori numerici (es: `42.0`, `3.14`)
+     * @li VARIABLE: Variabili non ancora assegnate (es: `X`, `Y`)
+     * @li LIST: Liste Prolog-style complete (es: `[1, 2, 3]`)
+     * @li LIST_CONS: Coppie `Cons` per liste Prolog (es: `[Head|Tail]`)
+     * @li COMPOUND: Funtori/Predicati strutturati (es: `temperature(room, 22.5)`)
+     */
     enum Type { STRING, NUMBER, VARIABLE, LIST, LIST_CONS, COMPOUND };
 
+    /**
+     * @brief Valore che può contenere un `Term`:
+     * @li std::string: Per costanti stringa e nomi di variabili
+     * @li double: Per valori numerici (supporto nativo per real)
+     * @li std::vector<Term>: Per liste complete (es: `[1, 2, 3]`)
+     * @li std::shared_ptr<ListCons>: Per liste Prolog costruite nodo per nodo (`[Head|Tail]`)
+     * @li std::shared_ptr<Literal>: Per funtori/predicati strutturati
+     */
     using Value = std::variant<
         std::string,
         double,
@@ -50,24 +63,84 @@ struct Term {
     Type  type;
     Value value;
 
-    // Costruttori espliciti
+    /*
+     * @brief Costruttore esplicito per variabili serve per far si che 
+     * il compilatore non generi un costruttore di default e che quindi quest'ultimo non
+     * possa essere chiamato per sbaglio e causare errori di runtime ma debba esserlo 
+     * in modo esplicito o attraverso le varie factory che troviamo piú avanti.
+     */
+    /**
+     * @brief Costruttore esplicito per le variabili 
+     * @param var_name Nome della variabile.
+     * @param is_var True se il termine è una variabile.
+     */
     explicit Term(std::string var_name, bool is_var);
+
+    /**
+     * @brief Costruttore esplicito per le stringhe
+     * @param str Stringa da memorizzare
+     */
     explicit Term(std::string str);
+
+    /**
+     * @brief Costruttore esplicito per i numeri
+     * @param num Numero da memorizzare
+     */
     explicit Term(double num);
+
+    /**
+     * @brief Costruttore esplicito per le liste
+     * @param lst Lista da memorizzare
+     */
     explicit Term(std::vector<Term> lst);
+
+    /**
+     * @brief Costruttore esplicito per le liste Prolog-style
+     * @param lc Lista Prolog da memorizzare
+     */
     explicit Term(ListCons lc);
+
+    /**
+     * @brief Costruttore esplicito per i letterali
+     * @param comp Letterale da memorizzare
+     */
     explicit Term(Literal comp);
 
-    // Controlli sul tipo di dato memorizzato
+    /*
+    * @brief Controlla se la cella corrente è una stringa
+    */
     bool is_string()    const { return type == STRING; }
+    
+    /**
+     * @brief Controlla se la cella corrente è un numero
+     */
     bool is_number()    const { return type == NUMBER; }
+    
+    /**
+     * @brief Controlla se la cella corrente è una variabile
+     */
     bool is_variable()  const { return type == VARIABLE; }
+    
+    /**
+     * @brief Controlla se la cella corrente è una lista
+     */
     bool is_list()      const { return type == LIST; }
+
+    /**
+     * @brief Controlla se la cella corrente è una lista Prolog-style
+     */
     bool is_list_cons() const { return type == LIST_CONS; }
+    
+    /**
+     * @brief Controlla se la cella corrente è un composto
+     */
     bool is_compound()  const { return type == COMPOUND; }
+    
+    /**
+     * @brief Controlla se la cella corrente è un letterale
+     */
     bool is_literal()   const { return type == COMPOUND; } 
 
-    // Metodi di estrazione (Getter) sicuri
     const std::string&      as_string()    const { return std::get<std::string>(value); }
     double                  as_double()    const { return std::get<double>(value); }
     const std::string&      get_name()     const { return std::get<std::string>(value); }
@@ -78,14 +151,48 @@ struct Term {
     const Literal&          as_compound()  const { return *std::get<std::shared_ptr<Literal>>(value); }
     const Literal&          as_literal()   const { return *std::get<std::shared_ptr<Literal>>(value); } 
 
-    // Riferimenti ai componenti destrutturati delle liste Prolog-style [Head|Tail]
+    /**
+     * @brief Restituisce la testa di una lista Prolog-style
+     */
     const Term& list_head() const;
+
+    /**
+     * @brief Restituisce la coda di una lista Prolog-style
+     */
     const Term& list_tail() const;
 
-    // Factory statiche per semplificare la creazione dei Term
+    /**
+        Tutti i metodi statici creti qui di seguito hanno l'unico 
+        intento di comportarsi come delle factory per la creazione dei vari
+        tipi di Term che abbiamo visto sopra.
+    */
+
+    /**
+     * @brief Crea una variabile
+     * @param name Nome della variabile
+     * @return Term creato
+     */
     static Term create_variable(std::string name) { return Term(std::move(name), true); }
+    
+    /**
+     * @brief Crea una stringa
+     * @param str Stringa da memorizzare
+     * @return Term creato
+     */
     static Term create_string(std::string str)    { return Term(std::move(str)); }
+    
+    /**
+     * @brief Crea un numero
+     * @param num Numero da memorizzare
+     * @return Term creato
+     */
     static Term create_number(double num)         { return Term(num); }
+    
+    /**
+     * @brief Crea una lista
+     * @param l Lista da memorizzare
+     * @return Term creato
+     */
     static Term create_list(std::vector<Term> l)  { return Term(std::move(l)); }
 
     /** @brief Converte il termine in una rappresentazione stringa leggibile (per debug o .print). */
@@ -93,8 +200,6 @@ struct Term {
 
     bool operator==(const Term& other) const;
 };
-
-// ── ListCons ─────────────────────────────────────────────────────────────────
 
 /**
  * @struct ListCons
@@ -105,12 +210,8 @@ struct ListCons {
     Term tail;
     ListCons(Term h, Term t);
 
-    // RISOLVE: Out-of-line definition of 'operator==' does not match any declaration
     bool operator==(const ListCons& other) const;
 };
-
-
-// ── Literal ──────────────────────────────────────────────────────────────────
 
 /**
  * @struct Literal
@@ -146,8 +247,6 @@ struct Literal {
      */
     bool unify_with(const Literal& other, Substitution& uf) const;
 };
-
-// ── UnionFind (Substitution Engine) ──────────────────────────────────────────
 
 /**
  * @class UnionFind
