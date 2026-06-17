@@ -220,18 +220,24 @@ struct ListCons {
  * Possiede un nome (`functor`) e una lista ordinata di sotto-argomenti (`args`).
  */
 struct Literal {
+
+    /*
+    * @param functor Nome del letterale, che rappresenta il predicato del letterale stesso
+    * @param args Lista di sotto-argomenti del letterale
+    */
     std::string       functor;
     std::vector<Term> args;
 
-    Literal(std::string f, std::vector<Term> a)
-        : functor(std::move(f)), args(std::move(a)) {}
+    Literal(std::string f, std::vector<Term> a): functor(std::move(f)), args(std::move(a)) {}
 
+    /*
+    * @brief Converte il letterale in una stringa leggibile
+    * @return Stringa leggibile del letterale
+    */
     std::string to_string() const {
         if (args.empty()) return functor;
         std::string s = functor + "(";
-        for (size_t i = 0; i < args.size(); ++i) {
-            s += args[i].to_string() + (i + 1 == args.size() ? "" : ", ");
-        }
+        for (size_t i = 0; i < args.size(); ++i) s += args[i].to_string() + (i + 1 == args.size() ? "" : ", ");
         return s + ")";
     }
 
@@ -408,8 +414,6 @@ inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
     }
     return true;
 }
-
-// ── Implementazioni dei Costruttori e dei Metodi della struct ListCons e Term ──
 
 inline ListCons::ListCons(Term h, Term t) : head(std::move(h)), tail(std::move(t)) {}
 
