@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['term_0',['Term',['../structbdi_1_1Term.html',1,'bdi']]]
+  ['resolutionengine_0',['ResolutionEngine',['../classbdi_1_1ResolutionEngine.html',1,'bdi']]]
 ];

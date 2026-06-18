@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['substitution_0',['Substitution',['../Types_8hpp.html#ae607b0252f0024e2928840dca6ca2990',1,'bdi']]]
+  ['value_0',['Value',['../structbdi_1_1Term.html#a55a9e94d027a768e27971a952e7a5a5b',1,'bdi::Term']]]
 ];

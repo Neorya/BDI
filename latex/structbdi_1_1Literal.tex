@@ -1,19 +1,29 @@
 \doxysection{bdi\+::Literal Struct Reference}
 \hypertarget{structbdi_1_1Literal}{}\label{structbdi_1_1Literal}\index{bdi::Literal@{bdi::Literal}}
+
+
+Struttura complessa predicato/funtore logico. ~\newline
+ \texorpdfstring{$\ast$}{*} Rappresenta un atomo strutturato (es\+: {\ttfamily temperatura(stanza, 22.\+5)}). Possiede un nome ({\ttfamily functor}) e una lista ordinata di sotto-\/argomenti ({\ttfamily args}).  
+
+
+
+
+{\ttfamily \#include $<$Types.\+hpp$>$}
+
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{structbdi_1_1Literal_a7037735118ce01327df04ac0d72319af}\label{structbdi_1_1Literal_a7037735118ce01327df04ac0d72319af} 
-{\bfseries Literal} (std\+::string f, std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ a=\{\}, std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ ann=\{\})
+\Hypertarget{structbdi_1_1Literal_a2d39927bda0c1bc6964d31f30a5a986e}\label{structbdi_1_1Literal_a2d39927bda0c1bc6964d31f30a5a986e} 
+{\bfseries Literal} (std\+::string f, std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ a, std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ ann=\{\})
 \item 
-bool \mbox{\hyperlink{structbdi_1_1Literal_a7c483479170224090222467564e6c410}{unify\+\_\+with}} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&other, \mbox{\hyperlink{Types_8hpp_ae607b0252f0024e2928840dca6ca2990}{Substitution}} \&uf) const
-\begin{DoxyCompactList}\small\item\em Prova a unificare questo letterale con un altro. \end{DoxyCompactList}\item 
 \Hypertarget{structbdi_1_1Literal_a802080e56ba2a8457ecc4ae279b28fb2}\label{structbdi_1_1Literal_a802080e56ba2a8457ecc4ae279b28fb2} 
 std\+::string {\bfseries to\+\_\+string} () const
 \item 
 \Hypertarget{structbdi_1_1Literal_a869d936d6648e06b8952d528a375c4dc}\label{structbdi_1_1Literal_a869d936d6648e06b8952d528a375c4dc} 
 bool {\bfseries operator==} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&other) const
-\end{DoxyCompactItemize}
+\item 
+bool \mbox{\hyperlink{structbdi_1_1Literal_a7c483479170224090222467564e6c410}{unify\+\_\+with}} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&other, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf) const
+\begin{DoxyCompactList}\small\item\em Tenta l\textquotesingle{}unificazione logica strutturale bidirezionale tra due letterali. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Public Attributes}
 \begin{DoxyCompactItemize}
 \item 
@@ -28,18 +38,32 @@ std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ {\bfseries annot
 \end{DoxyCompactItemize}
 
 
+\doxysubsection{Detailed Description}
+Struttura complessa predicato/funtore logico. ~\newline
+ \texorpdfstring{$\ast$}{*} Rappresenta un atomo strutturato (es\+: {\ttfamily temperatura(stanza, 22.\+5)}). Possiede un nome ({\ttfamily functor}) e una lista ordinata di sotto-\/argomenti ({\ttfamily args}). 
+
 \doxysubsection{Member Function Documentation}
 \Hypertarget{structbdi_1_1Literal_a7c483479170224090222467564e6c410}\label{structbdi_1_1Literal_a7c483479170224090222467564e6c410} 
 \index{bdi::Literal@{bdi::Literal}!unify\_with@{unify\_with}}
 \index{unify\_with@{unify\_with}!bdi::Literal@{bdi::Literal}}
 \doxysubsubsection{\texorpdfstring{unify\_with()}{unify\_with()}}
-{\footnotesize\ttfamily bool bdi\+::\+Literal\+::unify\+\_\+with (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{other,  }\item[{\mbox{\hyperlink{Types_8hpp_ae607b0252f0024e2928840dca6ca2990}{Substitution}} \&}]{uf }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily bool bdi\+::\+Literal\+::unify\+\_\+with (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{other,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{uf }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Prova a unificare questo letterale con un altro. 
+Tenta l\textquotesingle{}unificazione logica strutturale bidirezionale tra due letterali. 
 
-Usa il trail di \doxylink{structbdi_1_1UnionFind}{Union\+Find} per il rollback\+: niente copie dell\textquotesingle{}intera struttura, solo le entry modificate. 
+
+\begin{DoxyParams}{Parameters}
+{\em other} & Il letterale con cui tentare il matching. \\
+\hline
+{\em uf} & La struttura Union\+Find/\+Substitution in cui salvare i vincoli delle variabili. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true se i due letterali unificano strutturalmente, false altrimenti. 
+\end{DoxyReturn}
+
 
 The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
 \item 

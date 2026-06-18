@@ -76,96 +76,567 @@ $(function() {
   <div class="summary">
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="structbdi_1_1Term-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">bdi::Term Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Il mattoncino base del ragionamento.  
+<p>Mattoncino logico fondamentale dell'agente BDI. <br  />
+ * Un <code><a class="el" href="structbdi_1_1Term.html" title="Mattoncino logico fondamentale dell&#39;agente BDI.   * Un Term è l&#39;unità base di informazione....">Term</a></code> è l'unità base di informazione. Può rappresentare:  
  <a href="structbdi_1_1Term.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Types_8hpp_source.html">Types.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a837f198b67a0983b4c4d2327e676104b" id="r_a837f198b67a0983b4c4d2327e676104b"><td class="memItemLeft" align="right" valign="top"><a id="a837f198b67a0983b4c4d2327e676104b" name="a837f198b67a0983b4c4d2327e676104b"></a>enum &#160;</td><td class="memItemRight" valign="bottom"><b>Type</b> { <br />
+<tr class="memitem:a837f198b67a0983b4c4d2327e676104b" id="r_a837f198b67a0983b4c4d2327e676104b"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbdi_1_1Term.html#a837f198b67a0983b4c4d2327e676104b">Type</a> { <br />
 &#160;&#160;<b>STRING</b>
 , <b>NUMBER</b>
 , <b>VARIABLE</b>
 , <b>LIST</b>
 , <br />
-&#160;&#160;<b>COMPOUND</b>
+&#160;&#160;<b>LIST_CONS</b>
+, <b>COMPOUND</b>
 <br />
  }</td></tr>
+<tr class="memdesc:a837f198b67a0983b4c4d2327e676104b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tipi di dati supportati da un <code><a class="el" href="structbdi_1_1Term.html" title="Mattoncino logico fondamentale dell&#39;agente BDI.   * Un Term è l&#39;unità base di informazione....">Term</a></code> in AgentSpeak:  <a href="structbdi_1_1Term.html#a837f198b67a0983b4c4d2327e676104b">More...</a><br /></td></tr>
 <tr class="separator:a837f198b67a0983b4c4d2327e676104b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a55a9e94d027a768e27971a952e7a5a5b" id="r_a55a9e94d027a768e27971a952e7a5a5b"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbdi_1_1Term.html#a55a9e94d027a768e27971a952e7a5a5b">Value</a> = std::variant&lt; std::string, double, std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt;, std::shared_ptr&lt; <a class="el" href="structbdi_1_1ListCons.html">ListCons</a> &gt;, std::shared_ptr&lt; <a class="el" href="structbdi_1_1Literal.html">Literal</a> &gt; &gt;</td></tr>
+<tr class="memdesc:a55a9e94d027a768e27971a952e7a5a5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Valore che può contenere un <code><a class="el" href="structbdi_1_1Term.html" title="Mattoncino logico fondamentale dell&#39;agente BDI.   * Un Term è l&#39;unità base di informazione....">Term</a></code>:  <br /></td></tr>
+<tr class="separator:a55a9e94d027a768e27971a952e7a5a5b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ad9aca74ef02d53b09ad4aba55aabef47" id="r_ad9aca74ef02d53b09ad4aba55aabef47"><td class="memItemLeft" align="right" valign="top"><a id="ad9aca74ef02d53b09ad4aba55aabef47" name="ad9aca74ef02d53b09ad4aba55aabef47"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Term</b> (std::string s, bool is_var=false)</td></tr>
-<tr class="separator:ad9aca74ef02d53b09ad4aba55aabef47"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a67c845d5b1242907e2a78259c04f1f90" id="r_a67c845d5b1242907e2a78259c04f1f90"><td class="memItemLeft" align="right" valign="top"><a id="a67c845d5b1242907e2a78259c04f1f90" name="a67c845d5b1242907e2a78259c04f1f90"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Term</b> (double n)</td></tr>
-<tr class="separator:a67c845d5b1242907e2a78259c04f1f90"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8e420528e0dea8642179502ee503cb3b" id="r_a8e420528e0dea8642179502ee503cb3b"><td class="memItemLeft" align="right" valign="top"><a id="a8e420528e0dea8642179502ee503cb3b" name="a8e420528e0dea8642179502ee503cb3b"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Term</b> (const char *s)</td></tr>
-<tr class="separator:a8e420528e0dea8642179502ee503cb3b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:acd0daf871c1a30b4a3d327b47e9aaf97" id="r_acd0daf871c1a30b4a3d327b47e9aaf97"><td class="memItemLeft" align="right" valign="top"><a id="acd0daf871c1a30b4a3d327b47e9aaf97" name="acd0daf871c1a30b4a3d327b47e9aaf97"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Term</b> (std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; l)</td></tr>
-<tr class="separator:acd0daf871c1a30b4a3d327b47e9aaf97"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a711e55e81c983a9d00c888bdb46e2532" id="r_a711e55e81c983a9d00c888bdb46e2532"><td class="memItemLeft" align="right" valign="top"><a id="a711e55e81c983a9d00c888bdb46e2532" name="a711e55e81c983a9d00c888bdb46e2532"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Term</b> (const <a class="el" href="structbdi_1_1Literal.html">Literal</a> &amp;lit)</td></tr>
-<tr class="separator:a711e55e81c983a9d00c888bdb46e2532"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5006bedb669b775df045a6019e536700" id="r_a5006bedb669b775df045a6019e536700"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbdi_1_1Term.html#a5006bedb669b775df045a6019e536700">Term</a> (std::string var_name, bool is_var)</td></tr>
+<tr class="memdesc:a5006bedb669b775df045a6019e536700"><td class="mdescLeft">&#160;</td><td class="mdescRight">Costruttore esplicito per le variabili.  <br /></td></tr>
+<tr class="separator:a5006bedb669b775df045a6019e536700"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae974f7abcbbe709076496ab98e54fbe5" id="r_ae974f7abcbbe709076496ab98e54fbe5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbdi_1_1Term.html#ae974f7abcbbe709076496ab98e54fbe5">Term</a> (std::string str)</td></tr>
+<tr class="memdesc:ae974f7abcbbe709076496ab98e54fbe5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Costruttore esplicito per le stringhe.  <br /></td></tr>
+<tr class="separator:ae974f7abcbbe709076496ab98e54fbe5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a12fe96689eed4e8ffbfd9dd60024b715" id="r_a12fe96689eed4e8ffbfd9dd60024b715"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbdi_1_1Term.html#a12fe96689eed4e8ffbfd9dd60024b715">Term</a> (double num)</td></tr>
+<tr class="memdesc:a12fe96689eed4e8ffbfd9dd60024b715"><td class="mdescLeft">&#160;</td><td class="mdescRight">Costruttore esplicito per i numeri.  <br /></td></tr>
+<tr class="separator:a12fe96689eed4e8ffbfd9dd60024b715"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9129b2456a84fe4b2d661b740afda777" id="r_a9129b2456a84fe4b2d661b740afda777"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbdi_1_1Term.html#a9129b2456a84fe4b2d661b740afda777">Term</a> (std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; lst)</td></tr>
+<tr class="memdesc:a9129b2456a84fe4b2d661b740afda777"><td class="mdescLeft">&#160;</td><td class="mdescRight">Costruttore esplicito per le liste.  <br /></td></tr>
+<tr class="separator:a9129b2456a84fe4b2d661b740afda777"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8608d64522bc9249577a0d0514c09632" id="r_a8608d64522bc9249577a0d0514c09632"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbdi_1_1Term.html#a8608d64522bc9249577a0d0514c09632">Term</a> (<a class="el" href="structbdi_1_1ListCons.html">ListCons</a> lc)</td></tr>
+<tr class="memdesc:a8608d64522bc9249577a0d0514c09632"><td class="mdescLeft">&#160;</td><td class="mdescRight">Costruttore esplicito per le liste Prolog-style.  <br /></td></tr>
+<tr class="separator:a8608d64522bc9249577a0d0514c09632"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a00c86b961d39fb3a24fe92ca5cad3632" id="r_a00c86b961d39fb3a24fe92ca5cad3632"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbdi_1_1Term.html#a00c86b961d39fb3a24fe92ca5cad3632">Term</a> (<a class="el" href="structbdi_1_1Literal.html">Literal</a> comp)</td></tr>
+<tr class="memdesc:a00c86b961d39fb3a24fe92ca5cad3632"><td class="mdescLeft">&#160;</td><td class="mdescRight">Costruttore esplicito per i letterali.  <br /></td></tr>
+<tr class="separator:a00c86b961d39fb3a24fe92ca5cad3632"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a915b07cc4918b2ae13d9332498dd2fd9" id="r_a915b07cc4918b2ae13d9332498dd2fd9"><td class="memItemLeft" align="right" valign="top"><a id="a915b07cc4918b2ae13d9332498dd2fd9" name="a915b07cc4918b2ae13d9332498dd2fd9"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_string</b> () const</td></tr>
+<tr class="separator:a915b07cc4918b2ae13d9332498dd2fd9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2aec592216c7f4e544891f18db8e5503" id="r_a2aec592216c7f4e544891f18db8e5503"><td class="memItemLeft" align="right" valign="top"><a id="a2aec592216c7f4e544891f18db8e5503" name="a2aec592216c7f4e544891f18db8e5503"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_number</b> () const</td></tr>
+<tr class="memdesc:a2aec592216c7f4e544891f18db8e5503"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controlla se la cella corrente è un numero. <br /></td></tr>
+<tr class="separator:a2aec592216c7f4e544891f18db8e5503"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad8cb1301750174a22854781a95b54d0b" id="r_ad8cb1301750174a22854781a95b54d0b"><td class="memItemLeft" align="right" valign="top"><a id="ad8cb1301750174a22854781a95b54d0b" name="ad8cb1301750174a22854781a95b54d0b"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_variable</b> () const</td></tr>
+<tr class="memdesc:ad8cb1301750174a22854781a95b54d0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controlla se la cella corrente è una variabile. <br /></td></tr>
 <tr class="separator:ad8cb1301750174a22854781a95b54d0b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4d879fe5ed3fb91b747e2b7d77d91f44" id="r_a4d879fe5ed3fb91b747e2b7d77d91f44"><td class="memItemLeft" align="right" valign="top"><a id="a4d879fe5ed3fb91b747e2b7d77d91f44" name="a4d879fe5ed3fb91b747e2b7d77d91f44"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_list</b> () const</td></tr>
+<tr class="memdesc:a4d879fe5ed3fb91b747e2b7d77d91f44"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controlla se la cella corrente è una lista. <br /></td></tr>
 <tr class="separator:a4d879fe5ed3fb91b747e2b7d77d91f44"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2aec592216c7f4e544891f18db8e5503" id="r_a2aec592216c7f4e544891f18db8e5503"><td class="memItemLeft" align="right" valign="top"><a id="a2aec592216c7f4e544891f18db8e5503" name="a2aec592216c7f4e544891f18db8e5503"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_number</b> () const</td></tr>
-<tr class="separator:a2aec592216c7f4e544891f18db8e5503"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a983369e42ae0c5c9c4d69cff9491d628" id="r_a983369e42ae0c5c9c4d69cff9491d628"><td class="memItemLeft" align="right" valign="top"><a id="a983369e42ae0c5c9c4d69cff9491d628" name="a983369e42ae0c5c9c4d69cff9491d628"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_list_cons</b> () const</td></tr>
+<tr class="memdesc:a983369e42ae0c5c9c4d69cff9491d628"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controlla se la cella corrente è una lista Prolog-style. <br /></td></tr>
+<tr class="separator:a983369e42ae0c5c9c4d69cff9491d628"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a31254037e408b3c991526e064c57f0f9" id="r_a31254037e408b3c991526e064c57f0f9"><td class="memItemLeft" align="right" valign="top"><a id="a31254037e408b3c991526e064c57f0f9" name="a31254037e408b3c991526e064c57f0f9"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_compound</b> () const</td></tr>
+<tr class="memdesc:a31254037e408b3c991526e064c57f0f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controlla se la cella corrente è un composto. <br /></td></tr>
 <tr class="separator:a31254037e408b3c991526e064c57f0f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af73dfdcb194ef736ec3de19973f37f27" id="r_af73dfdcb194ef736ec3de19973f37f27"><td class="memItemLeft" align="right" valign="top"><a id="af73dfdcb194ef736ec3de19973f37f27" name="af73dfdcb194ef736ec3de19973f37f27"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>get_name</b> () const</td></tr>
-<tr class="separator:af73dfdcb194ef736ec3de19973f37f27"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7d70d5d6f8cc5c5ccdad863eaf64f788" id="r_a7d70d5d6f8cc5c5ccdad863eaf64f788"><td class="memItemLeft" align="right" valign="top"><a id="a7d70d5d6f8cc5c5ccdad863eaf64f788" name="a7d70d5d6f8cc5c5ccdad863eaf64f788"></a>
-const std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>get_list</b> () const</td></tr>
-<tr class="separator:a7d70d5d6f8cc5c5ccdad863eaf64f788"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae2cfc506d367041d27e33bb698499fb0" id="r_ae2cfc506d367041d27e33bb698499fb0"><td class="memItemLeft" align="right" valign="top"><a id="ae2cfc506d367041d27e33bb698499fb0" name="ae2cfc506d367041d27e33bb698499fb0"></a>
-const <a class="el" href="structbdi_1_1Literal.html">Literal</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>get_literal</b> () const</td></tr>
-<tr class="separator:ae2cfc506d367041d27e33bb698499fb0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a63f3c1dae68c8e08cf9829b6b0a08fd9" id="r_a63f3c1dae68c8e08cf9829b6b0a08fd9"><td class="memItemLeft" align="right" valign="top"><a id="a63f3c1dae68c8e08cf9829b6b0a08fd9" name="a63f3c1dae68c8e08cf9829b6b0a08fd9"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_literal</b> () const</td></tr>
+<tr class="memdesc:a63f3c1dae68c8e08cf9829b6b0a08fd9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controlla se la cella corrente è un letterale. <br /></td></tr>
+<tr class="separator:a63f3c1dae68c8e08cf9829b6b0a08fd9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad985d4b100694d9f46878cd05de95f51" id="r_ad985d4b100694d9f46878cd05de95f51"><td class="memItemLeft" align="right" valign="top"><a id="ad985d4b100694d9f46878cd05de95f51" name="ad985d4b100694d9f46878cd05de95f51"></a>
+const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>as_string</b> () const</td></tr>
+<tr class="separator:ad985d4b100694d9f46878cd05de95f51"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a13e6284a65a2506785c39b689d03f5c9" id="r_a13e6284a65a2506785c39b689d03f5c9"><td class="memItemLeft" align="right" valign="top"><a id="a13e6284a65a2506785c39b689d03f5c9" name="a13e6284a65a2506785c39b689d03f5c9"></a>
 double&#160;</td><td class="memItemRight" valign="bottom"><b>as_double</b> () const</td></tr>
 <tr class="separator:a13e6284a65a2506785c39b689d03f5c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a604732d74c4b4a253b2abfed989d5080" id="r_a604732d74c4b4a253b2abfed989d5080"><td class="memItemLeft" align="right" valign="top"><a id="a604732d74c4b4a253b2abfed989d5080" name="a604732d74c4b4a253b2abfed989d5080"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>as_string</b> () const</td></tr>
-<tr class="separator:a604732d74c4b4a253b2abfed989d5080"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0d3c2e7251cae277b8eb763262e7053d" id="r_a0d3c2e7251cae277b8eb763262e7053d"><td class="memItemLeft" align="right" valign="top"><a id="a0d3c2e7251cae277b8eb763262e7053d" name="a0d3c2e7251cae277b8eb763262e7053d"></a>
+const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>get_name</b> () const</td></tr>
+<tr class="separator:a0d3c2e7251cae277b8eb763262e7053d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac166f66509fb695ff59769512caa596b" id="r_ac166f66509fb695ff59769512caa596b"><td class="memItemLeft" align="right" valign="top"><a id="ac166f66509fb695ff59769512caa596b" name="ac166f66509fb695ff59769512caa596b"></a>
+const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>as_variable</b> () const</td></tr>
+<tr class="separator:ac166f66509fb695ff59769512caa596b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7d70d5d6f8cc5c5ccdad863eaf64f788" id="r_a7d70d5d6f8cc5c5ccdad863eaf64f788"><td class="memItemLeft" align="right" valign="top"><a id="a7d70d5d6f8cc5c5ccdad863eaf64f788" name="a7d70d5d6f8cc5c5ccdad863eaf64f788"></a>
+const std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>get_list</b> () const</td></tr>
+<tr class="separator:a7d70d5d6f8cc5c5ccdad863eaf64f788"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a147229ff0d1a4c8929430840b2838371" id="r_a147229ff0d1a4c8929430840b2838371"><td class="memItemLeft" align="right" valign="top"><a id="a147229ff0d1a4c8929430840b2838371" name="a147229ff0d1a4c8929430840b2838371"></a>
+const std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>as_list</b> () const</td></tr>
+<tr class="separator:a147229ff0d1a4c8929430840b2838371"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a45ffd232a95a0b047d646dfe3db47782" id="r_a45ffd232a95a0b047d646dfe3db47782"><td class="memItemLeft" align="right" valign="top"><a id="a45ffd232a95a0b047d646dfe3db47782" name="a45ffd232a95a0b047d646dfe3db47782"></a>
+const <a class="el" href="structbdi_1_1ListCons.html">ListCons</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>as_list_cons</b> () const</td></tr>
+<tr class="separator:a45ffd232a95a0b047d646dfe3db47782"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3c1a5fc66bf11a3fefe332f9f14d2afb" id="r_a3c1a5fc66bf11a3fefe332f9f14d2afb"><td class="memItemLeft" align="right" valign="top"><a id="a3c1a5fc66bf11a3fefe332f9f14d2afb" name="a3c1a5fc66bf11a3fefe332f9f14d2afb"></a>
+const <a class="el" href="structbdi_1_1Literal.html">Literal</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>as_compound</b> () const</td></tr>
+<tr class="separator:a3c1a5fc66bf11a3fefe332f9f14d2afb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a68d14b4e6d8c9e9caf8b354849a81de4" id="r_a68d14b4e6d8c9e9caf8b354849a81de4"><td class="memItemLeft" align="right" valign="top"><a id="a68d14b4e6d8c9e9caf8b354849a81de4" name="a68d14b4e6d8c9e9caf8b354849a81de4"></a>
+const <a class="el" href="structbdi_1_1Literal.html">Literal</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>as_literal</b> () const</td></tr>
+<tr class="separator:a68d14b4e6d8c9e9caf8b354849a81de4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a47f07c1114695ff9d7315e6e25e2ccbb" id="r_a47f07c1114695ff9d7315e6e25e2ccbb"><td class="memItemLeft" align="right" valign="top"><a id="a47f07c1114695ff9d7315e6e25e2ccbb" name="a47f07c1114695ff9d7315e6e25e2ccbb"></a>
+const <a class="el" href="structbdi_1_1Term.html">Term</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>list_head</b> () const</td></tr>
+<tr class="memdesc:a47f07c1114695ff9d7315e6e25e2ccbb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restituisce la testa di una lista Prolog-style. <br /></td></tr>
+<tr class="separator:a47f07c1114695ff9d7315e6e25e2ccbb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afbf08abaf378143993fd44ba5fb37500" id="r_afbf08abaf378143993fd44ba5fb37500"><td class="memItemLeft" align="right" valign="top"><a id="afbf08abaf378143993fd44ba5fb37500" name="afbf08abaf378143993fd44ba5fb37500"></a>
+const <a class="el" href="structbdi_1_1Term.html">Term</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>list_tail</b> () const</td></tr>
+<tr class="memdesc:afbf08abaf378143993fd44ba5fb37500"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restituisce la coda di una lista Prolog-style. <br /></td></tr>
+<tr class="separator:afbf08abaf378143993fd44ba5fb37500"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0337ad57591f6a83c0644633ee1a3131" id="r_a0337ad57591f6a83c0644633ee1a3131"><td class="memItemLeft" align="right" valign="top"><a id="a0337ad57591f6a83c0644633ee1a3131" name="a0337ad57591f6a83c0644633ee1a3131"></a>
 std::string&#160;</td><td class="memItemRight" valign="bottom"><b>to_string</b> () const</td></tr>
+<tr class="memdesc:a0337ad57591f6a83c0644633ee1a3131"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converte il termine in una rappresentazione stringa leggibile (per debug o .print). <br /></td></tr>
 <tr class="separator:a0337ad57591f6a83c0644633ee1a3131"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa3f688b8fc49f15257796deac636c59a" id="r_aa3f688b8fc49f15257796deac636c59a"><td class="memItemLeft" align="right" valign="top"><a id="aa3f688b8fc49f15257796deac636c59a" name="aa3f688b8fc49f15257796deac636c59a"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>operator==</b> (const <a class="el" href="structbdi_1_1Term.html">Term</a> &amp;other) const</td></tr>
 <tr class="separator:aa3f688b8fc49f15257796deac636c59a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0cb26c26b4f0dae4b92ade3f46cd73b3" id="r_a0cb26c26b4f0dae4b92ade3f46cd73b3"><td class="memItemLeft" align="right" valign="top"><a id="a0cb26c26b4f0dae4b92ade3f46cd73b3" name="a0cb26c26b4f0dae4b92ade3f46cd73b3"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>operator!=</b> (const <a class="el" href="structbdi_1_1Term.html">Term</a> &amp;other) const</td></tr>
-<tr class="separator:a0cb26c26b4f0dae4b92ade3f46cd73b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:af965711e062f08dc2b7b2cb6bee9afbc" id="r_af965711e062f08dc2b7b2cb6bee9afbc"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structbdi_1_1Term.html">Term</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbdi_1_1Term.html#af965711e062f08dc2b7b2cb6bee9afbc">create_variable</a> (std::string name)</td></tr>
+<tr class="memdesc:af965711e062f08dc2b7b2cb6bee9afbc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Crea una variabile.  <br /></td></tr>
+<tr class="separator:af965711e062f08dc2b7b2cb6bee9afbc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adda78ebff9f761799c92c1c7f19e7c24" id="r_adda78ebff9f761799c92c1c7f19e7c24"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structbdi_1_1Term.html">Term</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbdi_1_1Term.html#adda78ebff9f761799c92c1c7f19e7c24">create_string</a> (std::string str)</td></tr>
+<tr class="memdesc:adda78ebff9f761799c92c1c7f19e7c24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Crea una stringa.  <br /></td></tr>
+<tr class="separator:adda78ebff9f761799c92c1c7f19e7c24"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa89ad3239ab4de3a5d29e46007ec0084" id="r_aa89ad3239ab4de3a5d29e46007ec0084"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structbdi_1_1Term.html">Term</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbdi_1_1Term.html#aa89ad3239ab4de3a5d29e46007ec0084">create_number</a> (double num)</td></tr>
+<tr class="memdesc:aa89ad3239ab4de3a5d29e46007ec0084"><td class="mdescLeft">&#160;</td><td class="mdescRight">Crea un numero.  <br /></td></tr>
+<tr class="separator:aa89ad3239ab4de3a5d29e46007ec0084"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa6e754a0f28829f9eb123dc8e8d52025" id="r_aa6e754a0f28829f9eb123dc8e8d52025"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structbdi_1_1Term.html">Term</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbdi_1_1Term.html#aa6e754a0f28829f9eb123dc8e8d52025">create_list</a> (std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; l)</td></tr>
+<tr class="memdesc:aa6e754a0f28829f9eb123dc8e8d52025"><td class="mdescLeft">&#160;</td><td class="mdescRight">Crea una lista.  <br /></td></tr>
+<tr class="separator:aa6e754a0f28829f9eb123dc8e8d52025"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:acc2591801e3b58f1f79846fcb26ffa52" id="r_acc2591801e3b58f1f79846fcb26ffa52"><td class="memItemLeft" align="right" valign="top"><a id="acc2591801e3b58f1f79846fcb26ffa52" name="acc2591801e3b58f1f79846fcb26ffa52"></a>
-enum bdi::Term::Type&#160;</td><td class="memItemRight" valign="bottom"><b>type</b></td></tr>
-<tr class="separator:acc2591801e3b58f1f79846fcb26ffa52"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8c6357bc8f92d36ffb8257aafaad522f" id="r_a8c6357bc8f92d36ffb8257aafaad522f"><td class="memItemLeft" align="right" valign="top"><a id="a8c6357bc8f92d36ffb8257aafaad522f" name="a8c6357bc8f92d36ffb8257aafaad522f"></a>
-std::variant&lt; std::string, double, std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt;, std::shared_ptr&lt; <a class="el" href="structbdi_1_1Literal.html">Literal</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>term_value</b></td></tr>
-<tr class="separator:a8c6357bc8f92d36ffb8257aafaad522f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad5649684fd216325a6f4bdab9f386bbf" id="r_ad5649684fd216325a6f4bdab9f386bbf"><td class="memItemLeft" align="right" valign="top"><a id="ad5649684fd216325a6f4bdab9f386bbf" name="ad5649684fd216325a6f4bdab9f386bbf"></a>
+<a class="el" href="structbdi_1_1Term.html#a837f198b67a0983b4c4d2327e676104b">Type</a>&#160;</td><td class="memItemRight" valign="bottom"><b>type</b></td></tr>
+<tr class="separator:ad5649684fd216325a6f4bdab9f386bbf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9e207bd02b2435da6046122a909caa3c" id="r_a9e207bd02b2435da6046122a909caa3c"><td class="memItemLeft" align="right" valign="top"><a id="a9e207bd02b2435da6046122a909caa3c" name="a9e207bd02b2435da6046122a909caa3c"></a>
+<a class="el" href="structbdi_1_1Term.html#a55a9e94d027a768e27971a952e7a5a5b">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>value</b></td></tr>
+<tr class="separator:a9e207bd02b2435da6046122a909caa3c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Il mattoncino base del ragionamento. </p>
-</div><hr/>The documentation for this struct was generated from the following file:<ul>
+<div class="textblock"><p>Mattoncino logico fondamentale dell'agente BDI. <br  />
+ * Un <code><a class="el" href="structbdi_1_1Term.html" title="Mattoncino logico fondamentale dell&#39;agente BDI.   * Un Term è l&#39;unità base di informazione....">Term</a></code> è l'unità base di informazione. Può rappresentare: </p>
+<ul>
+<li>Variabili non ancora assegnate (<code>X</code>, <code>Y</code>)</li>
+<li>Costanti stringa (<code>"ciao"</code>) o numeriche (<code>42.0</code>)</li>
+<li>Liste (<code>[1, 2, 3]</code>) e pattern di destrutturazione liste Prolog-style (<code>[Head|Tail]</code>)</li>
+<li>Composti/Funtori (rappresentati internamente come un <code><a class="el" href="structbdi_1_1Literal.html" title="Struttura complessa predicato/funtore logico.   * Rappresenta un atomo strutturato (es: temperatura(s...">Literal</a></code>) </li>
+</ul>
+</div><h2 class="groupheader">Member Typedef Documentation</h2>
+<a id="a55a9e94d027a768e27971a952e7a5a5b" name="a55a9e94d027a768e27971a952e7a5a5b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a55a9e94d027a768e27971a952e7a5a5b">&#9670;&#160;</a></span>Value</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="structbdi_1_1Term.html#a55a9e94d027a768e27971a952e7a5a5b">bdi::Term::Value</a> =  std::variant&lt; std::string, double, std::vector&lt;<a class="el" href="structbdi_1_1Term.html">Term</a>&gt;, std::shared_ptr&lt;<a class="el" href="structbdi_1_1ListCons.html">ListCons</a>&gt;, std::shared_ptr&lt;<a class="el" href="structbdi_1_1Literal.html">Literal</a>&gt; &gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Valore che può contenere un <code><a class="el" href="structbdi_1_1Term.html" title="Mattoncino logico fondamentale dell&#39;agente BDI.   * Un Term è l&#39;unità base di informazione....">Term</a></code>: </p>
+<ul>
+<li>std::string: Per costanti stringa e nomi di variabili </li>
+<li>double: Per valori numerici (supporto nativo per real) </li>
+<li>std::vector&lt;Term&gt;: Per liste complete (es: <code>[1, 2, 3]</code>) </li>
+<li>std::shared_ptr&lt;ListCons&gt;: Per liste Prolog costruite nodo per nodo (<code>[Head|Tail]</code>) </li>
+<li>std::shared_ptr&lt;Literal&gt;: Per funtori/predicati strutturati </li>
+</ul>
+
+</div>
+</div>
+<h2 class="groupheader">Member Enumeration Documentation</h2>
+<a id="a837f198b67a0983b4c4d2327e676104b" name="a837f198b67a0983b4c4d2327e676104b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a837f198b67a0983b4c4d2327e676104b">&#9670;&#160;</a></span>Type</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="structbdi_1_1Term.html#a837f198b67a0983b4c4d2327e676104b">bdi::Term::Type</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Tipi di dati supportati da un <code><a class="el" href="structbdi_1_1Term.html" title="Mattoncino logico fondamentale dell&#39;agente BDI.   * Un Term è l&#39;unità base di informazione....">Term</a></code> in AgentSpeak: </p>
+<ul>
+<li>STRING: Costanti stringa (es: <code>"hello"</code>) </li>
+<li>NUMBER: Valori numerici (es: <code>42.0</code>, <code>3.14</code>) </li>
+<li>VARIABLE: Variabili non ancora assegnate (es: <code>X</code>, <code>Y</code>) </li>
+<li>LIST: Liste Prolog-style complete (es: <code>[1, 2, 3]</code>) </li>
+<li>LIST_CONS: Coppie <code>Cons</code> per liste Prolog (es: <code>[Head|Tail]</code>) </li>
+<li>COMPOUND: Funtori/Predicati strutturati (es: <code>temperature(room, 22.5)</code>) </li>
+</ul>
+
+</div>
+</div>
+<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a5006bedb669b775df045a6019e536700" name="a5006bedb669b775df045a6019e536700"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5006bedb669b775df045a6019e536700">&#9670;&#160;</a></span>Term() <span class="overload">[1/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bdi::Term::Term </td>
+          <td>(</td>
+          <td class="paramtype">std::string&#160;</td>
+          <td class="paramname"><em>var_name</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>is_var</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Costruttore esplicito per le variabili. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">var_name</td><td>Nome della variabile. </td></tr>
+    <tr><td class="paramname">is_var</td><td>True se il termine è una variabile. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ae974f7abcbbe709076496ab98e54fbe5" name="ae974f7abcbbe709076496ab98e54fbe5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae974f7abcbbe709076496ab98e54fbe5">&#9670;&#160;</a></span>Term() <span class="overload">[2/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bdi::Term::Term </td>
+          <td>(</td>
+          <td class="paramtype">std::string&#160;</td>
+          <td class="paramname"><em>str</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Costruttore esplicito per le stringhe. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>Stringa da memorizzare </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a12fe96689eed4e8ffbfd9dd60024b715" name="a12fe96689eed4e8ffbfd9dd60024b715"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a12fe96689eed4e8ffbfd9dd60024b715">&#9670;&#160;</a></span>Term() <span class="overload">[3/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bdi::Term::Term </td>
+          <td>(</td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>num</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Costruttore esplicito per i numeri. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">num</td><td>Numero da memorizzare </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a9129b2456a84fe4b2d661b740afda777" name="a9129b2456a84fe4b2d661b740afda777"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9129b2456a84fe4b2d661b740afda777">&#9670;&#160;</a></span>Term() <span class="overload">[4/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bdi::Term::Term </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt;&#160;</td>
+          <td class="paramname"><em>lst</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Costruttore esplicito per le liste. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">lst</td><td>Lista da memorizzare </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a8608d64522bc9249577a0d0514c09632" name="a8608d64522bc9249577a0d0514c09632"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8608d64522bc9249577a0d0514c09632">&#9670;&#160;</a></span>Term() <span class="overload">[5/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bdi::Term::Term </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structbdi_1_1ListCons.html">ListCons</a>&#160;</td>
+          <td class="paramname"><em>lc</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Costruttore esplicito per le liste Prolog-style. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">lc</td><td>Lista Prolog da memorizzare </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a00c86b961d39fb3a24fe92ca5cad3632" name="a00c86b961d39fb3a24fe92ca5cad3632"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a00c86b961d39fb3a24fe92ca5cad3632">&#9670;&#160;</a></span>Term() <span class="overload">[6/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bdi::Term::Term </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structbdi_1_1Literal.html">Literal</a>&#160;</td>
+          <td class="paramname"><em>comp</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Costruttore esplicito per i letterali. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">comp</td><td>Letterale da memorizzare </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="aa6e754a0f28829f9eb123dc8e8d52025" name="aa6e754a0f28829f9eb123dc8e8d52025"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa6e754a0f28829f9eb123dc8e8d52025">&#9670;&#160;</a></span>create_list()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="structbdi_1_1Term.html">Term</a> bdi::Term::create_list </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt;&#160;</td>
+          <td class="paramname"><em>l</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Crea una lista. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">l</td><td>Lista da memorizzare </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structbdi_1_1Term.html" title="Mattoncino logico fondamentale dell&#39;agente BDI.   * Un Term è l&#39;unità base di informazione....">Term</a> creato </dd></dl>
+
+</div>
+</div>
+<a id="aa89ad3239ab4de3a5d29e46007ec0084" name="aa89ad3239ab4de3a5d29e46007ec0084"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa89ad3239ab4de3a5d29e46007ec0084">&#9670;&#160;</a></span>create_number()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="structbdi_1_1Term.html">Term</a> bdi::Term::create_number </td>
+          <td>(</td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>num</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Crea un numero. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">num</td><td>Numero da memorizzare </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structbdi_1_1Term.html" title="Mattoncino logico fondamentale dell&#39;agente BDI.   * Un Term è l&#39;unità base di informazione....">Term</a> creato </dd></dl>
+
+</div>
+</div>
+<a id="adda78ebff9f761799c92c1c7f19e7c24" name="adda78ebff9f761799c92c1c7f19e7c24"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adda78ebff9f761799c92c1c7f19e7c24">&#9670;&#160;</a></span>create_string()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="structbdi_1_1Term.html">Term</a> bdi::Term::create_string </td>
+          <td>(</td>
+          <td class="paramtype">std::string&#160;</td>
+          <td class="paramname"><em>str</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Crea una stringa. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>Stringa da memorizzare </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structbdi_1_1Term.html" title="Mattoncino logico fondamentale dell&#39;agente BDI.   * Un Term è l&#39;unità base di informazione....">Term</a> creato </dd></dl>
+
+</div>
+</div>
+<a id="af965711e062f08dc2b7b2cb6bee9afbc" name="af965711e062f08dc2b7b2cb6bee9afbc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af965711e062f08dc2b7b2cb6bee9afbc">&#9670;&#160;</a></span>create_variable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="structbdi_1_1Term.html">Term</a> bdi::Term::create_variable </td>
+          <td>(</td>
+          <td class="paramtype">std::string&#160;</td>
+          <td class="paramname"><em>name</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Crea una variabile. </p>
+<p>Tutti i metodi statici creti qui di seguito hanno l'unico intento di comportarsi come delle factory per la creazione dei vari tipi di <a class="el" href="structbdi_1_1Term.html" title="Mattoncino logico fondamentale dell&#39;agente BDI.   * Un Term è l&#39;unità base di informazione....">Term</a> che abbiamo visto sopra. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">name</td><td>Nome della variabile </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structbdi_1_1Term.html" title="Mattoncino logico fondamentale dell&#39;agente BDI.   * Un Term è l&#39;unità base di informazione....">Term</a> creato </dd></dl>
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following file:<ul>
 <li>TRANSPILER/CPP_LIB/<a class="el" href="Types_8hpp_source.html">Types.hpp</a></li>
 </ul>
 </div><!-- contents -->

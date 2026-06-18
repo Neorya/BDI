@@ -90,7 +90,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab33fed4201e8dd0d2ef7aa525357002d" id="r_ab33fed4201e8dd0d2ef7aa525357002d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1BeliefBase.html#ab33fed4201e8dd0d2ef7aa525357002d">add</a> (const std::string &amp;functor, const std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; &amp;args, const std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; &amp;annots={})</td></tr>
 <tr class="memdesc:ab33fed4201e8dd0d2ef7aa525357002d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Aggiunge una nuova credenza alla base di conoscenza.  <br /></td></tr>
 <tr class="separator:ab33fed4201e8dd0d2ef7aa525357002d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab35a6c47d378aa85c03c61a81b487572" id="r_ab35a6c47d378aa85c03c61a81b487572"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="Types_8hpp.html#ae607b0252f0024e2928840dca6ca2990">Substitution</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1BeliefBase.html#ab35a6c47d378aa85c03c61a81b487572">query</a> (const <a class="el" href="structbdi_1_1Literal.html">Literal</a> &amp;q, const <a class="el" href="Types_8hpp.html#ae607b0252f0024e2928840dca6ca2990">Substitution</a> &amp;initial_subst={}) const</td></tr>
+<tr class="memitem:ab35a6c47d378aa85c03c61a81b487572" id="r_ab35a6c47d378aa85c03c61a81b487572"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="classbdi_1_1UnionFind.html">Substitution</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1BeliefBase.html#ab35a6c47d378aa85c03c61a81b487572">query</a> (const <a class="el" href="structbdi_1_1Literal.html">Literal</a> &amp;q, const <a class="el" href="classbdi_1_1UnionFind.html">Substitution</a> &amp;initial_subst={}) const</td></tr>
 <tr class="memdesc:ab35a6c47d378aa85c03c61a81b487572"><td class="mdescLeft">&#160;</td><td class="mdescRight">Trova tutte le possibili sostituzioni che soddisfano una query.  <br /></td></tr>
 <tr class="separator:ab35a6c47d378aa85c03c61a81b487572"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abbf2571603dc9c36cb58c470847871e8" id="r_abbf2571603dc9c36cb58c470847871e8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1BeliefBase.html#abbf2571603dc9c36cb58c470847871e8">contains</a> (const <a class="el" href="structbdi_1_1Literal.html">Literal</a> &amp;q) const</td></tr>
@@ -102,7 +102,8 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Database indicizzato delle credenze dell'agente. </p>
-<p>Utilizza una std::multimap indicizzata sul funtore per velocizzare le query. Supporta query multiple per implementare il backtracking logico. </p>
+<p>Rappresenta la memoria o "conoscenza del mondo" dell'agente. Utilizza una <code>std::multimap</code> indicizzata sul funtore per velocizzare le query ed evitare ricerche lineari sull'intera base di conoscenza.</p>
+<p>Fondamentale per il ragionamento BDI, supporta query multiple: una singola interrogazione può restituire diverse <code>Substitution</code> (una per ogni possibile modo di far corrispondere la query ai fatti noti), permettendo così il backtracking logico. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="ab33fed4201e8dd0d2ef7aa525357002d" name="ab33fed4201e8dd0d2ef7aa525357002d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab33fed4201e8dd0d2ef7aa525357002d">&#9670;&#160;</a></span>add()</h2>
@@ -201,7 +202,7 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::vector&lt; <a class="el" href="Types_8hpp.html#ae607b0252f0024e2928840dca6ca2990">Substitution</a> &gt; bdi::BeliefBase::query </td>
+          <td class="memname">std::vector&lt; <a class="el" href="classbdi_1_1UnionFind.html">Substitution</a> &gt; bdi::BeliefBase::query </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="structbdi_1_1Literal.html">Literal</a> &amp;&#160;</td>
           <td class="paramname"><em>q</em>, </td>
@@ -209,7 +210,7 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="Types_8hpp.html#ae607b0252f0024e2928840dca6ca2990">Substitution</a> &amp;&#160;</td>
+          <td class="paramtype">const <a class="el" href="classbdi_1_1UnionFind.html">Substitution</a> &amp;&#160;</td>
           <td class="paramname"><em>initial_subst</em> = <code>{}</code>&#160;</td>
         </tr>
         <tr>

@@ -70,34 +70,26 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
-<a href="#nested-classes">Classes</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">transpiler Namespace Reference</div></div>
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
-Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtranspiler_1_1AgentSpeakToData.html">AgentSpeakToData</a></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:aba2a8da8c27529ad71d56ba711a57ce1" id="r_aba2a8da8c27529ad71d56ba711a57ce1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacetranspiler.html#aba2a8da8c27529ad71d56ba711a57ce1">normalize_logic_expr</a> (expr)</td></tr>
+<tr class="separator:aba2a8da8c27529ad71d56ba711a57ce1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a746d65ba5406398185f4fc0cf789eb33" id="r_a746d65ba5406398185f4fc0cf789eb33"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacetranspiler.html#a746d65ba5406398185f4fc0cf789eb33">link_logic_nodes</a> (expr, parent_and=None)</td></tr>
 <tr class="separator:a746d65ba5406398185f4fc0cf789eb33"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9d6309a1e1979822d3fbd49917dc8b6c" id="r_a9d6309a1e1979822d3fbd49917dc8b6c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacetranspiler.html#a9d6309a1e1979822d3fbd49917dc8b6c">compile_mas</a> (file_paths)</td></tr>
-<tr class="separator:a9d6309a1e1979822d3fbd49917dc8b6c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a34205f78a2879b34970ee3cb4aba60d7" id="r_a34205f78a2879b34970ee3cb4aba60d7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacetranspiler.html#a34205f78a2879b34970ee3cb4aba60d7">compile_mas</a> (file_paths, output_dir=&quot;generated_cpp_file&quot;)</td></tr>
+<tr class="separator:a34205f78a2879b34970ee3cb4aba60d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><pre class="fragment">@file transpiler.py
-@brief Il cuore del transpiler: trasforma l'ASL in codice C++.
-
-Questo modulo si occupa di analizzare i file sorgente AgentSpeak (.asl),
-trasformarli in un albero sintattico (AST) e infine generare il codice C++
-corrispondente utilizzando dei template Jinja2.
+@brief Pipeline AgentSpeak (.asl) → codice C++ via Lark + Jinja2.
 </pre> </div><h2 class="groupheader">Function Documentation</h2>
-<a id="a9d6309a1e1979822d3fbd49917dc8b6c" name="a9d6309a1e1979822d3fbd49917dc8b6c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9d6309a1e1979822d3fbd49917dc8b6c">&#9670;&#160;</a></span>compile_mas()</h2>
+<a id="a34205f78a2879b34970ee3cb4aba60d7" name="a34205f78a2879b34970ee3cb4aba60d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a34205f78a2879b34970ee3cb4aba60d7">&#9670;&#160;</a></span>compile_mas()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -106,15 +98,24 @@ corrispondente utilizzando dei template Jinja2.
           <td class="memname">transpiler.compile_mas </td>
           <td>(</td>
           <td class="paramtype">&#160;</td>
-          <td class="paramname"><em>file_paths</em></td><td>)</td>
+          <td class="paramname"><em>file_paths</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname"><em>output_dir</em> = <code>&quot;generated_cpp_file&quot;</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">@brief Il motore principale che unisce tutto.
-Prende i vari file che vengono passati in input li trasforma 
-ed infine li converte in file C++ pronti all'uso. 
-Tutti i file C++ vengono salvati nella cartella generated_cpp_file 
+<pre class="fragment">@brief Compila i file sorgenti AgentSpeak in codice C++.
+@param file_paths Lista dei percorsi dei file `.asl` da compilare. Valore di default: []
+@param output_dir Cartella di destinazione per i file C++ generati. Valore di default: "generated_cpp_file"
 </pre> 
 </div>
 </div>
@@ -143,11 +144,30 @@ Tutti i file C++ vengono salvati nella cartella generated_cpp_file
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">@brief Collega i nodi logici (E, O, NON) per dire al programma "cosa fare dopo".
+<pre class="fragment">@brief Aggiunge il riferimento al nodo padre per gestire correttamente il backtracking.
+@param expr L'espressione logica corrente.
+@param parent_and Riferimento al nodo `logical_and` padre, se presente.
+</pre> 
+</div>
+</div>
+<a id="aba2a8da8c27529ad71d56ba711a57ce1" name="aba2a8da8c27529ad71d56ba711a57ce1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba2a8da8c27529ad71d56ba711a57ce1">&#9670;&#160;</a></span>normalize_logic_expr()</h2>
 
-Nel codice C++ che genereremo, il programma dovrà valutare delle condizioni 
-logiche complesse. Questa funzione aggiunge delle "briciole di pane" (_parent_and)
-così il C++ saprà sempre qual è la prossima condizione da verificare.
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">transpiler.normalize_logic_expr </td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname"><em>expr</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">@brief Converte i letterali usati come condizioni booleane in controlli espliciti sulle credenze (`belief_check`).
+@param expr L'espressione logica da normalizzare.
+@return L'espressione logica normalizzata.
 </pre> 
 </div>
 </div>

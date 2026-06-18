@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['unionfind_0',['UnionFind',['../structbdi_1_1UnionFind.html',1,'bdi']]]
+  ['term_0',['Term',['../structbdi_1_1Term.html',1,'bdi']]]
 ];

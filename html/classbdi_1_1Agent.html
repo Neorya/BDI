@@ -75,6 +75,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="classbdi_1_1Agent-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">bdi::Agent Class Reference</div></div>
 </div><!--header-->
@@ -111,21 +112,33 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerCustomAction<
 <tr class="memdesc:a35f3211ce8831a325272ecb3fcf17c7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registra una funzione custom associandola a un funtore. <br /></td></tr>
 <tr class="separator:a35f3211ce8831a325272ecb3fcf17c7f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af09f05ef356af24cb311e031fe7bca63" id="r_af09f05ef356af24cb311e031fe7bca63"><td class="memItemLeft" align="right" valign="top"><a id="af09f05ef356af24cb311e031fe7bca63" name="af09f05ef356af24cb311e031fe7bca63"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>executeCustomAction</b> (const std::string &amp;action_name, <a class="el" href="classbdi_1_1AgentContext.html">AgentContext</a> &amp;ctx, const std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; &amp;args, <a class="el" href="Types_8hpp.html#ae607b0252f0024e2928840dca6ca2990">Substitution</a> &amp;subst)</td></tr>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>executeCustomAction</b> (const std::string &amp;action_name, <a class="el" href="classbdi_1_1AgentContext.html">AgentContext</a> &amp;ctx, const std::vector&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; &amp;args, <a class="el" href="classbdi_1_1UnionFind.html">Substitution</a> &amp;subst)</td></tr>
 <tr class="memdesc:af09f05ef356af24cb311e031fe7bca63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tenta di eseguire una funzione custom registrata. <br /></td></tr>
 <tr class="separator:af09f05ef356af24cb311e031fe7bca63"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aac976d08581b41623c225a255dcd7957" id="r_aac976d08581b41623c225a255dcd7957"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1Agent.html#aac976d08581b41623c225a255dcd7957">reasoningCycle</a> ()</td></tr>
 <tr class="memdesc:aac976d08581b41623c225a255dcd7957"><td class="mdescLeft">&#160;</td><td class="mdescRight">Il "Battito Cardiaco" dell'agente. Esegue un singolo ciclo di pensiero/azione.  <br /></td></tr>
 <tr class="separator:aac976d08581b41623c225a255dcd7957"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:aa6babcd7984290be2d061bae83ed3222" id="r_aa6babcd7984290be2d061bae83ed3222"><td class="memItemLeft" align="right" valign="top"><a id="aa6babcd7984290be2d061bae83ed3222" name="aa6babcd7984290be2d061bae83ed3222"></a>
+static <a class="el" href="classbdi_1_1Agent.html">Agent</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>get_agent</b> (const std::string &amp;n)</td></tr>
+<tr class="memdesc:aa6babcd7984290be2d061bae83ed3222"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recupera un agente dalla directory tramite nome. <br /></td></tr>
+<tr class="separator:aa6babcd7984290be2d061bae83ed3222"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a37af2bca3e02ca605efd28f47d553381" id="r_a37af2bca3e02ca605efd28f47d553381"><td class="memItemLeft" align="right" valign="top"><a id="a37af2bca3e02ca605efd28f47d553381" name="a37af2bca3e02ca605efd28f47d553381"></a>
+static void&#160;</td><td class="memItemRight" valign="bottom"><b>broadcast_event</b> (const <a class="el" href="structbdi_1_1Event.html">Event</a> &amp;e, const std::string &amp;sender)</td></tr>
+<tr class="memdesc:a37af2bca3e02ca605efd28f47d553381"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invia in broadcast un evento a tutti gli agenti tranne il mittente. <br /></td></tr>
+<tr class="separator:a37af2bca3e02ca605efd28f47d553381"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Rappresenta un agente BDI completo. </p>
-<p>L'agente coordina:</p><ul>
-<li>Le Credenze (quello che sa del mondo)</li>
-<li>La Libreria dei Piani (quello che sa fare)</li>
-<li>La Coda degli Eventi (gli stimoli o i nuovi obiettivi che gli arrivano)</li>
-<li>Le Intenzioni (i piani che ha attualmente deciso di mettere in pratica) </li>
+<p>L'agente coordina tutti i sottosistemi principali dell'architettura BDI:</p><ul>
+<li><b>Credenze (Beliefs)</b>: Gestite dalla <code><a class="el" href="classbdi_1_1BeliefBase.html" title="Database indicizzato delle credenze dell&#39;agente.">BeliefBase</a></code>, memorizzano lo stato del mondo percepito.</li>
+<li><b>Libreria dei Piani (<a class="el" href="classbdi_1_1Plan.html" title="Classe base astratta per un piano AgentSpeak.">Plan</a> Library)</b>: Un catalogo di oggetti <code><a class="el" href="classbdi_1_1Plan.html" title="Classe base astratta per un piano AgentSpeak.">Plan</a></code>, ossia le strategie per rispondere a eventi o raggiungere obiettivi.</li>
+<li><b>Coda degli Eventi (<a class="el" href="structbdi_1_1Event.html" title="Rappresenta un evento BDI (es: aggiunta di una credenza o di un obiettivo).">Event</a> Queue)</b>: Gli stimoli interni o esterni, processati rigorosamente FIFO.</li>
+<li><b>Intenzioni (Intentions)</b>: Lo stato di esecuzione attiva dei piani.</li>
 </ul>
+<p>La responsabilità principale di <code><a class="el" href="classbdi_1_1Agent.html" title="Rappresenta un agente BDI completo.">Agent</a></code> è eseguire il metodo <code><a class="el" href="classbdi_1_1Agent.html#aac976d08581b41623c225a255dcd7957" title="Il &quot;Battito Cardiaco&quot; dell&#39;agente. Esegue un singolo ciclo di pensiero/azione.">reasoningCycle()</a></code>, che ad ogni tick preleva eventi, seleziona i piani applicabili e avanza l'esecuzione di un'intenzione alla volta in modo round-robin. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ada3e2c34c79af92cdd3d031c21b593ea" name="ada3e2c34c79af92cdd3d031c21b593ea"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ada3e2c34c79af92cdd3d031c21b593ea">&#9670;&#160;</a></span>Agent()</h2>

@@ -1,15 +1,14 @@
 var indexSectionsWithContent =
 {
   0: "abcdefgilmnpqrstuv",
-  1: "abeilnptu",
+  1: "abceilprtu",
   2: "cgt",
-  3: "abeipt",
-  4: "abcefgilmpqrsu",
-  5: "prv",
-  6: "cs",
-  7: "et",
-  8: "ad",
-  9: "abcl"
+  3: "abegimpst",
+  4: "abcefgilmnpqrstu",
+  5: "cv",
+  6: "et",
+  7: "ad",
+  8: "abcl"
 };
 
 var indexSectionNames =
@@ -19,11 +18,10 @@ var indexSectionNames =
   2: "namespaces",
   3: "files",
   4: "functions",
-  5: "variables",
-  6: "typedefs",
-  7: "enums",
-  8: "enumvalues",
-  9: "pages"
+  5: "typedefs",
+  6: "enums",
+  7: "enumvalues",
+  8: "pages"
 };
 
 var indexSectionLabels =
@@ -33,10 +31,9 @@ var indexSectionLabels =
   2: "Namespaces",
   3: "Files",
   4: "Functions",
-  5: "Variables",
-  6: "Typedefs",
-  7: "Enumerations",
-  8: "Enumerator",
-  9: "Pages"
+  5: "Typedefs",
+  6: "Enumerations",
+  7: "Enumerator",
+  8: "Pages"
 };
 

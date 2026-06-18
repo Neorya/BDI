@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['event_0',['Event',['../structbdi_1_1Event.html',1,'bdi']]]
+  ['clause_0',['Clause',['../structbdi_1_1Clause.html',1,'bdi']]]
 ];

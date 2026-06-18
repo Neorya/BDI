@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['post_5fevent_0',['post_event',['../classbdi_1_1AgentContext.html#a7a6f35710e71d24bddf717cafe73ce33',1,'bdi::AgentContext::post_event()'],['../classbdi_1_1Intention.html#ada0b9440e2315f45f4ad0f906bbf04ab',1,'bdi::Intention::post_event()']]],
-  ['postevent_1',['postEvent',['../classbdi_1_1Agent.html#aac356bbf40748363f936c70ab7233076',1,'bdi::Agent']]]
+  ['normalize_5flogic_5fexpr_0',['normalize_logic_expr',['../namespacetranspiler.html#aba2a8da8c27529ad71d56ba711a57ce1',1,'transpiler']]],
+  ['normalize_5fop_5fname_1',['normalize_op_name',['../Stdlib_8hpp.html#a9b974153c5f0519478fd5a37c346ca44',1,'bdi']]]
 ];

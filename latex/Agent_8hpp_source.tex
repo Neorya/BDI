@@ -19,115 +19,143 @@
 \DoxyCodeLine{00024\ }
 \DoxyCodeLine{00025\ \textcolor{keyword}{namespace\ }bdi\ \{}
 \DoxyCodeLine{00026\ }
-\DoxyCodeLine{00037\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classbdi_1_1Agent}{Agent}}\ \{}
-\DoxyCodeLine{00038\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00039\ \ \ \ \ \textcolor{comment}{//\ Il\ nome\ del\ nostro\ agente\ (es:\ "{}robot\_pulitore"{}).}}
-\DoxyCodeLine{00040\ \ \ \ \ std::string\ name;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00041\ \ \ \ \ \textcolor{comment}{//\ Il\ "{}database"{}\ della\ memoria:\ tutte\ le\ sue\ credenze\ (fatti\ noti).}}
-\DoxyCodeLine{00042\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1BeliefBase}{BeliefBase}}\ belief\_base;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00043\ \ \ \ \ \textcolor{comment}{//\ Il\ "{}manuale\ di\ istruzioni"{}:\ l'elenco\ di\ tutti\ i\ piani\ disponibili\ }}
-\DoxyCodeLine{00044\ \ \ \ \ \textcolor{comment}{//\ all'interno\ dell'agente}}
-\DoxyCodeLine{00045\ \ \ \ \ std::vector<std::unique\_ptr<Plan>>\ plan\_library;\ \ }
-\DoxyCodeLine{00046\ \ \ \ \ \textcolor{comment}{//\ La\ coda,\ FIFO,\ delle\ cose\ da\ gestire\ }}
-\DoxyCodeLine{00047\ \ \ \ \ std::deque<Event>\ event\_queue;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00048\ \ \ \ \ \textcolor{comment}{//\ La\ lista\ dei\ lavori\ "{}in\ corso"{}\ (i\ piani\ scelti\ che\ sta\ eseguendo\ passo\ passo).}}
-\DoxyCodeLine{00049\ \ \ \ \ std::vector<std::unique\_ptr<Intention>>\ intentions;\ }
-\DoxyCodeLine{00050\ \ \ \ \ \textcolor{comment}{//\ Un\ segnalibro\ che\ gli\ ricorda\ quale\ lavoro\ deve\ portare\ avanti\ in\ questo\ turno.}}
-\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordtype}{size\_t}\ next\_intention\_idx\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00052\ \ \ \ \ \textcolor{comment}{//\ Registro\ delle\ funzioni\ custom\ dell'utente\ "{}ANCORA\ DA\ DECIDIERE\ O\ DA\ RIVEDERE"{}}}
-\DoxyCodeLine{00053\ \ \ \ \ std::unordered\_map<std::string,\ CustomAction>\ custom\_actions;}
-\DoxyCodeLine{00054\ }
-\DoxyCodeLine{00055\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00063\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}}(std::string\ n)\ :\ name(std::move(n))\ \{\}}
-\DoxyCodeLine{00064\ }
-\DoxyCodeLine{00066\ \ \ \ \ std::string\ \mbox{\hyperlink{classbdi_1_1Agent_a7f6079c90b91da84191deeb145c35304}{getName}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ name;\ \}}
-\DoxyCodeLine{00067\ \ \ \ \ }
-\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_a85531ffb6aeede12b850389443b7781f}{registerPlan}}(\mbox{\hyperlink{classbdi_1_1Plan}{Plan}}*\ p)\ \{\ plan\_library.emplace\_back(p);\ \}}
-\DoxyCodeLine{00073\ \ \ \ \ }
-\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e)\ \{\ event\_queue.push\_back(e);\ \}}
-\DoxyCodeLine{00078\ \ \ \ \ }
-\DoxyCodeLine{00082\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1BeliefBase}{BeliefBase}}\&\ \mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}()\ \{\ \textcolor{keywordflow}{return}\ belief\_base;\ \}}
+\DoxyCodeLine{00041\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classbdi_1_1Agent}{Agent}}\ \{}
+\DoxyCodeLine{00042\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{comment}{//\ Il\ nome\ del\ nostro\ agente\ (es:\ "{}robot\_pulitore"{}).}}
+\DoxyCodeLine{00044\ \ \ \ \ std::string\ name;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{comment}{//\ Il\ "{}database"{}\ della\ memoria:\ tutte\ le\ sue\ credenze\ (fatti\ noti).}}
+\DoxyCodeLine{00046\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1BeliefBase}{BeliefBase}}\ belief\_base;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{comment}{//\ Il\ "{}manuale\ di\ istruzioni"{}:\ l'elenco\ di\ tutti\ i\ piani\ disponibili\ }}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{comment}{//\ all'interno\ dell'agente}}
+\DoxyCodeLine{00049\ \ \ \ \ std::vector<std::unique\_ptr<Plan>>\ plan\_library;\ \ }
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{comment}{//\ La\ coda,\ FIFO,\ delle\ cose\ da\ gestire\ }}
+\DoxyCodeLine{00051\ \ \ \ \ std::deque<Event>\ event\_queue;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{comment}{//\ La\ lista\ dei\ lavori\ "{}in\ corso"{}\ (i\ piani\ scelti\ che\ sta\ eseguendo\ passo\ passo).}}
+\DoxyCodeLine{00053\ \ \ \ \ std::vector<std::unique\_ptr<Intention>>\ intentions;\ }
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{comment}{//\ Un\ segnalibro\ che\ gli\ ricorda\ quale\ lavoro\ deve\ portare\ avanti\ in\ questo\ turno.}}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keywordtype}{size\_t}\ next\_intention\_idx\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{comment}{//\ Registro\ delle\ funzioni\ custom\ dell'utente\ "{}ANCORA\ DA\ DECIDIERE\ O\ DA\ RIVEDERE"{}}}
+\DoxyCodeLine{00057\ \ \ \ \ std::unordered\_map<std::string,\ CustomAction>\ custom\_actions;}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{comment}{//\ Directory\ statica\ per\ la\ comunicazione\ Multi-\/Agente}}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{inline}\ std::unordered\_map<std::string,\ Agent*>\ directory;}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00070\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}}(std::string\ n)\ :\ name(std::move(n))\ \{}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ directory[name]\ =\ \textcolor{keyword}{this};}
+\DoxyCodeLine{00072\ \ \ \ \ \}}
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent}{\string~Agent}}()\ \{}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ directory.erase(name);}
+\DoxyCodeLine{00076\ \ \ \ \ \}}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{classbdi_1_1Agent}{Agent}}*\ \mbox{\hyperlink{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}{get\_agent}}(\textcolor{keyword}{const}\ std::string\&\ n)\ \{}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ directory.find(n);}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ it\ !=\ directory.end()\ ?\ it-\/>second\ :\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00082\ \ \ \ \ \}}
 \DoxyCodeLine{00083\ }
-\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f}{registerCustomAction}}(\textcolor{keyword}{const}\ std::string\&\ action\_name,\ \mbox{\hyperlink{AgentContext_8hpp_a423a8b4a35c968b0d3b07d901c95fee1}{CustomAction}}\ action)\ \{}
-\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ custom\_actions[action\_name]\ =\ std::move(action);}
-\DoxyCodeLine{00087\ \ \ \ \ \}}
-\DoxyCodeLine{00088\ }
-\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63}{executeCustomAction}}(\textcolor{keyword}{const}\ std::string\&\ action\_name,\ \mbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \mbox{\hyperlink{structbdi_1_1UnionFind}{Substitution}}\&\ subst)\ \{}
-\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ custom\_actions.find(action\_name);}
-\DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ custom\_actions.end())\ \textcolor{keywordflow}{return}\ it-\/>second(ctx,\ args,\ subst);\ }
-\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ std::cerr\ <<\ \textcolor{stringliteral}{"{}[Warning]\ Azione\ interna\ custom\ non\ trovata:\ "{}}\ <<\ action\_name\ <<\ std::endl;}
-\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00095\ \ \ \ \ \}}
-\DoxyCodeLine{00096\ }
-\DoxyCodeLine{00104\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957}{reasoningCycle}}()\ \{}
-\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ la\ coda\ degli\ eventi\ non\ è\ vuota}}
-\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ estrae\ l'evento\ più\ vecchio\ (il\ primo\ della\ fila)}}
-\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!event\_queue.empty())\ \{}
-\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Event}{Event}}\ e\ =\ std::move(event\_queue.front());}
-\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \ \ \ \ event\_queue.pop\_front();}
-\DoxyCodeLine{00110\ }
-\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Sfoglia\ tutti\ i\ piani\ presenti\ all'interno\ dell'agente\ }}
-\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ p\ :\ plan\_library)\ \{}
-\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structbdi_1_1UnionFind}{Substitution}}\ subst;}
-\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Cerca\ di\ vedere\ se\ l'evento\ è\ presente\ e\ controlla\ }}
-\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ se\ il\ piano\ è\ eseguibile}}
-\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (p-\/>match(e,\ subst)\ \&\&\ p-\/>check\_context(subst,\ belief\_base))\ \{}
-\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}["{}}\ <<\ name\ <<\ \textcolor{stringliteral}{"{}]\ Triggered\ plan\ for:\ "{}}\ <<\ e.literal.functor\ <<\ std::endl;}
-\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ trova\ il\ piano\ giusto,\ lo\ "{}clona"{}\ ne\ fa\ una\ copia\ operativa,\ ci\ inserisce\ le\ variabili\ trovate,}}
-\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ e\ lo\ aggiunge\ alla\ lista\ dei\ lavori\ in\ corso\ intentions.}}
-\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Appena\ trova\ il\ piano\ giusto\ smette\ di\ cercare\ e\ quindi\ esce\ dal\ ciclo\ }}
-\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ intentions.push\_back(std::make\_unique<Intention>(name,\ p-\/>clone(),\ std::move(subst),\ \textcolor{keyword}{this}));}
-\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};\ }
-\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00128\ }
-\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ c'è\ un\ intenzione\ in\ corso,\ esegue\ un\ passo\ di\ quella\ intenzione\ }}
-\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!intentions.empty())\ \{}
-\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Si\ assicura\ che\ il\ segnalibro\ non\ sia\ finito\ fuori\ dalla\ lista.}}
-\DoxyCodeLine{00133\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ lo\ è,\ ricomincia\ dal\ primo\ lavoro}}
-\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (next\_intention\_idx\ >=\ intentions.size())\ next\_intention\_idx\ =\ 0;}
-\DoxyCodeLine{00135\ }
-\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Prende\ il\ lavoro\ indicato\ dal\ segnalibro}}
-\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\&\ intention\ =\ intentions[next\_intention\_idx];}
-\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Gli\ fa\ fare\ un\ solo\ passo\ in\ avanti\ }}
-\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{AgentContext_8hpp_a3dc9281afe37319200e05327c2e361be}{ExecutionStatus}}\ status\ =\ intention-\/>run\_step();}
-\DoxyCodeLine{00141\ }
-\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Controlla\ com'è\ andato\ quel\ passo}}
-\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (status\ ==\ ExecutionStatus::SUCCESS\ ||\ status\ ==\ ExecutionStatus::FAILED)\ \{}
-\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ il\ lavoro\ è\ finito\ (con\ successo\ o\ con\ fallimento)}}
-\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//Lo\ cancella\ dalla\ lista\ dei\ lavori\ in\ corso}}
-\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ intentions.erase(intentions.begin()\ +\ next\_intention\_idx);}
-\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Nota:\ non\ sposta\ in\ avanti\ il\ segnalibro\ qui,\ perché\ cancellando\ un\ elemento,}}
-\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ quello\ successivo\ "{}scivola"{}\ automaticamente\ in\ questa\ posizione.}}
-\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
-\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ il\ lavoro\ NON\ è\ finito\ (status\ ==\ RUNNING),\ lo\ lascia\ lì,}}
-\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ ma\ sposta\ il\ segnalibro\ in\ avanti\ così\ al\ prossimo\ ciclo\ di\ ragionamento\ }}
-\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ darà\ attenzione\ a\ un\ altro\ lavoro\ (multitasking!)}}
-\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ next\_intention\_idx++;}
-\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00157\ \ \ \ \ \}}
-\DoxyCodeLine{00158\ \};}
-\DoxyCodeLine{00159\ }
-\DoxyCodeLine{00160\ \textcolor{comment}{//\ Siccome\ la\ classe\ "{}Intention"{}\ ha\ bisogno\ di\ chiamare\ metodi\ dell'Agente,\ e\ l'Agente\ }}
-\DoxyCodeLine{00161\ \textcolor{comment}{//\ ha\ bisogno\ della\ classe\ Intention,\ abbiamo\ un\ problema\ di\ dipendenza\ circolare.}}
-\DoxyCodeLine{00162\ \textcolor{comment}{//\ La\ soluzione\ è\ scrivere\ il\ codice\ operativo\ di\ Intention\ qui\ in\ fondo\ (inline),\ }}
-\DoxyCodeLine{00163\ \textcolor{comment}{//\ dopo\ che\ la\ classe\ Agent\ è\ stata\ definita}}
-\DoxyCodeLine{00164\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Intention_ada0b9440e2315f45f4ad0f906bbf04ab}{Intention::post\_event}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e)\ \{\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(e);\ \}}
-\DoxyCodeLine{00165\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Intention_a91ae01ac264a97a668f6fef459c4a72e}{Intention::check\_belief}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ query)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}().\mbox{\hyperlink{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8}{contains}}(query);\ \}}
-\DoxyCodeLine{00166\ \textcolor{keyword}{inline}\ std::vector<Substitution>\ \mbox{\hyperlink{classbdi_1_1Intention_a4e27ca6d3dbfb89e1737c225bb440670}{Intention::query\_beliefs}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ query)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}().\mbox{\hyperlink{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}{query}}(query);\ \}}
-\DoxyCodeLine{00167\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Intention_acfc89381f4fc4002dbb390c50fb2ac77}{Intention::add\_belief}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args)\ \{\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}().\mbox{\hyperlink{classbdi_1_1BeliefBase_ab33fed4201e8dd0d2ef7aa525357002d}{add}}(functor,\ args);\ \}}
-\DoxyCodeLine{00168\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Intention_a846123ca650cbdaa143a6d47bcce83a5}{Intention::remove\_belief}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args)\ \{\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}().\mbox{\hyperlink{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}{remove}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(functor,\ args));\ \}}
-\DoxyCodeLine{00169\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Intention_af11f9e4fc37ae4749aa574c88b2ffd4c}{Intention::execute\_custom\_action}}(\textcolor{keyword}{const}\ std::string\&\ name,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \mbox{\hyperlink{structbdi_1_1UnionFind}{Substitution}}\&\ subst)\ \{\ \textcolor{keywordflow}{return}\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63}{executeCustomAction}}(name,\ *\textcolor{keyword}{this},\ args,\ subst);\ \}}
-\DoxyCodeLine{00170\ }
-\DoxyCodeLine{00171\ \}\ \textcolor{comment}{//\ namespace\ bdi}}
-\DoxyCodeLine{00172\ }
-\DoxyCodeLine{00173\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381}{broadcast\_event}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e,\ \textcolor{keyword}{const}\ std::string\&\ sender)\ \{}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ pair\ :\ directory)\ \{}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pair.first\ !=\ sender)\ pair.second-\/>postEvent(e);}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00089\ \ \ \ \ \}}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00092\ \ \ \ \ std::string\ \mbox{\hyperlink{classbdi_1_1Agent_a7f6079c90b91da84191deeb145c35304}{getName}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ name;\ \}}
+\DoxyCodeLine{00093\ \ \ \ \ }
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_a85531ffb6aeede12b850389443b7781f}{registerPlan}}(\mbox{\hyperlink{classbdi_1_1Plan}{Plan}}*\ p)\ \{\ plan\_library.emplace\_back(p);\ \}}
+\DoxyCodeLine{00099\ \ \ \ \ }
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e)\ \{\ event\_queue.push\_back(e);\ \}}
+\DoxyCodeLine{00104\ \ \ \ \ }
+\DoxyCodeLine{00108\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1BeliefBase}{BeliefBase}}\&\ \mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}()\ \{\ \textcolor{keywordflow}{return}\ belief\_base;\ \}}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f}{registerCustomAction}}(\textcolor{keyword}{const}\ std::string\&\ action\_name,\ \mbox{\hyperlink{AgentContext_8hpp_a423a8b4a35c968b0d3b07d901c95fee1}{CustomAction}}\ action)\ \{}
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ custom\_actions[action\_name]\ =\ std::move(action);}
+\DoxyCodeLine{00113\ \ \ \ \ \}}
+\DoxyCodeLine{00114\ }
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63}{executeCustomAction}}(\textcolor{keyword}{const}\ std::string\&\ action\_name,\ \mbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ subst)\ \{}
+\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ custom\_actions.find(action\_name);}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ custom\_actions.end())\ \textcolor{keywordflow}{return}\ it-\/>second(ctx,\ args,\ subst);\ }
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ std::cerr\ <<\ \textcolor{stringliteral}{"{}[Warning]\ Azione\ interna\ custom\ non\ trovata:\ "{}}\ <<\ action\_name\ <<\ std::endl;}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00121\ \ \ \ \ \}}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00130\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957}{reasoningCycle}}()\ \{}
+\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ la\ coda\ degli\ eventi\ non\ è\ vuota}}
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ estrae\ l'evento\ più\ vecchio\ (il\ primo\ della\ fila)}}
+\DoxyCodeLine{00133\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!event\_queue.empty())\ \{}
+\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Event}{Event}}\ e\ =\ std::move(event\_queue.front());}
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ \ \ \ \ event\_queue.pop\_front();}
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Sfoglia\ tutti\ i\ piani\ presenti\ all'interno\ dell'agente\ }}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ p\ :\ plan\_library)\ \{}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\ subst;}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Cerca\ di\ vedere\ se\ l'evento\ è\ presente\ e\ controlla\ }}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ se\ il\ piano\ è\ eseguibile}}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (p-\/>match(e,\ subst)\ \&\&\ p-\/>check\_context(subst,\ belief\_base))\ \{}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}["{}}\ <<\ name\ <<\ \textcolor{stringliteral}{"{}]\ Triggered\ plan\ for:\ "{}}\ <<\ e.literal.functor\ <<\ std::endl;}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ e\ lo\ aggiunge\ alla\ lista\ dei\ lavori\ in\ corso\ intentions.}}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Appena\ trova\ il\ piano\ giusto\ smette\ di\ cercare\ e\ quindi\ esce\ dal\ ciclo\ }}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ intentions.push\_back(std::make\_unique<Intention>(name,\ p-\/>clone(),\ std::move(subst),\ \textcolor{keyword}{this},\ e));}
+\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};\ }
+\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ c'è\ un\ intenzione\ in\ corso,\ esegue\ un\ passo\ di\ quella\ intenzione\ }}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!intentions.empty())\ \{}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Si\ assicura\ che\ il\ segnalibro\ non\ sia\ finito\ fuori\ dalla\ lista.}}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ lo\ è,\ ricomincia\ dal\ primo\ lavoro}}
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (next\_intention\_idx\ >=\ intentions.size())\ next\_intention\_idx\ =\ 0;}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Prende\ il\ lavoro\ indicato\ dal\ segnalibro}}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\&\ intention\ =\ intentions[next\_intention\_idx];}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Gli\ fa\ fare\ un\ solo\ passo\ in\ avanti\ }}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{AgentContext_8hpp_a3dc9281afe37319200e05327c2e361be}{ExecutionStatus}}\ status\ =\ intention-\/>run\_step();}
+\DoxyCodeLine{00166\ }
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Controlla\ com'è\ andato\ quel\ passo}}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (status\ ==\ ExecutionStatus::SUCCESS\ ||\ status\ ==\ ExecutionStatus::FAILED)\ \{}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (status\ ==\ ExecutionStatus::FAILED)\ \{}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Genera\ evento\ di\ fallimento\ per\ permettere\ un\ piano\ di\ recovery\ (-\/!goal\ o\ -\/?goal)}}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (intention-\/>triggering\_event.trigger\_type\ ==\ \textcolor{stringliteral}{"{}+!"{}})\ \{}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\mbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}-\/!"{}},\ intention-\/>triggering\_event.literal));}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (intention-\/>triggering\_event.trigger\_type\ ==\ \textcolor{stringliteral}{"{}+?"{}})\ \{}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\mbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}-\/?"{}},\ intention-\/>triggering\_event.literal));}
+\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ il\ lavoro\ è\ finito\ (con\ successo\ o\ con\ fallimento)}}
+\DoxyCodeLine{00179\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Lo\ cancella\ dalla\ lista\ dei\ lavori\ in\ corso}}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ intentions.erase(intentions.begin()\ +\ next\_intention\_idx);}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Nota:\ non\ sposta\ in\ avanti\ il\ segnalibro\ qui,\ perché\ cancellando\ un\ elemento,}}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ quello\ successivo\ "{}scivola"{}\ automaticamente\ in\ questa\ posizione.}}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (status\ ==\ ExecutionStatus::RUNNING\ ||\ status\ ==\ ExecutionStatus::SUSPENDED)\ \{}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ il\ lavoro\ NON\ è\ finito\ (o\ è\ in\ attesa),\ lo\ lascia\ lì,}}
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ ma\ sposta\ il\ segnalibro\ in\ avanti\ così\ al\ prossimo\ ciclo\ di\ ragionamento\ }}
+\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ darà\ attenzione\ a\ un\ altro\ lavoro\ (multitasking!)}}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ next\_intention\_idx++;}
+\DoxyCodeLine{00189\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00191\ \ \ \ \ \}}
+\DoxyCodeLine{00192\ \};}
+\DoxyCodeLine{00193\ }
+\DoxyCodeLine{00194\ \textcolor{comment}{//\ Siccome\ la\ classe\ "{}Intention"{}\ ha\ bisogno\ di\ chiamare\ metodi\ dell'Agente,\ e\ l'Agente\ }}
+\DoxyCodeLine{00195\ \textcolor{comment}{//\ ha\ bisogno\ della\ classe\ Intention,\ abbiamo\ un\ problema\ di\ dipendenza\ circolare.}}
+\DoxyCodeLine{00196\ \textcolor{comment}{//\ La\ soluzione\ è\ scrivere\ il\ codice\ operativo\ di\ Intention\ qui\ in\ fondo\ (inline),\ }}
+\DoxyCodeLine{00197\ \textcolor{comment}{//\ dopo\ che\ la\ classe\ Agent\ è\ stata\ definita}}
+\DoxyCodeLine{00198\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Intention_ada0b9440e2315f45f4ad0f906bbf04ab}{Intention::post\_event}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e)\ \{\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(e);\ \}}
+\DoxyCodeLine{00199\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Intention_a91ae01ac264a97a668f6fef459c4a72e}{Intention::check\_belief}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ query)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}().\mbox{\hyperlink{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8}{contains}}(query);\ \}}
+\DoxyCodeLine{00200\ \textcolor{keyword}{inline}\ std::vector<Substitution>\ \mbox{\hyperlink{classbdi_1_1Intention_a4e27ca6d3dbfb89e1737c225bb440670}{Intention::query\_beliefs}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ query)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}().\mbox{\hyperlink{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}{query}}(query);\ \}}
+\DoxyCodeLine{00201\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Intention_acfc89381f4fc4002dbb390c50fb2ac77}{Intention::add\_belief}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args)\ \{\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}().\mbox{\hyperlink{classbdi_1_1BeliefBase_ab33fed4201e8dd0d2ef7aa525357002d}{add}}(functor,\ args);\ \}}
+\DoxyCodeLine{00202\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Intention_a846123ca650cbdaa143a6d47bcce83a5}{Intention::remove\_belief}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args)\ \{\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}().\mbox{\hyperlink{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}{remove}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(functor,\ args));\ \}}
+\DoxyCodeLine{00203\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Intention_af11f9e4fc37ae4749aa574c88b2ffd4c}{Intention::execute\_custom\_action}}(\textcolor{keyword}{const}\ std::string\&\ name,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ subst)\ \{\ \textcolor{keywordflow}{return}\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63}{executeCustomAction}}(name,\ *\textcolor{keyword}{this},\ args,\ subst);\ \}}
+\DoxyCodeLine{00204\ }
+\DoxyCodeLine{00205\ \}\ \textcolor{comment}{//\ namespace\ bdi}}
+\DoxyCodeLine{00206\ }
+\DoxyCodeLine{00207\ \textcolor{preprocessor}{\#endif}}
 
 \end{DoxyCode}

@@ -2,25 +2,23 @@
 \hypertarget{Types_8hpp}{}\label{Types_8hpp}\index{TRANSPILER/CPP\_LIB/Types.hpp@{TRANSPILER/CPP\_LIB/Types.hpp}}
 
 
-Definizioni dei tipi base per la logica dell\textquotesingle{}agente (Il suo Vocabolario).  
+Tipi base per il ragionamento logico dell\textquotesingle{}agente BDI.  
 
 
+{\ttfamily \#include $<$memory$>$}\newline
 {\ttfamily \#include $<$string$>$}\newline
-{\ttfamily \#include $<$vector$>$}\newline
 {\ttfamily \#include $<$unordered\+\_\+map$>$}\newline
 {\ttfamily \#include $<$variant$>$}\newline
-{\ttfamily \#include $<$memory$>$}\newline
-{\ttfamily \#include $<$algorithm$>$}\newline
-Include dependency graph for Types.\+hpp\+:
-\nopagebreak
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+Include dependency graph for Types.\+hpp\+:\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[width=350pt]{Types_8hpp__incl}
 \end{center}
 \end{figure}
-This graph shows which files directly or indirectly include this file\+:
-\nopagebreak
+This graph shows which files directly or indirectly include this file\+:\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -31,63 +29,36 @@ This graph shows which files directly or indirectly include this file\+:
 \begin{DoxyCompactItemize}
 \item 
 struct \mbox{\hyperlink{structbdi_1_1Term}{bdi\+::\+Term}}
-\begin{DoxyCompactList}\small\item\em Il mattoncino base del ragionamento. \end{DoxyCompactList}\item 
-struct \mbox{\hyperlink{structbdi_1_1UnionFind}{bdi\+::\+Union\+Find}}
-\item 
-struct \mbox{\hyperlink{structbdi_1_1UnionFind_1_1Node}{bdi\+::\+Union\+Find\+::\+Node}}
-\item 
+\begin{DoxyCompactList}\small\item\em Mattoncino logico fondamentale dell\textquotesingle{}agente BDI. ~\newline
+ \texorpdfstring{$\ast$}{*} Un {\ttfamily \doxylink{structbdi_1_1Term}{Term}} è l\textquotesingle{}unità base di informazione. Può rappresentare\+: \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structbdi_1_1ListCons}{bdi\+::\+List\+Cons}}
+\begin{DoxyCompactList}\small\item\em Struttura di supporto per coppie di celle Prolog \mbox{[}Head \texorpdfstring{$\vert$}{|} Tail\mbox{]}. \end{DoxyCompactList}\item 
 struct \mbox{\hyperlink{structbdi_1_1Literal}{bdi\+::\+Literal}}
-\end{DoxyCompactItemize}
+\begin{DoxyCompactList}\small\item\em Struttura complessa predicato/funtore logico. ~\newline
+ \texorpdfstring{$\ast$}{*} Rappresenta un atomo strutturato (es\+: {\ttfamily temperatura(stanza, 22.\+5)}). Possiede un nome ({\ttfamily functor}) e una lista ordinata di sotto-\/argomenti ({\ttfamily args}). \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classbdi_1_1UnionFind}{bdi\+::\+Union\+Find}}
+\begin{DoxyCompactList}\small\item\em Motore di sostituzione ed equivalenza per le variabili logiche dell\textquotesingle{}agente. ~\newline
+ \texorpdfstring{$\ast$}{*} Implementa l\textquotesingle{}algoritmo Union-\/\+Find con compressione dei percorsi. Tiene track di quali variabili logiche sono associate tra loro o vincolate a specifici valori \doxylink{structbdi_1_1Term}{Term} fisici. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Typedefs}
 \begin{DoxyCompactItemize}
 \item 
-using \mbox{\hyperlink{Types_8hpp_ae607b0252f0024e2928840dca6ca2990}{bdi\+::\+Substitution}} = \mbox{\hyperlink{structbdi_1_1UnionFind}{Union\+Find}}
-\begin{DoxyCompactList}\small\item\em Substitution è ora un alias per \doxylink{structbdi_1_1UnionFind}{Union\+Find}. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\Hypertarget{Types_8hpp_ae607b0252f0024e2928840dca6ca2990}\label{Types_8hpp_ae607b0252f0024e2928840dca6ca2990} 
+using {\bfseries bdi\+::\+Substitution} = \mbox{\hyperlink{classbdi_1_1UnionFind}{Union\+Find}}
+\end{DoxyCompactItemize}
 \doxysubsubsection*{Functions}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{Types_8hpp_abb2703264a7ed52579b3e687a476aa85}\label{Types_8hpp_abb2703264a7ed52579b3e687a476aa85} 
-\mbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries bdi\+::find\+\_\+root} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t, \mbox{\hyperlink{Types_8hpp_ae607b0252f0024e2928840dca6ca2990}{Substitution}} \&uf)
-\begin{DoxyCompactList}\small\item\em Segue il filo rosso delle variabili fino al valore finale. Ora delega semplicemente alla struttura Union-\/\+Find. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{Types_8hpp_a19486652b56b5f294c442b6b2edce91a}{bdi\+::unify}} (\mbox{\hyperlink{structbdi_1_1Term}{Term}} t1, \mbox{\hyperlink{structbdi_1_1Term}{Term}} t2, \mbox{\hyperlink{Types_8hpp_ae607b0252f0024e2928840dca6ca2990}{Substitution}} \&uf)
-\begin{DoxyCompactList}\small\item\em Unificazione Union-\/\+Find tra due termini. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\Hypertarget{Types_8hpp_aa97be1b95c54cf74f5731e4359b1158d}\label{Types_8hpp_aa97be1b95c54cf74f5731e4359b1158d} 
+\mbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries bdi\+::find\+\_\+root} (\mbox{\hyperlink{structbdi_1_1Term}{Term}} t, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+\begin{DoxyCompactList}\small\item\em Risolve ricorsivamente i puntatori logici di un termine fino a trovare il valore reale o la variabile radice libera. \end{DoxyCompactList}\item 
+\Hypertarget{Types_8hpp_a19486652b56b5f294c442b6b2edce91a}\label{Types_8hpp_a19486652b56b5f294c442b6b2edce91a} 
+bool {\bfseries bdi\+::unify} (\mbox{\hyperlink{structbdi_1_1Term}{Term}} t1, \mbox{\hyperlink{structbdi_1_1Term}{Term}} t2, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+\begin{DoxyCompactList}\small\item\em Esegue l\textquotesingle{}unificazione logica standard (MGU) tra due termini, aggiornando le sostituzioni. \end{DoxyCompactList}\item 
+\Hypertarget{Types_8hpp_a0deeec9ac7571828ab12046d377d88fb}\label{Types_8hpp_a0deeec9ac7571828ab12046d377d88fb} 
+bool {\bfseries bdi\+::unify\+\_\+list\+\_\+cons} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&pattern, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&other, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
-Definizioni dei tipi base per la logica dell\textquotesingle{}agente (Il suo Vocabolario). 
+Tipi base per il ragionamento logico dell\textquotesingle{}agente BDI. 
 
-Rispetto alla versione originale, l\textquotesingle{}unificazione è stata riscritta usando una struttura Union-\/\+Find con\+:
-\begin{DoxyItemize}
-\item path compression in find()
-\item union by rank in unite()
-\item unordered\+\_\+map per lookup O(1) medio invece di O(log n)
-\item trailing per il rollback (niente copie intere della mappa)
-\end{DoxyItemize}
-
-Attenzione\+: l\textquotesingle{}occur check rimane volutamente assente per le stesse ragioni di performance della versione originale. 
-
-\doxysubsection{Typedef Documentation}
-\Hypertarget{Types_8hpp_ae607b0252f0024e2928840dca6ca2990}\label{Types_8hpp_ae607b0252f0024e2928840dca6ca2990} 
-\index{Types.hpp@{Types.hpp}!Substitution@{Substitution}}
-\index{Substitution@{Substitution}!Types.hpp@{Types.hpp}}
-\doxysubsubsection{\texorpdfstring{Substitution}{Substitution}}
-{\footnotesize\ttfamily using \mbox{\hyperlink{Types_8hpp_ae607b0252f0024e2928840dca6ca2990}{bdi\+::\+Substitution}} = typedef Union\+Find}
-
-
-
-Substitution è ora un alias per Union\+Find. 
-
-Tutto il codice che usava {\ttfamily Substitution} (Belief\+Base, Plan, ecc.) continua a funzionare senza modifiche\+: basta aggiornare questo alias. 
-
-\doxysubsection{Function Documentation}
-\Hypertarget{Types_8hpp_a19486652b56b5f294c442b6b2edce91a}\label{Types_8hpp_a19486652b56b5f294c442b6b2edce91a} 
-\index{Types.hpp@{Types.hpp}!unify@{unify}}
-\index{unify@{unify}!Types.hpp@{Types.hpp}}
-\doxysubsubsection{\texorpdfstring{unify()}{unify()}}
-{\footnotesize\ttfamily bool bdi\+::unify (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structbdi_1_1Term}{Term}}}]{t1,  }\item[{\mbox{\hyperlink{structbdi_1_1Term}{Term}}}]{t2,  }\item[{\mbox{\hyperlink{Types_8hpp_ae607b0252f0024e2928840dca6ca2990}{Substitution}} \&}]{uf }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Unificazione Union-\/\+Find tra due termini. 
-
-Regole implementate\+: DELETE — t1 == t2 → true ELIMINATE — t1 è variabile libera → lega t1 a t2 ORIENT — t2 è variabile libera → lega t2 a t1 CONFLICT — tipi o funtori diversi → false DECOMPOSE — lista o composto → ricorsione sugli argomenti 

@@ -1,40 +1,32 @@
 \doxysection{transpiler Namespace Reference}
 \hypertarget{namespacetranspiler}{}\label{namespacetranspiler}\index{transpiler@{transpiler}}
-\doxysubsubsection*{Classes}
-\begin{DoxyCompactItemize}
-\item 
-class \mbox{\hyperlink{classtranspiler_1_1AgentSpeakToData}{Agent\+Speak\+To\+Data}}
-\end{DoxyCompactItemize}
 \doxysubsubsection*{Functions}
 \begin{DoxyCompactItemize}
 \item 
+\mbox{\hyperlink{namespacetranspiler_aba2a8da8c27529ad71d56ba711a57ce1}{normalize\+\_\+logic\+\_\+expr}} (expr)
+\item 
 \mbox{\hyperlink{namespacetranspiler_a746d65ba5406398185f4fc0cf789eb33}{link\+\_\+logic\+\_\+nodes}} (expr, parent\+\_\+and=None)
 \item 
-\mbox{\hyperlink{namespacetranspiler_a9d6309a1e1979822d3fbd49917dc8b6c}{compile\+\_\+mas}} (file\+\_\+paths)
+\mbox{\hyperlink{namespacetranspiler_a34205f78a2879b34970ee3cb4aba60d7}{compile\+\_\+mas}} (file\+\_\+paths, output\+\_\+dir="{}generated\+\_\+cpp\+\_\+file"{})
 \end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
 \begin{DoxyVerb}@file transpiler.py
-@brief Il cuore del transpiler: trasforma l'ASL in codice C++.
-
-Questo modulo si occupa di analizzare i file sorgente AgentSpeak (.asl),
-trasformarli in un albero sintattico (AST) e infine generare il codice C++
-corrispondente utilizzando dei template Jinja2.
+@brief Pipeline AgentSpeak (.asl) → codice C++ via Lark + Jinja2.
 \end{DoxyVerb}
  
 
 \doxysubsection{Function Documentation}
-\Hypertarget{namespacetranspiler_a9d6309a1e1979822d3fbd49917dc8b6c}\label{namespacetranspiler_a9d6309a1e1979822d3fbd49917dc8b6c} 
+\Hypertarget{namespacetranspiler_a34205f78a2879b34970ee3cb4aba60d7}\label{namespacetranspiler_a34205f78a2879b34970ee3cb4aba60d7} 
 \index{transpiler@{transpiler}!compile\_mas@{compile\_mas}}
 \index{compile\_mas@{compile\_mas}!transpiler@{transpiler}}
 \doxysubsubsection{\texorpdfstring{compile\_mas()}{compile\_mas()}}
-{\footnotesize\ttfamily transpiler.\+compile\+\_\+mas (\begin{DoxyParamCaption}\item[{}]{file\+\_\+paths }\end{DoxyParamCaption})}
+{\footnotesize\ttfamily transpiler.\+compile\+\_\+mas (\begin{DoxyParamCaption}\item[{}]{file\+\_\+paths,  }\item[{}]{output\+\_\+dir = {\ttfamily "{}generated\+\_\+cpp\+\_\+file"{}} }\end{DoxyParamCaption})}
 
-\begin{DoxyVerb}@brief Il motore principale che unisce tutto.
-Prende i vari file che vengono passati in input li trasforma 
-ed infine li converte in file C++ pronti all'uso. 
-Tutti i file C++ vengono salvati nella cartella generated_cpp_file 
+\begin{DoxyVerb}@brief Compila i file sorgenti AgentSpeak in codice C++.
+@param file_paths Lista dei percorsi dei file `.asl` da compilare. Valore di default: []
+@param output_dir Cartella di destinazione per i file C++ generati. Valore di default: "generated_cpp_file"
 \end{DoxyVerb}
  \Hypertarget{namespacetranspiler_a746d65ba5406398185f4fc0cf789eb33}\label{namespacetranspiler_a746d65ba5406398185f4fc0cf789eb33} 
 \index{transpiler@{transpiler}!link\_logic\_nodes@{link\_logic\_nodes}}
@@ -42,10 +34,18 @@ Tutti i file C++ vengono salvati nella cartella generated_cpp_file
 \doxysubsubsection{\texorpdfstring{link\_logic\_nodes()}{link\_logic\_nodes()}}
 {\footnotesize\ttfamily transpiler.\+link\+\_\+logic\+\_\+nodes (\begin{DoxyParamCaption}\item[{}]{expr,  }\item[{}]{parent\+\_\+and = {\ttfamily None} }\end{DoxyParamCaption})}
 
-\begin{DoxyVerb}@brief Collega i nodi logici (E, O, NON) per dire al programma "cosa fare dopo".
+\begin{DoxyVerb}@brief Aggiunge il riferimento al nodo padre per gestire correttamente il backtracking.
+@param expr L'espressione logica corrente.
+@param parent_and Riferimento al nodo `logical_and` padre, se presente.
+\end{DoxyVerb}
+ \Hypertarget{namespacetranspiler_aba2a8da8c27529ad71d56ba711a57ce1}\label{namespacetranspiler_aba2a8da8c27529ad71d56ba711a57ce1} 
+\index{transpiler@{transpiler}!normalize\_logic\_expr@{normalize\_logic\_expr}}
+\index{normalize\_logic\_expr@{normalize\_logic\_expr}!transpiler@{transpiler}}
+\doxysubsubsection{\texorpdfstring{normalize\_logic\_expr()}{normalize\_logic\_expr()}}
+{\footnotesize\ttfamily transpiler.\+normalize\+\_\+logic\+\_\+expr (\begin{DoxyParamCaption}\item[{}]{expr }\end{DoxyParamCaption})}
 
-Nel codice C++ che genereremo, il programma dovrà valutare delle condizioni 
-logiche complesse. Questa funzione aggiunge delle "briciole di pane" (_parent_and)
-così il C++ saprà sempre qual è la prossima condizione da verificare.
+\begin{DoxyVerb}@brief Converte i letterali usati come condizioni booleane in controlli espliciti sulle credenze (`belief_check`).
+@param expr L'espressione logica da normalizzare.
+@return L'espressione logica normalizzata.
 \end{DoxyVerb}
  

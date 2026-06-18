@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['literal_0',['Literal',['../structbdi_1_1Literal.html',1,'bdi']]]
+  ['intention_0',['Intention',['../classbdi_1_1Intention.html',1,'bdi']]]
 ];

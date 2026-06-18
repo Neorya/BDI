@@ -92,7 +92,7 @@ Collaboration diagram for bdi::Event:</div>
 <div class="center"><img src="structbdi_1_1Event__coll__graph.png" border="0" usemap="#abdi_1_1Event_coll__map" alt="Collaboration graph"/></div>
 <map name="abdi_1_1Event_coll__map" id="abdi_1_1Event_coll__map">
 <area shape="rect" title="Rappresenta un evento BDI (es: aggiunta di una credenza o di un obiettivo)." alt="" coords="7,93,94,119"/>
-<area shape="rect" href="structbdi_1_1Literal.html" title=" " alt="" coords="5,5,96,31"/>
+<area shape="rect" href="structbdi_1_1Literal.html" title="Struttura complessa predicato/funtore logico. &#160;&#160;* Rappresenta un atomo strutturato (es: temperatura(s..." alt="" coords="5,5,96,31"/>
 <area shape="poly" title=" " alt="" coords="53,45,53,93,48,93,48,45"/>
 </map>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
@@ -133,6 +133,7 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>trigger_type</
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Rappresenta un evento BDI (es: aggiunta di una credenza o di un obiettivo). </p>
+<p>Nel paradigma BDI, gli eventi sono il motore reattivo del sistema. Possono essere generati dall'ambiente (es. percezioni che cambiano le credenze) o internamente dall'agente stesso (es. la decisione di raggiungere un nuovo obiettivo tramite un subgoal). Questa struttura incapsula il tipo di trigger e il contenuto logico. </p>
 </div><h2 class="groupheader">Member Enumeration Documentation</h2>
 <a id="a5069dd359ece16f2526941b9e2dc295d" name="a5069dd359ece16f2526941b9e2dc295d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5069dd359ece16f2526941b9e2dc295d">&#9670;&#160;</a></span>Type</h2>
@@ -155,16 +156,17 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>trigger_type</
 </div><div class="memdoc">
 
 <p>Specifica il tipo di evento AgentSpeak. </p>
+<p>L'enum definisce le principali transizioni di stato che un agente BDI può rilevare per innescare un piano. </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a5069dd359ece16f2526941b9e2dc295da2baa7deba47742c113d527f1c175ed1d" name="a5069dd359ece16f2526941b9e2dc295da2baa7deba47742c113d527f1c175ed1d"></a>ADD_BELIEF&#160;</td><td class="fielddoc"><p>+belief: Aggiunta di una credenza. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a5069dd359ece16f2526941b9e2dc295da2baa7deba47742c113d527f1c175ed1d" name="a5069dd359ece16f2526941b9e2dc295da2baa7deba47742c113d527f1c175ed1d"></a>ADD_BELIEF&#160;</td><td class="fielddoc"><p>+belief: Aggiunta di una credenza. Viene generato quando l'agente apprende un nuovo fatto. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a5069dd359ece16f2526941b9e2dc295da8f21dffcb616c5b5ef1773a1eee75ab3" name="a5069dd359ece16f2526941b9e2dc295da8f21dffcb616c5b5ef1773a1eee75ab3"></a>DEL_BELIEF&#160;</td><td class="fielddoc"><p>-belief: Rimozione di una credenza. </p>
+<tr><td class="fieldname"><a id="a5069dd359ece16f2526941b9e2dc295da8f21dffcb616c5b5ef1773a1eee75ab3" name="a5069dd359ece16f2526941b9e2dc295da8f21dffcb616c5b5ef1773a1eee75ab3"></a>DEL_BELIEF&#160;</td><td class="fielddoc"><p>-belief: Rimozione di una credenza. Viene generato quando l'agente dimentica o invalida un fatto. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a5069dd359ece16f2526941b9e2dc295dabd73ae36c723137054a403ed92b33f19" name="a5069dd359ece16f2526941b9e2dc295dabd73ae36c723137054a403ed92b33f19"></a>ADD_GOAL&#160;</td><td class="fielddoc"><p>+!goal: Nuovo obiettivo di realizzazione. </p>
+<tr><td class="fieldname"><a id="a5069dd359ece16f2526941b9e2dc295dabd73ae36c723137054a403ed92b33f19" name="a5069dd359ece16f2526941b9e2dc295dabd73ae36c723137054a403ed92b33f19"></a>ADD_GOAL&#160;</td><td class="fielddoc"><p>+!goal: Nuovo obiettivo di realizzazione (Achievement Goal). Indica l'intenzione di raggiungere uno stato. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a5069dd359ece16f2526941b9e2dc295da1808efb44decac506408d2f6f928a5de" name="a5069dd359ece16f2526941b9e2dc295da1808efb44decac506408d2f6f928a5de"></a>DEL_GOAL&#160;</td><td class="fielddoc"><p>-!goal: Rimozione di un obiettivo. </p>
+<tr><td class="fieldname"><a id="a5069dd359ece16f2526941b9e2dc295da1808efb44decac506408d2f6f928a5de" name="a5069dd359ece16f2526941b9e2dc295da1808efb44decac506408d2f6f928a5de"></a>DEL_GOAL&#160;</td><td class="fielddoc"><p>-!goal: Rimozione di un obiettivo di realizzazione. Può avvenire in caso di fallimento o abbandono. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a5069dd359ece16f2526941b9e2dc295da1dd6cfe5a2f52357aee629b3ca203579" name="a5069dd359ece16f2526941b9e2dc295da1dd6cfe5a2f52357aee629b3ca203579"></a>ADD_TEST&#160;</td><td class="fielddoc"><p>+?goal: Nuovo obiettivo di test. </p>
+<tr><td class="fieldname"><a id="a5069dd359ece16f2526941b9e2dc295da1dd6cfe5a2f52357aee629b3ca203579" name="a5069dd359ece16f2526941b9e2dc295da1dd6cfe5a2f52357aee629b3ca203579"></a>ADD_TEST&#160;</td><td class="fielddoc"><p>+?goal: Nuovo obiettivo di test (Test Goal). L'agente vuole verificare se una certa condizione è vera. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a5069dd359ece16f2526941b9e2dc295da295f216e20250e38785bd3b5a95aa8bb" name="a5069dd359ece16f2526941b9e2dc295da295f216e20250e38785bd3b5a95aa8bb"></a>DEL_TEST&#160;</td><td class="fielddoc"><p>-?goal: Rimozione di un obiettivo di test. </p>
 </td></tr>

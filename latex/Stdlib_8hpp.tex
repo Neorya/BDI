@@ -1,0 +1,312 @@
+\doxysection{TRANSPILER/\+CPP\+\_\+\+LIB/\+Stdlib.hpp File Reference}
+\hypertarget{Stdlib_8hpp}{}\label{Stdlib_8hpp}\index{TRANSPILER/CPP\_LIB/Stdlib.hpp@{TRANSPILER/CPP\_LIB/Stdlib.hpp}}
+
+
+Libreria Standard (Azioni Interne) per Agent\+Speak.  
+
+
+{\ttfamily \#include "{}Agent\+Context.\+hpp"{}}\newline
+{\ttfamily \#include $<$algorithm$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$unistd.\+h$>$}\newline
+{\ttfamily \#include $<$chrono$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$sstream$>$}\newline
+{\ttfamily \#include $<$random$>$}\newline
+Include dependency graph for Stdlib.\+hpp\+:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{Stdlib_8hpp__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{Stdlib_8hpp__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+double \mbox{\hyperlink{Stdlib_8hpp_a91674c1ae0af4aa61b5d8b5eaa6faca1}{bdi\+::resolve\+\_\+num}} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Risolve un termine fino al suo valore numerico radice. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{Stdlib_8hpp_a3699f67122ad442d3d65d7848013363c}{bdi\+::unify\+\_\+result}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, size\+\_\+t res\+\_\+idx, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&res\+\_\+val, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Unifica il risultato di un\textquotesingle{}operazione numerica col termine di destinazione. \end{DoxyCompactList}\item 
+std\+::string \mbox{\hyperlink{Stdlib_8hpp_a9b974153c5f0519478fd5a37c346ca44}{bdi\+::normalize\+\_\+op\+\_\+name}} (const std\+::string \&name)
+\begin{DoxyCompactList}\small\item\em Rimuove il punto iniziale dal nome dell\textquotesingle{}azione, se presente. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a6a1e51098573b621f9e1019ca4faf06f}\label{Stdlib_8hpp_a6a1e51098573b621f9e1019ca4faf06f} 
+std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ {\bfseries bdi\+::get\+\_\+list\+\_\+elements} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&list\+\_\+term, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\item 
+\Hypertarget{Stdlib_8hpp_a680d763d1258fdc75a49b5c93e2a548b}\label{Stdlib_8hpp_a680d763d1258fdc75a49b5c93e2a548b} 
+\mbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries bdi\+::make\+\_\+list\+\_\+term} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&elements)
+\item 
+bool \mbox{\hyperlink{Stdlib_8hpp_adc1432050abc31c51f7260168b0fe333}{bdi\+::action\+\_\+print}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Stampa in standard output tutti i termini passati come argomento. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{Stdlib_8hpp_abd55d2919c86194c498f2096b2226d2a}{bdi\+::action\+\_\+printf}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Stampa formattata in standard output stile printf. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a634526c0ab618056600270b8b9239d6d}\label{Stdlib_8hpp_a634526c0ab618056600270b8b9239d6d} 
+bool {\bfseries bdi\+::action\+\_\+wait} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Sospende temporaneamente l\textquotesingle{}esecuzione del piano corrente. Se riceve un numero, effettua una pausa non bloccante per l\textquotesingle{}agente chiamando suspend\+\_\+for. Se riceve un letterale, agisce in modalità cooperativa valutando la presenza della credenza. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{Stdlib_8hpp_ac5d159cd0579228dde82e42af1aab4d9}{bdi\+::action\+\_\+random}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Genera un numero pseudo-\/casuale decimale nell\textquotesingle{}intervallo \mbox{[}0.\+0, 1.\+0\mbox{]}. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_aa2c37e757589cac7a0cb52a0a9ab8ff1}\label{Stdlib_8hpp_aa2c37e757589cac7a0cb52a0a9ab8ff1} 
+bool {\bfseries bdi\+::action\+\_\+time} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Recupera l\textquotesingle{}ora corrente del sistema in formato stringa HH\+:\+MM\+:SS. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_afcef29e38f6ce70008a7af992b2ec0ad}\label{Stdlib_8hpp_afcef29e38f6ce70008a7af992b2ec0ad} 
+bool {\bfseries bdi\+::action\+\_\+date} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Recupera la data corrente del sistema in formato stringa YYYY/\+MM/\+DD. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a997e97cbf40010606dc56417cee6d9fc}\label{Stdlib_8hpp_a997e97cbf40010606dc56417cee6d9fc} 
+bool {\bfseries bdi\+::action\+\_\+my\+\_\+name} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Unifica il primo argomento con il nome stringa dell\textquotesingle{}agente in esecuzione. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_ab947e55ce57881f63f9c3679198e6baf}\label{Stdlib_8hpp_ab947e55ce57881f63f9c3679198e6baf} 
+bool {\bfseries bdi\+::action\+\_\+wait\+\_\+legacy} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\item 
+bool \mbox{\hyperlink{Stdlib_8hpp_ac9d5e243ecdc73ac5950dc7fa67eb390}{bdi\+::action\+\_\+send}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Spedisce un messaggio ad un altro agente specifico registrato nella simulazione. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{Stdlib_8hpp_acae4e2bee8691ee7f927d6b86db5b0aa}{bdi\+::action\+\_\+broadcast}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Invia in broadcast un messaggio a tutti gli agenti attivi dell\textquotesingle{}ambiente. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a13ed1e6ee846283424195f8d37329ae5}\label{Stdlib_8hpp_a13ed1e6ee846283424195f8d37329ae5} 
+bool {\bfseries bdi\+::action\+\_\+drop\+\_\+intention} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Forza l\textquotesingle{}interruzione e la rimozione dell\textquotesingle{}intenzione BDI corrente dal ciclo di esecuzione. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_aebc61884d0d5826c13a7259e5853947e}\label{Stdlib_8hpp_aebc61884d0d5826c13a7259e5853947e} 
+bool {\bfseries bdi\+::action\+\_\+findall} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Trova tutti i fatti unificabili con la query e ne colleziona i risultati in una lista. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a2e35801521d94594a2217554d400d7fe}\label{Stdlib_8hpp_a2e35801521d94594a2217554d400d7fe} 
+bool {\bfseries bdi\+::action\+\_\+abolish} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Rimuove in blocco tutte le credenze dell\textquotesingle{}agente che matchano con il letterale passato. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a6edca5cc761f4c4542f2caa03d174f75}\label{Stdlib_8hpp_a6edca5cc761f4c4542f2caa03d174f75} 
+bool {\bfseries bdi\+::action\+\_\+count} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Conta il numero di occorrenze di fatti nella Belief Base unificabili con la query. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a863068f85028cf8dc60516524dc28630}\label{Stdlib_8hpp_a863068f85028cf8dc60516524dc28630} 
+bool {\bfseries bdi\+::list\+\_\+length} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Calcola il numero di elementi contenuti in una lista Agent\+Speak. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a8d326c62287a93c1ec3fca8b03bc0c8f}\label{Stdlib_8hpp_a8d326c62287a93c1ec3fca8b03bc0c8f} 
+bool {\bfseries bdi\+::list\+\_\+nth} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Estrae l\textquotesingle{}elemento ad un determinato indice (N-\/esimo) da una lista. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_aa24d29767906253aa803f372fb63b4f3}\label{Stdlib_8hpp_aa24d29767906253aa803f372fb63b4f3} 
+bool {\bfseries bdi\+::list\+\_\+append} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Concatena un termine in coda ad una lista esistente. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a6e70a48ba12ca2d6bbe503f2d32108da}\label{Stdlib_8hpp_a6e70a48ba12ca2d6bbe503f2d32108da} 
+bool {\bfseries bdi\+::list\+\_\+member} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Controlla se un elemento fa parte di una lista Agent\+Speak. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a5b41ec13263ba9c025b3b4c0b6dfe9ba}\label{Stdlib_8hpp_a5b41ec13263ba9c025b3b4c0b6dfe9ba} 
+bool {\bfseries bdi\+::list\+\_\+delete} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Rimuove tutte le occorrenze di un elemento specifico da una lista. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a9a349e6a155a0ede6638366546ceec3b}\label{Stdlib_8hpp_a9a349e6a155a0ede6638366546ceec3b} 
+bool {\bfseries bdi\+::list\+\_\+reverse} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Inverte l\textquotesingle{}ordine degli elementi in una lista. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a97e211d0929b7c87a9db25a6d77d6557}\label{Stdlib_8hpp_a97e211d0929b7c87a9db25a6d77d6557} 
+bool {\bfseries bdi\+::list\+\_\+empty} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Verifica se una lista è vuota. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_ad3d28b525f59792f80a95f196575c0a9}\label{Stdlib_8hpp_ad3d28b525f59792f80a95f196575c0a9} 
+bool {\bfseries bdi\+::list\+\_\+sort} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Ordina gli elementi di una lista in ordine alfanumerico standard. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_a2014b6fd2d0938b8b93db9e972df4d3c}\label{Stdlib_8hpp_a2014b6fd2d0938b8b93db9e972df4d3c} 
+bool {\bfseries bdi\+::list\+\_\+union} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Esegue l\textquotesingle{}unione di due liste escludendo i duplicati. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_ad28d27aba6fb852f1e7e9cf321d87d3c}\label{Stdlib_8hpp_ad28d27aba6fb852f1e7e9cf321d87d3c} 
+bool {\bfseries bdi\+::list\+\_\+intersection} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Trova gli elementi comuni tra due liste differenti (intersezione). \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_abd4dbd1399aea0eec226998e08e7abee}\label{Stdlib_8hpp_abd4dbd1399aea0eec226998e08e7abee} 
+bool {\bfseries bdi\+::string\+\_\+concat} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Concatena due termini stringa in una terza variabile. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_add7ea2cad0e7b8a820f7f6b8beb19115}\label{Stdlib_8hpp_add7ea2cad0e7b8a820f7f6b8beb19115} 
+bool {\bfseries bdi\+::string\+\_\+length} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Restituisce la lunghezza in caratteri di una stringa. \end{DoxyCompactList}\item 
+\Hypertarget{Stdlib_8hpp_ada24b2393ac21e678d65fd797563db9a}\label{Stdlib_8hpp_ada24b2393ac21e678d65fd797563db9a} 
+bool {\bfseries bdi\+::arith\+\_\+add} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\item 
+\Hypertarget{Stdlib_8hpp_a5ad147db2c301980bc4d3f9347f5cc04}\label{Stdlib_8hpp_a5ad147db2c301980bc4d3f9347f5cc04} 
+bool {\bfseries bdi\+::arith\+\_\+sub} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\item 
+\Hypertarget{Stdlib_8hpp_abd7db50a3a8a80d836fdad889d2ddd7f}\label{Stdlib_8hpp_abd7db50a3a8a80d836fdad889d2ddd7f} 
+bool {\bfseries bdi\+::arith\+\_\+mul} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\item 
+\Hypertarget{Stdlib_8hpp_aa43939fcc45a404f96f1cbf872106915}\label{Stdlib_8hpp_aa43939fcc45a404f96f1cbf872106915} 
+bool {\bfseries bdi\+::arith\+\_\+div} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\item 
+\Hypertarget{Stdlib_8hpp_a635842db76b941a6752f68e9e228ded9}\label{Stdlib_8hpp_a635842db76b941a6752f68e9e228ded9} 
+bool {\bfseries bdi\+::arith\+\_\+min} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\item 
+\Hypertarget{Stdlib_8hpp_a50c13d7736e4f12e138a4aec4478af1f}\label{Stdlib_8hpp_a50c13d7736e4f12e138a4aec4478af1f} 
+bool {\bfseries bdi\+::arith\+\_\+max} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\item 
+bool \mbox{\hyperlink{Stdlib_8hpp_a03336ff7d053c6e7c5b3682c9e25742d}{bdi\+::execute\+\_\+internal\+\_\+action}} (const std\+::string \&name, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst, \mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx)
+\begin{DoxyCompactList}\small\item\em Router centrale deputato a reindirizzare la chiamata verso l\textquotesingle{}azione interna corretta. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Libreria Standard (Azioni Interne) per Agent\+Speak. 
+
+
+\begin{DoxyItemize}
+\item Fornisce un vasto insieme di primitive eseguibili direttamente dai piani dell\textquotesingle{}agente tramite la sintassi {\ttfamily .azione(...)}.
+\item La libreria standard include manipolazione di\+:
+\item {\bfseries{Liste}}\+: lunghezza, concatenazione, membro, cancellazione, reverse, ordinamento, unione, intersezione.
+\item {\bfseries{Stringhe}}\+: concatenazione, calcolo lunghezza.
+\item {\bfseries{Aritmetica}}\+: addizione, sottrazione, moltiplicazione, divisione, min, max.
+\item {\bfseries{Sistema}}\+: attesa ({\ttfamily .wait}), stampa ({\ttfamily .print}, {\ttfamily .printf}), raccolta di credenze ({\ttfamily .findall}, {\ttfamily .count}), tempo, casualità.
+\item {\bfseries{Comunicazione \& BDI}}\+: invio messaggi ({\ttfamily .send}, {\ttfamily .broadcast}), manipolazione della mente ({\ttfamily .abolish}, {\ttfamily .drop\+\_\+intention}). 
+\end{DoxyItemize}
+
+\doxysubsection{Function Documentation}
+\Hypertarget{Stdlib_8hpp_acae4e2bee8691ee7f927d6b86db5b0aa}\label{Stdlib_8hpp_acae4e2bee8691ee7f927d6b86db5b0aa} 
+\index{Stdlib.hpp@{Stdlib.hpp}!action\_broadcast@{action\_broadcast}}
+\index{action\_broadcast@{action\_broadcast}!Stdlib.hpp@{Stdlib.hpp}}
+\doxysubsubsection{\texorpdfstring{action\_broadcast()}{action\_broadcast()}}
+{\footnotesize\ttfamily bool bdi\+::action\+\_\+broadcast (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Invia in broadcast un messaggio a tutti gli agenti attivi dell\textquotesingle{}ambiente. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Argomenti attesi\+: \mbox{[}Performativa, Contenuto\mbox{]} \\
+\hline
+\end{DoxyParams}
+\Hypertarget{Stdlib_8hpp_adc1432050abc31c51f7260168b0fe333}\label{Stdlib_8hpp_adc1432050abc31c51f7260168b0fe333} 
+\index{Stdlib.hpp@{Stdlib.hpp}!action\_print@{action\_print}}
+\index{action\_print@{action\_print}!Stdlib.hpp@{Stdlib.hpp}}
+\doxysubsubsection{\texorpdfstring{action\_print()}{action\_print()}}
+{\footnotesize\ttfamily bool bdi\+::action\+\_\+print (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Stampa in standard output tutti i termini passati come argomento. 
+
+
+\begin{DoxyItemize}
+\item Separa i termini con uno spazio e inserisce un newline alla fine. 
+\end{DoxyItemize}\Hypertarget{Stdlib_8hpp_abd55d2919c86194c498f2096b2226d2a}\label{Stdlib_8hpp_abd55d2919c86194c498f2096b2226d2a} 
+\index{Stdlib.hpp@{Stdlib.hpp}!action\_printf@{action\_printf}}
+\index{action\_printf@{action\_printf}!Stdlib.hpp@{Stdlib.hpp}}
+\doxysubsubsection{\texorpdfstring{action\_printf()}{action\_printf()}}
+{\footnotesize\ttfamily bool bdi\+::action\+\_\+printf (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Stampa formattata in standard output stile printf. 
+
+
+\begin{DoxyItemize}
+\item Prende il primo argomento come stringa di formato e sostituisce i \textquotesingle{}\textquotesingle{} sequenziali con i termini successivi. 
+\end{DoxyItemize}\Hypertarget{Stdlib_8hpp_ac5d159cd0579228dde82e42af1aab4d9}\label{Stdlib_8hpp_ac5d159cd0579228dde82e42af1aab4d9} 
+\index{Stdlib.hpp@{Stdlib.hpp}!action\_random@{action\_random}}
+\index{action\_random@{action\_random}!Stdlib.hpp@{Stdlib.hpp}}
+\doxysubsubsection{\texorpdfstring{action\_random()}{action\_random()}}
+{\footnotesize\ttfamily bool bdi\+::action\+\_\+random (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Genera un numero pseudo-\/casuale decimale nell\textquotesingle{}intervallo \mbox{[}0.\+0, 1.\+0\mbox{]}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vettore contenente la variabile di destinazione. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{Stdlib_8hpp_ac9d5e243ecdc73ac5950dc7fa67eb390}\label{Stdlib_8hpp_ac9d5e243ecdc73ac5950dc7fa67eb390} 
+\index{Stdlib.hpp@{Stdlib.hpp}!action\_send@{action\_send}}
+\index{action\_send@{action\_send}!Stdlib.hpp@{Stdlib.hpp}}
+\doxysubsubsection{\texorpdfstring{action\_send()}{action\_send()}}
+{\footnotesize\ttfamily bool bdi\+::action\+\_\+send (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Spedisce un messaggio ad un altro agente specifico registrato nella simulazione. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Argomenti attesi\+: \mbox{[}Agente\+Ricevente, Performativa, Contenuto\mbox{]} \\
+\hline
+\end{DoxyParams}
+\Hypertarget{Stdlib_8hpp_a03336ff7d053c6e7c5b3682c9e25742d}\label{Stdlib_8hpp_a03336ff7d053c6e7c5b3682c9e25742d} 
+\index{Stdlib.hpp@{Stdlib.hpp}!execute\_internal\_action@{execute\_internal\_action}}
+\index{execute\_internal\_action@{execute\_internal\_action}!Stdlib.hpp@{Stdlib.hpp}}
+\doxysubsubsection{\texorpdfstring{execute\_internal\_action()}{execute\_internal\_action()}}
+{\footnotesize\ttfamily bool bdi\+::execute\+\_\+internal\+\_\+action (\begin{DoxyParamCaption}\item[{const std\+::string \&}]{name,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst,  }\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Router centrale deputato a reindirizzare la chiamata verso l\textquotesingle{}azione interna corretta. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em name} & Nome dell\textquotesingle{}operazione passata dall\textquotesingle{}AST (es\+: "{}.\+print"{} o "{}print"{}). \\
+\hline
+{\em args} & Vettore dei termini passati come parametri all\textquotesingle{}azione. \\
+\hline
+{\em subst} & Mappa delle sostituzioni/unificazioni correnti dell\textquotesingle{}Intention. \\
+\hline
+{\em ctx} & Contesto operativo (interfaccia proxy verso l\textquotesingle{}Agente). \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true Se l\textquotesingle{}azione è supportata ed eseguita con successo, false in caso di fallimento o errore (il piano abortisce). 
+\end{DoxyReturn}
+\Hypertarget{Stdlib_8hpp_a9b974153c5f0519478fd5a37c346ca44}\label{Stdlib_8hpp_a9b974153c5f0519478fd5a37c346ca44} 
+\index{Stdlib.hpp@{Stdlib.hpp}!normalize\_op\_name@{normalize\_op\_name}}
+\index{normalize\_op\_name@{normalize\_op\_name}!Stdlib.hpp@{Stdlib.hpp}}
+\doxysubsubsection{\texorpdfstring{normalize\_op\_name()}{normalize\_op\_name()}}
+{\footnotesize\ttfamily std\+::string bdi\+::normalize\+\_\+op\+\_\+name (\begin{DoxyParamCaption}\item[{const std\+::string \&}]{name }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Rimuove il punto iniziale dal nome dell\textquotesingle{}azione, se presente. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em name} & Il nome dell\textquotesingle{}azione (es\+: "{}.\+print"{} o "{}print"{}). \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Il nome normalizzato senza il punto. 
+\end{DoxyReturn}
+\Hypertarget{Stdlib_8hpp_a91674c1ae0af4aa61b5d8b5eaa6faca1}\label{Stdlib_8hpp_a91674c1ae0af4aa61b5d8b5eaa6faca1} 
+\index{Stdlib.hpp@{Stdlib.hpp}!resolve\_num@{resolve\_num}}
+\index{resolve\_num@{resolve\_num}!Stdlib.hpp@{Stdlib.hpp}}
+\doxysubsubsection{\texorpdfstring{resolve\_num()}{resolve\_num()}}
+{\footnotesize\ttfamily double bdi\+::resolve\+\_\+num (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{t,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Risolve un termine fino al suo valore numerico radice. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em t} & Il termine numerico (o variabile che unifica a numero). \\
+\hline
+{\em subst} & La sostituzione corrente per risolvere le variabili. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Il valore double corrispondente. 
+\end{DoxyReturn}
+\Hypertarget{Stdlib_8hpp_a3699f67122ad442d3d65d7848013363c}\label{Stdlib_8hpp_a3699f67122ad442d3d65d7848013363c} 
+\index{Stdlib.hpp@{Stdlib.hpp}!unify\_result@{unify\_result}}
+\index{unify\_result@{unify\_result}!Stdlib.hpp@{Stdlib.hpp}}
+\doxysubsubsection{\texorpdfstring{unify\_result()}{unify\_result()}}
+{\footnotesize\ttfamily bool bdi\+::unify\+\_\+result (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{size\+\_\+t}]{res\+\_\+idx,  }\item[{const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{res\+\_\+val,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Unifica il risultato di un\textquotesingle{}operazione numerica col termine di destinazione. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vettore di argomenti (il risultato è sempre l\textquotesingle{}ultimo, indice res\+\_\+idx). \\
+\hline
+{\em res\+\_\+idx} & Indice in cui inserire o unificare il risultato. \\
+\hline
+{\em res\+\_\+val} & Il valore computato dall\textquotesingle{}operazione da assegnare. \\
+\hline
+{\em subst} & La sostituzione da aggiornare in caso di unificazione con variabile libera. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true Se l\textquotesingle{}unificazione ha successo o se i valori coincidono, false altrimenti. 
+\end{DoxyReturn}

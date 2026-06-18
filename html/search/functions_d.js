@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['unify_0',['unify',['../Types_8hpp.html#a19486652b56b5f294c442b6b2edce91a',1,'bdi']]],
-  ['unify_5fwith_1',['unify_with',['../structbdi_1_1Literal.html#a7c483479170224090222467564e6c410',1,'bdi::Literal']]],
-  ['unite_2',['unite',['../structbdi_1_1UnionFind.html#a966da2d3b048ac708452668284edafd1',1,'bdi::UnionFind']]]
+  ['string_5fconcat_0',['string_concat',['../Stdlib_8hpp.html#abd4dbd1399aea0eec226998e08e7abee',1,'bdi']]],
+  ['string_5flength_1',['string_length',['../Stdlib_8hpp.html#add7ea2cad0e7b8a820f7f6b8beb19115',1,'bdi']]],
+  ['suspend_5ffor_2',['suspend_for',['../classbdi_1_1AgentContext.html#a7dbf833165c958fa180c40fb5d9d5254',1,'bdi::AgentContext::suspend_for()'],['../classbdi_1_1Intention.html#a3722d6e8303020c0fb60fc0e3c6900b0',1,'bdi::Intention::suspend_for()']]]
 ];
