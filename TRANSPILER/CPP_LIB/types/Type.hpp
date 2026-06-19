@@ -20,6 +20,6 @@ namespace bdi {
  */
 enum Type { STRING, NUMBER, VARIABLE, LIST, LIST_CONS, COMPOUND };
 
-} // namespace bdi
+} 
 
-#endif // BDI_TYPE_HPP
+#endif 

@@ -68,6 +68,6 @@ inline bool Term::operator==(const Term& other) const {
     return false;
 }
 
-} // namespace bdi
+} 
 
-#endif // BDI_TERM_IMPL_HPP
+#endif 

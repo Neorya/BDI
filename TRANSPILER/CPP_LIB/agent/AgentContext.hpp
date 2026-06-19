@@ -75,6 +75,6 @@ public:
     virtual void suspend_for(long long ms) = 0;
 };
 
-} // namespace bdi
+} 
 
 #endif

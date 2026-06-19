@@ -15,6 +15,6 @@ class UnionFind;
 
 using Substitution = UnionFind;
 
-} // namespace bdi
+} 
 
-#endif // BDI_TYPES_FWD_HPP
+#endif 

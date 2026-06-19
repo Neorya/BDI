@@ -102,6 +102,6 @@ public:
 
 using Substitution = UnionFind;
 
-} // namespace bdi
+} 
 
-#endif // BDI_UNION_FIND_HPP
+#endif 

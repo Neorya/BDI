@@ -56,6 +56,6 @@ public:
     virtual std::unique_ptr<Plan> clone() const = 0;
 };
 
-} // namespace bdi
+} 
 
 #endif

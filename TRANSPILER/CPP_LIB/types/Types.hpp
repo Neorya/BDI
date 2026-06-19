@@ -19,4 +19,4 @@
 #include "TermImpl.hpp"
 #include "Unify.hpp"
 
-#endif // BDI_TYPES_HPP
+#endif 

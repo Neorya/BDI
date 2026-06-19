@@ -91,6 +91,6 @@ inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
     return true;
 }
 
-} // namespace bdi
+} 
 
-#endif // BDI_UNIFY_HPP
+#endif 

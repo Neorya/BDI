@@ -202,6 +202,6 @@ inline void Intention::add_belief(const std::string& functor, const std::vector<
 inline void Intention::remove_belief(const std::string& functor, const std::vector<Term>& args) { owner->getBeliefBase().remove(Literal(functor, args)); }
 inline bool Intention::execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) { return owner->executeCustomAction(name, *this, args, subst); }
 
-} // namespace bdi
+} 
 
 #endif

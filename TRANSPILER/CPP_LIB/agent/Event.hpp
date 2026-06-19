@@ -58,6 +58,6 @@ struct Event {
         : trigger_type(std::move(t)), literal(std::move(lit)) {}
 };
 
-} // namespace bdi
+} 
 
 #endif

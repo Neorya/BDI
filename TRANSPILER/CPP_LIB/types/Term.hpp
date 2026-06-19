@@ -117,6 +117,6 @@ struct Term {
     bool operator==(const Term& other) const;
 };
 
-} // namespace bdi
+} 
 
-#endif // BDI_TERM_HPP
+#endif 

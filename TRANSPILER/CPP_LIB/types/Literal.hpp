@@ -77,6 +77,6 @@ struct Literal {
     bool unify_with(const Literal& other, Substitution& uf) const;
 };
 
-} // namespace bdi
+} 
 
-#endif // BDI_LITERAL_HPP
+#endif 

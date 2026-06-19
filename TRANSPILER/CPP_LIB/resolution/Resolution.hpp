@@ -256,6 +256,6 @@ inline bool ResolutionEngine::query(const Literal& query_lit, Substitution& uf) 
     return resolve_dfs(goals, uf);
 }
 
-} // namespace bdi
+} 
 
-#endif // BDI_RESOLUTION_HPP
+#endif 

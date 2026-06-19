@@ -23,6 +23,6 @@ struct ListCons {
     bool operator==(const ListCons& other) const;
 };
 
-} // namespace bdi
+} 
 
-#endif // BDI_LIST_CONS_HPP
+#endif 

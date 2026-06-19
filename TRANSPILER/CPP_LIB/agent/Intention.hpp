@@ -115,6 +115,6 @@ public:
     bool execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) override;
 };
 
-} // namespace bdi
+} 
 
 #endif

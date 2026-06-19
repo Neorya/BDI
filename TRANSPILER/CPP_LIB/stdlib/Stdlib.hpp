@@ -65,7 +65,12 @@ inline std::string normalize_op_name(const std::string& name) {
     return (name[0] == '.') ? name.substr(1) : name;
 }
 
-// Helper interno per estrarre in sicurezza gli elementi di una lista dal Term nativo
+/*
+ * @brief Helper interno per estrarre in sicurezza gli elementi di una lista dal Term nativo
+ * @param list_term Il termine contenente la lista
+ * @param subst La sostituzione corrente per risolvere le variabili
+ * @return Un vettore di Term contenente gli elementi della lista
+ */
 inline std::vector<Term> get_list_elements(const Term& list_term, Substitution& subst) {
     Term root = find_root(list_term, subst);
     if (root.is_list()) {
@@ -74,10 +79,12 @@ inline std::vector<Term> get_list_elements(const Term& list_term, Substitution& 
     return {};
 }
 
-// Helper interno per generare un termine di tipo lista a partire da un vettore di Term
-inline Term make_list_term(const std::vector<Term>& elements) {
-    return Term::create_list(elements);
-}
+/*
+ * @brief Helper interno per generare un termine di tipo lista a partire da un vettore di Term
+ * @param elements Vettore di Term da convertire in lista
+ * @return Un Term di tipo lista contenente gli elementi passati
+ */
+inline Term make_list_term(const std::vector<Term>& elements) { return Term::create_list(elements); }
 
 /**
  * @brief Stampa in standard output tutti i termini passati come argomento.
@@ -94,7 +101,8 @@ inline bool action_print(AgentContext& ctx, const std::vector<Term>& args, Subst
 
 /**
  * @brief Stampa formattata in standard output stile printf.
- * * Prende il primo argomento come stringa di formato e sostituisce i '%' sequenziali con i termini successivi.
+ * Prende il primo argomento come stringa di formato e sostituisce 
+ * i '%' sequenziali con i termini successivi.
  */
 inline bool action_printf(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -118,6 +126,10 @@ inline bool action_printf(AgentContext& ctx, const std::vector<Term>& args, Subs
  * @brief Sospende temporaneamente l'esecuzione del piano corrente.
  * Se riceve un numero, effettua una pausa non bloccante per l'agente chiamando suspend_for.
  * Se riceve un letterale, agisce in modalità cooperativa valutando la presenza della credenza.
+ * @param ctx Contesto dell'agente
+ * @param args Vettore di Term da analizzare
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool action_wait(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -143,7 +155,8 @@ inline bool action_wait(AgentContext& ctx, const std::vector<Term>& args, Substi
 /**
  * @brief Genera un numero pseudo-casuale decimale nell'intervallo [0.0, 1.0].
  * @param args Vettore contenente la variabile di destinazione.
- */
+ * @param subst Sostituzione corrente per risolvere le variabili
+*/
 inline bool action_random(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
     static std::mt19937 gen(std::random_device{}());
@@ -153,6 +166,8 @@ inline bool action_random(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Recupera l'ora corrente del sistema in formato stringa HH:MM:SS.
+ * @param args Vettore contenente la variabile di destinazione.
+ * @param subst Sostituzione corrente per risolvere le variabili
  */
 inline bool action_time(const std::vector<Term>& args, Substitution& subst) {
     auto now = std::chrono::system_clock::now();
@@ -164,6 +179,8 @@ inline bool action_time(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Recupera la data corrente del sistema in formato stringa YYYY/MM/DD.
+ * @param args Vettore contenente la variabile di destinazione.
+ * @param subst Sostituzione corrente per risolvere le variabili
  */
 inline bool action_date(const std::vector<Term>& args, Substitution& subst) {
     auto now = std::chrono::system_clock::now();
@@ -175,12 +192,19 @@ inline bool action_date(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Unifica il primo argomento con il nome stringa dell'agente in esecuzione.
+ * @param ctx Contesto dell'agente
+ * @param args Vettore contenente la variabile di destinazione.
+ * @param subst Sostituzione corrente per risolvere le variabili
  */
 inline bool action_my_name(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     return unify_result(args, 0, Term::create_string(ctx.get_agent_name()), subst);
 }
 
-// Legacy action wrapper per mantenere compatibilità con la funzione legacy preesistente
+/*
+ * @brief Azione legacy per la sospensione temporanea dell'esecuzione del piano corrente.
+ * @param args Vettore contenente la variabile di destinazione.
+ * @param subst Sostituzione corrente per risolvere le variabili
+*/
 inline bool action_wait_legacy(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
     double seconds = resolve_num(args[0], subst);
@@ -188,11 +212,12 @@ inline bool action_wait_legacy(const std::vector<Term>& args, Substitution& subs
     return true;
 }
 
-// ── Comunicazione e Ciclo BDI ────────────────────────────────────────────────
-
 /**
  * @brief Spedisce un messaggio ad un altro agente specifico registrato nella simulazione.
+ * @param ctx Contesto dell'agente
  * @param args Argomenti attesi: [AgenteRicevente, Performativa, Contenuto]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 3) return false;
@@ -207,7 +232,9 @@ inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substi
 
 /**
  * @brief Invia in broadcast un messaggio a tutti gli agenti attivi dell'ambiente.
+ * @param ctx Contesto dell'agente
  * @param args Argomenti attesi: [Performativa, Contenuto]
+ * @param subst Sostituzione corrente per risolvere le variabili
  */
 inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -227,10 +254,12 @@ inline bool action_drop_intention(AgentContext& ctx, const std::vector<Term>& ar
     return true; 
 }
 
-// ── Gestione Credenze (Belief Base) ──────────────────────────────────────────
-
 /**
  * @brief Trova tutti i fatti unificabili con la query e ne colleziona i risultati in una lista.
+ * @param ctx Contesto dell'agente
+ * @param args Argomenti attesi: [Template, Query, Lista]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool action_findall(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 3) return false;
@@ -255,6 +284,10 @@ inline bool action_findall(AgentContext& ctx, const std::vector<Term>& args, Sub
 
 /**
  * @brief Rimuove in blocco tutte le credenze dell'agente che matchano con il letterale passato.
+ * @param ctx Contesto dell'agente
+ * @param args Argomenti attesi: [Pattern]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool action_abolish(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -269,6 +302,10 @@ inline bool action_abolish(AgentContext& ctx, const std::vector<Term>& args, Sub
 
 /**
  * @brief Conta il numero di occorrenze di fatti nella Belief Base unificabili con la query.
+ * @param ctx Contesto dell'agente
+ * @param args Argomenti attesi: [Pattern, Contatore]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool action_count(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -281,10 +318,11 @@ inline bool action_count(AgentContext& ctx, const std::vector<Term>& args, Subst
     return unify_result(args, 1, Term::create_number(counter), subst);
 }
 
-// ── Manipolazione Liste ──────────────────────────────────────────────────────
-
 /**
  * @brief Calcola il numero di elementi contenuti in una lista AgentSpeak.
+ * @param args Argomenti attesi: [Lista, Lunghezza]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool list_length(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -294,6 +332,9 @@ inline bool list_length(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Estrae l'elemento ad un determinato indice (N-esimo) da una lista.
+ * @param args Argomenti attesi: [Indice, Lista, Elemento]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool list_nth(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -305,6 +346,9 @@ inline bool list_nth(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Concatena un termine in coda ad una lista esistente.
+ * @param args Argomenti attesi: [Lista, Elemento da aggiungere, Lista risultante]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool list_append(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -316,6 +360,9 @@ inline bool list_append(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Controlla se un elemento fa parte di una lista AgentSpeak.
+ * @param args Argomenti attesi: [Elemento, Lista]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'elemento è presente nella lista
  */
 inline bool list_member(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -327,6 +374,9 @@ inline bool list_member(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Rimuove tutte le occorrenze di un elemento specifico da una lista.
+ * @param args Argomenti attesi: [Elemento da rimuovere, Lista originale, Lista risultante]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return 
  */
 inline bool list_delete(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -338,7 +388,10 @@ inline bool list_delete(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Inverte l'ordine degli elementi in una lista.
- */
+ * @param args Argomenti attesi: [Lista originale, Lista invertita]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
+*/
 inline bool list_reverse(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
     auto l = get_list_elements(args[0], subst);
@@ -348,6 +401,8 @@ inline bool list_reverse(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Verifica se una lista è vuota.
+ * @param args Argomenti attesi: [Lista]
+ * @param subst Sostituzione corrente per risolvere le variabili
  */
 inline bool list_empty(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -357,6 +412,9 @@ inline bool list_empty(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Ordina gli elementi di una lista in ordine alfanumerico standard.
+ * @param args Argomenti attesi: [Lista originale, Lista ordinata]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool list_sort(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -369,6 +427,8 @@ inline bool list_sort(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Esegue l'unione di due liste escludendo i duplicati.
+ * @param args Argomenti attesi: [Lista 1, Lista 2, Lista risultante]
+ * @param subst Sostituzione corrente per risolvere le variabili
  */
 inline bool list_union(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -385,6 +445,9 @@ inline bool list_union(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Trova gli elementi comuni tra due liste differenti (intersezione).
+ * @param args Argomenti attesi: [Lista 1, Lista 2, Lista risultante]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool list_intersection(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -399,10 +462,11 @@ inline bool list_intersection(const std::vector<Term>& args, Substitution& subst
     return unify_result(args, 2, make_list_term(res), subst);
 }
 
-// ── Manipolazione Stringhe ───────────────────────────────────────────────────
-
 /**
  * @brief Concatena due termini stringa in una terza variabile.
+ * @param args Argomenti attesi: [Stringa 1, Stringa 2, Stringa risultante]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool string_concat(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -413,6 +477,9 @@ inline bool string_concat(const std::vector<Term>& args, Substitution& subst) {
 
 /**
  * @brief Restituisce la lunghezza in caratteri di una stringa.
+ * @param args Argomenti attesi: [Stringa]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool string_length(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -420,23 +487,45 @@ inline bool string_length(const std::vector<Term>& args, Substitution& subst) {
     return unify_result(args, 1, Term::create_number(static_cast<double>(s.length())), subst);
 }
 
-// ── Funzioni Aritmetiche ─────────────────────────────────────────────────────
-
+/**
+ * @brief Esegue l'addizione tra due termini numerici.
+ * @param args Argomenti attesi: [Numero 1, Numero 2, Numero risultante]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
+ */
 inline bool arith_add(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
     return unify_result(args, 2, Term::create_number(resolve_num(args[0], subst) + resolve_num(args[1], subst)), subst);
 }
 
+/**
+ * @brief Esegue la sottrazione tra due termini numerici.
+ * @param args Argomenti attesi: [Numero 1, Numero 2, Numero risultante]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
+ */
 inline bool arith_sub(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
     return unify_result(args, 2, Term::create_number(resolve_num(args[0], subst) - resolve_num(args[1], subst)), subst);
 }
 
+/**
+ * @brief Esegue la moltiplicazione tra due termini numerici.
+ * @param args Argomenti attesi: [Numero 1, Numero 2, Numero risultante]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
+ */
 inline bool arith_mul(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
     return unify_result(args, 2, Term::create_number(resolve_num(args[0], subst) * resolve_num(args[1], subst)), subst);
 }
 
+/**
+ * @brief Esegue la divisione tra due termini numerici.
+ * @param args Argomenti attesi: [Numero 1, Numero 2, Numero risultante]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
+ */
 inline bool arith_div(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
     double denominator = resolve_num(args[1], subst);
@@ -444,6 +533,12 @@ inline bool arith_div(const std::vector<Term>& args, Substitution& subst) {
     return unify_result(args, 2, Term::create_number(resolve_num(args[0], subst) / denominator), subst);
 }
 
+/**
+ * @brief Trova il minimo tra due termini numerici.
+ * @param args Argomenti attesi: [Numero 1, Numero 2, Numero risultante]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
+ */
 inline bool arith_min(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
     double n1 = resolve_num(args[0], subst);
@@ -451,14 +546,18 @@ inline bool arith_min(const std::vector<Term>& args, Substitution& subst) {
     return unify_result(args, 2, Term::create_number(std::min(n1, n2)), subst);
 }
 
+/**
+ * @brief Trova il massimo tra due termini numerici.
+ * @param args Argomenti attesi: [Numero 1, Numero 2, Numero risultante]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
+ */
 inline bool arith_max(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
     double n1 = resolve_num(args[0], subst);
     double n2 = resolve_num(args[1], subst);
     return unify_result(args, 2, Term::create_number(std::max(n1, n2)), subst);
 }
-
-// ── Entrypoint Unico (Router Centrale) ───────────────────────────────────────
 
 /**
  * @brief Router centrale deputato a reindirizzare la chiamata verso l'azione interna corretta.
@@ -522,6 +621,6 @@ inline bool execute_internal_action(
     return false;
 }
 
-} // namespace bdi
+} 
 
-#endif // BDI_STDLIB_HPP
+#endif 
