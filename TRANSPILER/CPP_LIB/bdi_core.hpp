@@ -23,14 +23,14 @@
 #ifndef BDI_CORE_HPP
 #define BDI_CORE_HPP
 
-#include "Types.hpp"
-#include "Stdlib.hpp"
-#include "Resolution.hpp"
-#include "AgentContext.hpp"
-#include "BeliefBase.hpp"
-#include "Plan.hpp"
-#include "Agent.hpp"
-#include "Event.hpp"
-#include "Intention.hpp"
+#include "types/Types.hpp"
+#include "stdlib/Stdlib.hpp"
+#include "resolution/Resolution.hpp"
+#include "agent/AgentContext.hpp"
+#include "agent/BeliefBase.hpp"
+#include "agent/Plan.hpp"
+#include "agent/Agent.hpp"
+#include "agent/Event.hpp"
+#include "agent/Intention.hpp"
 
 #endif

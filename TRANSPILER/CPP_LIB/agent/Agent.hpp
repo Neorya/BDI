@@ -11,10 +11,10 @@
 #ifndef BDI_AGENT_HPP
 #define BDI_AGENT_HPP
 
-#include "BeliefBase.hpp"
-#include "Event.hpp"
-#include "Intention.hpp"
-#include "Plan.hpp"
+#include "agent/BeliefBase.hpp"
+#include "agent/Event.hpp"
+#include "agent/Intention.hpp"
+#include "agent/Plan.hpp"
 #include <deque>
 #include <vector>
 #include <memory>

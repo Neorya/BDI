@@ -9,8 +9,8 @@
 #ifndef BDI_AGENT_CONTEXT_HPP
 #define BDI_AGENT_CONTEXT_HPP
 
-#include "Types.hpp"
-#include "Event.hpp"
+#include "types/Types.hpp"
+#include "agent/Event.hpp"
 #include <functional>
 
 namespace bdi {

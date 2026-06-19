@@ -6,8 +6,8 @@
 #ifndef BDI_INTENTION_HPP
 #define BDI_INTENTION_HPP
 
-#include "AgentContext.hpp"
-#include "Plan.hpp"
+#include "agent/AgentContext.hpp"
+#include "agent/Plan.hpp"
 #include <memory>
 #include <iostream>
 #include <chrono>
@@ -57,6 +57,10 @@ public:
 
     /** @brief Esegue il passo corrente del piano. */
     ExecutionStatus run_step() {
+        // Se l'intenzione è sospesa, controlla se è tempo di risvegliarla
+        // Se è tempo di risvegliarla, risvegliala e ritorna RUNNING
+        // Se non è tempo di risvegliarla, continua a sospenderla e ritorna SUSPENDED
+        // Se l'intenzione non è sospesa, esegue il passo corrente del piano e ritorna il risultato dell'esecuzione
         if (wake_up_time > 0) {
             auto now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
             if (now < wake_up_time) return ExecutionStatus::SUSPENDED;
@@ -65,10 +69,17 @@ public:
         return plan->execute_step(subst, *this);
     }
 
-    // Implementazione AgentContext
+    /*
+    * @brief Restituisce il nome dell'agente proprietario.
+    * @return Il nome dell'agente proprietario.
+    */
     std::string get_agent_name() const override { return agent_name; }
     
-    /** @brief Esegue un'azione nell'ambiente */
+    /*
+    * @brief Esegue un'azione nell'ambiente.
+    * @param action L'azione da eseguire.
+    * @param args Gli argomenti dell'azione.
+    */
     void act_on_environment(const std::string& action, const std::vector<Term>& args) override {
         std::cout << "[" << agent_name << "] ENV Action: " << action << std::endl;
         action_started = true;
