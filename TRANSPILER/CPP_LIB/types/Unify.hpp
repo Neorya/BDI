@@ -7,7 +7,6 @@
 #define BDI_UNIFY_HPP
 
 #include "Literal.hpp"
-#include "TermImpl.hpp"
 #include "UnionFind.hpp"
 
 namespace bdi {
