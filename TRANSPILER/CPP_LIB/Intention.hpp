@@ -87,12 +87,16 @@ public:
 
     /** @brief Inoltra la richiesta di post_event all'agente proprietario. */
     void post_event(const Event& e) override;
+
     /** @brief Consulta la Belief Base dell'agente proprietario. */
     bool check_belief(const Literal& query) const override;
+    
     /** @brief Esegue una query sulla Belief Base dell'agente proprietario. */
     std::vector<Substitution> query_beliefs(const Literal& query) const override;
+
     /** @brief Aggiunge una credenza all'agente proprietario. */
     void add_belief(const std::string& functor, const std::vector<Term>& args) override;
+    
     /** @brief Rimuove una credenza dall'agente proprietario. */
     void remove_belief(const std::string& functor, const std::vector<Term>& args) override;
 

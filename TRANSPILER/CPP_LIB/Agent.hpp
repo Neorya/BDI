@@ -56,7 +56,9 @@ private:
     // Registro delle funzioni custom dell'utente "ANCORA DA DECIDIERE O DA RIVEDERE"
     std::unordered_map<std::string, CustomAction> custom_actions;
 
-    // Directory statica per la comunicazione Multi-Agente
+    // Per poter permettere una comunicazione tra i vari agenti 
+    // è stata definita e creata una matrice statica che associa il nome dell'agente
+    // al suo puntatore. (quindi è una matrice per l'usoMulti-Agente)
     static inline std::unordered_map<std::string, Agent*> directory;
 
 public:
@@ -67,13 +69,8 @@ public:
      * Per poi quanto riguarda l'aggiunta di belief e piani questo avverrà in una fase successiva
      * tramite l'utilizzo di appositi metodi. 
      */
-    Agent(std::string n) : name(std::move(n)) {
-        directory[name] = this;
-    }
-
-    ~Agent() {
-        directory.erase(name);
-    }
+    Agent(std::string n) : name(std::move(n)) { directory[name] = this; }
+    ~Agent() { directory.erase(name); }
 
     /** @brief Recupera un agente dalla directory tramite nome. */
     static Agent* get_agent(const std::string& n) {
@@ -81,11 +78,14 @@ public:
         return it != directory.end() ? it->second : nullptr;
     }
 
-    /** @brief Invia in broadcast un evento a tutti gli agenti tranne il mittente. */
+    /** 
+        @brief Invia in broadcast un evento a tutti gli agenti tranne il mittente. 
+        
+        Questo metodo viene utilizzato quando un agente deve comunicare un evento
+        a tutti gli altri agenti.
+    */
     static void broadcast_event(const Event& e, const std::string& sender) {
-        for (auto& pair : directory) {
-            if (pair.first != sender) pair.second->postEvent(e);
-        }
+        for (auto& pair : directory) if (pair.first != sender) pair.second->postEvent(e);
     }
 
     /** @brief Restituisce il nome dell'agente. */
