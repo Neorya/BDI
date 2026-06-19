@@ -6,7 +6,7 @@
 #ifndef BDI_UNION_FIND_HPP
 #define BDI_UNION_FIND_HPP
 
-#include "types/Term.hpp"
+#include "Term.hpp"
 
 #include <memory>
 #include <string>

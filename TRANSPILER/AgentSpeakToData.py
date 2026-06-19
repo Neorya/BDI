@@ -121,8 +121,26 @@ class AgentSpeakToData(Transformer):
     @return dict Un dizionario che rappresenta il letterale.
     """
     def logical_not(self, m):  return {"type": "logical_not",  "expr": m[0]}
+    
+    """
+    @brief Trasforma una comparazione in un dizionario tipizzato.
+    @param m list Gli elementi/token catturati dal nodo del parser.
+    @return dict Un dizionario che rappresenta la comparazione.
+    """
     def comparison(self, m):   return {"type": "comparison",   "left": m[0], "op": str(m[1]), "right": m[2]}
+    
+    """
+    @brief Estrae il context da un context.
+    @param m list Gli elementi/token catturati dal nodo del parser.
+    @return dict Un dizionario che rappresenta il context.
+    """
     def context(self, m):      return m[0]
+    
+    """
+    @brief Estrae il true da un true.
+    @param m list Gli elementi/token catturati dal nodo del parser.
+    @return dict Un dizionario che rappresenta il true.
+    """
     def true_context(self, m): return {"type": "true"}
 
     # Goal e azioni

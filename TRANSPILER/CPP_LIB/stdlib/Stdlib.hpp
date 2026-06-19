@@ -14,7 +14,7 @@
 #ifndef BDI_STDLIB_HPP
 #define BDI_STDLIB_HPP
 
-#include "agent/AgentContext.hpp"
+#include "../agent/AgentContext.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iostream>

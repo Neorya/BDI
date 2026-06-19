@@ -1,7 +1,7 @@
 #ifndef BDI_RESOLUTION_HPP
 #define BDI_RESOLUTION_HPP
 
-#include "types/Types.hpp"
+#include "../types/Types.hpp"
 #include <vector>
 #include <string>
 

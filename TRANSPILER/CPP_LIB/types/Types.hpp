@@ -10,13 +10,13 @@
 #ifndef BDI_TYPES_HPP
 #define BDI_TYPES_HPP
 
-#include "types/TypesFwd.hpp"
-#include "types/Type.hpp"
-#include "types/Term.hpp"
-#include "types/ListCons.hpp"
-#include "types/Literal.hpp"
-#include "types/UnionFind.hpp"
-#include "types/TermImpl.hpp"
-#include "types/Unify.hpp"
+#include "TypesFwd.hpp"
+#include "Type.hpp"
+#include "Term.hpp"
+#include "ListCons.hpp"
+#include "Literal.hpp"
+#include "UnionFind.hpp"
+#include "TermImpl.hpp"
+#include "Unify.hpp"
 
 #endif // BDI_TYPES_HPP

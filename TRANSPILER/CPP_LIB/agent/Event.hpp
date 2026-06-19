@@ -9,7 +9,7 @@
 #ifndef BDI_EVENT_HPP
 #define BDI_EVENT_HPP
 
-#include "types/Types.hpp"
+#include "../types/Types.hpp"
 
 namespace bdi {
 

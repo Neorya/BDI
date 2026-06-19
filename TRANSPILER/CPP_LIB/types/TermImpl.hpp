@@ -6,9 +6,9 @@
 #ifndef BDI_TERM_IMPL_HPP
 #define BDI_TERM_IMPL_HPP
 
-#include "types/ListCons.hpp"
-#include "types/Literal.hpp"
-#include "types/Term.hpp"
+#include "ListCons.hpp"
+#include "Literal.hpp"
+#include "Term.hpp"
 
 #include <cmath>
 

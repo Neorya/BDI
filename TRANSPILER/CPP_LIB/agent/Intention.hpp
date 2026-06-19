@@ -6,8 +6,8 @@
 #ifndef BDI_INTENTION_HPP
 #define BDI_INTENTION_HPP
 
-#include "agent/AgentContext.hpp"
-#include "agent/Plan.hpp"
+#include "AgentContext.hpp"
+#include "Plan.hpp"
 #include <memory>
 #include <iostream>
 #include <chrono>

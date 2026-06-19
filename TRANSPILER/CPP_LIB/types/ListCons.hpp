@@ -6,7 +6,7 @@
 #ifndef BDI_LIST_CONS_HPP
 #define BDI_LIST_CONS_HPP
 
-#include "types/Term.hpp"
+#include "Term.hpp"
 
 namespace bdi {
 

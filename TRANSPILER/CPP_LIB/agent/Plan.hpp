@@ -7,8 +7,8 @@
 #define BDI_PLAN_HPP
 
 #include <memory>
-#include "agent/AgentContext.hpp"
-#include "agent/BeliefBase.hpp"
+#include "AgentContext.hpp"
+#include "BeliefBase.hpp"
 
 namespace bdi {
 

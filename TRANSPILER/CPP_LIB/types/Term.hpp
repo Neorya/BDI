@@ -6,8 +6,8 @@
 #ifndef BDI_TERM_HPP
 #define BDI_TERM_HPP
 
-#include "types/Type.hpp"
-#include "types/TypesFwd.hpp"
+#include "Type.hpp"
+#include "TypesFwd.hpp"
 
 #include <memory>
 #include <string>

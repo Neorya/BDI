@@ -6,8 +6,8 @@
 #ifndef BDI_LITERAL_HPP
 #define BDI_LITERAL_HPP
 
-#include "types/Term.hpp"
-#include "types/TypesFwd.hpp"
+#include "Term.hpp"
+#include "TypesFwd.hpp"
 
 #include <string>
 #include <vector>

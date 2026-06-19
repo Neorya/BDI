@@ -6,9 +6,9 @@
 #ifndef BDI_UNIFY_HPP
 #define BDI_UNIFY_HPP
 
-#include "types/Literal.hpp"
-#include "types/TermImpl.hpp"
-#include "types/UnionFind.hpp"
+#include "Literal.hpp"
+#include "TermImpl.hpp"
+#include "UnionFind.hpp"
 
 namespace bdi {
 
