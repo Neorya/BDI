@@ -40,25 +40,31 @@ namespace bdi {
  */
 class Agent {
 private:
-    // Il nome del nostro agente (es: "robot_pulitore").
+    // Il nome del nostro agente 
     std::string name;                                 
-    // Il "database" della memoria: tutte le sue credenze (fatti noti).
+
+    // Il "database" della memoria: tutte le sue credenze (fatti noti)
     BeliefBase belief_base;                           
+
     // Il "manuale di istruzioni": l'elenco di tutti i piani disponibili 
     // all'interno dell'agente
     std::vector<std::unique_ptr<Plan>> plan_library;  
+
     // La coda, FIFO, delle cose da gestire 
     std::deque<Event> event_queue;                    
-    // La lista dei lavori "in corso" (i piani scelti che sta eseguendo passo passo).
+
+    // La lista dei lavori "in corso" (i piani scelti che sta eseguendo passo passo)
     std::vector<std::unique_ptr<Intention>> intentions; 
-    // Un segnalibro che gli ricorda quale lavoro deve portare avanti in questo turno.
+
+    // Un segnalibro che gli ricorda quale lavoro deve portare avanti in questo turno
     size_t next_intention_idx = 0;                    
-    // Registro delle funzioni custom dell'utente "ANCORA DA DECIDIERE O DA RIVEDERE"
+
+    // Registro delle funzioni custom dell'utente
     std::unordered_map<std::string, CustomAction> custom_actions;
 
     // Per poter permettere una comunicazione tra i vari agenti 
     // è stata definita e creata una matrice statica che associa il nome dell'agente
-    // al suo puntatore. (quindi è una matrice per l'usoMulti-Agente)
+    // al suo puntatore
     static inline std::unordered_map<std::string, Agent*> directory;
 
 public:
@@ -128,6 +134,8 @@ public:
      * Azione (Esecuzione): Fa un singolo passo in avanti su uno dei lavori (intenzioni) già iniziati.
      */
     void reasoningCycle() {
+        std::vector<std::unique_ptr<Plan>> rel_plans;
+
         // Se la coda degli eventi non è vuota
         // estrae l'evento più vecchio (il primo della fila)
         if (!event_queue.empty()) {
@@ -135,18 +143,26 @@ public:
             event_queue.pop_front();
 
             // Sfoglia tutti i piani presenti all'interno dell'agente 
+            // e li mette tra i vari piani rilevanti che possono essere 
+            // applicati
             for (const auto& p : plan_library) {
                 Substitution subst;
-                
-                // Cerca di vedere se l'evento è presente e controlla 
-                // se il piano è eseguibile
-                if (p->match(e, subst) && p->check_context(subst, belief_base)) {
+                if (p->match(e, subst)) {
+                    rel_plans.push_back(p);
+                }
+            }
+
+            // Dopo aver raccolto tutti i piani rilevanti presenti 
+            // nell'agente controlla e prende il primo che ha il context 
+            // che effettivamente può essere applicato.
+            // Appena trovato il primo piano che soddisfa la condizione
+            // esce dal ciclo e crea una nuova intenzione.
+            for (const auto& p : rel_plans) {
+                Substitution subst;
+                if (p->check_context(subst, belief_base)) {
                     std::cout << "[" << name << "] Triggered plan for: " << e.literal.functor << std::endl;
-                    
-                    // e lo aggiunge alla lista dei lavori in corso intentions.
-                    // Appena trova il piano giusto smette di cercare e quindi esce dal ciclo 
                     intentions.push_back(std::make_unique<Intention>(name, p->clone(), std::move(subst), this, e));
-                    break; 
+                    break;
                 }
             }
         }
