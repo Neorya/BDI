@@ -9,12 +9,11 @@ import sys
 from jinja2 import Template
 from lark import Lark, Transformer
 
-from cpp_template import cpp_main_template, cpp_plan_template_logic
-from grammar import agentspeak_grammar
+from Cpp_template import cpp_main_template, cpp_plan_template_logic
+from Grammar import agentspeak_grammar
 from AgentSpeakToData import AgentSpeakToData
 
 def normalize_logic_expr(expr):
-
     """
     @brief Converte i letterali usati come condizioni booleane in controlli espliciti sulle credenze (`belief_check`).
     @param expr L'espressione logica da normalizzare.
