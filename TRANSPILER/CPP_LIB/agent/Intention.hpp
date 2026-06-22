@@ -30,18 +30,29 @@ class Agent; // Dichiarazione preventiva per evitare inclusione circolare
  */
 class Intention : public AgentContext {
 private:
-    std::string agent_name;        /**< Nome dell'agente proprietario. */
-    std::unique_ptr<Plan> plan;    /**< Il codice del piano in esecuzione. */
-    Agent* owner;                  /**< Puntatore all'agente per l'accesso a BB e coda eventi. */
-    bool action_started = false;   /**< Stato interno per la gestione delle azioni asincrone. */
-    bool action_completed = false; /**< Stato interno per la gestione delle azioni asincrone. */
-    long long wake_up_time = 0;    /**< Tempo in cui l'intenzione si risveglierà se sospesa. */
+    // Nome dell'agente proprietario dell'intenzione
+    std::string agent_name;        
+
+    // Il piano in esecuzione
+    std::unique_ptr<Plan> plan;    
+
+    // Puntatore all'agente per l'accesso a BB e coda eventi
+    Agent* owner;                  
+
+    // Stato interno per la gestione delle azioni asincrone
+    bool action_started = false;   
+
+    // Stato interno per la gestione delle azioni asincrone
+    bool action_completed = false; 
+
+    // Stato interno per la gestione delle azioni asincrone
+    long long wake_up_time = 0;    
 
 public:
-    /** @var subst Lo stack delle variabili locali a questa intenzione. */
+    // Stack delle variabili locali a questa intenzione
     Substitution subst;
     
-    /** @var triggering_event L'evento che ha scatenato questo piano. */
+    // L'evento che ha scatenato questo piano
     Event triggering_event;
 
     /**
@@ -95,6 +106,9 @@ public:
         auto now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
         wake_up_time = now + ms;
     }
+
+    // Tutte i seguenti metodi della classe Intention sono stati 
+    // definiti in "Agent.hpp" tramite l'utilizzo di "override".
 
     /** @brief Inoltra la richiesta di post_event all'agente proprietario. */
     void post_event(const Event& e) override;
