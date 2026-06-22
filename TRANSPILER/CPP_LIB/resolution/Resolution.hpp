@@ -20,38 +20,49 @@ namespace bdi {
  * tutti i letterali nel Corpo possono essere dimostrati.
  */
 struct Clause {
-    Literal head;                 /**< La testa della clausola (conclusione o fatto). */
-    std::vector<Literal> body;    /**< Il corpo della clausola (lista di condizioni in AND). */
+    // La testa della clausola
+    // head === functor (args) [annots]
+    Literal head;   
+
+    // Il corpo della clausola, lista di letterali congiunti
+    // che devono essere tutti veri affinchè anche la clausola 
+    // in testa sia vera
+    std::vector<Literal> body;    
 
     /**
      * @brief Costruttore della struttura Clause.
      * @param h Il letterale di testa.
-     * @param b Il vettore di letterali che compongono il corpo (default vuoto per i fatti).
+     * @param b Il vettore di letterali che compongono il corpo, 
+     *          se vuoto la clausola è un fatto ed è sempre vera.
      */
     Clause(Literal h, std::vector<Literal> b = {});
 };
 
 /**
  * @class ResolutionEngine
- * @brief Motore di risoluzione logica Prolog-style (Horn Clauses).
+ * @brief Motore di risoluzione logica Prolog-style.
+ * Le clausole di horn sono clausole che hanno al massimo un letterale positivo:
+ * Forma standard: A ^ B ^ C  
+ * Forma implicita (quella usata in prolog): A v B v C -> F  
  * * Implementa un sistema di dimostrazione automatica dei teoremi tramite DFS (Depth-First Search) 
- * e unificazione. È in grado di elaborare regole complesse per dedurre nuove informazioni 
- * a partire dalla `BeliefBase`. Utilizza il meccanismo di *Standardize Apart* per rinominare 
+ * e unificazione. Utilizza il meccanismo di *Standardize Apart* per rinominare 
  * le variabili a ogni istanziazione di una regola, prevenendo collisioni.
  */
 class ResolutionEngine {
 private:
-    std::vector<Clause> database;      /**< Il database interno contenente tutte le regole e i fatti caricati. */
-    int variable_suffix_counter;       /**< Contatore globale per generare suffissi univoci per le variabili. */
-
     /**
      * @brief Applica il meccanismo di 'Standardize Apart' a una clausola.
-     * * Rinomina tutte le variabili della clausola usando un suffisso univoco per evitare collisioni di nomi durante l'unificazione.
+     * * Rinomina tutte le variabili della clausola usando un suffisso univoco 
+     * per evitare collisioni di nomi durante l'unificazione.
      * @param clause La clausola originale da normalizzare.
      * @return Una nuova Clause con le variabili rinominate in modo univoco.
      */
     Clause standardize_apart(const Clause& clause);
 
+    // Database delle clausole: contiene le regole logiche e i fatti. 
+    // Corrisponde all'insieme di assiomi del sistema. 
+    std::vector<Clause> database;
+    
     /**
      * @brief Risolve ricorsivamente una lista di obiettivi tramite Depth-First Search e backtracking.
      * @param goals Il vettore degli obiettivi (subgoal) rimasti da dimostrare.
@@ -60,11 +71,18 @@ private:
      */
     bool resolve_dfs(std::vector<Literal> goals, Substitution& uf);
 
+    int variable_suffix_counter;
 public:
     /**
      * @brief Costruttore di default del motore di risoluzione.
      */
     ResolutionEngine();
+
+    /**
+     * @brief Costruttore alternativo che permette di inizializzare 
+     *  il motore di risoluzione con un insieme di regole e fatti predefiniti.
+    */
+    ResolutionEngine(std::vector<Clause> base): database(base) {}
 
     /**
      * @brief Carica una nuova regola o un fatto nel database di risoluzione.
