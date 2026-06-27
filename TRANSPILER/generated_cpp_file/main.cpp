@@ -15,12 +15,38 @@ int main() {
     std::cout << "--- Avvio Sistema Multi-Agente BDI ---" << std::endl;
     std::vector<bdi::Agent*> agents;
     {
-        bdi::Agent* a = new bdi::Agent("list_test");
+        bdi::Agent* a = new bdi::Agent("cleaner_robot");
         agents.push_back(a);
-        a->registerPlan(new Plan_Static_list_test_0());
+        a->registerPlan(new Plan_Static_cleaner_robot_0());
+        a->registerPlan(new Plan_Static_cleaner_robot_1());
+        a->registerPlan(new Plan_Static_cleaner_robot_2());
+        a->registerPlan(new Plan_Static_cleaner_robot_3());
+        a->registerPlan(new Plan_Static_cleaner_robot_4());
+        a->registerPlan(new Plan_Static_cleaner_robot_5());
+        a->registerPlan(new Plan_Static_cleaner_robot_6());
         a->getBeliefBase().add(
-            "test",
-            { bdi::Term(1.0) },
+            "batteria",
+            { bdi::Term(100.0) },
+            {  }
+        );
+        a->getBeliefBase().add(
+            "posizione",
+            { bdi::Term("caricabatterie") },
+            {  }
+        );
+        a->getBeliefBase().add(
+            "stanza",
+            { bdi::Term("cucina") },
+            {  }
+        );
+        a->getBeliefBase().add(
+            "stanza",
+            { bdi::Term("soggiorno") },
+            {  }
+        );
+        a->getBeliefBase().add(
+            "sporco",
+            { bdi::Term("soggiorno") },
             {  }
         );
     }

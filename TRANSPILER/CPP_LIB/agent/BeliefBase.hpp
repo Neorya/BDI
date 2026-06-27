@@ -10,6 +10,7 @@
 #define BDI_BELIEF_BASE_HPP
 
 #include "../types/Types.hpp"
+#include "../resolution/Resolution.hpp"
 #include <map>
 
 namespace bdi {
@@ -31,7 +32,16 @@ private:
     /** @var facts Contenitore indicizzato dei fatti (functor -> Literal). */
     std::multimap<std::string, Literal> facts;
 
+    /** @var resolution_engine_ptr Puntatore opzionale al motore di risoluzione per le regole logiche. */
+    ResolutionEngine* resolution_engine_ptr = nullptr;
+
 public:
+    /**
+     * @brief Collega il motore di risoluzione alla BeliefBase.
+     */
+    void setResolutionEngine(ResolutionEngine* re) {
+        resolution_engine_ptr = re;
+    }
     /**
      * @brief Aggiunge una nuova credenza alla base di conoscenza.
      * @param functor Il nome del fatto.
@@ -45,22 +55,44 @@ public:
     }
 
     /**
-     * @brief Trova tutte le possibili sostituzioni che soddisfano una query.
-     * 
-     * Implementa il cuore del ragionamento logico: per ogni fatto con lo stesso
-     * funtore, tenta l'unificazione con la query.
-     * 
-     * @param q Il letterale da cercare (può contenere variabili).
-     * @param initial_subst Eventuali legami di variabili già esistenti.
-     * @return std::vector<Substitution> Lista di tutte le soluzioni trovate.
+     * @brief Interroga esclusivamente i fatti (ignorando le regole).
+     * Utile per evitare ricorsione infinita quando il ResolutionEngine ha bisogno dei fatti.
      */
-    std::vector<Substitution> query(const Literal& q, const Substitution& initial_subst = {}) const {
+    std::vector<Substitution> query_facts(const Literal& q, const Substitution& initial_subst = {}) const {
         std::vector<Substitution> results;
         auto range = facts.equal_range(q.functor);
         for (auto it = range.first; it != range.second; ++it) {
             Substitution s = initial_subst;
             if (q.unify_with(it->second, s)) results.push_back(s);
         }
+        return results;
+    }
+
+    /**
+     * @brief Trova tutte le possibili sostituzioni che soddisfano una query (fatti + regole).
+     * 
+     * Implementa il cuore del ragionamento logico. Prima cerca tra i fatti espliciti.
+     * Se non trova nulla (o per cercare ulteriori vie logiche), prova a risolvere
+     * la query tramite le regole nel ResolutionEngine (se collegato).
+     * 
+     * @param q Il letterale da cercare (può contenere variabili).
+     * @param initial_subst Eventuali legami di variabili già esistenti.
+     * @return std::vector<Substitution> Lista di tutte le soluzioni trovate.
+     */
+    std::vector<Substitution> query(const Literal& q, const Substitution& initial_subst = {}) const {
+        std::vector<Substitution> results = query_facts(q, initial_subst);
+        
+        // Se c'è un ResolutionEngine collegato e la query non ha trovato fatti,
+        // o se vogliamo supportare anche le regole logiche, tentiamo la deduzione.
+        // NOTA: Attualmente ResolutionEngine restituisce la prima soluzione utile (DFS) 
+        // per ottimizzare le prestazioni.
+        if (results.empty() && resolution_engine_ptr) {
+            Substitution s = initial_subst;
+            if (resolution_engine_ptr->query(q, s)) {
+                results.push_back(s);
+            }
+        }
+        
         return results;
     }
 

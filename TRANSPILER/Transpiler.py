@@ -86,11 +86,29 @@ def compile_mas(file_paths, output_dir="generated_cpp_file"):
                 node["context"] = normalize_logic_expr(node["context"])
                 link_logic_nodes(node["context"])
 
+        def flatten_rule_body(body_node):
+            if not isinstance(body_node, dict): return []
+            if body_node.get("type") == "logical_and":
+                return flatten_rule_body(body_node["left"]) + flatten_rule_body(body_node["right"])
+            elif body_node.get("type") == "belief_check":
+                # belief_check contains the literal fields directly
+                return [{"type": "literal", "functor": body_node["functor"], "args": body_node.get("args", []), "annotations": body_node.get("annotations", [])}]
+            elif body_node.get("type") == "literal":
+                return [body_node]
+            return []
+
+        rules = []
+        for d in extracted:
+            if d["type"] == "rule":
+                flat_body = flatten_rule_body(d["body"])
+                rules.append({"head": d["head"], "body": flat_body})
+
         ## Aggiunge l'agente alla lista degli agenti
         agents.append({
             "name":    agent_name,
             "plans":   [d for d in extracted if d["type"] == "plan"],
             "beliefs": [d for d in extracted if d["type"] == "belief"],
+            "rules":   rules,
         })
 
     os.makedirs(output_dir, exist_ok=True)

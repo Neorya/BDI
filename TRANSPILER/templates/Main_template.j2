@@ -51,6 +51,25 @@ int main() {
             { {% for ann in b.annotations %}{{ render_belief_arg(ann) }}{{ "," if not loop.last }}{% endfor %} }
         );
         {%- endfor %}
+
+        {%- for r in agent.rules %}
+        a->getResolutionEngine().add_clause(bdi::Clause(
+            bdi::Literal(
+                            "{{ r.head.functor }}", 
+                            { {% for arg in r.head.args %}{{ render_belief_arg(arg) }}{{ "," if not loop.last }}{% endfor %} },
+                            { {% for ann in r.head.annotations %}{{ render_belief_arg(ann) }}{{ "," if not loop.last }}{% endfor %} }
+                        ),
+            { 
+                {%- for body_lit in r.body %}
+                    bdi::Literal(
+                        "{{ body_lit.functor }}", 
+                        { {% for arg in body_lit.args %}{{ render_belief_arg(arg) }}{{ "," if not loop.last }}{% endfor %} },
+                        { {% for ann in body_lit.annotations %}{{ render_belief_arg(ann) }}{{ "," if not loop.last }}{% endfor %} }
+                    ){{ "," if not loop.last }}
+                {%- endfor %}
+            }
+        ));
+        {%- endfor %}
     }
     {%- endfor %}
 

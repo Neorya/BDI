@@ -143,6 +143,14 @@ class AgentSpeakToData(Transformer):
     """
     def true_context(self, m): return {"type": "true"}
 
+    """
+    @brief Estrae la rule da una rule.
+    @param m list Gli elementi/token catturati dal nodo del parser.
+    @return dict Un dizionario che rappresenta la rule.
+    """
+    def rule(self, m):
+        return {"type": "rule", "head": m[0], "body": m[1]}
+
     # Goal e azioni
     def achievement_goal(self, m):
         return {"type": "achievement_goal", "functor": m[0], "args": [x for x in m[1:] if x is not None]}

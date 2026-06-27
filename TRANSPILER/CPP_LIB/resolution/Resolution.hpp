@@ -4,6 +4,7 @@
 #include "../types/Types.hpp"
 #include <vector>
 #include <string>
+#include <functional>
 
 /**
  * @namespace bdi
@@ -72,6 +73,9 @@ private:
     bool resolve_dfs(std::vector<Literal> goals, Substitution& uf);
 
     int variable_suffix_counter;
+
+    // Callback opzionale per interrogare i fatti esterni (es. dalla BeliefBase)
+    std::function<std::vector<Substitution>(const Literal&, const Substitution&)> fact_query_cb;
 public:
     /**
      * @brief Costruttore di default del motore di risoluzione.
@@ -100,6 +104,13 @@ public:
      * @return true se il goal può essere dimostrato, false altrimenti.
      */
     bool query(const Literal& query, Substitution& uf);
+
+    /**
+     * @brief Imposta la callback per l'interrogazione dei fatti esterni.
+     */
+    void set_fact_query_cb(std::function<std::vector<Substitution>(const Literal&, const Substitution&)> cb) {
+        fact_query_cb = std::move(cb);
+    }
 };
 
 /**
@@ -229,7 +240,20 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> goals, Substituti
     // Separa i restanti obiettivi da valutare successivamente in caso di successo
     std::vector<Literal> remaining_goals(goals.begin() + 1, goals.end());
 
-    // Cerca una corrispondenza provando a scorrere ogni clausola presente nel database
+    // 1. Cerca una corrispondenza nei fatti esterni (es. BeliefBase) tramite la callback
+    if (fact_query_cb) {
+        std::vector<Substitution> fact_solutions = fact_query_cb(current_goal, uf);
+        for (const auto& fact_subst : fact_solutions) {
+            Substitution next_uf = fact_subst;
+            // Se il fatto unifica, procedi con i restanti goal usando l'ambiente aggiornato
+            if (resolve_dfs(remaining_goals, next_uf)) {
+                uf = std::move(next_uf);
+                return true;
+            }
+        }
+    }
+
+    // 2. Cerca una corrispondenza provando a scorrere ogni clausola (regola) presente nel database
     for (const auto& clause : database) {
         // Esegue una copia locale dello stato delle sostituzioni (ambiente di unificazione corrente)
         Substitution uf_copy = uf;

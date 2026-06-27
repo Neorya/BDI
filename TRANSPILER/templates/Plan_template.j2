@@ -1,4 +1,24 @@
+{# 
+ render_term_inline -> macro che serve per convertire un termine  
+ del linguaggio in agentspeak in un termine bdi::Term, prendendo 
+ in input un argomento passato che può avere i seguenti campi:
+ - name:  nome del termine
+ - value: valore del termine
+ - type: tipo del termine
+#}
 {%- macro render_term_inline(arg) -%}
+    {# 
+        Convert un termine del linguaggio di agentspeak 
+        in un termine bdi.
+        Si prende il tipo di arg e si converte nel tipo 
+        corrispondente:
+        - se è variable si marca come tale bdi::Term(nomeVariable, isVar)
+        - se è string si marca come stringa bdi::Term(valoreStringa)
+        - se è number si marca come number bdi::Term(valoreNumber)
+        - se è list si marca come lista bdi::Term({listaTermini})
+        - se è list_head_tail si marca come lista head-tail bdi::Term(listaHeadTail)
+        - se è literal si marca come literal bdi::Term(nomeLiteral, {listaTermini})
+    #}
     {%- if arg.type == 'variable' -%}
         bdi::Term("{{ arg.name }}", true)
     {%- elif arg.type == 'string' -%}

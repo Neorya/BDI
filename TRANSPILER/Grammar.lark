@@ -1,8 +1,9 @@
 ?start: source
 
-source: (plan | belief)*
+source: (plan | belief | rule)*
 
 belief: literal "."
+rule: literal ":-" logical_conjunction "."
 
 plan: trigger ":" context _LARROW body "."
 _LARROW.2: "<-"

@@ -15,6 +15,7 @@
 #include "Event.hpp"
 #include "Intention.hpp"
 #include "Plan.hpp"
+#include "../resolution/Resolution.hpp"
 #include <deque>
 #include <vector>
 #include <memory>
@@ -62,6 +63,9 @@ private:
     // Registro delle funzioni custom dell'utente
     std::unordered_map<std::string, CustomAction> custom_actions;
 
+    // Motore di risoluzione per le regole logiche Prolog-style
+    ResolutionEngine resolution_engine;
+
     // Per poter permettere una comunicazione tra i vari agenti 
     // è stata definita e creata una matrice statica che associa il nome dell'agente
     // al suo puntatore
@@ -75,7 +79,17 @@ public:
      * Per poi quanto riguarda l'aggiunta di belief e piani questo avverrà in una fase successiva
      * tramite l'utilizzo di appositi metodi. 
      */
-    Agent(std::string n) : name(std::move(n)) { directory[name] = this; }
+    Agent(std::string n) : name(std::move(n)) { 
+        directory[name] = this; 
+        
+        // Collega BeliefBase e ResolutionEngine
+        belief_base.setResolutionEngine(&resolution_engine);
+        
+        // Permette al ResolutionEngine di interrogare i fatti puri della BeliefBase
+        resolution_engine.set_fact_query_cb([this](const Literal& lit, const Substitution& s) {
+            return belief_base.query_facts(lit, s);
+        });
+    }
     ~Agent() { directory.erase(name); }
 
     /** @brief Recupera un agente dalla directory tramite nome. */
@@ -113,6 +127,11 @@ public:
      */
     BeliefBase& getBeliefBase() { return belief_base; }
 
+    /** 
+     * @brief Permette di accedere al motore di risoluzione dell'agente.
+     */
+    ResolutionEngine& getResolutionEngine() { return resolution_engine; }
+
     /** @brief Registra una funzione custom associandola a un funtore. */
     void registerCustomAction(const std::string& action_name, CustomAction action) {
         custom_actions[action_name] = std::move(action);
@@ -134,7 +153,7 @@ public:
      * Azione (Esecuzione): Fa un singolo passo in avanti su uno dei lavori (intenzioni) già iniziati.
      */
     void reasoningCycle() {
-        std::vector<std::unique_ptr<Plan>> rel_plans;
+        std::vector<Plan*> rel_plans;
 
         // Se la coda degli eventi non è vuota
         // estrae l'evento più vecchio (il primo della fila)
@@ -148,7 +167,7 @@ public:
             for (const auto& p : plan_library) {
                 Substitution subst;
                 if (p->match(e, subst)) {
-                    rel_plans.push_back(p);
+                    rel_plans.push_back(p.get());
                 }
             }
 
