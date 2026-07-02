@@ -170,7 +170,6 @@ class AgentSpeakToData(Transformer):
     def external_action(self, m):
         return {"type": "external_action", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
 
-    # Liste
     def list_contents(self, m):
         return list(m)
 
@@ -185,14 +184,12 @@ class AgentSpeakToData(Transformer):
     def list_head_tail(self, m):
         return {"type": "list_head_tail", "head": m[0], "tail": m[1]}
 
-    # Aritmetica
     def arith_add(self, m): return {"type": "arith_add", "left": m[0], "right": m[1]}
     def arith_sub(self, m): return {"type": "arith_sub", "left": m[0], "right": m[1]}
     def arith_mul(self, m): return {"type": "arith_mul", "left": m[0], "right": m[1]}
     def arith_div(self, m): return {"type": "arith_div", "left": m[0], "right": m[1]}
     def arith_neg(self, m): return {"type": "arith_neg", "operand": m[0]}
 
-    # Struttura
     def body(self, m):   return list(m)
     def plan(self, m):   return {"type": "plan", "trigger": m[0], "context": m[1], "body": m[2]}
     def belief(self, m): res = m[0]; res["type"] = "belief"; return res

@@ -1,23 +1,25 @@
 {# 
- render_term_inline -> macro che serve per convertire un termine  
- del linguaggio in agentspeak in un termine bdi::Term, prendendo 
- in input un argomento passato che può avere i seguenti campi:
- - name:  nome del termine
- - value: valore del termine
- - type: tipo del termine
+    @brief serve per convertire un termine del linguaggio 
+    in agentspeak in un termine bdi::Term, prendendo 
+    in input un argomento passato che può avere i seguenti campi:
+    - name:  nome del termine
+    - value: valore del termine
+    - type: tipo del termine
+    @param arg:  argomento da convertire     
 #}
+
 {%- macro render_term_inline(arg) -%}
     {# 
         Convert un termine del linguaggio di agentspeak 
         in un termine bdi.
         Si prende il tipo di arg e si converte nel tipo 
         corrispondente:
-        - se è variable si marca come tale bdi::Term(nomeVariable, isVar)
-        - se è string si marca come stringa bdi::Term(valoreStringa)
-        - se è number si marca come number bdi::Term(valoreNumber)
-        - se è list si marca come lista bdi::Term({listaTermini})
-        - se è list_head_tail si marca come lista head-tail bdi::Term(listaHeadTail)
-        - se è literal si marca come literal bdi::Term(nomeLiteral, {listaTermini})
+        - se è variable si marca come tale         bdi::Term(nomeVariable, isVar)
+        - se è string si marca come stringa        bdi::Term(valoreStringa)
+        - se è number si marca come number         bdi::Term(valoreNumber)
+        - se è list si marca come lista            bdi::Term({listaTermini})
+        - se è list_head_tail si marca come lista  bdi::Term(listaHeadTail)
+        - se è literal si marca come literal       bdi::Term(nomeLiteral, {listaTermini})
     #}
     {%- if arg.type == 'variable' -%}
         bdi::Term("{{ arg.name }}", true)
@@ -38,7 +40,17 @@
     {%- endif -%}
 {%- endmacro %}
 
+{#
+    @brief Converte e valuta un termine aritmetico del linguaggio AgentSpeak in un bdi::Term.
+    Esegue operazioni aritmetiche (+, -, *, /) risolvendo le variabili tramite find_root.
+    @param arg: l'argomento da convertire e valutare.
+    @param s: nome della variabile di sostituzione C++ (default 'subst').
+#}
 {%- macro render_term_inline_eval(arg, s='subst') -%}
+    {#
+        Si convertono i vari termini numerici usando la funzione
+        find_root e si esegue l'operazione corrispondente
+    #}
     {%- if arg.type == 'arith_add' -%}
         (bdi::find_root({{ render_term_inline_eval(arg.left, s) }}, {{ s }}).as_double() + bdi::find_root({{ render_term_inline_eval(arg.right, s) }}, {{ s }}).as_double())
     {%- elif arg.type == 'arith_sub' -%}
@@ -54,13 +66,32 @@
     {%- endif -%}
 {%- endmacro %}
 
+{#
+    @brief Costruisce e popola internamente il vettore degli argomenti di un letterale, gestendo l'annidamento.
+    
+    Questa macro è ricorsiva e genera il codice C++ necessario per convertire e valutare 
+    gli argomenti di un letterale AgentSpeak, inserendoli nel vettore padre `{{ lit_var }}_args`.
+    
+    Gestisce in modo specifico le varie tipologie:
+    - 'list': crea un vettore temporaneo `{{ lit_var }}_elems`, vi inserisce gli elementi e aggiunge la lista come bdi::Term.
+    - 'list_head_tail': crea un termine ListCons combinando la testa (head) e la coda (tail).
+    - Operazioni aritmetiche ('arith_*'): valuta l'espressione e ne inserisce il risultato.
+    - 'variable': risolve il valore della variabile tramite `bdi::find_root` applicando la sostituzione `subst` corrente.
+    - 'string' / 'number': inserisce direttamente il valore primitivo.
+    - 'literal': gestisce letterali annidati. Se ha argomenti, apre un blocco C++ (scope `{}`), crea un 
+                 nuovo vettore locale `{{ sub_var }}_args`, richiama se stessa ricorsivamente 
+                 e infine costruisce l'oggetto `bdi::Literal`.
+    
+    @param lit_var: prefisso della variabile C++ usata per i vettori. Il vettore bersaglio deve chiamarsi `<lit_var>_args`.
+    @param arg: il nodo AST AgentSpeak che rappresenta l'argomento corrente.
+#}
 {%- macro render_literal_internal(lit_var, arg) -%}
     {%- if arg.type == 'list' -%}
     {%- set elems_var = lit_var ~ "_elems" -%}
         std::vector<bdi::Term> {{ elems_var }};
-    {%- for e in arg.elements -%}
-        {{ elems_var }}.push_back({{ render_term_inline(e) }});
-    {%- endfor %}
+        {%- for e in arg.elements -%}
+            {{ elems_var }}.push_back({{ render_term_inline(e) }});
+        {%- endfor %}
         {{ lit_var }}_args.push_back(bdi::Term({{ elems_var }}));
     {%- elif arg.type == 'list_head_tail' -%}
         {{ lit_var }}_args.push_back(bdi::Term(bdi::ListCons({{ render_term_inline(arg.head) }}, {{ render_term_inline(arg.tail) }})));
@@ -100,6 +131,12 @@
     {%- endif -%}
 {%- endmacro %}
 
+{#
+    @brief Genera il codice C++ per aggiungere un argomento valutato al vettore 'args' dello step corrente.
+    A differenza di render_term_inline, esegue anche la risoluzione delle variabili 
+    tramite la sostituzione e popola direttamente il contenitore.
+    @param arg: l'argomento AgentSpeak da elaborare.
+#}
 {%- macro render_term(arg) -%}
     {%- if arg.type == 'variable' -%}
         args.push_back(bdi::find_root(bdi::Term("{{ arg.name }}", true), subst));
@@ -132,6 +169,12 @@
     {%- endif -%}
 {%- endmacro %}
 
+{#
+    @brief Genera il codice per proseguire la valutazione di un'espressione logica complessa (es. AND logico).
+    Se c'è un padre di tipo AND, genera il codice per il ramo destro. 
+    Altrimenti, termina con successo confermando la sostituzione corrente.
+    @param expr: l'espressione AgentSpeak correntemente analizzata.
+#}
 {%- macro render_logic_next(expr) -%}
     {%- if expr._parent_and -%}
         {{ render_logic(expr._parent_and.right) }}
@@ -140,57 +183,75 @@
     {%- endif -%}
 {%- endmacro %}
 
+{#
+    @brief Genera il codice C++ per valutare un'espressione logica all'interno del contesto (context) di un piano.
+    Implementa belief_check, AND logico, OR logico, comparazioni e NOT logico, gestendo lo scope delle sostituzioni.
+    @param expr: l'espressione logica AgentSpeak da tradurre.
+#}
 {%- macro render_logic(expr) -%}
 {
-{%- if expr.type == 'belief_check' %}
-    bdi::Literal query_lit("{{ expr.functor }}", {
-        {%- for arg in expr.args %}
-        {{ render_term_inline(arg) }},
-        {%- endfor %}
-    });
-    for (auto& sol : bb.query(query_lit, current_subst)) {
-        bdi::Substitution current_subst = sol;
-        {{ render_logic_next(expr) }}
-    }
-{%- elif expr.type == 'logical_and' %}
-    {{ render_logic(expr.left) }}
-{%- elif expr.type == 'logical_or' %}
-    {
-        bdi::Substitution or_base = current_subst;
-        { bdi::Substitution current_subst = or_base; {{ render_logic(expr.left) }} }
-        { bdi::Substitution current_subst = or_base; {{ render_logic(expr.right) }} }
-    }
-{%- elif expr.type == 'comparison' %}
-    {
-        bdi::Term left  = {{ render_term_inline_eval(expr.left, 'current_subst') }};
-        bdi::Term right = {{ render_term_inline_eval(expr.right, 'current_subst') }};
-        bool ok = false;
-        {%- if expr.op == '>' %} ok = left.as_double() > right.as_double();
-        {%- elif expr.op == '<' %} ok = left.as_double() < right.as_double();
-        {%- elif expr.op == '>=' %} ok = left.as_double() >= right.as_double();
-        {%- elif expr.op == '<=' %} ok = left.as_double() <= right.as_double();
-        {%- elif expr.op == '==' %} ok = left == right;
-        {%- elif expr.op == '\\=' or expr.op == '\\==' %} ok = left != right;
-        {%- endif %}
-        if (ok) { {{ render_logic_next(expr) }} }
-    }
-{%- elif expr.type == 'logical_not' %}
-    if (bb.query(bdi::Literal("{{ expr.expr.functor }}", {
-        {%- for arg in expr.expr.args %}
-        {{ render_term_inline(arg) }},
-        {%- endfor %}
-    }), current_subst).empty()) {
-        {{ render_logic_next(expr) }}
-    }
-{%- endif %}
+    {%- if expr.type == 'belief_check' %}
+        bdi::Literal query_lit("{{ expr.functor }}", {
+            {%- for arg in expr.args %}
+            {{ render_term_inline(arg) }},
+            {%- endfor %}
+        });
+        for (auto& sol : bb.query(query_lit, current_subst)) {
+            bdi::Substitution current_subst = sol;
+            {{ render_logic_next(expr) }}
+        }
+    {%- elif expr.type == 'logical_and' %}
+        {{ render_logic(expr.left) }}
+    {%- elif expr.type == 'logical_or' %}
+        {
+            bdi::Substitution or_base = current_subst;
+            { bdi::Substitution current_subst = or_base; {{ render_logic(expr.left) }} }
+            { bdi::Substitution current_subst = or_base; {{ render_logic(expr.right) }} }
+        }
+    {%- elif expr.type == 'comparison' %}
+        {
+            bdi::Term left  = {{ render_term_inline_eval(expr.left, 'current_subst') }};
+            bdi::Term right = {{ render_term_inline_eval(expr.right, 'current_subst') }};
+            bool ok = false;
+            {%- if expr.op == '>' %} ok = left.as_double() > right.as_double();
+            {%- elif expr.op == '<' %} ok = left.as_double() < right.as_double();
+            {%- elif expr.op == '>=' %} ok = left.as_double() >= right.as_double();
+            {%- elif expr.op == '<=' %} ok = left.as_double() <= right.as_double();
+            {%- elif expr.op == '==' %} ok = left == right;
+            {%- elif expr.op == '\\=' or expr.op == '\\==' %} ok = left != right;
+            {%- endif %}
+            if (ok) { {{ render_logic_next(expr) }} }
+        }
+    {%- elif expr.type == 'logical_not' %}
+        if (bb.query(bdi::Literal("{{ expr.expr.functor }}", {
+            {%- for arg in expr.expr.args %}
+            {{ render_term_inline(arg) }},
+            {%- endfor %}
+        }), current_subst).empty()) {
+            {{ render_logic_next(expr) }}
+        }
+    {%- endif %}
 }
 {%- endmacro -%}
 
+/**
+ * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
+ * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
+ * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ */
 class Plan_Static_{{ plan_id }} : public bdi::Plan {
 private:
+    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
     int current_step = 0;
 
 public:
+    /**
+     * @brief Verifica se l'evento corrente attiva questo piano.
+     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
+     * @param event L'evento scatenante da controllare.
+     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
+     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "{{ data.trigger.trigger_type }}") return false;
         return bdi::Literal("{{ data.trigger.functor }}", {
@@ -204,6 +265,13 @@ public:
         }).unify_with(event.literal, subst);
     }
 
+    /**
+     * @brief Valuta la condizione di contesto (context) del piano.
+     * Esegue le espressioni logiche tradotte sulla base di credenze.
+     * @param subst La sostituzione corrente da utilizzare e aggiornare.
+     * @param bb La base di credenze (BeliefBase) dell'agente.
+     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
         {%- if data.context.type == 'true' %}
@@ -214,6 +282,14 @@ public:
         {%- endif %}
     }
 
+    /**
+     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
+     * Implementa una macchina a stati tramite switch-case basata su current_step.
+     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
+     * @param subst La sostituzione attuale del piano.
+     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
+     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
         {%- for step in data.body %}
@@ -264,6 +340,11 @@ public:
         }
     }
 
+    /**
+     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
+     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
+     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_{{ plan_id }}>(*this);
     }

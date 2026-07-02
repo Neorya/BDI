@@ -25,17 +25,30 @@ namespace bdi {
 class UnionFind {
 private:
     struct Node {
-        std::string               name;
-        int                       parent;
-        std::shared_ptr<Term>     bound_value;
+        std::string               name;   // Nome del nodo
+        int                       parent; // Id del padre del nodo
+        std::shared_ptr<Term>     bound_value; // Termine associato al nodo
         Node(std::string n, int p) : name(std::move(n)), parent(p), bound_value(nullptr) {}
     };
 
+    // Vettore dei vari nodi
     std::vector<Node>                    nodes;
+    // Mappa dei nomi dei nodi agli indici
     std::unordered_map<std::string, int> name_to_id;
 
 public:
+
+    /**
+     * @brief Ottiene o crea un nodo con il nome specificato.
+     * @param name Nome del nodo
+     * @return Id del nodo
+     * Se il nodo non esiste, viene creato, sennò il nodo 
+     * viene creato in modo da non interferire con le altre sostituzioni
+     */
     int get_or_create(const std::string& name) {
+        // Controllo se il nome esiste già, 
+        // in quel caso prendo il suo id, sennò aggiungo
+        // un nuovo nodo all'interno della struttura dati
         auto it = name_to_id.find(name);
         if (it != name_to_id.end()) return it->second;
         int id = static_cast<int>(nodes.size());
@@ -44,11 +57,15 @@ public:
         return id;
     }
 
+    /**
+     * @brief Trova l'insieme a cui appartiene il nodo.
+     * @param i Indice del nodo.
+     * @return Id del nodo.
+     * Implementa la compressione dei percorsi.
+     */
     int find_set(int i) {
         int root = i;
-        while (root != nodes[root].parent) {
-            root = nodes[root].parent;
-        }
+        while (root != nodes[root].parent) { root = nodes[root].parent; }
         int curr = i;
         while (curr != root) {
             int next = nodes[curr].parent;
@@ -58,15 +75,20 @@ public:
         return root;
     }
 
+    /**
+     * @brief Unisce due insiemi.
+     * @param i Indice del primo nodo.
+     * @param j Indice del secondo nodo.
+     * Se i due nodi non appartengono allo stesso insieme, vengono uniti.
+     * Se uno dei due nodi ha un valore associato, viene mantenuto.
+     * Altrimenti viene mantenuto il valore del nodo con indice più grande.
+     */
     void unite(int i, int j) {
         int root_i = find_set(i);
         int root_j = find_set(j);
         if (root_i != root_j) {
-            if (nodes[root_i].bound_value && !nodes[root_j].bound_value) {
-                nodes[root_j].parent = root_i;
-            } else {
-                nodes[root_i].parent = root_j;
-            }
+            if (nodes[root_i].bound_value && !nodes[root_j].bound_value) { nodes[root_j].parent = root_i;} 
+            else { nodes[root_i].parent = root_j;}
         }
     }
 
@@ -88,13 +110,17 @@ public:
         return name_to_id.at(name);
     }
 
+    /**
+     * @brief Ottiene le sostituzioni
+     * @return Vettore di coppie
+     * Viene preso in input il nome della variabile
+     * e stampato in output solo se ha un valore associato.
+     */
     std::vector<std::pair<std::string, Term>> get_bindings() {
         std::vector<std::pair<std::string, Term>> res;
         for (const auto& pair : name_to_id) {
             auto val = get_bound_value(pair.second);
-            if (val) {
-                res.emplace_back(pair.first, *val);
-            }
+            if (val) res.emplace_back(pair.first, *val);
         }
         return res;
     }

@@ -73,9 +73,7 @@ inline std::string normalize_op_name(const std::string& name) {
  */
 inline std::vector<Term> get_list_elements(const Term& list_term, Substitution& subst) {
     Term root = find_root(list_term, subst);
-    if (root.is_list()) {
-        return root.as_list(); 
-    }
+    if (root.is_list()) return root.as_list();
     return {};
 }
 
@@ -84,7 +82,9 @@ inline std::vector<Term> get_list_elements(const Term& list_term, Substitution& 
  * @param elements Vettore di Term da convertire in lista
  * @return Un Term di tipo lista contenente gli elementi passati
  */
-inline Term make_list_term(const std::vector<Term>& elements) { return Term::create_list(elements); }
+inline Term make_list_term(const std::vector<Term>& elements) { 
+    return Term::create_list(elements); 
+}
 
 /**
  * @brief Stampa in standard output tutti i termini passati come argomento.

@@ -95,6 +95,10 @@ def compile_mas(file_paths, output_dir="generated_cpp_file"):
                 return [{"type": "literal", "functor": body_node["functor"], "args": body_node.get("args", []), "annotations": body_node.get("annotations", [])}]
             elif body_node.get("type") == "literal":
                 return [body_node]
+            elif body_node.get("type") == "logical_not":
+                inner = body_node["expr"]
+                inner_lit = {"type": "literal", "functor": inner.get("functor", ""), "args": inner.get("args", []), "annotations": inner.get("annotations", [])}
+                return [{"type": "literal", "functor": "~not~", "args": [inner_lit], "annotations": []}]
             return []
 
         rules = []

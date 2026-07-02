@@ -15,40 +15,60 @@ int main() {
     std::cout << "--- Avvio Sistema Multi-Agente BDI ---" << std::endl;
     std::vector<bdi::Agent*> agents;
     {
-        bdi::Agent* a = new bdi::Agent("cleaner_robot");
+        bdi::Agent* a = new bdi::Agent("smart_robot");
         agents.push_back(a);
-        a->registerPlan(new Plan_Static_cleaner_robot_0());
-        a->registerPlan(new Plan_Static_cleaner_robot_1());
-        a->registerPlan(new Plan_Static_cleaner_robot_2());
-        a->registerPlan(new Plan_Static_cleaner_robot_3());
-        a->registerPlan(new Plan_Static_cleaner_robot_4());
-        a->registerPlan(new Plan_Static_cleaner_robot_5());
-        a->registerPlan(new Plan_Static_cleaner_robot_6());
+        a->registerPlan(new Plan_Static_smart_robot_0());
+        a->registerPlan(new Plan_Static_smart_robot_1());
+        a->registerPlan(new Plan_Static_smart_robot_2());
+        a->registerPlan(new Plan_Static_smart_robot_3());
         a->getBeliefBase().add(
-            "batteria",
-            { bdi::Term(100.0) },
+            "battery_level",
+            { bdi::Term(15.0) },
             {  }
         );
         a->getBeliefBase().add(
-            "posizione",
-            { bdi::Term("caricabatterie") },
-            {  }
-        );
-        a->getBeliefBase().add(
-            "stanza",
+            "dirt_detected",
             { bdi::Term("cucina") },
             {  }
         );
         a->getBeliefBase().add(
-            "stanza",
-            { bdi::Term("soggiorno") },
+            "dirt_detected",
+            { bdi::Term("salotto") },
             {  }
         );
-        a->getBeliefBase().add(
-            "sporco",
-            { bdi::Term("soggiorno") },
-            {  }
-        );
+        a->getResolutionEngine().add_clause(bdi::Clause(
+            bdi::Literal(
+                            "low_battery", 
+                            {  },
+                            {  }
+                        ),
+            {
+                    bdi::Literal(
+                        "battery_level", 
+                        { bdi::Term("B", true) },
+                        {  }
+                    )
+            }
+        ));
+        a->getResolutionEngine().add_clause(bdi::Clause(
+            bdi::Literal(
+                            "needs_cleaning", 
+                            { bdi::Term("Room", true) },
+                            {  }
+                        ),
+            {
+                    bdi::Literal(
+                        "dirt_detected", 
+                        { bdi::Term("Room", true) },
+                        {  }
+                    ),
+                    bdi::Literal(
+                        "~not~", 
+                        { bdi::Term("low_battery") },
+                        {  }
+                    )
+            }
+        ));
     }
 
     if (!agents.empty())

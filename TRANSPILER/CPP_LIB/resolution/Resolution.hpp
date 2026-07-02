@@ -240,6 +240,30 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> goals, Substituti
     // Separa i restanti obiettivi da valutare successivamente in caso di successo
     std::vector<Literal> remaining_goals(goals.begin() + 1, goals.end());
 
+    // Gestione nativa del Negation as Failure (NOT logico)
+    if (current_goal.functor == "~not~" && !current_goal.args.empty()) {
+        Literal inner_goal("", {});
+        if (current_goal.args[0].is_compound()) {
+            inner_goal = current_goal.args[0].as_literal();
+        } else if (current_goal.args[0].is_string()) {
+            inner_goal = Literal(current_goal.args[0].as_string(), {});
+        } else {
+            return false; // Errore di tipo
+        }
+        
+        Substitution temp_uf = uf; // Esegue la sub-query in un ambiente isolato
+        std::vector<Literal> inner_goals = { inner_goal };
+        
+        if (resolve_dfs(inner_goals, temp_uf)) {
+            // Se l'obiettivo interno ha successo, il NOT fallisce
+            return false;
+        } else {
+            // Se l'obiettivo interno fallisce, il NOT ha successo.
+            // Si procede con i restanti goal mantenendo l'ambiente di sostituzione inalterato
+            return resolve_dfs(remaining_goals, uf);
+        }
+    }
+
     // 1. Cerca una corrispondenza nei fatti esterni (es. BeliefBase) tramite la callback
     if (fact_query_cb) {
         std::vector<Substitution> fact_solutions = fact_query_cb(current_goal, uf);
