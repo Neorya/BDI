@@ -1,7 +1,8 @@
 ?start: source
 
-source: (plan | belief | rule)*
+source: (plan | belief | rule | initial_goal)*
 
+initial_goal: TRIGGER_TYPE literal "."
 belief: literal "."
 rule: literal ":-" context "."
 
@@ -16,7 +17,6 @@ annotations: "[" literal ("," literal)* "]"
 functor: CNAME
 
 context: logical_expr
-       | "vero" -> true_context
        | "true" -> true_context
 
 ?logical_expr: logical_conjunction
@@ -25,20 +25,15 @@ context: logical_expr
 ?logical_conjunction: logical_negation
                     | logical_conjunction "&" logical_negation -> logical_and
 
-?logical_negation: "not" logical_negation -> logical_not
+?logical_negation: ("not" | "~") logical_negation -> logical_not
                  | primary_expr
 
 ?primary_expr: literal -> belief_check
              | comparison
              | "(" logical_expr ")"
 
-comparison: context_term COMPARE_OP context_term
+comparison: arith_expr COMPARE_OP arith_expr
 COMPARE_OP: ">=" | "<=" | "==" | "\\==" | "\\=" | ">" | "<"
-
-?context_term: VARIABLE -> var
-             | literal
-             | list_expr
-             | NUMBER -> num_const
 
 body: step (";" step)*
 
@@ -52,8 +47,7 @@ body: step (";" step)*
 parallel_goal:    "!!" functor ["(" argument ("," argument)* ")"]
 achievement_goal: "!"  functor ["(" argument ("," argument)* ")"]
 test_goal:        "?"  functor ["(" argument ("," argument)* ")"]
-mental_update:    MENTAL_OP functor ["(" argument ("," argument)* ")"]
-MENTAL_OP: "+" | "-"
+mental_update:    TRIGGER_TYPE functor ["(" argument ("," argument)* ")"]
 
 internal_action: "." functor ["(" argument ("," argument)* ")"]
 external_action:      functor ["(" argument ("," argument)* ")"]
@@ -88,5 +82,7 @@ VARIABLE.2: /[A-Z_][a-zA-Z0-9_]*/
 %import common.NUMBER
 %import common.WS
 %import common.CPP_COMMENT
-%ignore WS
+%import common.C_COMMENT
 %ignore CPP_COMMENT
+%ignore C_COMMENT
+%ignore WS

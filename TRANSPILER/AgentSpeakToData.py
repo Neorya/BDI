@@ -22,6 +22,14 @@ class AgentSpeakToData(Transformer):
         self.anon_counter = 0
 
     """
+     @brief Estrae l'initial goal da un initial goal.
+     @param m list Gli elementi/token catturati dal nodo del parser.
+     @return dict Un dizionario che rappresenta l'initial goal.
+     """
+    def initial_goal(self, m):
+        return {"type": "initial_goal", "trigger_type": str(m[0]), "literal": m[1]}
+
+    """
      @brief Trasforma un nodo functor nel suo valore stringa.
      @param m Gli elementi del nodo.
      @return Il nome del funtore come stringa.
@@ -91,15 +99,15 @@ class AgentSpeakToData(Transformer):
     @return dict Un dizionario che rappresenta il trigger.
     """
     def trigger(self, m):
-        return {"type": "trigger", "trigger_type": str(m[0]), **m[1]}
-
+        return {"type": "trigger", "trigger_type": str(m[0]), "literal": m[1]}
+        
     """
     @brief Estrae il belief check da un belief check.
     @param m list Gli elementi/token catturati dal nodo del parser.
     @return dict Un dizionario che rappresenta il belief check.
     """
     def belief_check(self, m):
-        return {"type": "belief_check", **m[0]}
+        return {"type": "belief_check", "literal": m[0]}
 
     """
     @brief Trasforma i letterali usati come condizioni booleane in controlli espliciti sulle credenze (`belief_check`).
