@@ -91,7 +91,6 @@ def compile_mas(file_paths, output_dir="generated_cpp_file"):
             if body_node.get("type") == "logical_and":
                 return flatten_rule_body(body_node["left"]) + flatten_rule_body(body_node["right"])
             elif body_node.get("type") == "belief_check":
-                # belief_check contains the literal fields directly
                 return [{"type": "literal", "functor": body_node["functor"], "args": body_node.get("args", []), "annotations": body_node.get("annotations", [])}]
             elif body_node.get("type") == "literal":
                 return [body_node]
@@ -120,7 +119,6 @@ def compile_mas(file_paths, output_dir="generated_cpp_file"):
     plan_tpl = Template(cpp_plan_template_logic)
 
     with open(os.path.join(output_dir, "generated_agent_plans.cpp"), "w", encoding="utf-8") as f:
-        f.write('/**\n * @file generated_agent_plans.cpp\n * @brief Piani degli agenti generati automaticamente dal transpiler.\n * \n * Questo file è generato automaticamente. Modificarlo manualmente\n * potrebbe comportare la perdita delle modifiche.\n */\n')
         f.write('#include <iostream>\n#include "../CPP_LIB/bdi_core.hpp"\n\n')
         for agent in agents:
             for i, plan in enumerate(agent["plans"]):

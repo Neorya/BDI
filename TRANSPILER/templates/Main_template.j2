@@ -12,23 +12,23 @@
 #include "generated_agent_plans.cpp"
 
 {%- macro render_belief_arg(arg) -%}
-{%- if arg.type == 'variable' -%}
-bdi::Term("{{ arg.name }}", true)
-{%- elif arg.type == 'string' -%}
-bdi::Term("{{ arg.value }}")
-{%- elif arg.type == 'number' -%}
-bdi::Term({{ arg.value }})
-{%- elif arg.type == 'list' -%}
-bdi::Term(std::vector<bdi::Term>{ {% for e in arg.elements %}{{ render_belief_arg(e) }}{{ "," if not loop.last }}{% endfor %} })
-{%- elif arg.type == 'list_head_tail' -%}
-bdi::Term(bdi::ListCons({{ render_belief_arg(arg.head) }}, {{ render_belief_arg(arg.tail) }}))
-{%- elif arg.type == 'literal' and arg.args|length == 0 -%}
-bdi::Term("{{ arg.functor }}")
-{%- elif arg.type == 'literal' -%}
-bdi::Term(bdi::Literal("{{ arg.functor }}", { {% for sub in arg.args %}{{ render_belief_arg(sub) }}{{ "," if not loop.last }}{% endfor %} }))
-{%- else -%}
-bdi::Term("{{ arg.functor if arg.functor is defined else '' }}")
-{%- endif -%}
+    {%- if arg.type == 'variable' -%}
+        bdi::Term("{{ arg.name }}", true)
+    {%- elif arg.type == 'string' -%}
+        bdi::Term("{{ arg.value }}")
+    {%- elif arg.type == 'number' -%}
+        bdi::Term({{ arg.value }})
+    {%- elif arg.type == 'list' -%}
+        bdi::Term(std::vector<bdi::Term>{ {% for e in arg.elements %}{{ render_belief_arg(e) }}{{ "," if not loop.last }}{% endfor %} })
+    {%- elif arg.type == 'list_head_tail' -%}
+        bdi::Term(bdi::ListCons({{ render_belief_arg(arg.head) }}, {{ render_belief_arg(arg.tail) }}))
+    {%- elif arg.type == 'literal' and arg.args|length == 0 -%}
+        bdi::Term("{{ arg.functor }}")
+    {%- elif arg.type == 'literal' -%}
+        bdi::Term(bdi::Literal("{{ arg.functor }}", { {% for sub in arg.args %}{{ render_belief_arg(sub) }}{{ "," if not loop.last }}{% endfor %} }))
+    {%- else -%}
+        bdi::Term("{{ arg.functor if arg.functor is defined else '' }}")
+    {%- endif -%}
 {%- endmacro %}
 
 int main() {
