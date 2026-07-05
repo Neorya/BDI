@@ -220,9 +220,7 @@ inline Clause ResolutionEngine::standardize_apart(const Clause& clause) {
     std::vector<Literal> new_body;
     new_body.reserve(clause.body.size());
     // Itera su ogni letterale del corpo per rinominarne le variabili internamente
-    for (const auto& body_lit : clause.body) {
-        new_body.push_back(rename_literal_vars(body_lit, suffix));
-    }
+    for (const auto& body_lit : clause.body) { new_body.push_back(rename_literal_vars(body_lit, suffix)); }
     // Ritorna la nuova clausola completamente isolata dal punto di vista dello scope
     return Clause(new_head, new_body);
 }

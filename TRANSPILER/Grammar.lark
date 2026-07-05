@@ -1,14 +1,24 @@
 ?start: source
 
-source: (plan | belief | rule | initial_goal)*
+source: (plan | belief | initial_goal)*
 
-initial_goal: TRIGGER_TYPE literal "."
-belief: literal "."
-rule: literal ":-" context "."
+// Il goal inizial in agentspeak segue 
+// questa sintassi: !goal.
+initial_goal: "!" literal "."
 
+// Il belief in agentspeak segue 
+// questa sintassi: 
+// nomeBelief e poi opzionalmente il " :-" e il context 
+// sempre obbligatorio alla fine il "." 
+belief: literal  [":-" context] "."
+
+// Il piano è composto da: 
+// nomePiano: contesto <- body
 plan: trigger ":" context _LARROW body "."
 _LARROW.2: "<-"
 
+// Vari tipi di trigger esistenti all'interno 
+// di agentspeak
 trigger: TRIGGER_TYPE literal
 TRIGGER_TYPE: "+!" | "-!" | "+?" | "-?" | "+" | "-"
 

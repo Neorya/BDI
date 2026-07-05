@@ -152,14 +152,17 @@ class AgentSpeakToData(Transformer):
     def true_context(self, m): return {"type": "true"}
 
     """
-    @brief Estrae la rule da una rule.
+    @brief Estrae un belief.
     @param m list Gli elementi/token catturati dal nodo del parser.
-    @return dict Un dizionario che rappresenta la rule.
+    @return dict Un dizionario che rappresenta un belief.
     """
-    def rule(self, m):
-        return {"type": "rule", "head": m[0], "body": m[1]}
+    def belief(self, m):
+        literal = m[0]
+        ctx = m[1] if len(m) > 1 else None
+        return {"type": "belief", "functor": literal["functor"],
+                "args": literal["args"], "annotations": literal["annotations"],
+                "context": ctx}
 
-    # Goal e azioni
     def achievement_goal(self, m):
         return {"type": "achievement_goal", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
 
@@ -200,5 +203,4 @@ class AgentSpeakToData(Transformer):
 
     def body(self, m):   return list(m)
     def plan(self, m):   return {"type": "plan", "trigger": m[0], "context": m[1], "body": m[2]}
-    def belief(self, m): res = m[0]; res["type"] = "belief"; return res
     def source(self, m): return m
