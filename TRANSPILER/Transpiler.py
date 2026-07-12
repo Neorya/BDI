@@ -48,8 +48,8 @@ def link_logic_nodes(expr, parent_and=None):
         link_logic_nodes(expr["left"],  expr)
         link_logic_nodes(expr["right"], parent_and)
     elif expr["type"] == "logical_or":
-        link_logic_nodes(expr["left"],  None)
-        link_logic_nodes(expr["right"], None)
+        link_logic_nodes(expr["left"],  parent_and)
+        link_logic_nodes(expr["right"], parent_and)
     elif expr["type"] == "logical_not":
         link_logic_nodes(expr["expr"], None)
 
@@ -91,26 +91,43 @@ def compile_mas(file_paths, output_dir="generated_cpp_file"):
             if body_node.get("type") == "logical_and":
                 return flatten_rule_body(body_node["left"]) + flatten_rule_body(body_node["right"])
             elif body_node.get("type") == "belief_check":
-                return [{"type": "literal", "functor": body_node["functor"], "args": body_node.get("args", []), "annotations": body_node.get("annotations", [])}]
+                lit = body_node.get("literal", body_node)
+                return [{"type": "literal", "functor": lit.get("functor", ""), "args": lit.get("args", []), "annotations": lit.get("annotations", [])}]
             elif body_node.get("type") == "literal":
                 return [body_node]
             elif body_node.get("type") == "logical_not":
                 inner = body_node["expr"]
+                # inner può essere un belief_check con literal annidato
+                if inner.get("type") == "belief_check":
+                    inner = inner.get("literal", inner)
                 inner_lit = {"type": "literal", "functor": inner.get("functor", ""), "args": inner.get("args", []), "annotations": inner.get("annotations", [])}
                 return [{"type": "literal", "functor": "~not~", "args": [inner_lit], "annotations": []}]
             return []
 
         rules = []
+        beliefs = []
         for d in extracted:
-            if d["type"] == "rule":
-                flat_body = flatten_rule_body(d["body"])
-                rules.append({"head": d["head"], "body": flat_body})
+            if d["type"] == "belief":
+                if d.get("context") is not None:
+                    # È una regola! Estraiamo la testa e il corpo
+                    head = {
+                        "functor": d["functor"],
+                        "args": d["args"],
+                        "annotations": d["annotations"]
+                    }
+                    flat_body = flatten_rule_body(d["context"])
+                    rules.append({"head": head, "body": flat_body})
+                else:
+                    # È una credenza semplice (fatto)
+                    beliefs.append(d)
+
+
 
         ## Aggiunge l'agente alla lista degli agenti
         agents.append({
             "name":    agent_name,
             "plans":   [d for d in extracted if d["type"] == "plan"],
-            "beliefs": [d for d in extracted if d["type"] == "belief"],
+            "beliefs": beliefs,
             "rules":   rules,
         })
 

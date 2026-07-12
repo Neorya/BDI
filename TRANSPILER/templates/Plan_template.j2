@@ -191,8 +191,8 @@
 {%- macro render_logic(expr) -%}
 {
     {%- if expr.type == 'belief_check' %}
-        bdi::Literal query_lit("{{ expr.functor }}", {
-            {%- for arg in expr.args %}
+        bdi::Literal query_lit("{{ expr.literal.functor }}", {
+            {%- for arg in expr.literal.args %}
             {{ render_term_inline(arg) }},
             {%- endfor %}
         });
@@ -223,11 +223,15 @@
             if (ok) { {{ render_logic_next(expr) }} }
         }
     {%- elif expr.type == 'logical_not' %}
-        if (bb.query(bdi::Literal("{{ expr.expr.functor }}", {
-            {%- for arg in expr.expr.args %}
-            {{ render_term_inline(arg) }},
-            {%- endfor %}
-        }), current_subst).empty()) {
+        if ([&]() -> bool {
+            bdi::Substitution local_subst = current_subst;
+            bdi::Substitution& subst = local_subst;
+            bdi::Substitution current_subst = local_subst;
+            {{ render_logic(expr.expr) }}
+            return false;
+        }()) {
+            // Negazione fallita (l'espressione interna ha trovato soluzione)
+        } else {
             {{ render_logic_next(expr) }}
         }
     {%- endif %}
@@ -254,12 +258,12 @@ public:
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "{{ data.trigger.trigger_type }}") return false;
-        return bdi::Literal("{{ data.trigger.functor }}", {
-            {%- for arg in data.trigger.args %}
+        return bdi::Literal("{{ data.trigger.literal.functor }}", {
+            {%- for arg in data.trigger.literal.args %}
             {{ render_term_inline(arg) }},
             {%- endfor %}
         }, {
-            {%- for ann in data.trigger.annotations %}
+            {%- for ann in data.trigger.literal.annotations %}
             {{ render_term_inline(ann) }},
             {%- endfor %}
         }).unify_with(event.literal, subst);

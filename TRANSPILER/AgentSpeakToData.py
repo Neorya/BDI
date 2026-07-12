@@ -27,7 +27,7 @@ class AgentSpeakToData(Transformer):
      @return dict Un dizionario che rappresenta l'initial goal.
      """
     def initial_goal(self, m):
-        return {"type": "initial_goal", "trigger_type": str(m[0]), "literal": m[1]}
+        return {"type": "initial_goal", "trigger_type": "+!", "literal": m[0]}
 
     """
      @brief Trasforma un nodo functor nel suo valore stringa.

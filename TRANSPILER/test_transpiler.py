@@ -56,10 +56,11 @@ class TestTranspiler(unittest.TestCase):
         tree = self.parser.parse(code)
         ast = self.transformer.transform(tree)
         self.assertEqual(len(ast), 1)
-        self.assertEqual(ast[0]["type"], "rule")
-        self.assertEqual(ast[0]["head"]["functor"], "test_rule")
-        self.assertEqual(ast[0]["head"]["args"][0]["type"], "variable")
-        self.assertEqual(ast[0]["head"]["args"][0]["name"], "X")
+        self.assertEqual(ast[0]["type"], "belief")
+        self.assertEqual(ast[0]["functor"], "test_rule")
+        self.assertEqual(ast[0]["args"][0]["type"], "variable")
+        self.assertEqual(ast[0]["args"][0]["name"], "X")
+        self.assertIsNotNone(ast[0].get("context"))
 
     def test_parse_plan(self):
         code = "+!test_goal(X) : true <- .print(X)."
@@ -68,7 +69,7 @@ class TestTranspiler(unittest.TestCase):
         self.assertEqual(len(ast), 1)
         self.assertEqual(ast[0]["type"], "plan")
         self.assertEqual(ast[0]["trigger"]["trigger_type"], "+!")
-        self.assertEqual(ast[0]["trigger"]["functor"], "test_goal")
+        self.assertEqual(ast[0]["trigger"]["literal"]["functor"], "test_goal")
         self.assertEqual(ast[0]["context"]["type"], "true")
         self.assertEqual(len(ast[0]["body"]), 1)
         self.assertEqual(ast[0]["body"][0]["type"], "internal_action")
@@ -89,8 +90,34 @@ class TestTranspiler(unittest.TestCase):
         code = "test_not(X) :- not test_belief(X)."
         tree = self.parser.parse(code)
         ast = self.transformer.transform(tree)
-        self.assertEqual(ast[0]["body"]["type"], "logical_not")
-        self.assertEqual(ast[0]["body"]["expr"]["functor"], "test_belief")
+        self.assertEqual(ast[0]["type"], "belief")
+        self.assertEqual(ast[0]["context"]["type"], "logical_not")
+        self.assertEqual(ast[0]["context"]["expr"]["literal"]["functor"], "test_belief")
+
+    def test_nested_logic_linking(self):
+        # Context: (a | b) & c
+        code = "+!test : (a | b) & c <- .print."
+        tree = self.parser.parse(code)
+        ast = self.transformer.transform(tree)
+        plan = ast[0]
+        ctx = normalize_logic_expr(plan["context"])
+        link_logic_nodes(ctx)
+        # Left of root AND is OR
+        self.assertEqual(ctx["type"], "logical_and")
+        or_node = ctx["left"]
+        self.assertEqual(or_node["type"], "logical_or")
+        # Check that child links of OR node point to root AND
+        self.assertEqual(or_node["left"]["_parent_and"], ctx)
+        self.assertEqual(or_node["right"]["_parent_and"], ctx)
+
+    def test_compile_complex_negation(self):
+        # Context: not (a | b)
+        code = '+!test : not (a | b) <- .print("ok").'
+        with open("mock_agent.asl", "w") as f:
+            f.write(code)
+        compile_mas(["mock_agent.asl"], output_dir=self.test_dir)
+        self.assertTrue(os.path.exists(os.path.join(self.test_dir, "main.cpp")))
+        self.assertTrue(os.path.exists(os.path.join(self.test_dir, "generated_agent_plans.cpp")))
 
     def test_compile_mas(self):
         code = '''

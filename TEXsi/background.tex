@@ -1,63 +1,160 @@
 \chapter{Background}
 \label{ch:background}
-This chapter presents and describes the background concepts required to build and develop the transpiler.\\ 
-The topics are structured to move from a theoretical point of view to a practical one.
+This chapter discusses and analyzes the theoretical foundations and structural concepts required to understand, design, and implement the proposed project. 
 
-\section{The Belief-Desire-Intention Model}
+The topics are organized hierarchically: the first section introduces Multi-Agent Systems (MAS) as the macro-environment for distributed entities. Next, the focus shifts to the Belief-Desire-Intention (BDI) paradigm, tracing its evolution from its philosophical origins to its formal mathematical logic, followed by an in-depth analysis of Jason, one of the most widely adopted BDI platforms in the community. 
+
+Subsequently, the theoretical principles of compiler design and source-to-source translation are explored, formalizing the phases necessary to parse and transform declarative scripts.
+
+Finally, the chapter examines the architectural integration with modern game engines, exploring how they interface with the compiled C++ system. Particular emphasis is placed on the Godot engine, aiming to align this solution with the achievements of the VESNA framework, which integrates Jason within the Godot environment.
+% =========================================================================
+
+\section{Multi-Agent Systems} 
+\label{sec:bg:mas}
+
+\section{The BDI Paradigm}
+\label{sec:bg:bdi}
+\subsection{Philosophical Foundations}
+\subsection{Formal Logic and Mathematical Models}
+
+\section{The Jason Platform}
+\label{sec:bg:jason}
+\subsection{AgentSpeak Syntax and Semantics}
+\subsection{Architecture and Internal Mechanisms}
+
+\section{Transpiler and Compilation Theory} 
+\label{sec:bg:compilazione}
+\subsection{Lexical and Syntactic Analysis} 
+\subsection{Abstract Syntax Tree (AST) and Code Generation}
+
+\section{Game Engine Integration}
+\label{sec:bg:game_engine_plugin}
+\subsection{Godot Engine}
+\subsubsection{The GDExtension Architecture}
+\subsubsection{The VESNA Framework} 
+\subsection{Unity}
+\subsection{Unreal Engine} 
+
+
+
+\section{Multi-Agent Systems}
+\label{sec:bg:multi_agent_systems}
+
+Before diving into the internal cognitive structure of a single agent, it is essential to define the macro-environment in which it operates. A Multi-Agent System (MAS) is a computerized system composed of multiple interacting intelligent agents. These agents are situated in a shared environment, which they can perceive through sensors and act upon through actuators. 
+
+In the context of video games and simulations, a MAS allows for the emergence of complex, collective behaviors that would be remarkably difficult to hard-code using traditional finite state machines. In this thesis, understanding MAS is crucial because the generated C++ code does not execute in a vacuum; rather, each translated AgentSpeak file instantiates a single agent that must concurrently coexist, communicate, and compete with other agents inside the game engine's environment.
+
+% =========================================================================
+\section{The BDI Model: From Philosophy to Formal Logic}
 \label{sec:bg:bdi_model}
-First, it is essential to understand the BDI model, its inner workings, and its utility. 
-The BDI paradigm was introduced in 1987 by Stanford University philosopher Michael Bratman.
 
-At that time, many traditional Artificial Intelligence models operated under the assumption of a static, closed world, where the environment remained frozen and the agent was the sole catalyst for change. 
-However, this assumption does not hold true real world scenarios. 
-In dynamic environments, while an agent is executing a plan or even deliberating on a decision, external factors can change unpredictably, thereby directly influencing or invalidating the agent's choices.
+In this section, the BDI (Belief-Desire-Intentions) paradigm is analyzed starting from its foundational philosophical conception and moving towards a rigorous mathematical and logical formalization. Its concrete execution in software engineering will be thoroughly examined in subsequent sections.
 
-To address this limitations, Bratman observed that a rational agent must address two fundamental challenges. 
-The first challenge involves the agent's ability to reason effectively, which requires three core capabilities:
+\subsection{Philosophical Foundations}
+\label{subsec:bg:bdi_philosophy}
+
+The BDI paradigm was introduced in 1987 by Stanford University philosopher Michael Bratman. At that time, many traditional Artificial Intelligence models operated under the assumption of a static, closed world, where the environment remained frozen and the agent was the sole catalyst for change. However, this assumption does not hold true in real-world scenarios. In dynamic environments, while an agent is executing a plan or even deliberating on a decision, external factors can change unpredictably, thereby directly influencing or invalidating the agent's choices.
+
+To address these limitations, Bratman observed that a rational agent must tackle two fundamental challenges. The first challenge involves the agent's ability to reason effectively, which requires three core capabilities:
 \begin{itemize}
-	\item \textbf{Means-ends reasons:} the agent must be able to generate plans to achieve specific goals;
+	\item \textbf{Means-ends reasoning:}\footnote{Means-ends reasoning implies that the agent must be able to break down a large problem into a set of smaller, more manageable sub-problems.} the agent must be able to generate plans to achieve specific goals;
 	\item \textbf{Evaluation of competing alternatives:} it must be capable of weighing and evaluating alternative options to reach those goals;
 	\item \textbf{Selection and commitment:} it must possess the ability to choose and commit to the most appropriate plan.
 \end{itemize}
-The second challenge, on the other hand, concerns the problem of resource boundedness, as computers lack infinite memory and computational power.
+The second challenge concerns the problem of resource boundedness, as physical agents and computers lack infinite memory and computational power.
 
-Bratman create the plans idea for face these two challenges, in a first case the plans are used to describe and face the actual challenges, second plans are used like big filter and if there are no plans that match with the actual agent belief and context they will be discard. 
+To face these two challenges, Bratman introduced the idea of plans. In the first case, plans are used to structure and guide the actual reasoning process. In the second case, plans act as a critical filter: options that do not match the agent's current beliefs and context are discarded early, preventing cognitive overload.
 
-\subsection{Core Components}
+\subsection{BDI Architecture}
+\label{subsec:bg:bdi_architecture}
+
+The core architecture of the BDI model relies primarily on three well-defined and distinct mental attitudes:
 \begin{itemize}
-	\item \textbf{Beliefs}
-	\item \textbf{Desires}
-	\item \textbf{Intentions}
+	\item \textbf{Beliefs}: represent the information, knowledge, and perceptions the agent holds about the state of the world.
+	\item \textbf{Desires} (\textbf{Goals}): represent the objectives or states of affairs that the agent wishes to achieve.
+	\item \textbf{Intentions}: represent the volitional commitments toward specific plans of action chosen to realize the agent's desires.
 \end{itemize}
 
-\subsection{The BDI Reasoning Cycle}
+\subsection{Formalization of the BDI Model: The Rao and Georgeff Approach}
+\label{subsec:bg:rao_georgeff_formalization}
 
+While Bratman's original framework provided a solid philosophical foundation for resource-bounded rational agents, it lacked a rigorous mathematical and computational formalization. To bridge this gap between philosophy and computer engineering, Rao and Georgeff (1991) introduced a formal logic for BDI architectures based on a branching-time possible-worlds semantics. 
 
-% ==========================================
+In their formulation, the world is modeled as a temporal structure with a branching future and a single past, known as a time tree. Each branch represents either a potential choice available to the agent or a different outcome determined by the environment. To operationalize Bratman's theory, Rao and Georgeff introduce three distinct modal operators, each mapped to a set of accessible possible worlds:
+\begin{itemize}
+	\item $BEL(\phi)$: True if the formula $\phi$ is true in all the belief accessible worlds of the agent, representing what the agent believes to be possible.
+	\item $GOAL(\phi)$: True if $\phi$ is true in all the goal accessible worlds, representing the consistent desires the agent has chosen to pursue.
+	\item $INTEND(\phi)$: True if $\phi$ is true in all the intention accessible worlds, representing the specific lines of action the agent has committed to execute.
+\end{itemize}
+
+A crucial contribution of this formalization is that intentions are treated as first-class entities with equal status to beliefs and desires, directly reflecting Bratman's principle of irreducibility. Rao and Georgeff avoid the common "side-effect problem" by ensuring that goals and intentions are not automatically closed under the agent's beliefs. For instance, an agent can intend to get a tooth filled ($f$) while believing that pain ($p$) is an inevitable side-effect, without being forced to adopt the intention of experiencing pain.
+
+Furthermore, the relationship between these three mental states is governed by axioms of compatibility, rooted in a strong realism constraint:
+\begin{equation}
+	INTEND(\alpha) \supset GOAL(\alpha) \supset BEL(\alpha)
+\end{equation}
+This ensures that an agent can only intend what is already an option among its goals, and must believe that such a goal is optionally achievable.
+
+Definitively, Rao and Georgeff formalize the dynamic aspect of Bratman's commitment by defining different \textit{commitment strategies} through axioms of change. They categorize agents based on how they maintain or drop their intentions over time:
+\begin{itemize}
+	\item \textbf{Blind Commitment}: The agent maintains its intentions until it believes they have been successfully achieved.
+	\item \textbf{Single-minded Commitment}: The agent keeps its intentions as long as it believes they are still optionally achievable.
+	\item \textbf{Open-minded Commitment}: The agent maintains its intentions as long as they remain compatible with its broader goals.
+\end{itemize}
+
+Through this logical framework, Bratman's abstract concepts of practical reasoning, plan filtering, and volitional commitment are successfully translated into a computable logic, providing the blueprint for implementing real-world BDI rational agents.
+
+% =========================================================================
 \section{The Jason Platform and AgentSpeak(L)}
 \label{sec:bg:jason_agentspeak}
 
 \subsection{AgentSpeak(L) Syntax and Semantics}
+\label{subsec:bg:agentspeak_syntax}
 
-\subsection{The Overhead of the Java Virtual Machine (JVM)}
+AgentSpeak(L) is a formal programming language based on logic programming and Horn clauses, specifically designed to implement BDI agents. The open-source Jason platform represents its most prominent and widely adopted implementation, extending the original language with practical software engineering features like internal actions, environment infrastructure, and communication channels.
+
+An AgentSpeak agent consists of three main operational components:
 \begin{itemize}
-	\item \textbf{Garbage Collection Pauses}
-	\item \textbf{Memory Footprint and Object Allocation}
+	\item \textbf{Belief Base (BB):} A collection of literals representing the agent's current knowledge about the world (e.g., \texttt{enemy\_visible(npc1)}).
+	\item \textbf{Plan Base (PB):} A set of plans that determine how the agent reacts to events. A plan has the structural form: \\
+	\texttt{triggering\_event : context <- body.}
+	\item \textbf{Event Queue:} A list of internal or external changes (additions or deletions of beliefs and goals) that the agent must process.
 \end{itemize}
 
-% ==========================================
-\section{Game Engine Architectures and Integration}
+The core execution loop of AgentSpeak consists of selecting an event, finding all \textit{relevant plans} from the PB, filtering them through the current \textit{context} to find \textit{applicable plans}, and turning the chosen plan into an \textbf{Intention}. Understanding this cycle is fundamental for this thesis: the role of our transpiler is precisely to map these declarative constructs (beliefs, triggers, plans) into highly efficient C++ structural equivalents (such as hash maps, bitmasks, or conditional function pointers) without altering their operational semantics.
+
+\subsection{The Architectural Gap: JVM Overhead in Real-Time Systems}
+\label{subsec:bg:jvm_overhead}
+
+While the Jason platform provides a robust ecosystem for academic research and multi-agent systems simulation, its reliance on the Java Virtual Machine (JVM) introduces significant bottlenecks when integrated into real-time interactive simulations like modern video games.
+
+\subsubsection{Garbage Collection Pauses}
+The JVM relies on automatic memory management via Garbage Collection (GC). At unpredictable intervals, the GC halts application threads to reclaim memory (often referred to as "Stop-the-World" phases). In a video game running at 60 or 120 Frames Per Second (FPS), a frame must render every 16.6ms or 8.3ms respectively. Even a minor GC pause of 10-20ms can cause severe frame drops ("stuttering"), ruining the user experience.
+
+\subsubsection{Memory Footprint and Object Allocation}
+In Jason, every belief, plan, and logic literal is instantiated as a Java Object. Java objects carry heavy metadata overhead (object headers, alignment padding). Furthermore, the dynamic nature of AgentSpeak's reasoning loop leads to intense object allocation and deallocation rates. This high memory footprint and lack of data locality degrade CPU cache efficiency. 
+
+By translating AgentSpeak directly into native C++, we bypass the JVM entirely, enabling deterministic memory management and minimal footprint, which are vital for real-time game loops.
+
+% =========================================================================
+\section{Game Engine Architectures and Native Interoperability}
 \label{sec:bg:game_engines}
 
 \subsection{The Real-Time Game Loop}
+\label{subsec:bg:game_loop}
+
+Modern game engines operate around a central, synchronous loop known as the \textit{Game Loop}. In each iteration, the engine processes inputs, updates the game state (physics, animations, AI), and renders the scene. To maintain high performance, any integrated AI subsystem must execute its reasoning cycle within a strict, predictable time budget per frame. Traditional BDI engines designed for asynchronous execution can easily block the main game thread. The target C++ framework addressed by our transpiler is designed to split the BDI reasoning cycle across frames or execute concurrently in worker threads, perfectly fitting the game loop cadence.
 
 \subsection{Native Plugin Interoperability}
-\begin{itemize}
-	\item \textbf{Unreal Engine (Native C++ and Reflection System)}
-	\item \textbf{Unity (C\# and Native Plugins via P/Invoke)}
-	\item \textbf{Godot (GDExtension Architecture)}
-\end{itemize}
+\label{subsec:bg:native_plugins}
 
+To expose our C++ BDI architecture to modern game development, the compiled output must be packaged into an interchangeable plugin. Different engines handle native compilation through distinct architectural wrappers, which our transpiler must target:
+
+\begin{itemize}
+	\item \textbf{Unreal Engine (Native C++ and Reflection System):} Unreal Engine natively runs on C++. The transpiler's output can be directly compiled as part of an Unreal Module, leveraging Unreal's reflection system (\texttt{UCLASS}, \texttt{UPROPERTY}) to expose agent behaviors directly to designers using Blueprints.
+	\item \textbf{Unity (C\# and Native Plugins via P/Invoke):} Unity utilizes C\# as its scripting language. To integrate our high-performance C++ backend, we leverage Platform Invocation Services (P/Invoke). This allows a C\# wrapper inside Unity to call the compiled native C++ DLL functions of our BDI agent.
+	\item \textbf{Godot (GDExtension Architecture):} Godot provides GDExtension, a modern architecture that allows developers to write native C++ extensions that compile directly against the engine's core. Our transpiler output can be wrapped as a GDExtension node, making BDI agents accessible as native nodes inside the Godot editor.
+\end{itemize}
 \chapter{Background}
 \label{ch:background Linea Guida}
 
