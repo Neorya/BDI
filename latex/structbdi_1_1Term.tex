@@ -8,21 +8,11 @@ Mattoncino logico fondamentale dell\textquotesingle{}agente BDI. ~\newline
 
 
 
-{\ttfamily \#include $<$Types.\+hpp$>$}
+{\ttfamily \#include $<$Term.\+hpp$>$}
 
 \doxysubsubsection*{Public Types}
 \begin{DoxyCompactItemize}
 \item 
-enum \mbox{\hyperlink{structbdi_1_1Term_a837f198b67a0983b4c4d2327e676104b}{Type}} \{ \newline
-{\bfseries STRING}
-, {\bfseries NUMBER}
-, {\bfseries VARIABLE}
-, {\bfseries LIST}
-, \newline
-{\bfseries LIST\+\_\+\+CONS}
-, {\bfseries COMPOUND}
- \}
-\begin{DoxyCompactList}\small\item\em Tipi di dati supportati da un {\ttfamily \doxylink{structbdi_1_1Term}{Term}} in Agent\+Speak\+: \end{DoxyCompactList}\item 
 using \mbox{\hyperlink{structbdi_1_1Term_a55a9e94d027a768e27971a952e7a5a5b}{Value}} = std\+::variant$<$ std\+::string, double, std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$, std\+::shared\+\_\+ptr$<$ \mbox{\hyperlink{structbdi_1_1ListCons}{List\+Cons}} $>$, std\+::shared\+\_\+ptr$<$ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} $>$ $>$
 \begin{DoxyCompactList}\small\item\em Valore che può contenere un {\ttfamily \doxylink{structbdi_1_1Term}{Term}}\+: \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Public Member Functions}
@@ -45,22 +35,22 @@ bool {\bfseries is\+\_\+string} () const
 \item 
 \Hypertarget{structbdi_1_1Term_a2aec592216c7f4e544891f18db8e5503}\label{structbdi_1_1Term_a2aec592216c7f4e544891f18db8e5503} 
 bool {\bfseries is\+\_\+number} () const
-\begin{DoxyCompactList}\small\item\em Controlla se la cella corrente è un numero. \end{DoxyCompactList}\item 
+\item 
 \Hypertarget{structbdi_1_1Term_ad8cb1301750174a22854781a95b54d0b}\label{structbdi_1_1Term_ad8cb1301750174a22854781a95b54d0b} 
 bool {\bfseries is\+\_\+variable} () const
-\begin{DoxyCompactList}\small\item\em Controlla se la cella corrente è una variabile. \end{DoxyCompactList}\item 
+\item 
 \Hypertarget{structbdi_1_1Term_a4d879fe5ed3fb91b747e2b7d77d91f44}\label{structbdi_1_1Term_a4d879fe5ed3fb91b747e2b7d77d91f44} 
 bool {\bfseries is\+\_\+list} () const
-\begin{DoxyCompactList}\small\item\em Controlla se la cella corrente è una lista. \end{DoxyCompactList}\item 
+\item 
 \Hypertarget{structbdi_1_1Term_a983369e42ae0c5c9c4d69cff9491d628}\label{structbdi_1_1Term_a983369e42ae0c5c9c4d69cff9491d628} 
 bool {\bfseries is\+\_\+list\+\_\+cons} () const
-\begin{DoxyCompactList}\small\item\em Controlla se la cella corrente è una lista Prolog-\/style. \end{DoxyCompactList}\item 
+\item 
 \Hypertarget{structbdi_1_1Term_a31254037e408b3c991526e064c57f0f9}\label{structbdi_1_1Term_a31254037e408b3c991526e064c57f0f9} 
 bool {\bfseries is\+\_\+compound} () const
-\begin{DoxyCompactList}\small\item\em Controlla se la cella corrente è un composto. \end{DoxyCompactList}\item 
+\item 
 \Hypertarget{structbdi_1_1Term_a63f3c1dae68c8e08cf9829b6b0a08fd9}\label{structbdi_1_1Term_a63f3c1dae68c8e08cf9829b6b0a08fd9} 
 bool {\bfseries is\+\_\+literal} () const
-\begin{DoxyCompactList}\small\item\em Controlla se la cella corrente è un letterale. \end{DoxyCompactList}\item 
+\item 
 \Hypertarget{structbdi_1_1Term_ad985d4b100694d9f46878cd05de95f51}\label{structbdi_1_1Term_ad985d4b100694d9f46878cd05de95f51} 
 const std\+::string \& {\bfseries as\+\_\+string} () const
 \item 
@@ -103,19 +93,23 @@ bool {\bfseries operator==} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&
 \doxysubsubsection*{Static Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
-static \mbox{\hyperlink{structbdi_1_1Term}{Term}} \mbox{\hyperlink{structbdi_1_1Term_af965711e062f08dc2b7b2cb6bee9afbc}{create\+\_\+variable}} (std\+::string name)
-\begin{DoxyCompactList}\small\item\em Crea una variabile. \end{DoxyCompactList}\item 
-static \mbox{\hyperlink{structbdi_1_1Term}{Term}} \mbox{\hyperlink{structbdi_1_1Term_adda78ebff9f761799c92c1c7f19e7c24}{create\+\_\+string}} (std\+::string str)
-\begin{DoxyCompactList}\small\item\em Crea una stringa. \end{DoxyCompactList}\item 
-static \mbox{\hyperlink{structbdi_1_1Term}{Term}} \mbox{\hyperlink{structbdi_1_1Term_aa89ad3239ab4de3a5d29e46007ec0084}{create\+\_\+number}} (double num)
-\begin{DoxyCompactList}\small\item\em Crea un numero. \end{DoxyCompactList}\item 
-static \mbox{\hyperlink{structbdi_1_1Term}{Term}} \mbox{\hyperlink{structbdi_1_1Term_aa6e754a0f28829f9eb123dc8e8d52025}{create\+\_\+list}} (std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ l)
-\begin{DoxyCompactList}\small\item\em Crea una lista. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\Hypertarget{structbdi_1_1Term_af965711e062f08dc2b7b2cb6bee9afbc}\label{structbdi_1_1Term_af965711e062f08dc2b7b2cb6bee9afbc} 
+static \mbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries create\+\_\+variable} (std\+::string name)
+\item 
+\Hypertarget{structbdi_1_1Term_adda78ebff9f761799c92c1c7f19e7c24}\label{structbdi_1_1Term_adda78ebff9f761799c92c1c7f19e7c24} 
+static \mbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries create\+\_\+string} (std\+::string str)
+\item 
+\Hypertarget{structbdi_1_1Term_aa89ad3239ab4de3a5d29e46007ec0084}\label{structbdi_1_1Term_aa89ad3239ab4de3a5d29e46007ec0084} 
+static \mbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries create\+\_\+number} (double num)
+\item 
+\Hypertarget{structbdi_1_1Term_aa6e754a0f28829f9eb123dc8e8d52025}\label{structbdi_1_1Term_aa6e754a0f28829f9eb123dc8e8d52025} 
+static \mbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries create\+\_\+list} (std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ l)
+\end{DoxyCompactItemize}
 \doxysubsubsection*{Public Attributes}
 \begin{DoxyCompactItemize}
 \item 
 \Hypertarget{structbdi_1_1Term_ad5649684fd216325a6f4bdab9f386bbf}\label{structbdi_1_1Term_ad5649684fd216325a6f4bdab9f386bbf} 
-\mbox{\hyperlink{structbdi_1_1Term_a837f198b67a0983b4c4d2327e676104b}{Type}} {\bfseries type}
+\mbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7dee}{Type}} {\bfseries type}
 \item 
 \Hypertarget{structbdi_1_1Term_a9e207bd02b2435da6046122a909caa3c}\label{structbdi_1_1Term_a9e207bd02b2435da6046122a909caa3c} 
 \mbox{\hyperlink{structbdi_1_1Term_a55a9e94d027a768e27971a952e7a5a5b}{Value}} {\bfseries value}
@@ -147,21 +141,6 @@ Valore che può contenere un {\ttfamily \doxylink{structbdi_1_1Term}{Term}}\+:
 
 \begin{DoxyItemize}
 \item std\+::string\+: Per costanti stringa e nomi di variabili \item double\+: Per valori numerici (supporto nativo per real) \item std\+::vector$<$\+Term$>$\+: Per liste complete (es\+: {\ttfamily \mbox{[}1, 2, 3\mbox{]}}) \item std\+::shared\+\_\+ptr$<$\+List\+Cons$>$\+: Per liste Prolog costruite nodo per nodo ({\ttfamily \mbox{[}Head\texorpdfstring{$\vert$}{|}\+Tail\mbox{]}}) \item std\+::shared\+\_\+ptr$<$\+Literal$>$\+: Per funtori/predicati strutturati \end{DoxyItemize}
-
-
-\doxysubsection{Member Enumeration Documentation}
-\Hypertarget{structbdi_1_1Term_a837f198b67a0983b4c4d2327e676104b}\label{structbdi_1_1Term_a837f198b67a0983b4c4d2327e676104b} 
-\index{bdi::Term@{bdi::Term}!Type@{Type}}
-\index{Type@{Type}!bdi::Term@{bdi::Term}}
-\doxysubsubsection{\texorpdfstring{Type}{Type}}
-{\footnotesize\ttfamily enum \mbox{\hyperlink{structbdi_1_1Term_a837f198b67a0983b4c4d2327e676104b}{bdi\+::\+Term\+::\+Type}}}
-
-
-
-Tipi di dati supportati da un {\ttfamily \doxylink{structbdi_1_1Term}{Term}} in Agent\+Speak\+: 
-
-\begin{DoxyItemize}
-\item STRING\+: Costanti stringa (es\+: {\ttfamily "{}hello"{}}) \item NUMBER\+: Valori numerici (es\+: {\ttfamily 42.\+0}, {\ttfamily 3.\+14}) \item VARIABLE\+: Variabili non ancora assegnate (es\+: {\ttfamily X}, {\ttfamily Y}) \item LIST\+: Liste Prolog-\/style complete (es\+: {\ttfamily \mbox{[}1, 2, 3\mbox{]}}) \item LIST\+\_\+\+CONS\+: Coppie {\ttfamily Cons} per liste Prolog (es\+: {\ttfamily \mbox{[}Head\texorpdfstring{$\vert$}{|}\+Tail\mbox{]}}) \item COMPOUND\+: Funtori/\+Predicati strutturati (es\+: {\ttfamily temperature(room, 22.\+5)}) \end{DoxyItemize}
 
 
 \doxysubsection{Constructor \& Destructor Documentation}
@@ -259,81 +238,7 @@ Costruttore esplicito per i letterali.
 \end{DoxyParams}
 
 
-\doxysubsection{Member Function Documentation}
-\Hypertarget{structbdi_1_1Term_aa6e754a0f28829f9eb123dc8e8d52025}\label{structbdi_1_1Term_aa6e754a0f28829f9eb123dc8e8d52025} 
-\index{bdi::Term@{bdi::Term}!create\_list@{create\_list}}
-\index{create\_list@{create\_list}!bdi::Term@{bdi::Term}}
-\doxysubsubsection{\texorpdfstring{create\_list()}{create\_list()}}
-{\footnotesize\ttfamily static \mbox{\hyperlink{structbdi_1_1Term}{Term}} bdi\+::\+Term\+::create\+\_\+list (\begin{DoxyParamCaption}\item[{std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$}]{l }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
-
-
-
-Crea una lista. 
-
-
-\begin{DoxyParams}{Parameters}
-{\em l} & Lista da memorizzare \\
-\hline
-\end{DoxyParams}
-\begin{DoxyReturn}{Returns}
-\doxylink{structbdi_1_1Term}{Term} creato 
-\end{DoxyReturn}
-\Hypertarget{structbdi_1_1Term_aa89ad3239ab4de3a5d29e46007ec0084}\label{structbdi_1_1Term_aa89ad3239ab4de3a5d29e46007ec0084} 
-\index{bdi::Term@{bdi::Term}!create\_number@{create\_number}}
-\index{create\_number@{create\_number}!bdi::Term@{bdi::Term}}
-\doxysubsubsection{\texorpdfstring{create\_number()}{create\_number()}}
-{\footnotesize\ttfamily static \mbox{\hyperlink{structbdi_1_1Term}{Term}} bdi\+::\+Term\+::create\+\_\+number (\begin{DoxyParamCaption}\item[{double}]{num }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
-
-
-
-Crea un numero. 
-
-
-\begin{DoxyParams}{Parameters}
-{\em num} & Numero da memorizzare \\
-\hline
-\end{DoxyParams}
-\begin{DoxyReturn}{Returns}
-\doxylink{structbdi_1_1Term}{Term} creato 
-\end{DoxyReturn}
-\Hypertarget{structbdi_1_1Term_adda78ebff9f761799c92c1c7f19e7c24}\label{structbdi_1_1Term_adda78ebff9f761799c92c1c7f19e7c24} 
-\index{bdi::Term@{bdi::Term}!create\_string@{create\_string}}
-\index{create\_string@{create\_string}!bdi::Term@{bdi::Term}}
-\doxysubsubsection{\texorpdfstring{create\_string()}{create\_string()}}
-{\footnotesize\ttfamily static \mbox{\hyperlink{structbdi_1_1Term}{Term}} bdi\+::\+Term\+::create\+\_\+string (\begin{DoxyParamCaption}\item[{std\+::string}]{str }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
-
-
-
-Crea una stringa. 
-
-
-\begin{DoxyParams}{Parameters}
-{\em str} & Stringa da memorizzare \\
-\hline
-\end{DoxyParams}
-\begin{DoxyReturn}{Returns}
-\doxylink{structbdi_1_1Term}{Term} creato 
-\end{DoxyReturn}
-\Hypertarget{structbdi_1_1Term_af965711e062f08dc2b7b2cb6bee9afbc}\label{structbdi_1_1Term_af965711e062f08dc2b7b2cb6bee9afbc} 
-\index{bdi::Term@{bdi::Term}!create\_variable@{create\_variable}}
-\index{create\_variable@{create\_variable}!bdi::Term@{bdi::Term}}
-\doxysubsubsection{\texorpdfstring{create\_variable()}{create\_variable()}}
-{\footnotesize\ttfamily static \mbox{\hyperlink{structbdi_1_1Term}{Term}} bdi\+::\+Term\+::create\+\_\+variable (\begin{DoxyParamCaption}\item[{std\+::string}]{name }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
-
-
-
-Crea una variabile. 
-
-Tutti i metodi statici creti qui di seguito hanno l\textquotesingle{}unico intento di comportarsi come delle factory per la creazione dei vari tipi di \doxylink{structbdi_1_1Term}{Term} che abbiamo visto sopra. 
-\begin{DoxyParams}{Parameters}
-{\em name} & Nome della variabile \\
-\hline
-\end{DoxyParams}
-\begin{DoxyReturn}{Returns}
-\doxylink{structbdi_1_1Term}{Term} creato 
-\end{DoxyReturn}
-
-
-The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+The documentation for this struct was generated from the following files\+:\begin{DoxyCompactItemize}
 \item 
-TRANSPILER/\+CPP\+\_\+\+LIB/\mbox{\hyperlink{Types_8hpp}{Types.\+hpp}}\end{DoxyCompactItemize}
+TRANSPILER/\+CPP\+\_\+\+LIB/types/\mbox{\hyperlink{Term_8hpp}{Term.\+hpp}}\item 
+TRANSPILER/\+CPP\+\_\+\+LIB/types/\mbox{\hyperlink{TermImpl_8hpp}{Term\+Impl.\+hpp}}\end{DoxyCompactItemize}

@@ -25,6 +25,8 @@ struct Literal {
     std::vector<Term> args;
     std::vector<Term> annotations;
 
+    Literal() = default;
+
     /**
      * @brief Costruttore del letterale.
      * @param f Il nome del funtore.

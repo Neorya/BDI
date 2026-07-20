@@ -1,0 +1,102 @@
+\doxysection{Union\+Find.\+hpp}
+\hypertarget{UnionFind_8hpp_source}{}\label{UnionFind_8hpp_source}\index{TRANSPILER/CPP\_LIB/types/UnionFind.hpp@{TRANSPILER/CPP\_LIB/types/UnionFind.hpp}}
+\mbox{\hyperlink{UnionFind_8hpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#ifndef\ BDI\_UNION\_FIND\_HPP}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#define\ BDI\_UNION\_FIND\_HPP}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{Term_8hpp}{Term.hpp}}"{}}}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <unordered\_map>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacebdi}{bdi}}\ \{}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00025\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classbdi_1_1UnionFind}{UnionFind}}\ \{}
+\DoxyCodeLine{00026\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00027\ \ \ \ \ \textcolor{keyword}{struct\ }Node\ \{}
+\DoxyCodeLine{00028\ \ \ \ \ \ \ \ \ std::string\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ name;\ \ \ \textcolor{comment}{//\ Nome\ del\ nodo}}
+\DoxyCodeLine{00029\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ parent;\ \textcolor{comment}{//\ Id\ del\ padre\ del\ nodo}}
+\DoxyCodeLine{00030\ \ \ \ \ \ \ \ \ std::shared\_ptr<Term>\ \ \ \ \ bound\_value;\ \textcolor{comment}{//\ Termine\ associato\ al\ nodo}}
+\DoxyCodeLine{00031\ \ \ \ \ \ \ \ \ Node(std::string\ n,\ \textcolor{keywordtype}{int}\ p)\ :\ name(std::move(n)),\ parent(p),\ bound\_value(\textcolor{keyword}{nullptr})\ \{\}}
+\DoxyCodeLine{00032\ \ \ \ \ \};}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{comment}{//\ Vettore\ dei\ vari\ nodi}}
+\DoxyCodeLine{00035\ \ \ \ \ std::vector<Node>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ nodes;}
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{comment}{//\ Mappa\ dei\ nomi\ dei\ nodi\ agli\ indici}}
+\DoxyCodeLine{00037\ \ \ \ \ std::unordered\_map<std::string,\ int>\ name\_to\_id;}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c}{get\_or\_create}}(\textcolor{keyword}{const}\ std::string\&\ name)\ \{}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Controllo\ se\ il\ nome\ esiste\ già,\ }}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ in\ quel\ caso\ prendo\ il\ suo\ id,\ sennò\ aggiungo}}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ un\ nuovo\ nodo\ all'interno\ della\ struttura\ dati}}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ name\_to\_id.find(name);}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ name\_to\_id.end())\ \textcolor{keywordflow}{return}\ it-\/>second;}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \textcolor{keywordtype}{id}\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(nodes.size());}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ nodes.emplace\_back(name,\ \textcolor{keywordtype}{id});}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ name\_to\_id[name]\ =\ id;}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ id;}
+\DoxyCodeLine{00058\ \ \ \ \ \}}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65}{find\_set}}(\textcolor{keywordtype}{int}\ i)\ \{}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ root\ =\ i;}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (root\ !=\ nodes[root].parent)\ \{\ root\ =\ nodes[root].parent;\ \}}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ curr\ =\ i;}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (curr\ !=\ root)\ \{}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ next\ =\ nodes[curr].parent;}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \ \ \ \ nodes[curr].parent\ =\ root;}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \ \ \ \ curr\ =\ next;}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ root;}
+\DoxyCodeLine{00076\ \ \ \ \ \}}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692}{unite}}(\textcolor{keywordtype}{int}\ i,\ \textcolor{keywordtype}{int}\ j)\ \{}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ root\_i\ =\ \mbox{\hyperlink{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65}{find\_set}}(i);}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ root\_j\ =\ \mbox{\hyperlink{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65}{find\_set}}(j);}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (root\_i\ !=\ root\_j)\ \{}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (nodes[root\_i].bound\_value\ \&\&\ !nodes[root\_j].bound\_value)\ \{\ nodes[root\_j].parent\ =\ root\_i;\}\ }
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \{\ nodes[root\_i].parent\ =\ root\_j;\}}
+\DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00093\ \ \ \ \ \}}
+\DoxyCodeLine{00094\ }
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordtype}{void}\ bind(\textcolor{keywordtype}{int}\ i,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ val)\ \{}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ root\ =\ \mbox{\hyperlink{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65}{find\_set}}(i);}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ nodes[root].bound\_value\ =\ std::make\_shared<Term>(val);}
+\DoxyCodeLine{00098\ \ \ \ \ \}}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ std::shared\_ptr<Term>\ get\_bound\_value(\textcolor{keywordtype}{int}\ i)\ \{}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ root\ =\ \mbox{\hyperlink{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65}{find\_set}}(i);}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ nodes[root].bound\_value;}
+\DoxyCodeLine{00103\ \ \ \ \ \}}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keywordtype}{bool}\ has\_var(\textcolor{keyword}{const}\ std::string\&\ name)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ name\_to\_id.find(name)\ !=\ name\_to\_id.end();}
+\DoxyCodeLine{00107\ \ \ \ \ \}}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{keywordtype}{int}\ get\_id(\textcolor{keyword}{const}\ std::string\&\ name)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ name\_to\_id.at(name);}
+\DoxyCodeLine{00111\ \ \ \ \ \}}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00119\ \ \ \ \ std::vector<std::pair<std::string,\ Term>>\ \mbox{\hyperlink{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d}{get\_bindings}}()\ \{}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ std::vector<std::pair<std::string,\ Term>>\ res;}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ pair\ :\ name\_to\_id)\ \{}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ val\ =\ get\_bound\_value(pair.second);}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (val)\ res.emplace\_back(pair.first,\ *val);}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ res;}
+\DoxyCodeLine{00126\ \ \ \ \ \}}
+\DoxyCodeLine{00127\ \};}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00129\ \textcolor{keyword}{using\ }Substitution\ =\ UnionFind;}
+\DoxyCodeLine{00130\ }
+\DoxyCodeLine{00131\ \}\ }
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00133\ \textcolor{preprocessor}{\#endif\ }}
+
+\end{DoxyCode}

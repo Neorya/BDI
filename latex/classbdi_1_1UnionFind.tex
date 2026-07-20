@@ -8,20 +8,17 @@ Motore di sostituzione ed equivalenza per le variabili logiche dell\textquotesin
 
 
 
-{\ttfamily \#include $<$Types.\+hpp$>$}
+{\ttfamily \#include $<$Union\+Find.\+hpp$>$}
 
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c}\label{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c} 
-int {\bfseries get\+\_\+or\+\_\+create} (const std\+::string \&name)
-\item 
-\Hypertarget{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65}\label{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65} 
-int {\bfseries find\+\_\+set} (int i)
-\item 
-\Hypertarget{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692}\label{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692} 
-void {\bfseries unite} (int i, int j)
-\item 
+int \mbox{\hyperlink{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c}{get\+\_\+or\+\_\+create}} (const std\+::string \&name)
+\begin{DoxyCompactList}\small\item\em Ottiene o crea un nodo con il nome specificato. \end{DoxyCompactList}\item 
+int \mbox{\hyperlink{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65}{find\+\_\+set}} (int i)
+\begin{DoxyCompactList}\small\item\em Trova l\textquotesingle{}insieme a cui appartiene il nodo. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692}{unite}} (int i, int j)
+\begin{DoxyCompactList}\small\item\em Unisce due insiemi. \end{DoxyCompactList}\item 
 \Hypertarget{classbdi_1_1UnionFind_aeae76493354fa8452f95ce9521776950}\label{classbdi_1_1UnionFind_aeae76493354fa8452f95ce9521776950} 
 void {\bfseries bind} (int i, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&val)
 \item 
@@ -34,15 +31,83 @@ bool {\bfseries has\+\_\+var} (const std\+::string \&name) const
 \Hypertarget{classbdi_1_1UnionFind_a159bd3830a7e73fd65be68a7d512806f}\label{classbdi_1_1UnionFind_a159bd3830a7e73fd65be68a7d512806f} 
 int {\bfseries get\+\_\+id} (const std\+::string \&name) const
 \item 
-\Hypertarget{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d}\label{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d} 
-std\+::vector$<$ std\+::pair$<$ std\+::string, \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ $>$ {\bfseries get\+\_\+bindings} ()
-\end{DoxyCompactItemize}
+std\+::vector$<$ std\+::pair$<$ std\+::string, \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ $>$ \mbox{\hyperlink{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d}{get\+\_\+bindings}} ()
+\begin{DoxyCompactList}\small\item\em Ottiene le sostituzioni. \end{DoxyCompactList}\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
 Motore di sostituzione ed equivalenza per le variabili logiche dell\textquotesingle{}agente. ~\newline
  \texorpdfstring{$\ast$}{*} Implementa l\textquotesingle{}algoritmo Union-\/\+Find con compressione dei percorsi. Tiene track di quali variabili logiche sono associate tra loro o vincolate a specifici valori \doxylink{structbdi_1_1Term}{Term} fisici. 
 
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65}\label{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65} 
+\index{bdi::UnionFind@{bdi::UnionFind}!find\_set@{find\_set}}
+\index{find\_set@{find\_set}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{find\_set()}{find\_set()}}
+{\footnotesize\ttfamily int bdi\+::\+Union\+Find\+::find\+\_\+set (\begin{DoxyParamCaption}\item[{int}]{i }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Trova l\textquotesingle{}insieme a cui appartiene il nodo. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em i} & Indice del nodo. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Id del nodo. Implementa la compressione dei percorsi. 
+\end{DoxyReturn}
+\Hypertarget{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d}\label{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d} 
+\index{bdi::UnionFind@{bdi::UnionFind}!get\_bindings@{get\_bindings}}
+\index{get\_bindings@{get\_bindings}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{get\_bindings()}{get\_bindings()}}
+{\footnotesize\ttfamily std\+::vector$<$ std\+::pair$<$ std\+::string, \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ $>$ bdi\+::\+Union\+Find\+::get\+\_\+bindings (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Ottiene le sostituzioni. 
+
+\begin{DoxyReturn}{Returns}
+Vettore di coppie Viene preso in input il nome della variabile e stampato in output solo se ha un valore associato. 
+\end{DoxyReturn}
+\Hypertarget{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c}\label{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c} 
+\index{bdi::UnionFind@{bdi::UnionFind}!get\_or\_create@{get\_or\_create}}
+\index{get\_or\_create@{get\_or\_create}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{get\_or\_create()}{get\_or\_create()}}
+{\footnotesize\ttfamily int bdi\+::\+Union\+Find\+::get\+\_\+or\+\_\+create (\begin{DoxyParamCaption}\item[{const std\+::string \&}]{name }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Ottiene o crea un nodo con il nome specificato. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em name} & Nome del nodo \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Id del nodo Se il nodo non esiste, viene creato, sennò il nodo viene creato in modo da non interferire con le altre sostituzioni 
+\end{DoxyReturn}
+\Hypertarget{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692}\label{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692} 
+\index{bdi::UnionFind@{bdi::UnionFind}!unite@{unite}}
+\index{unite@{unite}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{unite()}{unite()}}
+{\footnotesize\ttfamily void bdi\+::\+Union\+Find\+::unite (\begin{DoxyParamCaption}\item[{int}]{i,  }\item[{int}]{j }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Unisce due insiemi. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em i} & Indice del primo nodo. \\
+\hline
+{\em j} & Indice del secondo nodo. Se i due nodi non appartengono allo stesso insieme, vengono uniti. Se uno dei due nodi ha un valore associato, viene mantenuto. Altrimenti viene mantenuto il valore del nodo con indice più grande. \\
+\hline
+\end{DoxyParams}
+
+
 The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
 \item 
-TRANSPILER/\+CPP\+\_\+\+LIB/\mbox{\hyperlink{Types_8hpp}{Types.\+hpp}}\end{DoxyCompactItemize}
+TRANSPILER/\+CPP\+\_\+\+LIB/types/\mbox{\hyperlink{UnionFind_8hpp}{Union\+Find.\+hpp}}\end{DoxyCompactItemize}

@@ -1,0 +1,57 @@
+\doxysection{Literal.\+hpp}
+\hypertarget{Literal_8hpp_source}{}\label{Literal_8hpp_source}\index{TRANSPILER/CPP\_LIB/types/Literal.hpp@{TRANSPILER/CPP\_LIB/types/Literal.hpp}}
+\mbox{\hyperlink{Literal_8hpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#ifndef\ BDI\_LITERAL\_HPP}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#define\ BDI\_LITERAL\_HPP}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{Term_8hpp}{Term.hpp}}"{}}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{TypesFwd_8hpp}{TypesFwd.hpp}}"{}}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacebdi}{bdi}}\ \{}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00023\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ \{}
+\DoxyCodeLine{00024\ \ \ \ \ std::string\ \ \ \ \ \ \ functor;}
+\DoxyCodeLine{00025\ \ \ \ \ std::vector<Term>\ args;}
+\DoxyCodeLine{00026\ \ \ \ \ std::vector<Term>\ annotations;}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00034\ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Literal_a2d39927bda0c1bc6964d31f30a5a986e}{Literal}}(std::string\ f,\ std::vector<Term>\ a,\ std::vector<Term>\ ann\ =\ \{\})}
+\DoxyCodeLine{00035\ \ \ \ \ \ \ \ \ :\ functor(std::move(f)),\ args(std::move(a)),\ annotations(std::move(ann))\ \{\}}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00041\ \ \ \ \ std::string\ \mbox{\hyperlink{structbdi_1_1Literal_a802080e56ba2a8457ecc4ae279b28fb2}{to\_string}}()\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ std::string\ s\ =\ functor;}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ l'argomento\ non\ è\ vuoto,\ aggiungi\ la\ parentesi\ }}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ di\ apertura\ e\ chiudi\ la\ parentesi\ di\ chiusura}}
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!args.empty())\ \{}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ \ \ \ \ s\ +=\ \textcolor{stringliteral}{"{}("{}};}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ args.size();\ ++i)\ s\ +=\ args[i].\mbox{\hyperlink{structbdi_1_1Literal_a802080e56ba2a8457ecc4ae279b28fb2}{to\_string}}()\ +\ (i\ +\ 1\ ==\ args.size()\ ?\ \textcolor{stringliteral}{"{}"{}}\ :\ \textcolor{stringliteral}{"{},\ "{}});}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \ \ \ \ s\ +=\ \textcolor{stringliteral}{"{})"{}};}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ l'annotazione\ non\ è\ vuota,\ aggiungi\ la\ parentesi\ }}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ di\ apertura\ e\ chiudi\ la\ parentesi\ di\ chiusura}}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!annotations.empty())\ \{}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ \ \ \ \ s\ +=\ \textcolor{stringliteral}{"{}["{}};}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ annotations.size();\ ++i)\ s\ +=\ annotations[i].\mbox{\hyperlink{structbdi_1_1Literal_a802080e56ba2a8457ecc4ae279b28fb2}{to\_string}}()\ +\ (i\ +\ 1\ ==\ annotations.size()\ ?\ \textcolor{stringliteral}{"{}"{}}\ :\ \textcolor{stringliteral}{"{},\ "{}});}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \ \ \ \ s\ +=\ \textcolor{stringliteral}{"{}]"{}};}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ s;}
+\DoxyCodeLine{00060\ \ \ \ \ \}}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{structbdi_1_1Literal_a869d936d6648e06b8952d528a375c4dc}{operator==}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ other)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ functor\ ==\ other.functor\ \&\&\ args\ ==\ other.args\ \&\&\ annotations\ ==\ other.annotations;}
+\DoxyCodeLine{00069\ \ \ \ \ \}}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{structbdi_1_1Literal_a7c483479170224090222467564e6c410}{unify\_with}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ other,\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ uf)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00078\ \};}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00080\ \}\ }
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00082\ \textcolor{preprocessor}{\#endif\ }}
+
+\end{DoxyCode}

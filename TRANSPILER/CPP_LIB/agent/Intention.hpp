@@ -46,6 +46,9 @@ private:
     bool action_completed = false; 
 
     // Stato interno per la gestione delle azioni asincrone
+    bool action_failed = false;
+
+    // Stato interno per la gestione delle azioni asincrone
     long long wake_up_time = 0;    
 
 public:
@@ -91,16 +94,16 @@ public:
     * @param action L'azione da eseguire.
     * @param args Gli argomenti dell'azione.
     */
-    void act_on_environment(const std::string& action, const std::vector<Term>& args) override {
-        std::cout << "[" << agent_name << "] ENV Action: " << action << std::endl;
-        action_started = true;
-        action_completed = true; 
-    }
+    void act_on_environment(const std::string& action, const std::vector<Term>& args) override;
 
     bool is_action_started() const override { return action_started; }
     bool is_action_completed() const override { return action_completed; }
-    bool environment_action_failed() const override { return false; }
-    void reset_action_status() override { action_started = false; action_completed = false; }
+    bool environment_action_failed() const override { return action_failed; }
+    void reset_action_status() override { action_started = false; action_completed = false; action_failed = false; }
+
+    void set_action_started(bool val) { action_started = val; }
+    void set_action_completed(bool val) { action_completed = val; }
+    void set_action_failed(bool val) { action_failed = val; }
     
     void suspend_for(long long ms) override {
         auto now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();

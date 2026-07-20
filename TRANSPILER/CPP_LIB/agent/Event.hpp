@@ -44,6 +44,8 @@ struct Event {
     /** @var literal Il contenuto logico dell'evento. */
     Literal literal;
 
+    Event() = default;
+
     /** 
      * @brief Costruttore dell'evento.
      * @param t Stringa del trigger (es: "+!", "+").

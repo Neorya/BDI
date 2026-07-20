@@ -1,64 +1,37 @@
-\doxysection{TRANSPILER/\+CPP\+\_\+\+LIB/\+Types.hpp File Reference}
-\hypertarget{Types_8hpp}{}\label{Types_8hpp}\index{TRANSPILER/CPP\_LIB/Types.hpp@{TRANSPILER/CPP\_LIB/Types.hpp}}
+\doxysection{TRANSPILER/\+CPP\+\_\+\+LIB/types/\+Types.hpp File Reference}
+\hypertarget{Types_8hpp}{}\label{Types_8hpp}\index{TRANSPILER/CPP\_LIB/types/Types.hpp@{TRANSPILER/CPP\_LIB/types/Types.hpp}}
 
 
 Tipi base per il ragionamento logico dell\textquotesingle{}agente BDI.  
 
 
-{\ttfamily \#include $<$memory$>$}\newline
-{\ttfamily \#include $<$string$>$}\newline
-{\ttfamily \#include $<$unordered\+\_\+map$>$}\newline
-{\ttfamily \#include $<$variant$>$}\newline
-{\ttfamily \#include $<$vector$>$}\newline
-{\ttfamily \#include $<$cmath$>$}\newline
-Include dependency graph for Types.\+hpp\+:\nopagebreak
+{\ttfamily \#include "{}Types\+Fwd.\+hpp"{}}\newline
+{\ttfamily \#include "{}Type.\+hpp"{}}\newline
+{\ttfamily \#include "{}Term.\+hpp"{}}\newline
+{\ttfamily \#include "{}List\+Cons.\+hpp"{}}\newline
+{\ttfamily \#include "{}Literal.\+hpp"{}}\newline
+{\ttfamily \#include "{}Union\+Find.\+hpp"{}}\newline
+{\ttfamily \#include "{}Term\+Impl.\+hpp"{}}\newline
+{\ttfamily \#include "{}Unify.\+hpp"{}}\newline
+Include dependency graph for Types.\+hpp\+:
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[width=350pt]{Types_8hpp__incl}
 \end{center}
 \end{figure}
-This graph shows which files directly or indirectly include this file\+:\nopagebreak
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[width=350pt]{Types_8hpp__dep__incl}
 \end{center}
 \end{figure}
-\doxysubsubsection*{Classes}
-\begin{DoxyCompactItemize}
-\item 
-struct \mbox{\hyperlink{structbdi_1_1Term}{bdi\+::\+Term}}
-\begin{DoxyCompactList}\small\item\em Mattoncino logico fondamentale dell\textquotesingle{}agente BDI. ~\newline
- \texorpdfstring{$\ast$}{*} Un {\ttfamily \doxylink{structbdi_1_1Term}{Term}} è l\textquotesingle{}unità base di informazione. Può rappresentare\+: \end{DoxyCompactList}\item 
-struct \mbox{\hyperlink{structbdi_1_1ListCons}{bdi\+::\+List\+Cons}}
-\begin{DoxyCompactList}\small\item\em Struttura di supporto per coppie di celle Prolog \mbox{[}Head \texorpdfstring{$\vert$}{|} Tail\mbox{]}. \end{DoxyCompactList}\item 
-struct \mbox{\hyperlink{structbdi_1_1Literal}{bdi\+::\+Literal}}
-\begin{DoxyCompactList}\small\item\em Struttura complessa predicato/funtore logico. ~\newline
- \texorpdfstring{$\ast$}{*} Rappresenta un atomo strutturato (es\+: {\ttfamily temperatura(stanza, 22.\+5)}). Possiede un nome ({\ttfamily functor}) e una lista ordinata di sotto-\/argomenti ({\ttfamily args}). \end{DoxyCompactList}\item 
-class \mbox{\hyperlink{classbdi_1_1UnionFind}{bdi\+::\+Union\+Find}}
-\begin{DoxyCompactList}\small\item\em Motore di sostituzione ed equivalenza per le variabili logiche dell\textquotesingle{}agente. ~\newline
- \texorpdfstring{$\ast$}{*} Implementa l\textquotesingle{}algoritmo Union-\/\+Find con compressione dei percorsi. Tiene track di quali variabili logiche sono associate tra loro o vincolate a specifici valori \doxylink{structbdi_1_1Term}{Term} fisici. \end{DoxyCompactList}\end{DoxyCompactItemize}
-\doxysubsubsection*{Typedefs}
-\begin{DoxyCompactItemize}
-\item 
-\Hypertarget{Types_8hpp_ae607b0252f0024e2928840dca6ca2990}\label{Types_8hpp_ae607b0252f0024e2928840dca6ca2990} 
-using {\bfseries bdi\+::\+Substitution} = \mbox{\hyperlink{classbdi_1_1UnionFind}{Union\+Find}}
-\end{DoxyCompactItemize}
-\doxysubsubsection*{Functions}
-\begin{DoxyCompactItemize}
-\item 
-\Hypertarget{Types_8hpp_aa97be1b95c54cf74f5731e4359b1158d}\label{Types_8hpp_aa97be1b95c54cf74f5731e4359b1158d} 
-\mbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries bdi\+::find\+\_\+root} (\mbox{\hyperlink{structbdi_1_1Term}{Term}} t, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
-\begin{DoxyCompactList}\small\item\em Risolve ricorsivamente i puntatori logici di un termine fino a trovare il valore reale o la variabile radice libera. \end{DoxyCompactList}\item 
-\Hypertarget{Types_8hpp_a19486652b56b5f294c442b6b2edce91a}\label{Types_8hpp_a19486652b56b5f294c442b6b2edce91a} 
-bool {\bfseries bdi\+::unify} (\mbox{\hyperlink{structbdi_1_1Term}{Term}} t1, \mbox{\hyperlink{structbdi_1_1Term}{Term}} t2, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
-\begin{DoxyCompactList}\small\item\em Esegue l\textquotesingle{}unificazione logica standard (MGU) tra due termini, aggiornando le sostituzioni. \end{DoxyCompactList}\item 
-\Hypertarget{Types_8hpp_a0deeec9ac7571828ab12046d377d88fb}\label{Types_8hpp_a0deeec9ac7571828ab12046d377d88fb} 
-bool {\bfseries bdi\+::unify\+\_\+list\+\_\+cons} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&pattern, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&other, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
-\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
 Tipi base per il ragionamento logico dell\textquotesingle{}agente BDI. 
 
+Header umbrella\+: include tutti i tipi logici modulari. Per dipendenze mirate, includere direttamente i singoli header (es. \doxylink{Term_8hpp}{types/\+Term.\+hpp}, \doxylink{Literal_8hpp}{types/\+Literal.\+hpp}, \doxylink{UnionFind_8hpp}{types/\+Union\+Find.\+hpp}, \doxylink{Unify_8hpp}{types/\+Unify.\+hpp}). 

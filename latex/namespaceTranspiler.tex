@@ -1,0 +1,51 @@
+\doxysection{Transpiler Namespace Reference}
+\hypertarget{namespaceTranspiler}{}\label{namespaceTranspiler}\index{Transpiler@{Transpiler}}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{namespaceTranspiler_ad1af8a58e7fba7534a69bfccfabf692f}{normalize\+\_\+logic\+\_\+expr}} (expr)
+\item 
+\mbox{\hyperlink{namespaceTranspiler_a97a6c6fe71fcb288ee26a513b0562063}{link\+\_\+logic\+\_\+nodes}} (expr, parent\+\_\+and=None)
+\item 
+\mbox{\hyperlink{namespaceTranspiler_afa9df1045b10385a88cd8a4a0cd133dc}{compile\+\_\+mas}} (file\+\_\+paths, output\+\_\+dir="{}generated\+\_\+cpp\+\_\+file"{})
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\begin{DoxyVerb}@file transpiler.py
+@brief Pipeline AgentSpeak (.asl) → codice C++ via Lark + Jinja2.
+\end{DoxyVerb}
+ 
+
+\doxysubsection{Function Documentation}
+\Hypertarget{namespaceTranspiler_afa9df1045b10385a88cd8a4a0cd133dc}\label{namespaceTranspiler_afa9df1045b10385a88cd8a4a0cd133dc} 
+\index{Transpiler@{Transpiler}!compile\_mas@{compile\_mas}}
+\index{compile\_mas@{compile\_mas}!Transpiler@{Transpiler}}
+\doxysubsubsection{\texorpdfstring{compile\_mas()}{compile\_mas()}}
+{\footnotesize\ttfamily Transpiler.\+compile\+\_\+mas (\begin{DoxyParamCaption}\item[{}]{file\+\_\+paths,  }\item[{}]{output\+\_\+dir = {\ttfamily "{}generated\+\_\+cpp\+\_\+file"{}} }\end{DoxyParamCaption})}
+
+\begin{DoxyVerb}@brief Compila i file sorgenti AgentSpeak in codice C++.
+@param file_paths Lista dei percorsi dei file `.asl` da compilare. Valore di default: []
+@param output_dir Cartella di destinazione per i file C++ generati. Valore di default: "generated_cpp_file"
+\end{DoxyVerb}
+ \Hypertarget{namespaceTranspiler_a97a6c6fe71fcb288ee26a513b0562063}\label{namespaceTranspiler_a97a6c6fe71fcb288ee26a513b0562063} 
+\index{Transpiler@{Transpiler}!link\_logic\_nodes@{link\_logic\_nodes}}
+\index{link\_logic\_nodes@{link\_logic\_nodes}!Transpiler@{Transpiler}}
+\doxysubsubsection{\texorpdfstring{link\_logic\_nodes()}{link\_logic\_nodes()}}
+{\footnotesize\ttfamily Transpiler.\+link\+\_\+logic\+\_\+nodes (\begin{DoxyParamCaption}\item[{}]{expr,  }\item[{}]{parent\+\_\+and = {\ttfamily None} }\end{DoxyParamCaption})}
+
+\begin{DoxyVerb}@brief Aggiunge il riferimento al nodo padre per gestire correttamente il backtracking.
+@param expr L'espressione logica corrente.
+@param parent_and Riferimento al nodo `logical_and` padre, se presente.
+\end{DoxyVerb}
+ \Hypertarget{namespaceTranspiler_ad1af8a58e7fba7534a69bfccfabf692f}\label{namespaceTranspiler_ad1af8a58e7fba7534a69bfccfabf692f} 
+\index{Transpiler@{Transpiler}!normalize\_logic\_expr@{normalize\_logic\_expr}}
+\index{normalize\_logic\_expr@{normalize\_logic\_expr}!Transpiler@{Transpiler}}
+\doxysubsubsection{\texorpdfstring{normalize\_logic\_expr()}{normalize\_logic\_expr()}}
+{\footnotesize\ttfamily Transpiler.\+normalize\+\_\+logic\+\_\+expr (\begin{DoxyParamCaption}\item[{}]{expr }\end{DoxyParamCaption})}
+
+\begin{DoxyVerb}@brief Converte i letterali usati come condizioni booleane in controlli espliciti sulle credenze (`belief_check`).
+@param expr L'espressione logica da normalizzare.
+@return L'espressione logica normalizzata.
+\end{DoxyVerb}
+ 

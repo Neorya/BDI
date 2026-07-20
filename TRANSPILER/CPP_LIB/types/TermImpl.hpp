@@ -30,6 +30,12 @@ inline Term::Term(Literal comp)     : type(COMPOUND), value(std::make_shared<Lit
 inline const Term& Term::list_head() const { return std::get<std::shared_ptr<ListCons>>(value)->head; }
 inline const Term& Term::list_tail() const { return std::get<std::shared_ptr<ListCons>>(value)->tail; }
 
+/*
+ * @brief Converte il termine Term passato in una stringa 
+ * leggebile, utilizza e prende in considerazione i vari 
+ * tipi che possono essere contenuti e presenti all'interno 
+ * di Term
+*/
 inline std::string Term::to_string() const {
     switch (type) {
         case STRING:    return std::get<std::string>(value);

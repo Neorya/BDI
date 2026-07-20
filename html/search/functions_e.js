@@ -1,5 +1,8 @@
 var searchData=
 [
-  ['term_0',['term',['../structbdi_1_1Term.html#a5006bedb669b775df045a6019e536700',1,'bdi::Term::Term(std::string var_name, bool is_var)'],['../structbdi_1_1Term.html#ae974f7abcbbe709076496ab98e54fbe5',1,'bdi::Term::Term(std::string str)'],['../structbdi_1_1Term.html#a12fe96689eed4e8ffbfd9dd60024b715',1,'bdi::Term::Term(double num)'],['../structbdi_1_1Term.html#a9129b2456a84fe4b2d661b740afda777',1,'bdi::Term::Term(std::vector&lt; Term &gt; lst)'],['../structbdi_1_1Term.html#a8608d64522bc9249577a0d0514c09632',1,'bdi::Term::Term(ListCons lc)'],['../structbdi_1_1Term.html#a00c86b961d39fb3a24fe92ca5cad3632',1,'bdi::Term::Term(Literal comp)']]],
-  ['to_5fstring_1',['to_string',['../structbdi_1_1Term.html#a0337ad57591f6a83c0644633ee1a3131',1,'bdi::Term']]]
+  ['set_5ffact_5fquery_5fcb_0',['set_fact_query_cb',['../classbdi_1_1ResolutionEngine.html#ad4610498fe16536fd26f8d438240f708',1,'bdi::ResolutionEngine']]],
+  ['setresolutionengine_1',['setResolutionEngine',['../classbdi_1_1BeliefBase.html#a61bc7994267d3a5950b5cdc303557d40',1,'bdi::BeliefBase']]],
+  ['string_5fconcat_2',['string_concat',['../namespacebdi.html#abd4dbd1399aea0eec226998e08e7abee',1,'bdi']]],
+  ['string_5flength_3',['string_length',['../namespacebdi.html#add7ea2cad0e7b8a820f7f6b8beb19115',1,'bdi']]],
+  ['suspend_5ffor_4',['suspend_for',['../classbdi_1_1AgentContext.html#a7dbf833165c958fa180c40fb5d9d5254',1,'bdi::AgentContext::suspend_for()'],['../classbdi_1_1Intention.html#a3722d6e8303020c0fb60fc0e3c6900b0',1,'bdi::Intention::suspend_for()']]]
 ];

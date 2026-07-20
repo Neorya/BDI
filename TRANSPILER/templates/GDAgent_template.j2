@@ -1,0 +1,69 @@
+/**
+ * @file generated_agent_setup.hpp
+ * @brief Configurazione automatica dei piani, credenze e regole degli agenti per Godot.
+ * Generato automaticamente dal transpiler.
+ */
+#pragma once
+#include <iostream>
+#include <vector>
+#include "TRANSPILER/CPP_LIB/bdi_core.hpp"
+#include "generated_agent_plans.cpp"
+
+namespace godot {
+    class BDIAgentNode;
+}
+
+{%- macro render_belief_arg(arg) -%}
+    {%- if arg.type == 'variable' -%}
+        bdi::Term("{{ arg.name }}", true)
+    {%- elif arg.type == 'string' -%}
+        bdi::Term("{{ arg.value }}")
+    {%- elif arg.type == 'number' -%}
+        bdi::Term({{ arg.value }})
+    {%- elif arg.type == 'list' -%}
+        bdi::Term(std::vector<bdi::Term>{ {% for e in arg.elements %}{{ render_belief_arg(e) }}{{ "," if not loop.last }}{% endfor %} })
+    {%- elif arg.type == 'list_head_tail' -%}
+        bdi::Term(bdi::ListCons({{ render_belief_arg(arg.head) }}, {{ render_belief_arg(arg.tail) }}))
+    {%- elif arg.type == 'literal' and arg.args|length == 0 -%}
+        bdi::Term("{{ arg.functor }}")
+    {%- elif arg.type == 'literal' -%}
+        bdi::Term(bdi::Literal("{{ arg.functor }}", { {% for sub in arg.args %}{{ render_belief_arg(sub) }}{{ "," if not loop.last }}{% endfor %} }))
+    {%- else -%}
+        bdi::Term("{{ arg.functor if arg.functor is defined else '' }}")
+    {%- endif -%}
+{%- endmacro %}
+
+{%- for agent in agents %}
+inline void setup_agent_{{ agent.name }}(bdi::Agent* a, godot::BDIAgentNode* node) {
+    {%- for i in range(agent.plans|length) %}
+    a->registerPlan(new Plan_Static_{{ agent.name }}_{{ i }}());
+    {%- endfor %}
+
+    {%- for b in agent.beliefs %}
+    a->getBeliefBase().add(
+        "{{ b.functor }}",
+        { {% for arg in b.args %}{{ render_belief_arg(arg) }}{{ "," if not loop.last }}{% endfor %} },
+        { {% for ann in b.annotations %}{{ render_belief_arg(ann) }}{{ "," if not loop.last }}{% endfor %} }
+    );
+    {%- endfor %}
+
+    {%- for r in agent.rules %}
+    a->getResolutionEngine().add_clause(bdi::Clause(
+        bdi::Literal(
+                        "{{ r.head.functor }}", 
+                        { {% for arg in r.head.args %}{{ render_belief_arg(arg) }}{{ "," if not loop.last }}{% endfor %} },
+                        { {% for ann in r.head.annotations %}{{ render_belief_arg(ann) }}{{ "," if not loop.last }}{% endfor %} }
+                    ),
+        { 
+            {%- for body_lit in r.body %}
+                bdi::Literal(
+                    "{{ body_lit.functor }}", 
+                    { {% for arg in body_lit.args %}{{ render_belief_arg(arg) }}{{ "," if not loop.last }}{% endfor %} },
+                    { {% for ann in body_lit.annotations %}{{ render_belief_arg(ann) }}{{ "," if not loop.last }}{% endfor %} }
+                ){{ "," if not loop.last }}
+            {%- endfor %}
+        }
+    ));
+    {%- endfor %}
+}
+{%- endfor %}

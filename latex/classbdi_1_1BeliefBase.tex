@@ -12,10 +12,16 @@ Database indicizzato delle credenze dell\textquotesingle{}agente.
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
+\Hypertarget{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40}\label{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40} 
+void {\bfseries set\+Resolution\+Engine} (\mbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \texorpdfstring{$\ast$}{*}re)
+\begin{DoxyCompactList}\small\item\em Collega il motore di risoluzione alla \doxylink{classbdi_1_1BeliefBase}{Belief\+Base}. \end{DoxyCompactList}\item 
 void \mbox{\hyperlink{classbdi_1_1BeliefBase_ab33fed4201e8dd0d2ef7aa525357002d}{add}} (const std\+::string \&functor, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&annots=\{\})
 \begin{DoxyCompactList}\small\item\em Aggiunge una nuova credenza alla base di conoscenza. \end{DoxyCompactList}\item 
+\Hypertarget{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2}\label{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2} 
+std\+::vector$<$ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} $>$ {\bfseries query\+\_\+facts} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&q, const \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&initial\+\_\+subst=\{\}) const
+\begin{DoxyCompactList}\small\item\em Interroga esclusivamente i fatti (ignorando le regole). Utile per evitare ricorsione infinita quando il \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine} ha bisogno dei fatti. \end{DoxyCompactList}\item 
 std\+::vector$<$ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} $>$ \mbox{\hyperlink{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}{query}} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&q, const \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&initial\+\_\+subst=\{\}) const
-\begin{DoxyCompactList}\small\item\em Trova tutte le possibili sostituzioni che soddisfano una query. \end{DoxyCompactList}\item 
+\begin{DoxyCompactList}\small\item\em Trova tutte le possibili sostituzioni che soddisfano una query (fatti + regole). \end{DoxyCompactList}\item 
 bool \mbox{\hyperlink{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8}{contains}} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&q) const
 \begin{DoxyCompactList}\small\item\em Verifica l\textquotesingle{}esistenza di almeno un fatto che unifichi con la query. \end{DoxyCompactList}\item 
 void \mbox{\hyperlink{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}{remove}} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&target\+\_\+literal)
@@ -75,9 +81,9 @@ true Se esiste almeno una soluzione, false altrimenti.
 
 
 
-Trova tutte le possibili sostituzioni che soddisfano una query. 
+Trova tutte le possibili sostituzioni che soddisfano una query (fatti + regole). 
 
-Implementa il cuore del ragionamento logico\+: per ogni fatto con lo stesso funtore, tenta l\textquotesingle{}unificazione con la query.
+Implementa il cuore del ragionamento logico. Prima cerca tra i fatti espliciti. Se non trova nulla (o per cercare ulteriori vie logiche), prova a risolvere la query tramite le regole nel \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine} (se collegato).
 
 
 \begin{DoxyParams}{Parameters}
@@ -108,4 +114,4 @@ Rimuove i fatti che corrispondono esattamente al letterale fornito.
 
 The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
 \item 
-TRANSPILER/\+CPP\+\_\+\+LIB/\mbox{\hyperlink{BeliefBase_8hpp}{Belief\+Base.\+hpp}}\end{DoxyCompactItemize}
+TRANSPILER/\+CPP\+\_\+\+LIB/agent/\mbox{\hyperlink{BeliefBase_8hpp}{Belief\+Base.\+hpp}}\end{DoxyCompactItemize}

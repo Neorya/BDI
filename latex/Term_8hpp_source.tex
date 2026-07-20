@@ -1,0 +1,79 @@
+\doxysection{Term.\+hpp}
+\hypertarget{Term_8hpp_source}{}\label{Term_8hpp_source}\index{TRANSPILER/CPP\_LIB/types/Term.hpp@{TRANSPILER/CPP\_LIB/types/Term.hpp}}
+\mbox{\hyperlink{Term_8hpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#ifndef\ BDI\_TERM\_HPP}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#define\ BDI\_TERM\_HPP}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{Type_8hpp}{Type.hpp}}"{}}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{TypesFwd_8hpp}{TypesFwd.hpp}}"{}}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <variant>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacebdi}{bdi}}\ \{}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00028\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structbdi_1_1Term}{Term}}\ \{}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{structbdi_1_1Term_a55a9e94d027a768e27971a952e7a5a5b}{Value}}\ =\ std::variant<}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ std::string,}
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ double,}
+\DoxyCodeLine{00040\ \ \ \ \ \ \ \ \ std::vector<Term>,}
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ std::shared\_ptr<ListCons>,}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ std::shared\_ptr<Literal>}
+\DoxyCodeLine{00043\ \ \ \ \ >;}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \ \ \ \ \mbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7dee}{Type}}\ \ type;}
+\DoxyCodeLine{00046\ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Term_a55a9e94d027a768e27971a952e7a5a5b}{Value}}\ value;}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(std::string\ var\_name,\ \textcolor{keywordtype}{bool}\ is\_var);}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(std::string\ str);}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(\textcolor{keywordtype}{double}\ num);}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(std::vector<Term>\ lst);}
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(\mbox{\hyperlink{structbdi_1_1ListCons}{ListCons}}\ lc);}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ comp);}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordtype}{bool}\ is\_string()\textcolor{keyword}{\ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ type\ ==\ STRING;\ \}}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordtype}{bool}\ is\_number()\textcolor{keyword}{\ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ type\ ==\ NUMBER;\ \}}
+\DoxyCodeLine{00087\ \ \ \ \ \textcolor{keywordtype}{bool}\ is\_variable()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ type\ ==\ VARIABLE;\ \}}
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{keywordtype}{bool}\ is\_list()\textcolor{keyword}{\ \ \ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ type\ ==\ LIST;\ \}}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keywordtype}{bool}\ is\_list\_cons()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ type\ ==\ LIST\_CONS;\ \}}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordtype}{bool}\ is\_compound()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ type\ ==\ COMPOUND;\ \}}
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{keywordtype}{bool}\ is\_literal()\textcolor{keyword}{\ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ type\ ==\ COMPOUND;\ \}}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ \ \ \ \ \ \ as\_string()\textcolor{keyword}{\ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<std::string>(value);\ \}}
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{keywordtype}{double}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ as\_double()\textcolor{keyword}{\ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<double>(value);\ \}}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ \ \ \ \ \ \ get\_name()\textcolor{keyword}{\ \ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<std::string>(value);\ \}}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ \ \ \ \ \ \ as\_variable()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<std::string>(value);\ \}}
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Term>\&\ get\_list()\textcolor{keyword}{\ \ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<std::vector<Term>>(value);\ \}}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Term>\&\ as\_list()\textcolor{keyword}{\ \ \ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<std::vector<Term>>(value);\ \}}
+\DoxyCodeLine{00099\ \ \ \ \ \textcolor{keyword}{const}\ ListCons\&\ \ \ \ \ \ \ \ \ \ as\_list\_cons()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ *std::get<std::shared\_ptr<ListCons>>(value);\ \}}
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{keyword}{const}\ Literal\&\ \ \ \ \ \ \ \ \ \ \ as\_compound()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ *std::get<std::shared\_ptr<Literal>>(value);\ \}}
+\DoxyCodeLine{00101\ \ \ \ \ \textcolor{keyword}{const}\ Literal\&\ \ \ \ \ \ \ \ \ \ \ as\_literal()\textcolor{keyword}{\ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ *std::get<std::shared\_ptr<Literal>>(value);\ \}}
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00104\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Term_a5006bedb669b775df045a6019e536700}{Term}}\&\ \mbox{\hyperlink{structbdi_1_1Term_a47f07c1114695ff9d7315e6e25e2ccbb}{list\_head}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Term_a5006bedb669b775df045a6019e536700}{Term}}\&\ \mbox{\hyperlink{structbdi_1_1Term_afbf08abaf378143993fd44ba5fb37500}{list\_tail}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{structbdi_1_1Term_a5006bedb669b775df045a6019e536700}{Term}}\ create\_variable(std::string\ name)\ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structbdi_1_1Term_a5006bedb669b775df045a6019e536700}{Term}}(std::move(name),\ \textcolor{keyword}{true});\ \}}
+\DoxyCodeLine{00110\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{structbdi_1_1Term_a5006bedb669b775df045a6019e536700}{Term}}\ create\_string(std::string\ str)\ \ \ \ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structbdi_1_1Term_a5006bedb669b775df045a6019e536700}{Term}}(std::move(str));\ \}}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{structbdi_1_1Term_a5006bedb669b775df045a6019e536700}{Term}}\ create\_number(\textcolor{keywordtype}{double}\ num)\ \ \ \ \ \ \ \ \ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structbdi_1_1Term_a5006bedb669b775df045a6019e536700}{Term}}(num);\ \}}
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{structbdi_1_1Term_a5006bedb669b775df045a6019e536700}{Term}}\ create\_list(std::vector<Term>\ l)\ \ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structbdi_1_1Term_a5006bedb669b775df045a6019e536700}{Term}}(std::move(l));\ \}}
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00115\ \ \ \ \ std::string\ \mbox{\hyperlink{structbdi_1_1Term_a0337ad57591f6a83c0644633ee1a3131}{to\_string}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00117\ \ \ \ \ \textcolor{keywordtype}{bool}\ operator==(\textcolor{keyword}{const}\ Term\&\ other)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00118\ \};}
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00120\ \}\ }
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00122\ \textcolor{preprocessor}{\#endif\ }}
+
+\end{DoxyCode}

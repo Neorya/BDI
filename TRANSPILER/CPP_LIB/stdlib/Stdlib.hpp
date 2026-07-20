@@ -159,7 +159,7 @@ inline bool action_wait(AgentContext& ctx, const std::vector<Term>& args, Substi
 */
 inline bool action_random(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
-    static std::mt19937 gen(std::random_device{}());
+    thread_local std::mt19937 gen(std::random_device{}());
     std::uniform_real_distribution<double> dis(0.0, 1.0);
     return unify_result(args, 0, Term::create_number(dis(gen)), subst);
 }
@@ -529,7 +529,7 @@ inline bool arith_mul(const std::vector<Term>& args, Substitution& subst) {
 inline bool arith_div(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
     double denominator = resolve_num(args[1], subst);
-    if (std::abs(denominator) < 1e-9) return false; // Evita la divisione per zero
+    if (std::abs(denominator) < 1e-9) return false;
     return unify_result(args, 2, Term::create_number(resolve_num(args[0], subst) / denominator), subst);
 }
 

@@ -18,6 +18,7 @@
 #include "../resolution/Resolution.hpp"
 #include <deque>
 #include <vector>
+#include <mutex>
 #include <memory>
 #include <iostream>
 #include <unordered_map>
@@ -40,6 +41,7 @@ namespace bdi {
  * di un'intenzione alla volta in modo round-robin.
  */
 class Agent {
+    friend class Intention;
 private:
     // Il nome del nostro agente 
     std::string name;                                 
@@ -53,6 +55,7 @@ private:
 
     // La coda, FIFO, delle cose da gestire 
     std::deque<Event> event_queue;                    
+    mutable std::mutex event_queue_mutex;
 
     // La lista dei lavori "in corso" (i piani scelti che sta eseguendo passo passo)
     std::vector<std::unique_ptr<Intention>> intentions; 
@@ -63,6 +66,9 @@ private:
     // Registro delle funzioni custom dell'utente
     std::unordered_map<std::string, CustomAction> custom_actions;
 
+    // Callback per le azioni ambientali/esterne
+    std::function<void(const std::string&, const std::vector<Term>&, Intention*)> env_action_callback;
+
     // Motore di risoluzione per le regole logiche Prolog-style
     ResolutionEngine resolution_engine;
 
@@ -70,6 +76,7 @@ private:
     // è stata definita e creata una matrice statica che associa il nome dell'agente
     // al suo puntatore
     static inline std::unordered_map<std::string, Agent*> directory;
+    static inline std::mutex directory_mutex;
 
 public:
     /** 
@@ -80,7 +87,10 @@ public:
      * tramite l'utilizzo di appositi metodi. 
      */
     Agent(std::string n) : name(std::move(n)) { 
-        directory[name] = this; 
+        {
+            std::lock_guard<std::mutex> lock(directory_mutex);
+            directory[name] = this; 
+        }
         
         // Collega BeliefBase e ResolutionEngine
         belief_base.setResolutionEngine(&resolution_engine);
@@ -90,10 +100,14 @@ public:
             return belief_base.query_facts(lit, s);
         });
     }
-    ~Agent() { directory.erase(name); }
+    ~Agent() {
+        std::lock_guard<std::mutex> lock(directory_mutex);
+        directory.erase(name);
+    }
 
     /** @brief Recupera un agente dalla directory tramite nome. */
     static Agent* get_agent(const std::string& n) {
+        std::lock_guard<std::mutex> lock(directory_mutex);
         auto it = directory.find(n);
         return it != directory.end() ? it->second : nullptr;
     }
@@ -105,6 +119,7 @@ public:
         a tutti gli altri agenti.
     */
     static void broadcast_event(const Event& e, const std::string& sender) {
+        std::lock_guard<std::mutex> lock(directory_mutex);
         for (auto& pair : directory) if (pair.first != sender) pair.second->postEvent(e);
     }
 
@@ -120,7 +135,10 @@ public:
     /** 
      * @brief Inserisce un nuovo stimolo o obiettivo nella coda delle cose da fare. 
      */
-    void postEvent(const Event& e) { event_queue.push_back(e); }
+    void postEvent(const Event& e) {
+        std::lock_guard<std::mutex> lock(event_queue_mutex);
+        event_queue.push_back(e);
+    }
     
     /** 
      * @brief Permette di accedere e leggere la memoria (Belief Base) dell'agente. 
@@ -135,6 +153,11 @@ public:
     /** @brief Registra una funzione custom associandola a un funtore. */
     void registerCustomAction(const std::string& action_name, CustomAction action) {
         custom_actions[action_name] = std::move(action);
+    }
+
+    /** @brief Imposta il callback per le azioni esterne sull'ambiente. */
+    void setEnvActionCallback(std::function<void(const std::string&, const std::vector<Term>&, Intention*)> cb) {
+        env_action_callback = std::move(cb);
     }
 
     /** @brief Tenta di eseguire una funzione custom registrata. */
@@ -155,11 +178,18 @@ public:
     void reasoningCycle() {
         std::vector<Plan*> rel_plans;
 
-        // Se la coda degli eventi non è vuota
-        // estrae l'evento più vecchio (il primo della fila)
-        if (!event_queue.empty()) {
-            Event e = std::move(event_queue.front());
-            event_queue.pop_front();
+        Event e;
+        bool has_event = false;
+        {
+            std::lock_guard<std::mutex> lock(event_queue_mutex);
+            if (!event_queue.empty()) {
+                e = std::move(event_queue.front());
+                event_queue.pop_front();
+                has_event = true;
+            }
+        }
+
+        if (has_event) {
 
             // Sfoglia tutti i piani presenti all'interno dell'agente 
             // e li mette tra i vari piani rilevanti che possono essere 
@@ -236,6 +266,20 @@ inline std::vector<Substitution> Intention::query_beliefs(const Literal& query) 
 inline void Intention::add_belief(const std::string& functor, const std::vector<Term>& args) { owner->getBeliefBase().add(functor, args); }
 inline void Intention::remove_belief(const std::string& functor, const std::vector<Term>& args) { owner->getBeliefBase().remove(Literal(functor, args)); }
 inline bool Intention::execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) { return owner->executeCustomAction(name, *this, args, subst); }
+
+inline void Intention::act_on_environment(const std::string& action, const std::vector<Term>& args) {
+    if (owner && owner->env_action_callback) {
+        action_started = true;
+        action_completed = false;
+        action_failed = false;
+        owner->env_action_callback(action, args, this);
+    } else {
+        std::cout << "[" << agent_name << "] ENV Action: " << action << std::endl;
+        action_started = true;
+        action_completed = true;
+        action_failed = false;
+    }
+}
 
 } 
 

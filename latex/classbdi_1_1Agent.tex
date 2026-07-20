@@ -26,8 +26,11 @@ void {\bfseries post\+Event} (const \mbox{\hyperlink{structbdi_1_1Event}{Event}}
 \Hypertarget{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}\label{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6} 
 \mbox{\hyperlink{classbdi_1_1BeliefBase}{Belief\+Base}} \& {\bfseries get\+Belief\+Base} ()
 \begin{DoxyCompactList}\small\item\em Permette di accedere e leggere la memoria (Belief Base) dell\textquotesingle{}agente. \end{DoxyCompactList}\item 
+\Hypertarget{classbdi_1_1Agent_a3290b99caae233e294c2e3f799199a3e}\label{classbdi_1_1Agent_a3290b99caae233e294c2e3f799199a3e} 
+\mbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \& {\bfseries get\+Resolution\+Engine} ()
+\begin{DoxyCompactList}\small\item\em Permette di accedere al motore di risoluzione dell\textquotesingle{}agente. \end{DoxyCompactList}\item 
 \Hypertarget{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f}\label{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f} 
-void {\bfseries register\+Custom\+Action} (const std\+::string \&action\+\_\+name, \mbox{\hyperlink{AgentContext_8hpp_a423a8b4a35c968b0d3b07d901c95fee1}{Custom\+Action}} action)
+void {\bfseries register\+Custom\+Action} (const std\+::string \&action\+\_\+name, \mbox{\hyperlink{namespacebdi_a423a8b4a35c968b0d3b07d901c95fee1}{Custom\+Action}} action)
 \begin{DoxyCompactList}\small\item\em Registra una funzione custom associandola a un funtore. \end{DoxyCompactList}\item 
 \Hypertarget{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63}\label{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63} 
 bool {\bfseries execute\+Custom\+Action} (const std\+::string \&action\+\_\+name, \mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
@@ -40,8 +43,7 @@ void \mbox{\hyperlink{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957}{reaso
 \Hypertarget{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}\label{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222} 
 static \mbox{\hyperlink{classbdi_1_1Agent}{Agent}} \texorpdfstring{$\ast$}{*} {\bfseries get\+\_\+agent} (const std\+::string \&n)
 \begin{DoxyCompactList}\small\item\em Recupera un agente dalla directory tramite nome. \end{DoxyCompactList}\item 
-\Hypertarget{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381}\label{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381} 
-static void {\bfseries broadcast\+\_\+event} (const \mbox{\hyperlink{structbdi_1_1Event}{Event}} \&e, const std\+::string \&sender)
+static void \mbox{\hyperlink{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381}{broadcast\+\_\+event}} (const \mbox{\hyperlink{structbdi_1_1Event}{Event}} \&e, const std\+::string \&sender)
 \begin{DoxyCompactList}\small\item\em Invia in broadcast un evento a tutti gli agenti tranne il mittente. \end{DoxyCompactList}\end{DoxyCompactItemize}
 
 
@@ -77,7 +79,17 @@ Costruttore dell\textquotesingle{}agente.
 
 
 \doxysubsection{Member Function Documentation}
-\Hypertarget{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957}\label{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957} 
+\Hypertarget{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381}\label{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381} 
+\index{bdi::Agent@{bdi::Agent}!broadcast\_event@{broadcast\_event}}
+\index{broadcast\_event@{broadcast\_event}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{broadcast\_event()}{broadcast\_event()}}
+{\footnotesize\ttfamily static void bdi\+::\+Agent\+::broadcast\+\_\+event (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Event}{Event}} \&}]{e,  }\item[{const std\+::string \&}]{sender }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Invia in broadcast un evento a tutti gli agenti tranne il mittente. 
+
+Questo metodo viene utilizzato quando un agente deve comunicare un evento a tutti gli altri agenti. \Hypertarget{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957}\label{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957} 
 \index{bdi::Agent@{bdi::Agent}!reasoningCycle@{reasoningCycle}}
 \index{reasoningCycle@{reasoningCycle}!bdi::Agent@{bdi::Agent}}
 \doxysubsubsection{\texorpdfstring{reasoningCycle()}{reasoningCycle()}}
@@ -91,4 +103,4 @@ Questo metodo è il nucleo dell\textquotesingle{}intelligenza. Si divide in due 
 
 The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
 \item 
-TRANSPILER/\+CPP\+\_\+\+LIB/\mbox{\hyperlink{Agent_8hpp}{Agent.\+hpp}}\end{DoxyCompactItemize}
+TRANSPILER/\+CPP\+\_\+\+LIB/agent/\mbox{\hyperlink{Agent_8hpp}{Agent.\+hpp}}\end{DoxyCompactItemize}

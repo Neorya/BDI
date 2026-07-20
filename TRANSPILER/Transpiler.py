@@ -9,7 +9,7 @@ import sys
 from jinja2 import Template
 from lark import Lark, Transformer
 
-from Cpp_template import cpp_main_template, cpp_plan_template_logic
+from Cpp_template import cpp_main_template, cpp_plan_template_logic, gd_agent_template, gd_register_template
 from Grammar import agentspeak_grammar
 from AgentSpeakToData import AgentSpeakToData
 
@@ -54,11 +54,12 @@ def link_logic_nodes(expr, parent_and=None):
         link_logic_nodes(expr["expr"], None)
 
 
-def compile_mas(file_paths, output_dir="generated_cpp_file"):
+def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
     """
     @brief Compila i file sorgenti AgentSpeak in codice C++.
     @param file_paths Lista dei percorsi dei file `.asl` da compilare. Valore di default: []
     @param output_dir Cartella di destinazione per i file C++ generati. Valore di default: "generated_cpp_file"
+    @param mode Modalità di output ("standalone" o "godot"). Valore di default: "standalone"
     """
     parser      = Lark(agentspeak_grammar, parser="lalr")
     transformer = AgentSpeakToData()
@@ -136,24 +137,38 @@ def compile_mas(file_paths, output_dir="generated_cpp_file"):
     plan_tpl = Template(cpp_plan_template_logic)
 
     with open(os.path.join(output_dir, "generated_agent_plans.cpp"), "w", encoding="utf-8") as f:
-        f.write('#include <iostream>\n#include "../CPP_LIB/bdi_core.hpp"\n\n')
+        if mode == "godot":
+            f.write('#include <iostream>\n#include "../../TRANSPILER/CPP_LIB/bdi_core.hpp"\n\n')
+        else:
+            f.write('#include <iostream>\n#include "../CPP_LIB/bdi_core.hpp"\n\n')
         for agent in agents:
             for i, plan in enumerate(agent["plans"]):
                 f.write(plan_tpl.render(plan_id=f"{agent['name']}_{i}", data=plan))
                 f.write("\n\n")
 
-    with open(os.path.join(output_dir, "main.cpp"), "w", encoding="utf-8") as f:
-        f.write(Template(cpp_main_template).render(agents=agents))
+    if mode == "godot":
+        with open(os.path.join(output_dir, "generated_agent_setup.hpp"), "w", encoding="utf-8") as f:
+            f.write(Template(gd_agent_template).render(agents=agents))
+        with open(os.path.join(output_dir, "generated_bdi_register.hpp"), "w", encoding="utf-8") as f:
+            f.write(Template(gd_register_template).render(agents=agents))
+    else:
+        with open(os.path.join(output_dir, "main.cpp"), "w", encoding="utf-8") as f:
+            f.write(Template(cpp_main_template).render(agents=agents))
 
-    print(f"[TRANSPILER] Generazione completata in '{output_dir}' ({len(agents)} agenti).")
+    print(f"[TRANSPILER] Generazione completata in '{output_dir}' ({len(agents)} agenti, mode={mode}).")
 
 
 if __name__ == "__main__":
-    ## Si controlla che il numero di argomenti passati non sia minore di 2 
-    ## in tal caso stampo un messaggio d'errore e termino l'esecuzione
-    ## altrimenti chiamo la funzione compile_mas passando come argomenti
-    ## i file .asl passati come argomenti 
     if len(sys.argv) < 2:
-        print("Utilizzo: python3 transpiler.py <file1.asl> [file2.asl ...]")
+        print("Utilizzo: python3 Transpiler.py [--godot] <file1.asl> [file2.asl ...]")
     else:
-        compile_mas(sys.argv[1:])
+        args = sys.argv[1:]
+        mode = "standalone"
+        output_dir = "generated_cpp_file"
+        if "--godot" in args:
+            mode = "godot"
+            args.remove("--godot")
+            # Per Godot posizioniamo i file in godot_bdi_plugin/generated/
+            output_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "godot_bdi_plugin", "generated")
+        
+        compile_mas(args, output_dir=output_dir, mode=mode)

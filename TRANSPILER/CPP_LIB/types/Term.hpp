@@ -18,12 +18,15 @@ namespace bdi {
 
 /**
  * @struct Term
- * @brief Mattoncino logico fondamentale dell'agente BDI.
- * \n * Un `Term` è l'unità base di informazione. Può rappresentare:
+ * @brief  Serve come tipo principale per poter rapprensentare 
+ * i vari termini presenti all'interno di AgentSpeak.  
+ * Un `Term` è l'unità base di informazione. Può rappresentare:
  * - Variabili non ancora assegnate (`X`, `Y`)
  * - Costanti stringa (`"ciao"`) o numeriche (`42.0`)
  * - Liste (`[1, 2, 3]`) e pattern di destrutturazione liste Prolog-style (`[Head|Tail]`)
  * - Composti/Funtori (rappresentati internamente come un `Literal`)
+ * -> Per le implementazioni di alcuni metodi presenti in questa classe 
+ *    fare riferimento a TermImpl.hpp
  */
 struct Term {
     /**
@@ -34,14 +37,18 @@ struct Term {
      * @li std::shared_ptr<ListCons>: Per liste Prolog costruite nodo per nodo (`[Head|Tail]`)
      * @li std::shared_ptr<Literal>: Per funtori/predicati strutturati
      */
+    // std::variant a differenza di any crea un buffer con la 
+    // dimensione del tipo più grande messo all'interno delle 
+    // parentesi triangolari
     using Value = std::variant<
         std::string,
         double,
         std::vector<Term>,
-        std::shared_ptr<ListCons>,
+        std::shared_ptr<ListCons>, 
         std::shared_ptr<Literal>
     >;
 
+    // STRING, NUMBER, VARIABLE, LIST, LIST_CONS, COMPOUND 
     Type  type;
     Value value;
 
