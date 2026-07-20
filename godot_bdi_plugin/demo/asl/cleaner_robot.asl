@@ -7,7 +7,7 @@ sporco(soggiorno).
 
 // Obiettivo iniziale
 +!start : true <- 
-    .print("Robot pronto per le pulizie");
+    .print("Robot Cleaner pronto per le pulizie");
     !ispeziona.
 
 // Piano: Ispeziona le stanze
@@ -32,7 +32,7 @@ sporco(soggiorno).
     !ispeziona.
 
 +!pulisci_se_sporco : not sporco(_) <-
-    .print("Tutte le stanze sono pulite. Riposo.");
+    .print("Tutte le stanze sono pulite per Cleaner Robot. Riposo.");
     muoviti(caricabatterie);
     -posizione(soggiorno);
     -posizione(cucina);
@@ -41,6 +41,7 @@ sporco(soggiorno).
 // Piano: Ricarica
 +!ricarica : posizione(caricabatterie) <-
     .print("In carica...");
+    ricarica(100);
     -batteria(_);
     +batteria(100);
     .print("Ricarica completata.");

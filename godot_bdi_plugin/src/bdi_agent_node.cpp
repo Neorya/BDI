@@ -89,7 +89,7 @@ void BDIActionHandle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("fail"), &BDIActionHandle::fail);
 }
 
-void BDIActionHandle::init(bdi::Intention* p_intention, BDIAgentNode* p_node) {
+void BDIActionHandle::init(bdi::Intention* p_intention, BDIAgentNative* p_node) {
     intention = p_intention;
     agent_node = p_node;
     resolved = false;
@@ -109,21 +109,21 @@ void BDIActionHandle::fail() {
     resolved = true;
 }
 
-// BDIAgentNode Implementation
-void BDIAgentNode::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("set_agent_name", "name"), &BDIAgentNode::set_agent_name);
-    ClassDB::bind_method(D_METHOD("get_agent_name"), &BDIAgentNode::get_agent_name);
+// BDIAgentNative Implementation
+void BDIAgentNative::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("set_agent_name", "name"), &BDIAgentNative::set_agent_name);
+    ClassDB::bind_method(D_METHOD("get_agent_name"), &BDIAgentNative::get_agent_name);
     
-    ClassDB::bind_method(D_METHOD("set_cycles_per_frame", "cycles"), &BDIAgentNode::set_cycles_per_frame);
-    ClassDB::bind_method(D_METHOD("get_cycles_per_frame"), &BDIAgentNode::get_cycles_per_frame);
+    ClassDB::bind_method(D_METHOD("set_cycles_per_frame", "cycles"), &BDIAgentNative::set_cycles_per_frame);
+    ClassDB::bind_method(D_METHOD("get_cycles_per_frame"), &BDIAgentNative::get_cycles_per_frame);
     
-    ClassDB::bind_method(D_METHOD("set_active", "active"), &BDIAgentNode::set_active);
-    ClassDB::bind_method(D_METHOD("is_active"), &BDIAgentNode::is_active);
+    ClassDB::bind_method(D_METHOD("set_active", "active"), &BDIAgentNative::set_active);
+    ClassDB::bind_method(D_METHOD("is_active"), &BDIAgentNative::is_active);
 
-    ClassDB::bind_method(D_METHOD("add_belief", "functor", "args"), &BDIAgentNode::add_belief);
-    ClassDB::bind_method(D_METHOD("remove_belief", "functor", "args"), &BDIAgentNode::remove_belief);
-    ClassDB::bind_method(D_METHOD("check_belief", "functor", "args"), &BDIAgentNode::check_belief);
-    ClassDB::bind_method(D_METHOD("post_event", "trigger_type", "functor", "args"), &BDIAgentNode::post_event);
+    ClassDB::bind_method(D_METHOD("add_belief", "functor", "args"), &BDIAgentNative::add_belief);
+    ClassDB::bind_method(D_METHOD("remove_belief", "functor", "args"), &BDIAgentNative::remove_belief);
+    ClassDB::bind_method(D_METHOD("check_belief", "functor", "args"), &BDIAgentNative::check_belief);
+    ClassDB::bind_method(D_METHOD("post_event", "trigger_type", "functor", "args"), &BDIAgentNative::post_event);
 
     ADD_PROPERTY(PropertyInfo(Variant::STRING, "agent_name"), "set_agent_name", "get_agent_name");
     ADD_PROPERTY(PropertyInfo(Variant::INT, "cycles_per_frame"), "set_cycles_per_frame", "get_cycles_per_frame");
@@ -132,17 +132,17 @@ void BDIAgentNode::_bind_methods() {
     ADD_SIGNAL(MethodInfo("environment_action", PropertyInfo(Variant::STRING, "action_name"), PropertyInfo(Variant::ARRAY, "args"), PropertyInfo(Variant::OBJECT, "action_handle")));
 }
 
-BDIAgentNode::BDIAgentNode() {
+BDIAgentNative::BDIAgentNative() {
 }
 
-BDIAgentNode::~BDIAgentNode() {
+BDIAgentNative::~BDIAgentNative() {
     if (agent) {
         delete agent;
         agent = nullptr;
     }
 }
 
-void BDIAgentNode::_ready() {
+void BDIAgentNative::_ready() {
     if (Engine::get_singleton()->is_editor_hint()) {
         return;
     }
@@ -161,7 +161,7 @@ void BDIAgentNode::_ready() {
     agent->postEvent(bdi::Event("+!", "start", {}));
 }
 
-void BDIAgentNode::_process(double delta) {
+void BDIAgentNative::_process(double delta) {
     if (Engine::get_singleton()->is_editor_hint()) {
         return;
     }
@@ -172,86 +172,83 @@ void BDIAgentNode::_process(double delta) {
     }
 }
 
-void BDIAgentNode::set_agent_name(const String& p_name) {
+void BDIAgentNative::set_agent_name(const String& p_name) {
     agent_name = p_name;
 }
 
-String BDIAgentNode::get_agent_name() const {
+String BDIAgentNative::get_agent_name() const {
     return agent_name;
 }
 
-void BDIAgentNode::set_cycles_per_frame(int p_cycles) {
+void BDIAgentNative::set_cycles_per_frame(int p_cycles) {
     cycles_per_frame = p_cycles;
 }
 
-int BDIAgentNode::get_cycles_per_frame() const {
+int BDIAgentNative::get_cycles_per_frame() const {
     return cycles_per_frame;
 }
 
-void BDIAgentNode::set_active(bool p_active) {
+void BDIAgentNative::set_active(bool p_active) {
     active = p_active;
 }
 
-bool BDIAgentNode::is_active() const {
+bool BDIAgentNative::is_active() const {
     return active;
 }
 
-void BDIAgentNode::add_belief(const String& functor, const Array& args) {
+void BDIAgentNative::add_belief(const String& functor, const Array& args) {
     if (!agent) return;
     std::string func_std = functor.utf8().get_data();
-    std::vector<bdi::Term> bdi_args;
+    std::vector<bdi::Term> terms;
     for (int i = 0; i < args.size(); ++i) {
-        bdi_args.push_back(variant_to_bdi_term(args[i]));
+        terms.push_back(variant_to_bdi_term(args[i]));
     }
-    agent->getBeliefBase().add(func_std, bdi_args);
-    agent->postEvent(bdi::Event("+", func_std, bdi_args));
+    agent->getBeliefBase().add(func_std, terms);
+    agent->postEvent(bdi::Event("+", func_std, terms));
 }
 
-void BDIAgentNode::remove_belief(const String& functor, const Array& args) {
+void BDIAgentNative::remove_belief(const String& functor, const Array& args) {
     if (!agent) return;
     std::string func_std = functor.utf8().get_data();
-    std::vector<bdi::Term> bdi_args;
+    std::vector<bdi::Term> terms;
     for (int i = 0; i < args.size(); ++i) {
-        bdi_args.push_back(variant_to_bdi_term(args[i]));
+        terms.push_back(variant_to_bdi_term(args[i]));
     }
-    bdi::Literal lit(func_std, bdi_args);
+    bdi::Literal lit(func_std, terms);
     agent->getBeliefBase().remove(lit);
-    agent->postEvent(bdi::Event("-", lit));
+    agent->postEvent(bdi::Event("-", func_std, terms));
 }
 
-bool BDIAgentNode::check_belief(const String& functor, const Array& args) {
+bool BDIAgentNative::check_belief(const String& functor, const Array& args) {
     if (!agent) return false;
     std::string func_std = functor.utf8().get_data();
-    std::vector<bdi::Term> bdi_args;
+    std::vector<bdi::Term> terms;
     for (int i = 0; i < args.size(); ++i) {
-        bdi_args.push_back(variant_to_bdi_term(args[i]));
+        terms.push_back(variant_to_bdi_term(args[i]));
     }
-    return agent->getBeliefBase().contains(bdi::Literal(func_std, bdi_args));
+    return agent->getBeliefBase().contains(bdi::Literal(func_std, terms));
 }
 
-void BDIAgentNode::post_event(const String& trigger_type, const String& functor, const Array& args) {
+void BDIAgentNative::post_event(const String& trigger_type, const String& functor, const Array& args) {
     if (!agent) return;
-    std::string trig_std = trigger_type.utf8().get_data();
+    std::string tr_std = trigger_type.utf8().get_data();
     std::string func_std = functor.utf8().get_data();
-    std::vector<bdi::Term> bdi_args;
+    std::vector<bdi::Term> terms;
     for (int i = 0; i < args.size(); ++i) {
-        bdi_args.push_back(variant_to_bdi_term(args[i]));
+        terms.push_back(variant_to_bdi_term(args[i]));
     }
-    agent->postEvent(bdi::Event(trig_std, func_std, bdi_args));
+    agent->postEvent(bdi::Event(tr_std, func_std, terms));
 }
 
-void BDIAgentNode::handle_env_action(const std::string& action, const std::vector<bdi::Term>& args, bdi::Intention* intention) {
-    String action_name(action.c_str());
+void BDIAgentNative::handle_env_action(const std::string& action, const std::vector<bdi::Term>& args, bdi::Intention* intention) {
     Array godot_args;
     for (const auto& arg : args) {
         godot_args.push_back(bdi_term_to_variant(arg));
     }
-    
     Ref<BDIActionHandle> handle;
     handle.instantiate();
     handle->init(intention, this);
-
-    emit_signal("environment_action", action_name, godot_args, handle);
+    emit_signal("environment_action", String(action.c_str()), godot_args, handle);
 }
 
 } // namespace godot

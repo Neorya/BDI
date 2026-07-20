@@ -6,6 +6,9 @@
 import os
 import sys
 
+# Assicura che la directory del transpiler sia nel percorso di ricerca dei moduli Python
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from jinja2 import Template
 from lark import Lark, Transformer
 
@@ -168,7 +171,12 @@ if __name__ == "__main__":
         if "--godot" in args:
             mode = "godot"
             args.remove("--godot")
-            # Per Godot posizioniamo i file in godot_bdi_plugin/generated/
-            output_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "godot_bdi_plugin", "generated")
+            # Posiziona i file generati nella cartella 'generated' dell'addon o del plugin
+            addon_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            target_gen = os.path.join(addon_dir, "generated")
+            if os.path.exists(addon_dir) and (os.path.basename(addon_dir) == "bdi_agent" or os.path.exists(target_gen)):
+                output_dir = target_gen
+            else:
+                output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "godot_bdi_plugin", "generated")
         
         compile_mas(args, output_dir=output_dir, mode=mode)

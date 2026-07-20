@@ -15,7 +15,7 @@
 
 namespace godot {
 
-class BDIAgentNode;
+class BDIAgentNative;
 
 /**
  * @class BDIActionHandle
@@ -26,7 +26,7 @@ class BDIActionHandle : public RefCounted {
 
 private:
     bdi::Intention* intention = nullptr;
-    BDIAgentNode* agent_node = nullptr;
+    BDIAgentNative* agent_node = nullptr;
     bool resolved = false;
 
 protected:
@@ -34,7 +34,7 @@ protected:
 
 public:
     BDIActionHandle() = default;
-    void init(bdi::Intention* p_intention, BDIAgentNode* p_node);
+    void init(bdi::Intention* p_intention, BDIAgentNative* p_node);
     
     void complete();
     void fail();
@@ -42,11 +42,11 @@ public:
 };
 
 /**
- * @class BDIAgentNode
- * @brief Nodo Godot che incapsula un agente BDI.
+ * @class BDIAgentNative
+ * @brief Nodo Godot nativo C++ che incapsula un agente BDI.
  */
-class BDIAgentNode : public Node {
-    GDCLASS(BDIAgentNode, Node)
+class BDIAgentNative : public Node {
+    GDCLASS(BDIAgentNative, Node)
 
 private:
     String agent_name = "cleaner_robot";
@@ -59,8 +59,8 @@ protected:
     static void _bind_methods();
 
 public:
-    BDIAgentNode();
-    ~BDIAgentNode();
+    BDIAgentNative();
+    ~BDIAgentNative();
 
     void _ready() override;
     void _process(double delta) override;

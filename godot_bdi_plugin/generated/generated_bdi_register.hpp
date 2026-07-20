@@ -14,16 +14,16 @@ namespace bdi {
 }
 
 namespace godot {
-    class BDIAgentNode;
+    class BDIAgentNative;
 }
 
-inline bool setup_agent_by_name(const std::string& name, bdi::Agent* agent, godot::BDIAgentNode* node) {
-    if (name == "smart_robot") {
-        setup_agent_smart_robot(agent, node);
-        return true;
-    }
+inline bool setup_agent_by_name(const std::string& name, bdi::Agent* agent, godot::BDIAgentNative* node) {
     if (name == "cleaner_robot") {
         setup_agent_cleaner_robot(agent, node);
+        return true;
+    }
+    if (name == "smart_robot") {
+        setup_agent_smart_robot(agent, node);
         return true;
     }
     return false;

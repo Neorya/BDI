@@ -1,0 +1,286 @@
+/**
+ * @file Agent.hpp
+ * @brief Definizione del motore principale dell'agente BDI.
+ * 
+ * Questo file contiene la classe "Agent", che è letteralmente il cervello
+ * dell'agente. Immagina la classe Agent come il direttore d'orchestra che coordina
+ * tutte le altre parti: la memoria (BeliefBase), la libreria di azioni (Piani), 
+ * e le cose da fare (Eventi e Intenzioni).
+ */
+
+#ifndef BDI_AGENT_HPP
+#define BDI_AGENT_HPP
+
+#include "BeliefBase.hpp"
+#include "Event.hpp"
+#include "Intention.hpp"
+#include "Plan.hpp"
+#include "../resolution/Resolution.hpp"
+#include <deque>
+#include <vector>
+#include <mutex>
+#include <memory>
+#include <iostream>
+#include <unordered_map>
+#include <functional>
+
+namespace bdi {
+
+/**
+ * @class Agent
+ * @brief Rappresenta un agente BDI completo.
+ * 
+ * L'agente coordina tutti i sottosistemi principali dell'architettura BDI:
+ * - **Credenze (Beliefs)**: Gestite dalla `BeliefBase`, memorizzano lo stato del mondo percepito.
+ * - **Libreria dei Piani (Plan Library)**: Un catalogo di oggetti `Plan`, ossia le strategie per rispondere a eventi o raggiungere obiettivi.
+ * - **Coda degli Eventi (Event Queue)**: Gli stimoli interni o esterni, processati rigorosamente FIFO.
+ * - **Intenzioni (Intentions)**: Lo stato di esecuzione attiva dei piani.
+ * 
+ * La responsabilità principale di `Agent` è eseguire il metodo `reasoningCycle()`, 
+ * che ad ogni tick preleva eventi, seleziona i piani applicabili e avanza l'esecuzione 
+ * di un'intenzione alla volta in modo round-robin.
+ */
+class Agent {
+    friend class Intention;
+private:
+    // Il nome del nostro agente 
+    std::string name;                                 
+
+    // Il "database" della memoria: tutte le sue credenze (fatti noti)
+    BeliefBase belief_base;                           
+
+    // Il "manuale di istruzioni": l'elenco di tutti i piani disponibili 
+    // all'interno dell'agente
+    std::vector<std::unique_ptr<Plan>> plan_library;  
+
+    // La coda, FIFO, delle cose da gestire 
+    std::deque<Event> event_queue;                    
+    mutable std::mutex event_queue_mutex;
+
+    // La lista dei lavori "in corso" (i piani scelti che sta eseguendo passo passo)
+    std::vector<std::unique_ptr<Intention>> intentions; 
+
+    // Un segnalibro che gli ricorda quale lavoro deve portare avanti in questo turno
+    size_t next_intention_idx = 0;                    
+
+    // Registro delle funzioni custom dell'utente
+    std::unordered_map<std::string, CustomAction> custom_actions;
+
+    // Callback per le azioni ambientali/esterne
+    std::function<void(const std::string&, const std::vector<Term>&, Intention*)> env_action_callback;
+
+    // Motore di risoluzione per le regole logiche Prolog-style
+    ResolutionEngine resolution_engine;
+
+    // Per poter permettere una comunicazione tra i vari agenti 
+    // è stata definita e creata una matrice statica che associa il nome dell'agente
+    // al suo puntatore
+    static inline std::unordered_map<std::string, Agent*> directory;
+    static inline std::mutex directory_mutex;
+
+public:
+    /** 
+     * @brief Costruttore dell'agente. 
+     * @param n Il nome che vogliamo dare a questo agente.
+     * Quando creiamo un agente, gli diamo semplicemente un nome per iniziare.
+     * Per poi quanto riguarda l'aggiunta di belief e piani questo avverrà in una fase successiva
+     * tramite l'utilizzo di appositi metodi. 
+     */
+    Agent(std::string n) : name(std::move(n)) { 
+        {
+            std::lock_guard<std::mutex> lock(directory_mutex);
+            directory[name] = this; 
+        }
+        
+        // Collega BeliefBase e ResolutionEngine
+        belief_base.setResolutionEngine(&resolution_engine);
+        
+        // Permette al ResolutionEngine di interrogare i fatti puri della BeliefBase
+        resolution_engine.set_fact_query_cb([this](const Literal& lit, const Substitution& s) {
+            return belief_base.query_facts(lit, s);
+        });
+    }
+    ~Agent() {
+        std::lock_guard<std::mutex> lock(directory_mutex);
+        directory.erase(name);
+    }
+
+    /** @brief Recupera un agente dalla directory tramite nome. */
+    static Agent* get_agent(const std::string& n) {
+        std::lock_guard<std::mutex> lock(directory_mutex);
+        auto it = directory.find(n);
+        return it != directory.end() ? it->second : nullptr;
+    }
+
+    /** 
+        @brief Invia in broadcast un evento a tutti gli agenti tranne il mittente. 
+        
+        Questo metodo viene utilizzato quando un agente deve comunicare un evento
+        a tutti gli altri agenti.
+    */
+    static void broadcast_event(const Event& e, const std::string& sender) {
+        std::lock_guard<std::mutex> lock(directory_mutex);
+        for (auto& pair : directory) if (pair.first != sender) pair.second->postEvent(e);
+    }
+
+    /** @brief Restituisce il nome dell'agente. */
+    std::string getName() const { return name; }
+    
+    /** 
+     * @brief Aggiunge un nuovo piano al suo "manuale di istruzioni". 
+     * Questo viene solitamente fatto all'inizio quando si caricano i file .asl
+     */
+    void registerPlan(Plan* p) { plan_library.emplace_back(p); }
+    
+    /** 
+     * @brief Inserisce un nuovo stimolo o obiettivo nella coda delle cose da fare. 
+     */
+    void postEvent(const Event& e) {
+        std::lock_guard<std::mutex> lock(event_queue_mutex);
+        event_queue.push_back(e);
+    }
+    
+    /** 
+     * @brief Permette di accedere e leggere la memoria (Belief Base) dell'agente. 
+     */
+    BeliefBase& getBeliefBase() { return belief_base; }
+
+    /** 
+     * @brief Permette di accedere al motore di risoluzione dell'agente.
+     */
+    ResolutionEngine& getResolutionEngine() { return resolution_engine; }
+
+    /** @brief Registra una funzione custom associandola a un funtore. */
+    void registerCustomAction(const std::string& action_name, CustomAction action) {
+        custom_actions[action_name] = std::move(action);
+    }
+
+    /** @brief Imposta il callback per le azioni esterne sull'ambiente. */
+    void setEnvActionCallback(std::function<void(const std::string&, const std::vector<Term>&, Intention*)> cb) {
+        env_action_callback = std::move(cb);
+    }
+
+    /** @brief Tenta di eseguire una funzione custom registrata. */
+    bool executeCustomAction(const std::string& action_name, AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+        auto it = custom_actions.find(action_name);
+        if (it != custom_actions.end()) return it->second(ctx, args, subst); 
+        std::cerr << "[Warning] Azione interna custom non trovata: " << action_name << std::endl;
+        return false;
+    }
+
+    /**
+     * @brief Il "Battito Cardiaco" dell'agente. Esegue un singolo ciclo di pensiero/azione.
+     * 
+     * Questo metodo è il nucleo dell'intelligenza. Si divide in due parti:
+     * Pensiero (Scelta del Piano): Guarda se c'è qualcosa di nuovo da fare (un evento) e, se sì, trova il piano giusto.
+     * Azione (Esecuzione): Fa un singolo passo in avanti su uno dei lavori (intenzioni) già iniziati.
+     */
+    void reasoningCycle() {
+        std::vector<Plan*> rel_plans;
+
+        Event e;
+        bool has_event = false;
+        {
+            std::lock_guard<std::mutex> lock(event_queue_mutex);
+            if (!event_queue.empty()) {
+                e = std::move(event_queue.front());
+                event_queue.pop_front();
+                has_event = true;
+            }
+        }
+
+        if (has_event) {
+
+            // Sfoglia tutti i piani presenti all'interno dell'agente 
+            // e li mette tra i vari piani rilevanti che possono essere 
+            // applicati
+            for (const auto& p : plan_library) {
+                Substitution subst;
+                if (p->match(e, subst)) {
+                    rel_plans.push_back(p.get());
+                }
+            }
+
+            // Dopo aver raccolto tutti i piani rilevanti presenti 
+            // nell'agente controlla e prende il primo che ha il context 
+            // che effettivamente può essere applicato.
+            // Appena trovato il primo piano che soddisfa la condizione
+            // esce dal ciclo e crea una nuova intenzione.
+            for (const auto& p : rel_plans) {
+                Substitution subst;
+                if (p->check_context(subst, belief_base)) {
+                    std::cout << "[" << name << "] Triggered plan for: " << e.literal.functor << std::endl;
+                    intentions.push_back(std::make_unique<Intention>(name, p->clone(), std::move(subst), this, e));
+                    break;
+                }
+            }
+        }
+
+        // Se c'è un intenzione in corso, esegue un passo di quella intenzione 
+        if (!intentions.empty()) {
+            
+            // Si assicura che il segnalibro non sia finito fuori dalla lista.
+            // Se lo è, ricomincia dal primo lavoro
+            if (next_intention_idx >= intentions.size()) next_intention_idx = 0;
+
+            // Prende il lavoro indicato dal segnalibro
+            auto& intention = intentions[next_intention_idx];
+            
+            // Gli fa fare un solo passo in avanti 
+            ExecutionStatus status = intention->run_step();
+
+            // Controlla com'è andato quel passo
+            if (status == ExecutionStatus::SUCCESS || status == ExecutionStatus::FAILED) {
+                if (status == ExecutionStatus::FAILED) {
+                    // Genera evento di fallimento per permettere un piano di recovery (-!goal o -?goal)
+                    if (intention->triggering_event.trigger_type == "+!") {
+                        postEvent(Event("-!", intention->triggering_event.literal));
+                    } else if (intention->triggering_event.trigger_type == "+?") {
+                        postEvent(Event("-?", intention->triggering_event.literal));
+                    }
+                }
+                
+                // Se il lavoro è finito (con successo o con fallimento)
+                // Lo cancella dalla lista dei lavori in corso
+                intentions.erase(intentions.begin() + next_intention_idx);
+                
+                // Nota: non sposta in avanti il segnalibro qui, perché cancellando un elemento,
+                // quello successivo "scivola" automaticamente in questa posizione.
+            } else if (status == ExecutionStatus::RUNNING || status == ExecutionStatus::SUSPENDED) {
+                // Se il lavoro NON è finito (o è in attesa), lo lascia lì,
+                // ma sposta il segnalibro in avanti così al prossimo ciclo di ragionamento 
+                // darà attenzione a un altro lavoro (multitasking!)
+                next_intention_idx++;
+            }
+        }
+    }
+};
+
+// Siccome la classe "Intention" ha bisogno di chiamare metodi dell'Agente, e l'Agente 
+// ha bisogno della classe Intention, abbiamo un problema di dipendenza circolare.
+// La soluzione è scrivere il codice operativo di Intention qui in fondo (inline), 
+// dopo che la classe Agent è stata definita
+inline void Intention::post_event(const Event& e) { owner->postEvent(e); }
+inline bool Intention::check_belief(const Literal& query) const { return owner->getBeliefBase().contains(query); }
+inline std::vector<Substitution> Intention::query_beliefs(const Literal& query) const { return owner->getBeliefBase().query(query); }
+inline void Intention::add_belief(const std::string& functor, const std::vector<Term>& args) { owner->getBeliefBase().add(functor, args); }
+inline void Intention::remove_belief(const std::string& functor, const std::vector<Term>& args) { owner->getBeliefBase().remove(Literal(functor, args)); }
+inline bool Intention::execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) { return owner->executeCustomAction(name, *this, args, subst); }
+
+inline void Intention::act_on_environment(const std::string& action, const std::vector<Term>& args) {
+    if (owner && owner->env_action_callback) {
+        action_started = true;
+        action_completed = false;
+        action_failed = false;
+        owner->env_action_callback(action, args, this);
+    } else {
+        std::cout << "[" << agent_name << "] ENV Action: " << action << std::endl;
+        action_started = true;
+        action_completed = true;
+        action_failed = false;
+    }
+}
+
+} 
+
+#endif

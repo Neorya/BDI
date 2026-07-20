@@ -1,0 +1,97 @@
+/**
+ * @file main.cpp
+ * @brief Entry point del Sistema Multi-Agente generato.
+ * 
+ * Questo file istanzia gli agenti e avvia il ciclo di ragionamento.
+ * Generato automaticamente dal transpiler.
+ */
+#include <iostream>
+#include <vector>
+#include <unistd.h>
+#include <future>
+#include "../CPP_LIB/bdi_core.hpp"
+#include "generated_agent_plans.cpp"
+
+{%- macro render_belief_arg(arg) -%}
+    {%- if arg.type == 'variable' -%}
+        bdi::Term("{{ arg.name }}", true)
+    {%- elif arg.type == 'string' -%}
+        bdi::Term("{{ arg.value }}")
+    {%- elif arg.type == 'number' -%}
+        bdi::Term({{ arg.value }})
+    {%- elif arg.type == 'list' -%}
+        bdi::Term(std::vector<bdi::Term>{ {% for e in arg.elements %}{{ render_belief_arg(e) }}{{ "," if not loop.last }}{% endfor %} })
+    {%- elif arg.type == 'list_head_tail' -%}
+        bdi::Term(bdi::ListCons({{ render_belief_arg(arg.head) }}, {{ render_belief_arg(arg.tail) }}))
+    {%- elif arg.type == 'literal' and arg.args|length == 0 -%}
+        bdi::Term("{{ arg.functor }}")
+    {%- elif arg.type == 'literal' -%}
+        bdi::Term(bdi::Literal("{{ arg.functor }}", { {% for sub in arg.args %}{{ render_belief_arg(sub) }}{{ "," if not loop.last }}{% endfor %} }))
+    {%- else -%}
+        bdi::Term("{{ arg.functor if arg.functor is defined else '' }}")
+    {%- endif -%}
+{%- endmacro %}
+
+int main() {
+    std::cout << "--- Avvio Sistema Multi-Agente BDI ---" << std::endl;
+    std::vector<bdi::Agent*> agents;
+
+    {%- for agent in agents %}
+    {
+        bdi::Agent* a = new bdi::Agent("{{ agent.name }}");
+        agents.push_back(a);
+
+        {%- for i in range(agent.plans|length) %}
+        a->registerPlan(new Plan_Static_{{ agent.name }}_{{ i }}());
+        {%- endfor %}
+
+        {%- for b in agent.beliefs %}
+        a->getBeliefBase().add(
+            "{{ b.functor }}",
+            { {% for arg in b.args %}{{ render_belief_arg(arg) }}{{ "," if not loop.last }}{% endfor %} },
+            { {% for ann in b.annotations %}{{ render_belief_arg(ann) }}{{ "," if not loop.last }}{% endfor %} }
+        );
+        {%- endfor %}
+
+        {%- for r in agent.rules %}
+        a->getResolutionEngine().add_clause(bdi::Clause(
+            bdi::Literal(
+                            "{{ r.head.functor }}", 
+                            { {% for arg in r.head.args %}{{ render_belief_arg(arg) }}{{ "," if not loop.last }}{% endfor %} },
+                            { {% for ann in r.head.annotations %}{{ render_belief_arg(ann) }}{{ "," if not loop.last }}{% endfor %} }
+                        ),
+            { 
+                {%- for body_lit in r.body %}
+                    bdi::Literal(
+                        "{{ body_lit.functor }}", 
+                        { {% for arg in body_lit.args %}{{ render_belief_arg(arg) }}{{ "," if not loop.last }}{% endfor %} },
+                        { {% for ann in body_lit.annotations %}{{ render_belief_arg(ann) }}{{ "," if not loop.last }}{% endfor %} }
+                    ){{ "," if not loop.last }}
+                {%- endfor %}
+            }
+        ));
+        {%- endfor %}
+    }
+    {%- endfor %}
+
+    if (!agents.empty())
+        agents[0]->postEvent(bdi::Event("+!", "start", {}));
+
+    for (int cycle = 1; cycle <= 50; ++cycle) {
+        std::cout << "\n--- Ciclo MAS " << cycle << " ---" << std::endl;
+        std::vector<std::future<void>> futures;
+        futures.reserve(agents.size());
+        for (auto* agent : agents) {
+            futures.push_back(std::async(std::launch::async, [agent]() {
+                agent->reasoningCycle();
+            }));
+        }
+        for (auto& fut : futures) {
+            fut.get();
+        }
+        usleep(100000);
+    }
+
+    for (auto* agent : agents) delete agent;
+    return 0;
+}

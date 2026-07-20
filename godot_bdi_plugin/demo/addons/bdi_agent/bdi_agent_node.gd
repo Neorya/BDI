@@ -43,11 +43,12 @@ func _ready():
 		return
 		
 	# Se la classe C++ GDExtension nativa è registrata ed istanziabile da ClassDB
-	if ClassDB.class_exists("BDIAgentNode") and ClassDB.can_instantiate("BDIAgentNode"):
-		var cpp_instance = ClassDB.instantiate("BDIAgentNode")
+	if ClassDB.class_exists("BDIAgentNative") and ClassDB.can_instantiate("BDIAgentNative"):
+		print("[BDI Plugin GDScript] Istanzio il nodo C++ BDIAgentNative per: ", agent_name)
+		var cpp_instance = ClassDB.instantiate("BDIAgentNative")
 		
 		# Assicura che l'istanza generata sia effettivamente il nodo C++ nativo e non una ricorsione GDScript
-		if cpp_instance and cpp_instance.get_class() != get_class():
+		if cpp_instance:
 			_cpp_node = cpp_instance
 			_cpp_node.set("agent_name", agent_name)
 			_cpp_node.set("cycles_per_frame", cycles_per_frame)
@@ -57,8 +58,9 @@ func _ready():
 			if _cpp_node.has_signal("environment_action"):
 				_cpp_node.connect("environment_action", Callable(self, "_on_cpp_env_action"))
 			
-			# Aggiunge il nodo C++ come figlio interno invisibile per permettergli di ricevere i _process tick
 			add_child(_cpp_node)
+	else:
+		printerr("[BDI Plugin ERROR] Classe C++ BDIAgentNative NON trovata in ClassDB!")
 
 
 ## Eseguito ad ogni frame del gioco per sincronizzare le proprietà dell'Inspector con l'agente C++

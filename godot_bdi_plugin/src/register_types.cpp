@@ -15,8 +15,8 @@ void initialize_bdi_module(ModuleInitializationLevel p_level) {
     }
 
     ClassDB::register_class<BDIActionHandle>();
-    ClassDB::register_class<BDIAgentNode>();
-    printf("[BDI Plugin DEBUG] Registered BDIActionHandle and BDIAgentNode in ClassDB!\n");
+    ClassDB::register_class<BDIAgentNative>();
+    printf("[BDI Plugin DEBUG] Registered BDIActionHandle and BDIAgentNative in ClassDB!\n");
 }
 
 void uninitialize_bdi_module(ModuleInitializationLevel p_level) {
@@ -31,7 +31,7 @@ GDExtensionBool GDE_EXPORT bdi_library_init(GDExtensionInterfaceGetProcAddress p
     godot::GDExtensionBinding::InitObject init_obj(p_get_proc_address, p_library, r_initialization);
 
     init_obj.register_initializer(initialize_bdi_module);
-    init_obj.register_initializer(uninitialize_bdi_module);
+    init_obj.register_terminator(uninitialize_bdi_module);
     init_obj.set_minimum_library_initialization_level(MODULE_INITIALIZATION_LEVEL_SCENE);
 
     return init_obj.init();
