@@ -41,6 +41,26 @@ Agents can cooperate using various methods: direct communication,
 modifying the environment (indirect communication or stigmergy), 
 or through a hierarchical structure that divides agents
 based on their roles, thereby assigning responsibilities within the system. \\
+To formalize direct communication between autonomous agents, 
+the Foundation for Intelligent Physical Agents defined 
+the FIPA-ACL (Agent Communication Language) standard \autocite{fipa2002spec}. \\
+Unlike traditional programming paradigms (such as REST APIs or direct function calls), 
+agent communication cannot force an agent to execute a function against its will. \\
+For this reason, FIPA-ACL is based on Speech Act Theory \autocite{searle1969speech}, 
+where sending a message is treated as an action (a speech act) 
+that expresses the communicative intent of the sender without violating the autonomy of the receiver. \\
+In FIPA-ACL, every message uses a specific type, called a performative, to specify the intent of the message. \\
+The main performatives used in BDI systems are (all the AgentSpeak grammar things that are presents in this list will 
+be examine and reintroduced in the AgentSpeak chapter):
+\begin{itemize}
+    \item \textbf{tell}: the agent informs another agent about a fact or a belief (for example, "+belief")
+    \item \textbf{untell}: the agent informs another agent that a previous belief is no longer true (for example, "-belief")
+    \item \textbf{achieve}: the agent asks another agent to adopt and execute a new goal (for example, "+!goal")
+    \item \textbf{askOne / askHow}: the agent queries another agent to check if a belief is true or how to achieve a goal
+    \item \textbf{cfp (Call for Proposal)}: the agent starts a bidding or auction protocol among multiple agents
+\end{itemize}
+
+Through these performatives, agents can communicate and cooperate directly while preserving their autonomy. \\
 
 In this thesis, each NPC (not player character) can be described and modeled
 using a single agent and can be part of a larger NPC system, capable of forming
@@ -92,8 +112,8 @@ Bratman's philosophical intuition provided exactly what computer
 scientists needed to build intelligent agents: a cognitive 
 justification to limit the computational search space. \\
 
-After some years two reasaerch find a way to formaliza in a 
-logical and mathematical way Bratman's idea. \\
+Building on Bratman's philosophical intuition, researchers eventually 
+found a way to formalize this concept into a strict mathematical and logical framework.\\
 
 \subsection{Logical and Mathematical Formalization of the BDI Model}
 \label{sec:bg:bdi:formal}
@@ -215,23 +235,37 @@ Therefore, this section is structured as follows:
 
 \subsection{Logic Programming Foundations}
 \label{sec:bg:agentspeak:foundations}
+
 \subsubsection{Horn Clauses}
 \label{sec:bg:agentspeak:foundations:horn}
-An Horn clauses is a logic steatment with N different letteral 
-disjoint with at least one positive letteral. \\ 
-This type of clauses are efficient to express rule and fact that are  
-used into logic programming (like Prolog or AgentSpeak). \\
+
+In mathematical logic, a Horn clause is a logical disjunction 
+(a sequence of literals joined by logical ORs) with at most one positive literal. \\ 
+This specific restriction makes these clauses extremely efficient for expressing 
+rules and facts in logic programming (such as in Prolog or AgentSpeak). \\
+
 There are three types of Horn clauses:
 \begin{itemize}
-    \item \textbf{Facts}: a clauses with only one positive letteral, for example: A
-	\item \textbf{Rules}: a clauses with more letteral but only one positive letteral, for example: A :- B, C. 
-	The rules are also called definite clauses.
-	\item \textbf{Goals}: a cluases with only negative letteral, for example: not A
-	The goals are also called negative clauses.
+    \item \textbf{Facts (Definite clauses with empty body)}: a clause with exactly one positive literal and no negative literals. For example: A.
+    \item \textbf{Rules (Definite clauses)}: a clause with exactly one positive literal and one or more negative literals. 
+    They are usually written as implications, for example: A :- B, C (which means $A \leftarrow B \land C$).
+    \item \textbf{Goals (Negative clauses)}: a clause with only negative literals. It is used to query the system, 
+    for example: ?- A, B.
 \end{itemize}
+
+The fundamental breakthrough that made logic programming possible was 
+provided by van Emden and Kowalski \autocite{vanemden1976semantics}, 
+who demonstrated that Horn clauses can be interpreted procedurally. \\
+Instead of treating A :- B, C purely as a declarative truth, it can 
+be viewed as a procedure declaration: to execute procedure A (the head), 
+the system must execute sub-procedures B and C (the body). \\
+AgentSpeak directly inherits this procedural interpretation for its Plans, 
+where the triggering event acts as the procedure head, and the plan's actions 
+act as the procedure body.
 
 \subsubsection{SLD Resolution}
 \label{sec:bg:agentspeak:foundations:sld}
+
 
 \subsubsection{Unification}
 \label{sec:bg:agentspeak:foundations:procedural}
