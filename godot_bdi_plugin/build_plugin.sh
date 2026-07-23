@@ -1,27 +1,28 @@
 #!/bin/bash
-# Script di automazione per la compilazione del Plugin BDI per Godot
-
-# Interrompe lo script in caso di errore
+# Script automation for the build of the BDI plugin for Godot Engine
 set -e
 
-# Posizionati nella directory del plugin
+# Move to the plugin directory
 cd "$(dirname "$0")"
 
-echo "=== Avvio compilazione Plugin BDI per Godot ==="
+echo "=== Starting build of the BDI plugin for Godot ==="
 
-# Trova l'eseguibile scons
+# Find scons executable
 if [ -f "$HOME/.local/bin/scons" ]; then
     SCONS_BIN="$HOME/.local/bin/scons"
 elif command -v scons &> /dev/null; then
     SCONS_BIN="scons"
 else
-    echo "[ERRORE] scons non trovato."
+    echo "[ERROR - 1] scons not found \n 
+          [ERROR - 2] Please install scons and try again. 
+          [ERROR - 3] For linux users you can install it using the command: 
+          [ERROR - 4] sudo apt install scons"
     exit 1
 fi
 
-# Compila la libreria condivisa C++ con SCons
+# Compile the shared C++ library with SCons
 "$SCONS_BIN" platform=linux target=template_debug
 
-echo ""
-echo "=== [SUCCESSO] Compilazione completata! ==="
-echo "La libreria 'libbdi_agent.linux.template_debug.x86_64.so' è in demo/bin/"
+echo "\n  === [SUCCESS] Build completed! === 
+      \n  The shared library 'libbdi_agent.linux.template_debug.x86_64.so' 
+  \n  is in demo/bin/"

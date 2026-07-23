@@ -1,61 +1,67 @@
 \chapter{Background}
 \label{ch:background}
+This section introduces the BDI (Belief-Desire-Intention) model, which is the
+primary cognitive model used for agent development in this thesis. \\
+First, we will define and analyze the philosophical concepts of the BDI model;
+then we will present the mathematical and logical formalization of the model; and subsequently,
+we will analyze all other agent models used in the industry, highlighting
+their pros and cons compared to the use of the BDI model. \\
+Finally, we will present and analyze the Jason architecture, which is, in fact, the most important and widely used architectural standard for BDI models
+
 
 \section{Multi-Agent Systems}
 \label{sec:bg:mas}
 
-Un Sistema Multi-Agente (Multi-Agent System, abbreviato MAS) è un sistema
-composto da più agenti autonomi che operano ed interagiscono all'interno
-di un ambiente condiviso, con l'obiettivo di risolvere problemi che risultano
-difficili o impossibili da affrontare per un singolo agente centralizzato
-\autocite{wooldridge2009introduction}.
+Before starting talk about BDI model we should introduce the multi agent 
+systems.
+A Multi Agent System is a system composed by more independent agents that operate in a 
+shared environment with the goal of solve problems that are difficult or impossible 
+to solve for a single agent \autocite{wooldridge2009introduction}.
 
-Un agente, in questo contesto, è un'entità computazionale in grado di percepire
-il proprio ambiente e di agire su di esso in autonomia, senza la necessità di
-un intervento diretto da parte di un utente o di un altro sistema
-\autocite{wooldridge1995intelligent}. Le proprietà tipicamente associate ad un
-agente sono:
+An agent, in this context, is an entity that is able to perceive its environment and 
+to act on it autonomously without the need of a direct intervention from a user or from 
+another system \autocite{wooldridge1995intelligent}. 
+The properties typically associated with an agent are:
 
 \begin{itemize}
-	\item \textbf{Autonomia}: l'agente opera senza controllo diretto esterno,
-	mantenendo il controllo sul proprio stato interno e sulle proprie azioni;
-	\item \textbf{Reattività}: l'agente percepisce i cambiamenti nel proprio
-	ambiente e vi risponde in tempi adeguati;
-	\item \textbf{Proattività}: l'agente non si limita a reagire agli stimoli
-	esterni, ma è in grado di prendere iniziativa per perseguire i propri
-	obiettivi;
-	\item \textbf{Abilità sociale}: l'agente è in grado di interagire con altri
-	agenti, tramite un qualche linguaggio o protocollo di comunicazione.
+    \item \textbf{Autonomy}: the agent operates without direct control from anyone or anything else
+    \item \textbf{Responsiveness}: the agent perceives all changes within its environment and responds to them immediately
+    \item \textbf{Proactivity}: the agent does not merely react to external stimuli but is capable of taking the initiative to pursue its own goals
+    \item \textbf{Social Capability}: the agent is capable of interacting with other agents through a language or communication protocol
 \end{itemize}
 
-In un MAS, ciascun agente dispone di conoscenza, obiettivi e capacità di
-ragionamento propri e indipendenti da quelli degli altri agenti del sistema.
-Nonostante questa indipendenza, gli agenti sono generalmente progettati per
-cooperare, coordinarsi o competere tra loro al fine di raggiungere obiettivi
-individuali o collettivi che sarebbe complesso ottenere con un singolo agente
-monolitico \autocite{sycara1998multiagent}. Il coordinamento tra agenti può
-avvenire in diversi modi: tramite comunicazione diretta (ad esempio lo scambio
-di messaggi), tramite modifiche condivise dell'ambiente (un meccanismo noto
-come stigmergia), oppure tramite strutture organizzative esplicite che
-definiscono ruoli e responsabilità all'interno del sistema.
 
-Nel contesto di questa tesi, ogni Non-Player Character può essere modellato
-come un singolo agente, dotato di un proprio stato interno e di una propria
-logica di ragionamento; l'insieme degli NPC presenti in un ambiente di gioco
-costituisce quindi, dal punto di vista architetturale, un MAS, in cui
-l'ambiente condiviso è rappresentato dal mondo simulato dal motore di gioco.
-Nella \Cref{sec:bg:bdi} viene introdotta l'architettura Belief-Desire-Intention,
-una delle architetture più diffuse per modellare il ragionamento del singolo
-agente all'interno di un sistema di questo tipo.
+Within a multi-agent system (MAS), each agent consists of the three main components mentioned
+and also possesses its own knowledge, goals, and capabilities. \\
+The advantage of using or developing a multi agent system lies in the fact that
+such a system connects all the agents and enables them to
+cooperate in planning actions aimed at achieving either the final global
+goals or their individual goals \autocite{sycara1998multiagent}. 
+Agents can cooperate using various methods: direct communication,
+modifying the environment (indirect communication or stigmergy), 
+or through a hierarchical structure that divides agents
+based on their roles, thereby assigning responsibilities within the system. \\
 
+In this thesis, each NPC (not player character) can be described and modeled
+using a single agent and can be part of a larger NPC system, capable of forming
+a very extensive multi-agent system. \\
+Chapter \Cref{sec:bg:bdi} will present the Belief Desire Intention
+(BDI) architecture.
 
 \section{The Belief-Desire-Intention Paradigm}
 \label{sec:bg:bdi}
-In questo paragrafo verrà studiato il sistema BDI. 
-Verrà fatta un'analisi che andrà dalla sua origine filosofica, passando per la sua prima implementazione a livello matematico per poi, analizzare, in altri capitoli, la sua implementazione più famosa cioè JASON.
+This section will introduce the BDI model. \\
+We will analyze its philosophical origins, its mathematical and logical formalization,
+a comparison with other agent models (and how they are used in the video game industry),
+and its most famous implementation, JASON.
 
-\subsection{Origine Filosofica}
+\subsection{Philosophical Origins}
 \label{sec:bg:bdi:origins}
+
+The BDI model is based on the Michael E. Bratman's paper "Intention, Plans, and Practical Reasoning" \autocite{bratman1987intention}. \\
+Before the 
+
+
 
 Il concetto di intenzione, cardine del paradigma BDI, trae origine dal
 lavoro filosofico di Bratman sulla natura della deliberazione pratica

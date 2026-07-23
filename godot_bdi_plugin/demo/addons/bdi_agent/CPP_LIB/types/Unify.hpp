@@ -14,18 +14,23 @@ namespace bdi {
 /**
  * @brief Risolve ricorsivamente i puntatori logici di un termine fino a trovare il valore reale o la variabile radice libera.
  */
-inline Term find_root(Term t, Substitution& uf) {
-    while (t.is_variable()) {
-        if (!uf.has_var(t.get_name())) break;
-        int id = uf.get_id(t.get_name());
-        auto val = uf.get_bound_value(id);
+inline const Term* find_root_ptr(const Term* t, Substitution& uf) {
+    while (t->is_variable()) {
+        if (!uf.has_var(t->get_name())) break;
+        int id = uf.get_id(t->get_name());
+        const auto& val = uf.get_bound_value(id);
         if (!val) break;
-        t = *val;
+        t = val.get();
     }
     return t;
 }
 
-bool unify(Term t1, Term t2, Substitution& uf);
+inline Term find_root(Term t, Substitution& uf) {
+    const Term* root = find_root_ptr(&t, uf);
+    return *root;
+}
+
+bool unify(const Term& t1, const Term& t2, Substitution& uf);
 
 inline bool unify_list_cons(const Term& pattern, const Term& other, Substitution& uf) {
     if (other.is_list()) {
@@ -46,35 +51,35 @@ inline bool unify_list_cons(const Term& pattern, const Term& other, Substitution
 /**
  * @brief Esegue l'unificazione logica standard (MGU) tra due termini, aggiornando le sostituzioni.
  */
-inline bool unify(Term t1, Term t2, Substitution& uf) {
-    t1 = find_root(t1, uf);
-    t2 = find_root(t2, uf);
+inline bool unify(const Term& t1, const Term& t2, Substitution& uf) {
+    const Term* r1 = find_root_ptr(&t1, uf);
+    const Term* r2 = find_root_ptr(&t2, uf);
 
-    if (t1 == t2) return true;
+    if (*r1 == *r2) return true;
 
-    if (t1.is_variable() && t2.is_variable()) {
-        uf.unite(uf.get_or_create(t1.as_variable()), uf.get_or_create(t2.as_variable()));
+    if (r1->is_variable() && r2->is_variable()) {
+        uf.unite(uf.get_or_create(r1->as_variable()), uf.get_or_create(r2->as_variable()));
         return true;
     }
 
-    if (t1.is_variable()) {
-        uf.bind(uf.get_or_create(t1.as_variable()), t2);
+    if (r1->is_variable()) {
+        uf.bind(uf.get_or_create(r1->as_variable()), *r2);
         return true;
     }
 
-    if (t2.is_variable()) {
-        uf.bind(uf.get_or_create(t2.as_variable()), t1);
+    if (r2->is_variable()) {
+        uf.bind(uf.get_or_create(r2->as_variable()), *r1);
         return true;
     }
 
-    if (t1.is_list_cons() || t2.is_list_cons()) {
-        Term pattern = t1.is_list_cons() ? t1 : t2;
-        Term other   = t1.is_list_cons() ? t2 : t1;
+    if (r1->is_list_cons() || r2->is_list_cons()) {
+        const Term& pattern = r1->is_list_cons() ? *r1 : *r2;
+        const Term& other   = r1->is_list_cons() ? *r2 : *r1;
         return unify_list_cons(pattern, other, uf);
     }
 
-    if (t1.is_compound() && t2.is_compound()) {
-        return t1.as_compound().unify_with(t2.as_compound(), uf);
+    if (r1->is_compound() && r2->is_compound()) {
+        return r1->as_compound().unify_with(r2->as_compound(), uf);
     }
 
     return false;

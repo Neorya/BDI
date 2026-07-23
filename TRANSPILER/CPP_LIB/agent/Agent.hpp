@@ -19,6 +19,7 @@
 #include <deque>
 #include <vector>
 #include <mutex>
+#include <shared_mutex>
 #include <memory>
 #include <iostream>
 #include <unordered_map>
@@ -76,7 +77,7 @@ private:
     // è stata definita e creata una matrice statica che associa il nome dell'agente
     // al suo puntatore
     static inline std::unordered_map<std::string, Agent*> directory;
-    static inline std::mutex directory_mutex;
+    static inline std::shared_mutex directory_mutex;
 
 public:
     /** 
@@ -88,7 +89,7 @@ public:
      */
     Agent(std::string n) : name(std::move(n)) { 
         {
-            std::lock_guard<std::mutex> lock(directory_mutex);
+            std::unique_lock<std::shared_mutex> lock(directory_mutex);
             directory[name] = this; 
         }
         
@@ -101,13 +102,13 @@ public:
         });
     }
     ~Agent() {
-        std::lock_guard<std::mutex> lock(directory_mutex);
+        std::unique_lock<std::shared_mutex> lock(directory_mutex);
         directory.erase(name);
     }
 
     /** @brief Recupera un agente dalla directory tramite nome. */
     static Agent* get_agent(const std::string& n) {
-        std::lock_guard<std::mutex> lock(directory_mutex);
+        std::shared_lock<std::shared_mutex> lock(directory_mutex);
         auto it = directory.find(n);
         return it != directory.end() ? it->second : nullptr;
     }
@@ -119,7 +120,7 @@ public:
         a tutti gli altri agenti.
     */
     static void broadcast_event(const Event& e, const std::string& sender) {
-        std::lock_guard<std::mutex> lock(directory_mutex);
+        std::shared_lock<std::shared_mutex> lock(directory_mutex);
         for (auto& pair : directory) if (pair.first != sender) pair.second->postEvent(e);
     }
 

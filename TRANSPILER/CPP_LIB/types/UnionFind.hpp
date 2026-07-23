@@ -97,7 +97,7 @@ public:
         nodes[root].bound_value = std::make_shared<Term>(val);
     }
 
-    std::shared_ptr<Term> get_bound_value(int i) {
+    const std::shared_ptr<Term>& get_bound_value(int i) {
         int root = find_set(i);
         return nodes[root].bound_value;
     }
@@ -119,7 +119,7 @@ public:
     std::vector<std::pair<std::string, Term>> get_bindings() {
         std::vector<std::pair<std::string, Term>> res;
         for (const auto& pair : name_to_id) {
-            auto val = get_bound_value(pair.second);
+            const auto& val = get_bound_value(pair.second);
             if (val) res.emplace_back(pair.first, *val);
         }
         return res;
