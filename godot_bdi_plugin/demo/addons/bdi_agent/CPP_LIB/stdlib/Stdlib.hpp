@@ -227,15 +227,24 @@ inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substi
 
     std::cout << "[SEND] Da: " << ctx.get_agent_name() << " A: " << receiver 
               << " Perf: " << performative << " Contenuto: " << content.to_string() << std::endl;
+
+    Agent* target = Agent::get_agent(receiver);
+    if (target) {
+        std::string trigger_type = "+!";
+        if (performative == "tell") trigger_type = "+";
+        else if (performative == "untell") trigger_type = "-";
+        else if (performative == "askOne" || performative == "askHow") trigger_type = "+?";
+
+        if (content.is_literal()) {
+            Literal lit = content.as_literal();
+            target->postEvent(Event(trigger_type, lit.functor, lit.args));
+        } else if (content.is_string()) {
+            target->postEvent(Event(trigger_type, content.as_string(), {}));
+        }
+    }
     return true;
 }
 
-/**
- * @brief Invia in broadcast un messaggio a tutti gli agenti attivi dell'ambiente.
- * @param ctx Contesto dell'agente
- * @param args Argomenti attesi: [Performativa, Contenuto]
- * @param subst Sostituzione corrente per risolvere le variabili
- */
 inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
     std::string performative = find_root(args[0], subst).as_string();
@@ -243,6 +252,17 @@ inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, S
 
     std::cout << "[BROADCAST] Da: " << ctx.get_agent_name() << " Perf: " << performative 
               << " Contenuto: " << content.to_string() << std::endl;
+
+    std::string trigger_type = "+!";
+    if (performative == "tell") trigger_type = "+";
+    else if (performative == "untell") trigger_type = "-";
+
+    if (content.is_literal()) {
+        Literal lit = content.as_literal();
+        Agent::broadcast_event(Event(trigger_type, lit.functor, lit.args), ctx.get_agent_name());
+    } else if (content.is_string()) {
+        Agent::broadcast_event(Event(trigger_type, content.as_string(), {}), ctx.get_agent_name());
+    }
     return true;
 }
 

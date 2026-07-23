@@ -191,14 +191,15 @@ public:
         }
 
         if (has_event) {
-
             // Sfoglia tutti i piani presenti all'interno dell'agente 
             // e li mette tra i vari piani rilevanti che possono essere 
-            // applicati
+            // applicati conservando le sostituzioni scaturite dal match
+            std::vector<std::pair<Plan*, Substitution>> rel_plans;
+
             for (const auto& p : plan_library) {
                 Substitution subst;
                 if (p->match(e, subst)) {
-                    rel_plans.push_back(p.get());
+                    rel_plans.push_back({p.get(), std::move(subst)});
                 }
             }
 
@@ -207,8 +208,9 @@ public:
             // che effettivamente può essere applicato.
             // Appena trovato il primo piano che soddisfa la condizione
             // esce dal ciclo e crea una nuova intenzione.
-            for (const auto& p : rel_plans) {
-                Substitution subst;
+            for (auto& pair : rel_plans) {
+                Plan* p = pair.first;
+                Substitution subst = pair.second;
                 if (p->check_context(subst, belief_base)) {
                     std::cout << "[" << name << "] Triggered plan for: " << e.literal.functor << std::endl;
                     intentions.push_back(std::make_unique<Intention>(name, p->clone(), std::move(subst), this, e));
@@ -280,6 +282,53 @@ inline void Intention::act_on_environment(const std::string& action, const std::
         action_completed = true;
         action_failed = false;
     }
+}
+
+inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    if (args.size() < 3) return false;
+    std::string receiver = find_root(args[0], subst).as_string();
+    std::string performative = find_root(args[1], subst).as_string();
+    Term content = find_root(args[2], subst);
+
+    std::cout << "[SEND] Da: " << ctx.get_agent_name() << " A: " << receiver 
+              << " Perf: " << performative << " Contenuto: " << content.to_string() << std::endl;
+
+    Agent* target = Agent::get_agent(receiver);
+    if (target) {
+        std::string trigger_type = "+!";
+        if (performative == "tell") trigger_type = "+";
+        else if (performative == "untell") trigger_type = "-";
+        else if (performative == "askOne" || performative == "askHow") trigger_type = "+?";
+
+        if (content.is_literal()) {
+            Literal lit = content.as_literal();
+            target->postEvent(Event(trigger_type, lit.functor, lit.args));
+        } else if (content.is_string()) {
+            target->postEvent(Event(trigger_type, content.as_string(), {}));
+        }
+    }
+    return true;
+}
+
+inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    if (args.size() < 2) return false;
+    std::string performative = find_root(args[0], subst).as_string();
+    Term content = find_root(args[1], subst);
+
+    std::cout << "[BROADCAST] Da: " << ctx.get_agent_name() << " Perf: " << performative 
+              << " Contenuto: " << content.to_string() << std::endl;
+
+    std::string trigger_type = "+!";
+    if (performative == "tell") trigger_type = "+";
+    else if (performative == "untell") trigger_type = "-";
+
+    if (content.is_literal()) {
+        Literal lit = content.as_literal();
+        Agent::broadcast_event(Event(trigger_type, lit.functor, lit.args), ctx.get_agent_name());
+    } else if (content.is_string()) {
+        Agent::broadcast_event(Event(trigger_type, content.as_string(), {}), ctx.get_agent_name());
+    }
+    return true;
 }
 
 } 

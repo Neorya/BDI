@@ -1,7 +1,14 @@
 /**
- * @file generated_agent_setup.hpp
- * @brief Configurazione automatica dei piani, credenze e regole degli agenti per Godot.
- * Generato automaticamente dal transpiler.
+ * @file GDAgent_template.j2
+ * @brief Template Jinja2 per la generazione del file di configurazione degli agenti Godot (generated_agent_setup.hpp).
+ * 
+ * Questo template genera funzioni inline C++ (`setup_agent_<name>`) che inizializzano le istanze di `bdi::Agent`
+ * per l'integrazione con Godot:
+ * - Registrazione dei piani tradotti dal transpiler nella PlanLibrary.
+ * - Inserimento delle credenze e fatti iniziali nella BeliefBase.
+ * - Registrazione delle regole logiche Prolog-style nel ResolutionEngine.
+ * 
+ * @param agents Lista degli agenti tradotti dal transpiler.
  */
 #pragma once
 #include <iostream>
@@ -13,6 +20,12 @@ namespace godot {
     class BDIAgentNative;
 }
 
+{# 
+    @brief Macro Jinja2 per la conversione di argomenti di credenze/fatti in oggetti bdi::Term.
+    
+    @param arg Nodo AST dell'argomento della credenza da convertire.
+    @return Codice C++ per costruire il termine bdi::Term.
+#}
 {%- macro render_belief_arg(arg) -%}
     {%- if arg.type == 'variable' -%}
         bdi::Term("{{ arg.name }}", true)
@@ -34,11 +47,21 @@ namespace godot {
 {%- endmacro %}
 
 {%- for agent in agents %}
+/**
+ * @brief Inizializza un agente BDI specifico in ambiente Godot.
+ * 
+ * Configura la PlanLibrary, la BeliefBase ed il ResolutionEngine per l'agente '{{ agent.name }}'.
+ * 
+ * @param a Puntatore all'istanza dell'agente BDI nativo.
+ * @param node Puntatore al nodo Godot BDIAgentNative associato.
+ */
 inline void setup_agent_{{ agent.name }}(bdi::Agent* a, godot::BDIAgentNative* node) {
+    // Registrazione dei piani compilati
     {%- for i in range(agent.plans|length) %}
     a->registerPlan(new Plan_Static_{{ agent.name }}_{{ i }}());
     {%- endfor %}
 
+    // Popolamento delle credenze iniziali
     {%- for b in agent.beliefs %}
     a->getBeliefBase().add(
         "{{ b.functor }}",
@@ -47,6 +70,7 @@ inline void setup_agent_{{ agent.name }}(bdi::Agent* a, godot::BDIAgentNative* n
     );
     {%- endfor %}
 
+    // Inserimento delle regole deduttive
     {%- for r in agent.rules %}
     a->getResolutionEngine().add_clause(bdi::Clause(
         bdi::Literal(

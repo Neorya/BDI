@@ -1,13 +1,32 @@
-{# 
-    @brief serve per convertire un termine del linguaggio 
-    in agentspeak in un termine bdi::Term, prendendo 
-    in input un argomento passato che può avere i seguenti campi:
-    - name:  nome del termine
-    - value: valore del termine
-    - type: tipo del termine
-    @param arg:  argomento da convertire     
-#}
+/**
+ * @file Plan_template.j2
+ * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * 
+ * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
+ * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
+ * - Unificazione e corrispondenza del trigger (metodo `match`).
+ * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
+ * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
+ * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * 
+ * @param plan_id Identificativo univoco generato per il piano.
+ * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ */
 
+{# 
+    @brief Macro Jinja2 per convertire un termine AgentSpeak in un bdi::Term C++ inline.
+    
+    Analizza i campi del termine (name, value, type) e genera l'inizializzazione C++:
+    - variable: bdi::Term(name, true)
+    - string: bdi::Term(value)
+    - number: bdi::Term(value)
+    - list: bdi::Term(std::vector<bdi::Term>{...})
+    - list_head_tail: bdi::Term(bdi::ListCons(head, tail))
+    - literal: bdi::Term(bdi::Literal(functor, {...}))
+    
+    @param arg Termine AST AgentSpeak da convertire.
+    @return Codice C++ inline per istanziare bdi::Term.
+#}
 {%- macro render_term_inline(arg) -%}
     {# 
         Convert un termine del linguaggio di agentspeak 

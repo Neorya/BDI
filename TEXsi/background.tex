@@ -58,712 +58,183 @@ and its most famous implementation, JASON.
 \subsection{Philosophical Origins}
 \label{sec:bg:bdi:origins}
 
-The BDI model is based on the Michael E. Bratman's paper "Intention, Plans, and Practical Reasoning" \autocite{bratman1987intention}. \\
-Before the 
+The BDI model is based on Michael E. Bratman's article 
+“Intention, Plans, and Practical Reasoning” \autocite{bratman1987intention}. \\
+Before Bratman’s work, all philosophers of action (that is, 
+those working in the field of the philosophy of action and studying what an
+action is) and scholars of decision theory regarded rational behavior as the interaction 
+between beliefs (what the agent holds to be true or false) and desires (what the agent wants). \\
 
+Bratman identifies the main problem with this structure as follows: since an agent
+does not have unlimited time and resources, if it were to evaluate the best
+course of action each time and reformulate it with every single change
+in the environment, it would end up stuck in deliberative paralysis.\\
+Therefore, he introduces the concept of Intention. \\
+An Intention is a plan of action that the agent adopt with a strong commitment,
+acting more like a very agent state like a simple desire. \\
+All the intentions serves three different roles during the agent reasoning cycle:
+\begin{itemize}
+    \item \textbf{Screen of Admissibility}: existing intentions act as a filter.
+    Whenever an agent adopts a new intention, it acts as a filter and
+    excludes incompatible ones.
+    This role helps avoid wasted computations and time.
+    \item \textbf{Means End Driving}: since an intention is often a high level or incomplete plan 
+	(requiring the achievement of other subgoals), adopting it prompts the agent to figure out how to carry it out.
+    The agent must reflect further to identify the subgoals and concrete actions (the means)
+    necessary to achieve the final goal (the end).
+    \item \textbf{Non Reconsideration by Default}: once an agent has committed to pursuing an intention, it does not
+    remove it or constantly reevaluate it at every single execution cycle.
+    The agent will reconsider its choice only in a few specific cases, usually triggered
+    by significant external events in the environment.
+\end{itemize}
 
+Bratman's philosophical intuition provided exactly what computer 
+scientists needed to build intelligent agents: a cognitive 
+justification to limit the computational search space. \\
 
-Il concetto di intenzione, cardine del paradigma BDI, trae origine dal
-lavoro filosofico di Bratman sulla natura della deliberazione pratica
-\autocite{bratman1987intention}. Prima di questo lavoro, la filosofia
-dell'azione tendeva a trattare l'intenzione come una forma particolarmente
-forte di desiderio, priva di un ruolo strutturale proprio nel ragionamento
-di un agente. Bratman propone invece di considerare le intenzioni come
-stati mentali \emph{distinti} sia dalle credenze sia dai desideri, dotati
-di un ruolo funzionale specifico nella pianificazione e nell'azione.
+After some years two reasaerch find a way to formaliza in a 
+logical and mathematical way Bratman's idea. \\
 
-In questa prospettiva, un'intenzione non è semplicemente il desiderio più
-forte in un dato momento, ma uno stato che, una volta formato, tende a
-resistere a una continua riconsiderazione: un agente razionale non rimette
-in discussione le proprie intenzioni ad ogni istante, poiché ciò
-renderebbe impossibile portare a termine piani complessi o di lungo
-termine. Le intenzioni forniscono quindi stabilità al processo
-deliberativo, vincolando le deliberazioni future e permettendo il
-coordinamento delle azioni nel tempo -- sia a livello individuale, sia,
-potenzialmente, tra agenti diversi.
-
-Questa distinzione filosofica tra credenze (\emph{cosa l'agente ritiene
-	vero del mondo}), desideri (\emph{cosa l'agente vorrebbe ottenere}) e
-intenzioni (\emph{cosa l'agente si è impegnato a fare}) costituisce il
-fondamento concettuale su cui, alcuni anni più tardi, Rao e Georgeff
-costruiranno la formalizzazione computazionale del modello BDI, discussa
-nella \Cref{sec:bg:bdi:formal}, traducendo questa tripartizione filosofica
-in un'architettura eseguibile per agenti software.
-
-\subsection{Modello Matematico Logico}
+\subsection{Logical and Mathematical Formalization of the BDI Model}
 \label{sec:bg:bdi:formal}
 
-A partire dalla distinzione filosofica introdotta nella
-\Cref{sec:bg:bdi:origins}, Rao e Georgeff propongono una formalizzazione
-computazionale del modello BDI, motivata da una classe di domini
-applicativi con specifiche caratteristiche pratiche e pensata per essere
-implementata in agenti software \autocite{rao1995bdi}.
+Following Bratman's theory, researchers Anand Rao and Michael Georgeff \autocite{rao1995bdi} 
+proposed a logical and mathematical formalization of the BDI model. \\
+Their approach starts from the Branching Time paradigm. \\ 
+Instead of thinking about time as a single linear path, they define it as a time tree. \\
+Every node is a state of the world, and every edge starting from a node represents a 
+possible agent action or an environmental event. \\ 
 
-\subsubsection{Il Dilemma della Riconsiderazione}
+Since the agent is not omniscient, it does not exactly know which node it 
+is currently in, nor what the exact future will be. \\
+To evaluate its possible options, the agent filters these infinite futures 
+through three different mathematical lenses, called accessibility relations:
+\begin{itemize}
+    \item \textbf{Belief Accessibility ($\mathcal{R}_B$)}: all the possible futures 
+	that the agent believes are logically possible based on its current knowledge.
+    \item \textbf{Desire Accessibility ($\mathcal{R}_D$)}: all the possible futures 
+	that the agent would like to realize.
+    \item \textbf{Intention Accessibility ($\mathcal{R}_I$)}: all the possible futures 
+	that the agent has actively committed to realize.
+\end{itemize}
 
-Gli autori osservano che un sistema che debba agire in un ambiente
-dinamico, non completamente osservabile e in continua evoluzione a una
-velocità paragonabile a quella di calcolo del sistema stesso, si trova di
-fronte a un compromesso strutturale. Da un lato, riconsiderare la propria
-scelta di azione ad ogni istante -- come richiederebbe, in linea di
-principio, la teoria classica delle decisioni -- è computazionalmente
-troppo costoso e rischia di far perdere all'agente il momento opportuno
-per agire. Dall'altro, portare a termine un corso di azione già scelto
-senza mai rivalutarlo -- come farebbe un programma tradizionale, eseguito
-fino al termine senza rivalutazioni -- rischia di far perseverare l'agente
-in un piano ormai inadeguato, se l'ambiente è cambiato in modo
-significativo nel frattempo.
+To formalize Bratman's Screen of Admissibility, the relationship between these 
+three lenses is defined by strict set inclusions (a property known as Strong Realism): 
+\begin{equation}
+    \label{eq:bdi:relation}
+    \mathcal{R}_I \subseteq \mathcal{R}_D \subseteq \mathcal{R}_B
+\end{equation}
 
-Questo è, in sostanza, lo stesso problema che la nozione filosofica di
-intenzione era chiamata a risolvere: così come Bratman argomenta che le
-intenzioni forniscono stabilità al ragionamento pratico proprio impedendo
-una riconsiderazione continua, Rao e Georgeff mostrano che un agente
-computazionale ha bisogno di una componente di stato analoga -- le
-\textbf{intenzioni} -- per rappresentare esplicitamente il corso di azione
-correntemente scelto, e di un meccanismo che limiti la frequenza con cui
-tale scelta viene rivalutata. Accanto alle intenzioni, il modello richiede
-altre due componenti di stato: le \textbf{belief}, necessarie perché
-l'agente non può determinare lo stato completo dell'ambiente con una
-singola azione percettiva e deve quindi mantenerne una rappresentazione
-interna aggiornata nel tempo; e i \textbf{desire}, che rappresentano gli
-obiettivi correnti dell'agente e le rispettive priorità, potendo essere
-anche tra loro incompatibili -- a differenza dei \emph{goal} nel senso
-classico della letteratura AI, che tipicamente non ammettono questa
-molteplicità.
+This equation simply means that an agent cannot commit to something it does not desire, 
+and it cannot desire something it does not believe to be possible. \\
 
-\subsubsection{Dai Decision Tree ai Mondi Possibili}
+To fully represent the BDI agent behavior, Rao and Georgeff extended the Computation Tree Logic (CTL*). \\
+CTL* models time as a tree extending to infinity and relies on these structural components:
+\begin{itemize}
+    \item \textbf{Nodes (States)}: represent a specific situation of the world inside the tree.
+    \item \textbf{Edges (Transitions)}: represent the possible state evolutions from the current node.
+    \item \textbf{Decision Nodes}: branching caused by the agent's own actions.
+    \item \textbf{Chance Nodes}: branching caused by environmental events or another agent's actions.
+\end{itemize}
 
-Oltre alla motivazione informale, Rao e Georgeff forniscono una
-formalizzazione delle tre componenti in forma proposizionale, partendo
-dalla teoria classica delle decisioni. Un albero di decisione
-(\emph{decision tree}) è costituito da nodi di decisione (le opzioni
-disponibili al sistema), nodi di caso (l'incertezza dell'ambiente) e nodi
-terminali, insieme a una funzione di probabilità sui nodi di caso e una
-funzione di payoff sui nodi terminali.
+In this logical model, there are two different types of operators: path quantifiers and temporal operators. \\
+Path quantifiers are used to describe the possible paths starting from a specific node:
+\begin{itemize}
+    \item \textbf{A (All)}: the property is true for all the paths starting from the node.
+    \item \textbf{E (Exists)}: there exists at least one path starting from the node where the property is true.
+\end{itemize}
 
-Partendo da un decision tree completo (in cui è rappresentato ogni
-percorso possibile, inclusi quelli con payoff nullo), gli autori
-definiscono una trasformazione che, eliminando ricorsivamente i nodi di
-caso, produce un insieme di alberi contenenti solo nodi di decisione e
-nodi terminali: ciascuno di questi alberi corrisponde a un diverso mondo
-possibile, con una propria probabilità di occorrenza. Le probabilità
-associate a questi mondi definiscono la relazione di accessibilità delle
-credenze (\emph{belief-accessibility}), mentre i payoff assegnati ai
-percorsi definiscono la relazione di accessibilità dei desideri
-(\emph{desire-accessibility}) -- ottenute, in questo caso, dagli stessi
-identici alberi, ma associando ad essi informazioni diverse. Una terza
-relazione, quella di accessibilità delle intenzioni
-(\emph{intention-accessibility}), individua infine, per ciascun mondo
-desiderio-accessibile, il sottoinsieme dei percorsi che rappresentano il
-miglior corso di azione secondo la funzione di deliberazione scelta (ad
-esempio, la massimizzazione dell'utilità attesa).
+Meanwhile, temporal operators are used to evaluate conditions along a single specific path:
+\begin{itemize}
+    \item \textbf{X (Next)}: true if the condition is true in the immediate next state.
+    \item \textbf{F (Future / Eventually)}: true if the condition becomes true in at least one future state.
+    \item \textbf{G (Globally)}: true if the condition is true in all future states.
+    \item \textbf{U (Until)}: written as $\phi \, \mathcal{U} \, \psi$, it means that 
+	the condition $\phi$ remains true until $\psi$ becomes true.
+\end{itemize}
 
-In sintesi, per ogni situazione -- un punto preciso all'interno di un
-mondo possibile -- il sistema associa un insieme di mondi che ritiene
-possibili (le proprie credenze), un insieme di mondi che vorrebbe
-realizzare (i propri desideri) e un insieme di mondi che intende
-effettivamente realizzare (le proprie intenzioni).
+Finally, they integrated three modal operators into this logic to represent the agent's mental states:
+\begin{itemize}
+    \item \textbf{B($\phi$)}: the agent believes that $\phi$ is true.
+    \item \textbf{D($\phi$)}: the agent desires to make $\phi$ true.
+    \item \textbf{I($\phi$)}: the agent intends (is committed) to make $\phi$ true in a possible future.
+\end{itemize}
 
-\subsubsection{Logica Modale del BDI}
+By combining path quantifiers, temporal operators, and BDI modalities, 
+Rao and Georgeff were able to mathematically express complex commitment strategies. \\
+For instance, using the Until ($\mathcal{U}$) operator, they defined the Single-Minded commitment: 
+an agent will maintain its intention $I(\phi)$ until it believes the goal is achieved ($B(\phi)$) or 
+until it believes the goal is no longer possible. \\
 
-Il modello a mondi possibili appena descritto è compatibile con la teoria
-delle decisioni quantitativa, ma richiede stime precise di probabilità e
-payoff, e non cattura ancora gli aspetti dinamici della deliberazione --
-in particolare l'impegno verso decisioni prese in precedenza. Per
-superare questo limite, gli autori astraggono il modello riducendo
-probabilità e payoff a valori dicotomici: ogni proposizione è
-semplicemente creduta o non creduta, desiderata o non desiderata, intesa o
-non intesa.
+However, this theoretical approach presents a significant practical problem. \\
+While it works perfectly in an abstract way, trying to translate 
+it into a running algorithm reveals a major bottleneck: evaluating all possible 
+futures at every single frame is a computationally prohibitive and heavy operation. \\ 
 
-Su questa base, viene adottata un'assiomatizzazione modale standard: per
-le credenze il sistema modale debole-S5 (KD45); per desideri e intenzioni
-gli assiomi D e K, che richiedono rispettivamente consistenza e chiusura
-rispetto all'implicazione logica. Piuttosto che imporre un'unica
-assiomatizzazione universale, gli autori propongono un'intera
-\emph{famiglia} di logiche BDI, analogamente a quanto avviene con le
-diverse famiglie di logiche modali classiche (KD45, S4, ecc.), poiché
-scopi diversi possono richiedere di modellare tipi diversi di agenti.
+To solve this, Rao and Georgeff dedicated the second half of their paper to defining an 
+Abstract Architecture, which transforms the mathematical abstractions into concrete and 
+executable data structures: 
 
-Le relazioni statiche tra i mondi credenza-, desiderio- e
-intenzione-accessibili possono essere analizzate lungo due dimensioni
-indipendenti: una insiemistica (una relazione è sottoinsieme dell'altra, o
-viceversa, con intersezione nulla o non nulla) e una strutturale (dato che
-ogni mondo possibile è un albero temporale, un mondo può essere
-sotto-albero di un altro, identico ad esso, o incomparabile). Combinando
-queste due dimensioni sulle tre coppie di relazioni si ottengono dodici
-possibili sistemi BDI distinti. Tre di questi corrispondono a nozioni già
-note in letteratura: il \emph{realismo} \autocite{cohen1990intention} (se
-un agente crede una proposizione, la desidera anche), il \emph{realismo
-	forte} (se un agente desidera raggiungere una proposizione, crede che
-essa sia un'opzione percorribile) e il \emph{realismo debole} (se un
-agente desidera raggiungere una proposizione, non crede che la sua
-negazione sia inevitabile), questi ultimi due proposti dagli stessi Rao e
-Georgeff in lavori precedenti. Un sistema BDI in cui le intersezioni a
-coppie tra i tre tipi di mondi sono tutte non nulle soddisfa
-contemporaneamente due proprietà considerate desiderabili: l'asimmetria
-tra le credenze e gli altri atteggiamenti (l'agente deve mantenere
-coerenza, ma non completezza, tra credenze, desideri e intenzioni) e la
-non-chiusura consequenziale (gli atteggiamenti dell'agente non devono
-essere chiusi rispetto alle implicazioni derivanti dagli altri
-atteggiamenti); sistemi in cui i mondi sono annidati (intenzione $\subseteq$
-desiderio $\subseteq$ credenza) soddisfano invece solo un sottoinsieme di
-queste proprietà.
+\begin{itemize}
+    \item \textbf{Beliefs $\rightarrow$ Belief Base (Database)}: the beliefs of the agent 
+	become a local database. 
+	The agent does not calculate all possible futures anymore; instead, 
+	it simply reads its internal memory. This memory is an archive of current facts 
+	(for example, in\_charge = true).
+    
+    \item \textbf{Desires $\rightarrow$ Event/Goal Queue}: the desires stop being ideal 
+	future states of the universe and become a simple queue of tasks and events 
+	that are waiting to be processed.
+    
+    \item \textbf{Intentions $\rightarrow$ Intention Stack}: the commitment becomes a LIFO (Last-In, First-Out)
+	stack structure that takes the most recently adopted plan and keeps it in memory for execution.
+\end{itemize}
 
-Sul piano dinamico, l'impegno (\emph{commitment}) verso un'intenzione è
-definito da una condizione di impegno (cosa l'agente si impegna a
-mantenere) e da una condizione di terminazione (quando l'agente vi
-rinuncia). Poiché l'agente non ha controllo diretto sulle proprie credenze
-e sui propri desideri, l'impegno si applica solo alle intenzioni. A
-seconda della condizione di terminazione scelta, si distinguono un agente
-\emph{blindly committed} (ignora ogni cambiamento di credenze o desideri
-in conflitto con le proprie intenzioni), un agente \emph{single-minded}
-(recepisce i cambiamenti nelle credenze, abbandonando le intenzioni non
-più sostenibili) e un agente \emph{open-minded} (recepisce cambiamenti sia
-nelle credenze sia nei desideri). Queste diverse strategie possono essere
-espresse come assiomi della logica stessa, permettendo di vincolare
-formalmente l'evoluzione dinamica delle relazioni di accessibilità nel
-tempo -- lo stesso collegamento, discusso nella
-\Cref{sec:bg:bdi:origins}, tra le intenzioni e la stabilità del
-ragionamento pratico individuato da Bratman.
-
-\subsubsection{Dalla Teoria all'Architettura Eseguibile}
-
-La formalizzazione logica appena descritta non è, di per sé,
-implementabile direttamente: un theorem prover esteso per gestire gli
-elementi temporali, epistemici e non deterministici di questa logica
-richiederebbe un tempo di ragionamento potenzialmente illimitato,
-distruggendo la reattività essenziale all'agente. Rao e Georgeff
-propongono quindi un'architettura astratta, basata su tre strutture dati
-dinamiche -- belief, desire e intention -- insieme a una coda di eventi in
-ingresso, governata dal seguente ciclo dell'interprete:
-
-\begin{verbatim}
-	BDI-interpreter
-	initialize-state();
-	repeat
-	options := option-generator(event-queue);
-	selected-options := deliberate(options);
-	update-intentions(selected-options);
-	execute();
-	get-new-external-events();
-	drop-successful-attitudes();
-	drop-impossible-attitudes();
-	end repeat
-\end{verbatim}
-
-Ad ogni ciclo, il generatore di opzioni produce una lista di opzioni a
-partire dagli eventi in coda; il deliberatore ne seleziona un
-sottoinsieme, che viene aggiunto alla struttura delle intenzioni;
-l'agente esegue l'azione associata all'intenzione corrente, se prevista in
-quel momento; vengono raccolti i nuovi eventi esterni; infine, vengono
-scartati sia gli atteggiamenti soddisfatti con successo sia quelli
-diventati impossibili da realizzare.
-
-Per rendere questa architettura effettivamente implementabile, gli autori
-adottano tre scelte di rappresentazione che sacrificano parte del potere
-espressivo della teoria in cambio di computabilità: le credenze vengono
-ristrette a insiemi ground di letterali, senza disgiunzioni né
-implicazioni; le opzioni disponibili all'agente vengono rappresentate come
-\textbf{piani}, ciascuno dotato di un corpo (le azioni o i sotto-obiettivi
-da eseguire), di una condizione di invocazione (l'evento che ne giustifica
-l'attivazione) e di una precondizione (il contesto necessario perché il
-piano sia effettivamente eseguibile); le intenzioni vengono infine
-rappresentate implicitamente tramite uno stack di piani gerarchicamente
-collegati, in modo analogo a come un interprete Prolog gestisce le
-clausole, con la possibilità di più stack di intenzioni coesistenti.
-Questa terminologia -- evento scatenante, contesto, corpo del piano -- è
-la stessa che ritroveremo, pressoché invariata, nella sintassi di
-AgentSpeak discussa nella \Cref{sec:bg:agentspeak}, di cui questa
-architettura costituisce il diretto antecedente storico e concettuale.
-
-\subsection{Differenza Con Altri Modelli}
-\label{sec:bg:bdi:comparison}
-
-Il meccanismo appena descritto -- credenze, desideri e intenzioni tradotti
-in strutture dati concrete e collegati da un ciclo di esecuzione -- è ciò
-che distingue un agente BDI da un semplice sistema reattivo basato su
-regole condizione-azione, come una macchina a stati finiti (FSM): mentre
-un sistema reattivo associa direttamente stimoli e risposte, senza alcuna
-rappresentazione esplicita di ciò che sta cercando di ottenere né di
-quale sia il piano in corso, un agente BDI mantiene una nozione esplicita
-e persistente di ciò a cui si è impegnato. Questo permette due proprietà
-che un sistema puramente reattivo non possiede: la possibilità di
-perseguire un obiettivo attraverso una sequenza di azioni coordinate nel
-tempo (grazie alle intenzioni), e la possibilità di adattare il proprio
-comportamento sulla base di un ragionamento esplicito circa ciò che
-l'agente crede vero del mondo (grazie alle credenze), piuttosto che
-reagire in modo puramente stimolo-risposta.
-
-Questa distinzione è rilevante anche rispetto ad altri modelli
-comportamentali diffusi nello sviluppo di personaggi non giocanti, come i
-Behavior Tree e il Goal-Oriented Action Planning, che pure introducono
-nozioni di obiettivo e pianificazione ma con un grado di espressività ed
-esplicitazione delle credenze dell'agente differente rispetto al modello
-BDI; questi modelli, insieme a un confronto più approfondito con
-l'architettura appena presentata, sono discussi nella
-\Cref{sec:bg:npc-models}\footnote{o il label corretto della tua sezione
-	sui modelli comportamentali per NPC}.
-
-Questa formalizzazione costituisce, in ogni caso, la base teorica dei
-linguaggi di programmazione ad agenti BDI sviluppati successivamente, tra
-cui AgentSpeak, discusso nella \Cref{sec:bg:agentspeak}, che ne fornisce
-una sintassi concreta e una semantica operazionale eseguibile.
+Instead of complex logical evaluations, the Reasoning Cycle (which acts as the agent's game loop) 
+is defined by the following deterministic steps: 
+\begin{itemize}
+    \item Read an event or goal from the Event Queue.
+    \item Check the Belief Base to see if there is an applicable plan in the agent's library to handle that specific event.
+    \item If a plan is found, push it to the top of the Intention Stack.
+    \item Execute the first action of the plan currently at the top of the Intention Stack.
+\end{itemize}
 
 \section{AgentSpeak}
 \label{sec:bg:agentspeak}
-
-Come discusso nella \Cref{sec:bg:bdi:formal}, la formalizzazione logica del
-modello BDI, per quanto teoricamente solida, non è direttamente
-implementabile: il costo computazionale del theorem-proving o del
-model-checking in logiche multi-modali così espressive resta proibitivo
-per un sistema che deve operare in tempo reale. AgentSpeak(L), proposto da
-Rao, affronta questo problema partendo da una direzione opposta rispetto
-ai tentativi precedenti: anziché formalizzare gli agenti BDI a partire
-dalla logica e poi cercare un'implementazione corrispondente, prende come
-punto di partenza un sistema \emph{già implementato} -- il PRS e il suo
-successore dMARS, già incontrati nella \Cref{sec:bg:bdi:formal} -- e ne
-formalizza la semantica operazionale \autocite{rao1996agentspeak}.
-AgentSpeak(L) può quindi essere visto come una versione testuale e
-semplificata del linguaggio usato per programmare questi sistemi, con il
-vantaggio aggiuntivo di offrire, per la prima volta, una corrispondenza
-diretta e biunivoca tra semantica operazionale e teoria della dimostrazione
-(\emph{proof theory}) del linguaggio.
-
-Un aspetto concettuale importante distingue questo approccio da quello
-della \Cref{sec:bg:bdi:formal}: in AgentSpeak(L) credenze, desideri e
-intenzioni non sono rappresentati esplicitamente come formule modali.
-Piuttosto, è chi progetta il sistema ad \emph{ascrivere} queste nozioni
-dall'esterno al comportamento dell'agente: lo stato corrente dell'agente
-(un modello di sé stesso, dell'ambiente e degli altri agenti) può essere
-visto come il suo stato di credenza; gli stati che l'agente vuole
-realizzare, sulla base di stimoli esterni o interni, come i suoi desideri;
-e l'adozione di programmi per soddisfare tali stimoli come le sue
-intenzioni.
-
-\subsection{Sintassi del Linguaggio}
-\label{sec:bg:agentspeak:syntax}
-
-Un agente AgentSpeak(L) è specificato da un insieme di \textbf{credenze di
-	base} (\emph{base beliefs}) e da un insieme di \textbf{piani}, in modo
-analogo a come un programma logico è specificato da fatti e regole.
-
-Le credenze sono espresse come atomi di un linguaggio del prim'ordine
-ristretto: se $b$ è un simbolo predicativo e $t_1, \ldots, t_n$ sono
-termini, allora $b(t_1,\ldots,t_n)$ è un atomo di credenza; una credenza di
-base è un atomo di credenza ground (privo di variabili libere). L'agente
-può inoltre avere \textbf{obiettivi} (\emph{goals}) di due tipi: un
-obiettivo di raggiungimento (\emph{achievement goal}), scritto
-\texttt{!g(t)}, che esprime la volontà dell'agente di raggiungere uno stato
-in cui \texttt{g(t)} sia una credenza vera; e un obiettivo di verifica
-(\emph{test goal}), scritto \texttt{?g(t)}, che esprime la volontà di
-verificare se \texttt{g(t)} sia attualmente una credenza vera.
-
-L'acquisizione di un nuovo obiettivo o la percezione di un cambiamento
-nell'ambiente generano un \textbf{evento scatenante} (\emph{triggering
-	event}): AgentSpeak(L) considera quattro tipi di evento scatenante,
-corrispondenti all'aggiunta o alla rimozione di una credenza (indicate
-rispettivamente con l'operatore \texttt{+} e \texttt{-}) o di un obiettivo.
-
-Un \textbf{piano} specifica i mezzi con cui l'agente può soddisfare un
-evento scatenante, ed è composto da una testa (\emph{head}) e un corpo
-(\emph{body}). La testa è a sua volta composta da un evento scatenante e da
-un \textbf{contesto}, separati da \texttt{:}: l'evento scatenante specifica
-perché il piano viene attivato, mentre il contesto specifica quali
-credenze devono valere nell'insieme di credenze di base dell'agente perché
-il piano possa essere effettivamente eseguito. Il corpo del piano è una
-sequenza di obiettivi e/o azioni da eseguire. Ad esempio, un piano che
-gestisce la raccolta di un rifiuto individuato in una corsia può essere
-scritto come:
-
-\begin{verbatim}
-	+location(waste,X) : location(robot,X) & location(bin,Y)
-	<- pick(waste);
-	!location(robot,Y);
-	drop(waste).
-\end{verbatim}
-
-Questo piano si attiva quando viene percepito un rifiuto nella corsia
-\texttt{X}; se il robot si trova già in quella corsia e la posizione del
-bidone \texttt{Y} è nota, il piano raccoglie il rifiuto, adotta l'obiettivo
-di raggiungimento di spostarsi in \texttt{Y}, e infine deposita il
-rifiuto. Si noti come l'obiettivo intermedio \texttt{!location(robot,Y)}
-venga a sua volta soddisfatto da altri piani -- ad esempio uno che, se il
-robot non si trova già nella posizione desiderata, cerca una corsia
-adiacente libera da veicoli e vi si sposta -- realizzando così una
-decomposizione gerarchica degli obiettivi attraverso l'invocazione di
-piani distinti.
-
-Sebbene sintatticamente un piano assomigli a una clausola definita della
-programmazione logica, il comportamento dei due costrutti è
-sostanzialmente diverso, per almeno quattro ragioni: in un programma
-logico puro non esiste distinzione tra un obiettivo nel corpo di una
-regola e la testa di una regola, mentre in un programma ad agenti la testa
-è un evento scatenante, il che permette un'invocazione dei piani sia
-guidata dai dati (aggiunta/rimozione di credenze) sia guidata dagli
-obiettivi; le regole di un programma logico puro non sono sensibili al
-contesto come lo sono i piani; l'esecuzione di una regola restituisce un
-legame di variabili, mentre l'esecuzione di un piano genera una sequenza
-di azioni concrete che modificano l'ambiente; e mentre l'esecuzione di una
-query in un programma logico non può essere interrotta, un piano in un
-programma ad agenti può esserlo.
-
-\subsection{Semantica Operazionale e Ciclo dell'Interprete}
-\label{sec:bg:agentspeak:semantics}
-
-A runtime, un agente AgentSpeak(L) è formalmente definito come una tupla
-$\langle E, B, P, I, A, S_E, S_O, S_I \rangle$, dove $E$ è l'insieme degli
-eventi, $B$ l'insieme delle credenze di base, $P$ l'insieme dei piani, $I$
-l'insieme delle intenzioni, $A$ l'insieme delle azioni, e $S_E$, $S_O$,
-$S_I$ sono tre funzioni di selezione, rispettivamente per un evento, per
-un piano applicabile (opzione), e per un'intenzione. Ogni
-\textbf{intenzione} è rappresentata come uno \emph{stack} di piani
-parzialmente istanziati, il che permette all'agente di gestire
-contemporaneamente più intenzioni indipendenti, sospendendone ed
-eseguendone alcune secondo necessità.
-
-Il ciclo di ragionamento dell'agente procede come segue. La funzione di
-selezione $S_E$ sceglie un evento dall'insieme $E$ e lo rimuove; tale
-evento viene unificato con gli eventi scatenanti nella testa dei piani in
-$P$: i piani il cui evento scatenante unifica con successo sono detti
-\textbf{piani rilevanti}, e l'unificatore più generale ottenuto è detto
-\emph{unificatore rilevante}. Applicando questo unificatore al contesto di
-ciascun piano rilevante, si verifica se il contesto risultante è una
-conseguenza logica delle credenze di base correnti: se lo è, il piano è
-detto \textbf{applicabile} (od \emph{opzione}), e la composizione tra
-l'unificatore rilevante e la sostituzione così trovata è detta
-\emph{unificatore applicabile}.
-
-Tra i potenzialmente molti piani applicabili per un dato evento, la
-funzione $S_O$ ne seleziona uno solo, il cui corpo -- istanziato con
-l'unificatore applicabile -- costituisce il \textbf{mezzo inteso}
-(\emph{intended means}) con cui l'agente risponde all'evento. Se l'evento
-è esterno, questo mezzo inteso viene usato per creare una \emph{nuova}
-intenzione, aggiunta all'insieme $I$; se invece l'evento è interno
-(generato, cioè, dall'esecuzione di un obiettivo di raggiungimento
-all'interno di un'intenzione già esistente), il mezzo inteso viene
-impilato sopra l'intenzione che ha generato l'evento.
-
-Infine, la funzione $S_I$ seleziona un'intenzione da eseguire: l'agente
-esegue il primo elemento del corpo del piano in cima allo stack scelto,
-che può essere un obiettivo di raggiungimento (nel qual caso viene
-generato un nuovo evento interno), un obiettivo di verifica (che viene
-soddisfatto cercando una sostituzione che lo renda conseguenza logica
-delle credenze di base), un'azione (che viene aggiunta all'insieme $A$ ed
-eseguita nell'ambiente), oppure l'elemento \texttt{true} (nel qual caso il
-piano corrente, ormai completato, viene rimosso dallo stack). Il ciclo
-prosegue finché l'insieme degli eventi non è vuoto o esiste
-un'intenzione eseguibile.
-
-Questo ciclo -- selezione dell'evento, individuazione dei piani rilevanti
-e applicabili, adozione di un'intenzione, esecuzione -- è la
-controparte diretta ed effettivamente implementabile del ciclo
-dell'interprete BDI astratto discusso nella \Cref{sec:bg:bdi:formal}: la
-nozione di piano con evento scatenante, contesto e corpo corrisponde
-esattamente a quella di condizione di invocazione, precondizione e corpo
-già incontrata in quella sede, e lo stack di intenzioni corrisponde alla
-rappresentazione a stack proposta per PRS/dMARS. È proprio questo ciclo,
-formalizzato qui in modo preciso e non ambiguo, a costituire il
-riferimento semantico che il transpiler sviluppato in questa tesi deve
-riprodurre fedelmente in C++.
-
-Rao fornisce inoltre, accanto alla semantica operazionale, una teoria
-della dimostrazione (\emph{proof theory}) basata su un sistema di
-transizione a etichette, in cui ciascuna regola di prova corrisponde
-direttamente a un passo del ciclo dell'interprete appena descritto. Questa
-corrispondenza biunivoca tra semantica operazionale e teoria della
-dimostrazione è indicata dallo stesso Rao come il principale contributo
-teorico del linguaggio, poiché nessun lavoro precedente era riuscito a
-mostrare una relazione altrettanto diretta tra un sistema eseguibile e una
-sua controparte dimostrabile formalmente; per gli scopi implementativi di
-questa tesi, tuttavia, è la semantica operazionale a essere direttamente
-rilevante, e non verrà approfondita ulteriormente la teoria della
-dimostrazione.
-
-\subsection{Da AgentSpeak(L) a Jason}
-\label{sec:bg:agentspeak:jason}
-
-AgentSpeak(L), così come presentato da Rao, è un linguaggio volutamente
-minimale: lo stesso autore osserva che il corpo dei piani qui considerato
-include solo sequenze di obiettivi o azioni, e suggerisce esplicitamente
-come possibili estensioni future l'aggiunta di operatori di scelta non
-deterministica, esecuzione parallela, iterazione, e la gestione distinta
-del successo o fallimento di un piano -- tutte funzionalità già presenti,
-all'epoca, nel sistema implementato dMARS ma non ancora formalizzate nel
-linguaggio. È esattamente in questa direzione che si muove Jason,
-discusso nella \Cref{sec:bg:jason}: un interprete che implementa una
-versione estesa di AgentSpeak(L), aggiungendo, tra le altre cose, la
-negazione forte, una gestione esplicita del fallimento dei piani, e
-meccanismi di comunicazione tra agenti.
-
-\section{The Jason Platform}
-\label{sec:bg:jason}
-
-Jason è un interprete, scritto in Java, per una versione estesa di
-AgentSpeak, sviluppato da Bordini e Hübner a partire dal lavoro originale
-di Rao discusso nella \Cref{sec:bg:agentspeak}
-\autocite{bordini2007jason,bordini2007programming}. È, a quanto risulta agli
-stessi autori, il primo interprete completo per una versione
-significativamente arricchita di AgentSpeak, comprensiva anche di
-comunicazione tra agenti basata su atti linguistici (\emph{speech acts}).
-Jason è distribuito come software open source sotto licenza GNU LGPL, ed è
-proprio la sua natura multi-piattaforma basata su Java -- vantaggiosa dal
-punto di vista della portabilità e della diffusione accademica -- a
-costituire, come discusso nel capitolo introduttivo di questa tesi, il
-principale limite prestazionale che il presente lavoro si propone di
-superare.
-
-\subsection{Estensioni Rispetto ad AgentSpeak(L)}
-\label{sec:bg:jason:extensions}
-
-Rispetto alla formulazione originale di Rao, Jason introduce diverse
-estensioni pensate per rendere il linguaggio più espressivo e utilizzabile
-nella pratica \autocite{bordini2007jason}:
-
+Before analyzing the specific syntax of the language, 
+it is important to focus on its logic programming foundations. 
+Therefore, this section is structured as follows:
 \begin{itemize}
-	\item \textbf{Negazione forte}: oltre alla negazione per fallimento
-	(\emph{negation as failure}, ereditata dalla programmazione logica e
-	usata nel contesto dei piani), Jason introduce una negazione forte
-	esplicita, permettendo così di scegliere, a seconda del dominio
-	applicativo, tra un'assunzione di mondo chiuso e una di mondo aperto;
-	\item \textbf{Gestione del fallimento dei piani}: a differenza della
-	formulazione originale di AgentSpeak(L), Jason gestisce esplicitamente
-	il caso in cui un'azione fallisca o non esista alcun piano applicabile
-	per un sotto-obiettivo, generando un evento di fallimento che il
-	programmatore può intercettare con piani dedicati, permettendo così
-	di implementare strategie di recupero o di abbandono controllato
-	dell'intenzione;
-	\item \textbf{Comunicazione tra agenti}: basata su atti linguistici,
-	con relative annotazioni sulle credenze per registrarne la fonte
-	informativa (percezione, comunicazione da un altro agente, o
-	aggiunta esplicita da parte dell'agente stesso);
-	\item \textbf{Annotazioni sulle etichette dei piani}: utilizzabili da
-	funzioni di selezione più sofisticate, ad esempio di natura
-	decisionale-teoretica;
-	\item \textbf{Ambienti programmabili in Java}: pur non essendo
-	normalmente scritti in AgentSpeak, gli ambienti simulati in cui gli
-	agenti sono situati possono essere definiti direttamente in Java,
-	dando accesso a tutta l'espressività di un linguaggio general-purpose
-	per la modellazione della dinamica dell'ambiente;
-	\item \textbf{Funzioni di selezione e architettura personalizzabili}:
-	le funzioni di selezione di evento, opzione e intenzione, così come
-	l'intera architettura dell'agente (percezione, revisione delle
-	credenze, comunicazione, esecuzione delle azioni), possono essere
-	interamente ridefinite dall'utente in Java;
-	\item \textbf{Azioni interne}: una libreria di funzionalità di base
-	(\emph{internal actions}), estensibile dall'utente scrivendo nuove
-	azioni direttamente in Java, per operazioni che non modificano
-	l'ambiente condiviso ma supportano il ragionamento dell'agente stesso.
+    \item First, we introduce the basics of logic programming, focusing on 
+	Horn clauses and the two main mechanisms that make this paradigm 
+	possible: SLD Resolution and Unification.
+    \item Second, we detail the specific syntax of the AgentSpeak language.
+    \item Finally, we analyze its operational semantics to explain exactly 
+	how an AgentSpeak agent works and processes its reasoning cycle at runtime.
 \end{itemize}
 
-Ciascuna di queste estensioni corrisponde a un'implementazione concreta di
-un aspetto della semantica operazionale di AgentSpeak(L) già discussa
-nella \Cref{sec:bg:agentspeak:semantics}, rendendo Jason un riferimento
-diretto e concreto per la semantica che il transpiler sviluppato in questa
-tesi deve replicare in C++.
+\subsection{Logic Programming Foundations}
+\label{sec:bg:agentspeak:foundations}
+\subsubsection{Horn Clauses}
+\label{sec:bg:agentspeak:foundations:horn}
+An Horn clauses is a logic steatment with N different letteral 
+disjoint with at least one positive letteral. \\ 
+This type of clauses are efficient to express rule and fact that are  
+used into logic programming (like Prolog or AgentSpeak). \\
+There are three types of Horn clauses:
+\begin{itemize}
+    \item \textbf{Facts}: a clauses with only one positive letteral, for example: A
+	\item \textbf{Rules}: a clauses with more letteral but only one positive letteral, for example: A :- B, C. 
+	The rules are also called definite clauses.
+	\item \textbf{Goals}: a cluases with only negative letteral, for example: not A
+	The goals are also called negative clauses.
+\end{itemize}
 
-\subsection{Sintassi Concreta}
-\label{sec:bg:jason:syntax}
+\subsubsection{SLD Resolution}
+\label{sec:bg:agentspeak:foundations:sld}
 
-La sintassi di un agente Jason resta fedele all'impostazione originale di
-AgentSpeak(L): un agente è specificato da un insieme di credenze iniziali
-(\emph{initial beliefs}), un insieme opzionale di obiettivi iniziali
-(\emph{initial goals}) e un insieme di piani (\emph{plan library}). Un
-piano conserva la stessa struttura tripartita già incontrata: un evento
-scatenante, un contesto (introdotto da \texttt{:}), e un corpo (introdotto
-da \texttt{<-}), ad esempio:
+\subsubsection{Unification}
+\label{sec:bg:agentspeak:foundations:procedural}
 
-\begin{verbatim}
-	+concert(A,V) : likes(A)
-	<- !book_tickets(A,V).
-	
-	+!book_tickets(A,V) : not busy(phone)
-	<- call(V);
-	...;
-	!choose_seats(A,V).
-\end{verbatim}
-
-Il primo piano si attiva quando l'agente percepisce l'annuncio di un
-concerto per un artista \texttt{A} in un locale \texttt{V}: se l'agente ha
-la credenza di apprezzare quell'artista, adotta l'obiettivo di prenotare i
-biglietti. Il secondo piano, attivato dall'adozione di tale obiettivo,
-verifica che il telefono non sia occupato prima di procedere con la
-chiamata e con la scelta dei posti -- quest'ultima delegata, a sua volta,
-a un ulteriore sotto-obiettivo. Rispetto alla sintassi originale di Rao,
-Jason introduce alcune convenienze pratiche: il corpo o il contesto
-possono essere omessi quando corrispondono a \texttt{true}; i termini
-possono includere liste, numeri interi o in virgola mobile, e stringhe,
-oltre ai soli atomi e variabili della formulazione originale; e le formule
-atomiche possono portare \emph{annotazioni} -- una lista di termini tra
-parentesi quadre, usata tipicamente per registrare la fonte di una
-credenza (percezione, comunicazione da un altro agente, o aggiunta
-interna dell'agente stesso).
-
-\subsection{Il Ciclo di Ragionamento}
-\label{sec:bg:jason:cycle}
-
-Il ciclo di ragionamento implementato da Jason segue fedelmente la
-semantica operazionale di AgentSpeak(L) discussa nella
-\Cref{sec:bg:agentspeak:semantics}, con l'aggiunta di una funzione di
-\textbf{revisione delle credenze} (\emph{Belief Revision Function}, BRF),
-responsabile di aggiornare la base di credenze dell'agente sulla base
-delle percezioni ricevute dall'ambiente e di inserire i corrispondenti
-eventi esterni nella coda degli eventi -- un componente necessario
-dell'architettura complessiva dell'agente, ma non parte della semantica
-di AgentSpeak(L) in senso stretto. Ad ogni ciclo, la funzione di
-selezione degli eventi $S_E$ sceglie un evento dalla coda; l'evento viene
-unificato con gli eventi scatenanti nella testa dei piani della libreria,
-producendo l'insieme dei piani rilevanti, e successivamente, verificando
-il contesto rispetto alle credenze correnti, l'insieme dei piani
-applicabili; la funzione $S_O$ ne seleziona uno, il cui corpo istanziato
-diventa il mezzo inteso per gestire l'evento, aggiunto come nuova
-intenzione (se l'evento era esterno) oppure impilato sopra l'intenzione
-che lo ha generato (se l'evento era interno); infine, la funzione $S_I$
-seleziona un'intenzione da eseguire, eseguendo la prima formula del corpo
-del piano in cima allo stack -- un'azione, un obiettivo di raggiungimento,
-un obiettivo di verifica, o il completamento del piano stesso. Questo
-ciclo si ripete indefinitamente, alternando percezione, ragionamento ed
-azione.
-
-Rispetto all'architettura astratta discussa in
-\Cref{sec:bg:bdi:formal,sec:bg:agentspeak}, è importante osservare che
-Jason lascia le tre funzioni di selezione $S_E$, $S_O$, $S_I$ -- così come
-la funzione di revisione delle credenze e quella di accettazione sociale
-dei messaggi -- \emph{non deterministiche} di default, ma interamente
-personalizzabili dal programmatore tramite l'estensione di classi Java
-dedicate. Questo grado di personalizzazione è particolarmente rilevante
-per gli scopi di questa tesi, poiché individua con precisione i punti
-dell'architettura in cui il comportamento dell'agente può essere adattato
-a esigenze specifiche -- ad esempio, criteri di selezione delle
-intenzioni basati su priorità rilevanti in un contesto di gioco -- senza
-alterare la semantica di base del linguaggio.
-
-\subsection{Configurazione di un Sistema Multi-Agente}
-\label{sec:bg:jason:mas}
-
-Oltre alla definizione dei singoli agenti, un sistema Jason richiede la
-specifica di un sistema multi-agente completo, tramite un file di
-configurazione con estensione \texttt{.mas2j}, che indica quali agenti
-(e quante istanze di ciascuno) partecipano al sistema, quale infrastruttura
-di esecuzione utilizzare (centralizzata su un singolo host, oppure
-distribuita su una rete), e quale classe Java implementa l'ambiente
-condiviso in cui gli agenti sono situati. È proprio questa netta
-separazione tra la logica di ragionamento dell'agente (scritta in
-AgentSpeak) e la definizione dell'ambiente e dell'infrastruttura di
-esecuzione (scritte in Java) a rendere Jason architetturalmente adatto,
-almeno in linea di principio, a essere interfacciato con ambienti esterni
-complessi come un motore di gioco -- un collegamento che sarà ripreso e
-discusso criticamente nel capitolo di Related Work, alla luce dei lavori
-esistenti che hanno tentato integrazioni simili.
-
-\section{Programmazione Logica e Unificazione}
-\label{sec:bg:logic-unification}
-
-Come osservato nella \Cref{sec:bg:agentspeak}, sia Rao sia il manuale Jason
-descrivono i piani AgentSpeak come sintatticamente simili a clausole di
-Horn, e il processo di selezione dei piani applicabili come analogo alla
-risoluzione SLD della programmazione logica. Questa sezione rende
-esplicito tale collegamento e introduce il problema computazionale
-dell'unificazione, centrale per l'implementazione del ciclo di
-ragionamento in qualunque linguaggio, incluso il transpiler sviluppato in
-questa tesi.
-
-\subsection{Clausole di Horn come Programmi}
-\label{sec:bg:logic-unification:horn}
-
-Van Emden e Kowalski mostrano come un insieme di clausole di Horn -- cioè
-clausole logiche con al più un letterale positivo -- possa essere
-interpretato procedimentalmente come un programma
-\autocite{vanemden1976semantics}. In questa interpretazione, una clausola
-con un letterale positivo $A$ e $n$ letterali negativi $B_1, \ldots, B_n$
-è letta come una \emph{dichiarazione di procedura}: $A$ è il nome della
-procedura, e ciascun $B_i$ nel corpo è una chiamata di procedura. Un
-insieme di clausole con solo letterali negativi è invece letto come una
-\emph{dichiarazione di obiettivo} (\emph{goal statement}), e la clausola
-vuota rappresenta l'arresto con successo. Il calcolo procede sostituendo,
-tramite la regola di risoluzione, una chiamata di procedura selezionata
-con il corpo della clausola la cui testa unifica con essa -- un processo
-che gli autori chiamano \emph{invocazione di procedura}. Quando la
-selezione della chiamata da risolvere segue una disciplina
-last-in-first-out (la dichiarazione di obiettivo trattata come uno stack),
-si ottiene esattamente il comportamento di un interprete Prolog standard.
-
-Gli autori dimostrano inoltre che questa semantica operazionale (basata
-sulla nozione di derivabilità per risoluzione) coincide con una semantica
-a punto fisso (basata su un operatore di conseguenza immediata sui modelli
-di Herbrand dell'insieme di clausole), e che entrambe coincidono con la
-semantica model-theoretic classica della logica del prim'ordine. Questo
-risultato fornisce la giustificazione teorica per cui interpretare un
-insieme di clausole come un programma eseguibile è corretto, e non solo
-un'analogia informale: eseguire il programma equivale a costruire una
-dimostrazione, e il risultato del calcolo coincide con ciò che è
-logicamente implicato dal programma stesso.
-
-Questa lettura procedurale delle clausole di Horn è precisamente ciò che
-rende possibile vedere un piano AgentSpeak -- con la sua testa (evento
-scatenante e contesto) e il suo corpo (sotto-obiettivi e azioni) -- come
-una dichiarazione di procedura, e il processo di ricerca di un piano
-applicabile per un dato evento come un passo di risoluzione: l'evento
-gioca il ruolo della chiamata di procedura, il contesto del piano deve
-essere una conseguenza logica delle credenze correnti (esattamente come il
-corpo di una clausola deve essere dimostrato rispetto al programma), e il
-meccanismo di selezione dei piani applicabili discusso nella
-\Cref{sec:bg:agentspeak:semantics} è, in questi termini, una ricerca
-goal-oriented sulla libreria di piani dell'agente.
-
-\subsection{Il Problema dell'Unificazione}
-\label{sec:bg:logic-unification:unification}
-
-Il passo computazionale che rende possibile la risoluzione è
-l'\textbf{unificazione}: dati due termini contenenti variabili, trovare,
-se esiste, la sostituzione più semplice che li rende identici. Tale
-sostituzione, se esiste, è unica a meno di rinominazione delle variabili,
-ed è detta \emph{unificatore più generale} (\emph{most general unifier},
-mgu) \autocite{martelli1982efficient}. L'unificazione fu introdotta da
-Robinson come passo centrale della regola di risoluzione, ed è da allora
-il nucleo computazionale condiviso da ogni sistema basato su risoluzione,
-inclusi gli interpreti per linguaggi di programmazione logica come
-Prolog.
-
-Poiché l'algoritmo di unificazione viene tipicamente invocato un numero
-molto elevato di volte durante l'esecuzione di un programma -- ogni
-tentativo di far corrispondere un evento a un piano, o un sotto-obiettivo
-a una credenza, richiede un'unificazione -- le sue prestazioni incidono
-in modo diretto sulle prestazioni complessive del sistema. Per questo
-motivo, la letteratura ha proposto diverse strategie per renderlo
-efficiente: Martelli e Montanari propongono di rappresentare il problema
-come un sistema di equazioni tra termini e di raggrupparle in
-\emph{multiequazioni} per evitare la ricopiatura ripetuta di grandi
-termini \autocite{martelli1982efficient}; alternativamente, Paterson e
-Wegman propongono di rappresentare le classi di variabili già unificate
-tra loro tramite una struttura dati a insiemi disgiunti
-(\emph{union-find}), evitando l'applicazione esplicita delle sostituzioni
-e ottenendo così un algoritmo di unificazione a complessità lineare. La
-struttura dati union-find alla base di questo secondo approccio, con la
-tecnica della compressione dei cammini che ne garantisce l'efficienza
-ammortizzata, è analizzata in dettaglio da Tarjan
-\autocite{tarjan1975efficiency}.
-
-L'implementazione del meccanismo di unificazione adottata in questa tesi,
-basata su una struttura union-find con compressione dei cammini, è
-descritta nel \Cref{ch:method}, insieme alla discussione delle scelte
-implementative specifiche e del loro impatto prestazionale rispetto alle
-alternative qui presentate.
-
-\section{Non-Player Character Behavior Models}
-\label{sec:bg:npc-models}
-- Cenni minimi su FSM, Behavior Tree, GOAP: solo quanto basta per capire il vocabolario
-- NON il confronto critico (quello va nel Related Work) — qui solo "cosa sono"
-- Nota: valuta se questa sezione ti serve davvero nel Background o se puoi spostarla
-interamente nel Related Work come premessa alla sezione di confronto (vedi sotto)
-
-\section{Compilation and Transpilation}
-\label{sec:bg:transpilation}
-- Differenza tra compilatore tradizionale e transpiler (target = codice sorgente leggibile, non bytecode/assembly)
-- Cenni su parsing/AST, giusto se il tuo lettore CS medio potrebbe non conoscerli bene
-- Breve, un paragrafo o due
-
-\section{Game Engine Architecture}
-\label{sec:bg:engines}
-- Il game loop (update cycle, frame budget, perché il timing è un vincolo hard)
-- Sistema di plugin/estensioni nei motori che userai (Unity, Unreal, Godot) — solo l'essenziale
-- Collegamento esplicito: è qui che si "aggancia" il tuo framework C++
+\subsection{The AgentSpeak Language}
+\label{sec:bg:agentspeak:language}

@@ -214,37 +214,13 @@ inline bool action_wait_legacy(const std::vector<Term>& args, Substitution& subs
 
 /**
  * @brief Spedisce un messaggio ad un altro agente specifico registrato nella simulazione.
- * @param ctx Contesto dell'agente
- * @param args Argomenti attesi: [AgenteRicevente, Performativa, Contenuto]
- * @param subst Sostituzione corrente per risolvere le variabili
- * @return true Se l'azione è stata eseguita con successo
  */
-inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    if (args.size() < 3) return false;
-    std::string receiver = find_root(args[0], subst).as_string();
-    std::string performative = find_root(args[1], subst).as_string();
-    Term content = find_root(args[2], subst);
-
-    std::cout << "[SEND] Da: " << ctx.get_agent_name() << " A: " << receiver 
-              << " Perf: " << performative << " Contenuto: " << content.to_string() << std::endl;
-    return true;
-}
+bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst);
 
 /**
  * @brief Invia in broadcast un messaggio a tutti gli agenti attivi dell'ambiente.
- * @param ctx Contesto dell'agente
- * @param args Argomenti attesi: [Performativa, Contenuto]
- * @param subst Sostituzione corrente per risolvere le variabili
  */
-inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    if (args.size() < 2) return false;
-    std::string performative = find_root(args[0], subst).as_string();
-    Term content = find_root(args[1], subst);
-
-    std::cout << "[BROADCAST] Da: " << ctx.get_agent_name() << " Perf: " << performative 
-              << " Contenuto: " << content.to_string() << std::endl;
-    return true;
-}
+bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst);
 
 /**
  * @brief Forza l'interruzione e la rimozione dell'intenzione BDI corrente dal ciclo di esecuzione.
