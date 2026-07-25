@@ -26,206 +26,253 @@
 \DoxyCodeLine{00040\ \};}
 \DoxyCodeLine{00041\ }
 \DoxyCodeLine{00052\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classbdi_1_1ResolutionEngine}{ResolutionEngine}}\ \{}
-\DoxyCodeLine{00053\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00061\ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Clause}{Clause}}\ standardize\_apart(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Clause}{Clause}}\&\ clause);}
-\DoxyCodeLine{00062\ }
-\DoxyCodeLine{00063\ \ \ \ \ \textcolor{comment}{//\ Database\ delle\ clausole:\ contiene\ le\ regole\ logiche\ e\ i\ fatti.\ }}
-\DoxyCodeLine{00064\ \ \ \ \ \textcolor{comment}{//\ Corrisponde\ all'insieme\ di\ assiomi\ del\ sistema.\ }}
-\DoxyCodeLine{00065\ \ \ \ \ std::vector<Clause>\ database;}
-\DoxyCodeLine{00066\ \ \ \ \ }
-\DoxyCodeLine{00073\ \ \ \ \ \textcolor{keywordtype}{bool}\ resolve\_dfs(std::vector<Literal>\ goals,\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ uf);}
-\DoxyCodeLine{00074\ }
-\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordtype}{int}\ variable\_suffix\_counter;}
-\DoxyCodeLine{00076\ }
-\DoxyCodeLine{00077\ \ \ \ \ \textcolor{comment}{//\ Callback\ opzionale\ per\ interrogare\ i\ fatti\ esterni\ (es.\ dalla\ BeliefBase)}}
-\DoxyCodeLine{00078\ \ \ \ \ std::function<std::vector<Substitution>(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&)>\ fact\_query\_cb;}
-\DoxyCodeLine{00079\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00083\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_ae605173d8e90140b003f8132eb398824}{ResolutionEngine}}();}
-\DoxyCodeLine{00084\ }
-\DoxyCodeLine{00089\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_ae0333f4326470a85e9e3dd8ea8382fa1}{ResolutionEngine}}(std::vector<Clause>\ base):\ database(base)\ \{\}}
-\DoxyCodeLine{00090\ }
-\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765}{add\_clause}}(\mbox{\hyperlink{structbdi_1_1Clause}{Clause}}\ clause);}
-\DoxyCodeLine{00096\ }
-\DoxyCodeLine{00106\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}{query}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}{query}},\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ uf);}
+\DoxyCodeLine{00053\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structbdi_1_1ResolutionEngine_1_1ChoicePoint}{ChoicePoint}}\ \{}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ next\_clause\_idx;}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ std::vector<Literal>\ goals;}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\ subst;}
+\DoxyCodeLine{00062\ \ \ \ \ \};}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00072\ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Clause}{Clause}}\ standardize\_apart(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Clause}{Clause}}\&\ clause);}
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{comment}{//\ Database\ delle\ clausole:\ contiene\ le\ regole\ logiche\ e\ i\ fatti.\ }}
+\DoxyCodeLine{00075\ \ \ \ \ std::vector<Clause>\ database;}
+\DoxyCodeLine{00076\ \ \ \ \ }
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{keywordtype}{bool}\ resolve\_dfs(std::vector<Literal>\ goals,\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ uf);}
+\DoxyCodeLine{00085\ }
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordtype}{int}\ variable\_suffix\_counter;}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{comment}{//\ Callback\ opzionale\ per\ interrogare\ i\ fatti\ esterni\ (es.\ dalla\ BeliefBase)}}
+\DoxyCodeLine{00089\ \ \ \ \ std::function<std::vector<Substitution>(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&)>\ fact\_query\_cb;}
+\DoxyCodeLine{00090\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00094\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_ae605173d8e90140b003f8132eb398824}{ResolutionEngine}}();}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00100\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_ae0333f4326470a85e9e3dd8ea8382fa1}{ResolutionEngine}}(std::vector<Clause>\ base):\ database(base)\ \{\}}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00106\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765}{add\_clause}}(\mbox{\hyperlink{structbdi_1_1Clause}{Clause}}\ clause);}
 \DoxyCodeLine{00107\ }
-\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708}{set\_fact\_query\_cb}}(std::function<std::vector<Substitution>(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&)>\ cb)\ \{}
-\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ fact\_query\_cb\ =\ std::move(cb);}
-\DoxyCodeLine{00113\ \ \ \ \ \}}
-\DoxyCodeLine{00114\ \};}
-\DoxyCodeLine{00115\ }
-\DoxyCodeLine{00122\ Term\ \mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(\textcolor{keyword}{const}\ Term\&\ t,\ \textcolor{keywordtype}{int}\ suffix);}
-\DoxyCodeLine{00123\ }
-\DoxyCodeLine{00130\ Literal\ \mbox{\hyperlink{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}{rename\_literal\_vars}}(\textcolor{keyword}{const}\ Literal\&\ lit,\ \textcolor{keywordtype}{int}\ suffix);}
-\DoxyCodeLine{00131\ }
-\DoxyCodeLine{00135\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{structbdi_1_1Clause_a4b3bb9fdeeb1e1e083b6edd48b174c0b}{Clause::Clause}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ h,\ std::vector<Literal>\ b)\ }
-\DoxyCodeLine{00136\ \ \ \ \ :\ head(std::move(h)),\ body(std::move(b))\ \{\}}
-\DoxyCodeLine{00137\ }
-\DoxyCodeLine{00141\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}\ \mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ t,\ \textcolor{keywordtype}{int}\ suffix)\ \{}
-\DoxyCodeLine{00142\ \ \ \ \ \textcolor{comment}{//\ Se\ il\ termine\ t\ è\ una\ variabile\ allora\ viene\ rinominata\ aggiungendo\ un\ suffisso}}
-\DoxyCodeLine{00143\ \ \ \ \ \textcolor{keywordflow}{if}\ (t.is\_variable())\ \{}
-\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ Term::create\_variable(t.get\_name()\ +\ \textcolor{stringliteral}{"{}\_"{}}\ +\ std::to\_string(suffix));}
-\DoxyCodeLine{00145\ \ \ \ \ \}}
-\DoxyCodeLine{00146\ \ \ \ \ \textcolor{comment}{//\ Se\ il\ termine\ t\ è\ una\ lista,\ allora\ viene\ rinominata\ aggiungendo\ un\ suffisso\ ad\ ogni\ elemento}}
-\DoxyCodeLine{00147\ \ \ \ \ \textcolor{keywordflow}{if}\ (t.is\_list())\ \{}
-\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Viene\ creata\ una\ nuova\ lista\ di\ termini}}
-\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ std::vector<Term>\ new\_list;}
-\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Viene\ riservata\ memoria\ per\ la\ nuova\ lista\ per\ ottimizzare\ l'allocazione}}
-\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ new\_list.reserve(t.get\_list().size());}
-\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Per\ ogni\ elemento\ della\ lista\ viene\ richiamata\ la\ funzione\ ricorsivamente}}
-\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ item\ :\ t.get\_list())\ \{}
-\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \ \ \ \ new\_list.push\_back(\mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(item,\ suffix));}
-\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Viene\ restituito\ un\ nuovo\ termine\ lista\ con\ le\ variabili\ rinominate}}
-\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ Term::create\_list(new\_list);}
-\DoxyCodeLine{00158\ \ \ \ \ \}}
-\DoxyCodeLine{00159\ \ \ \ \ \textcolor{comment}{//\ Se\ il\ termine\ t\ è\ un\ termine\ composto,\ allora\ viene\ rinominata\ aggiungendo\ un\ suffisso\ ad\ ogni\ argomento}}
-\DoxyCodeLine{00160\ \ \ \ \ \textcolor{keywordflow}{if}\ (t.is\_compound())\ \{}
-\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Cast\ o\ conversione\ in\ vista\ Letterale\ del\ termine\ composto}}
-\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ lit\ =\ t.as\_literal();}
-\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Vettore\ di\ supporto\ per\ memorizzare\ i\ nuovi\ argomenti\ del\ termine\ composto}}
-\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ std::vector<Term>\ new\_args;}
-\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ new\_args.reserve(lit.args.size());}
-\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Rinomina\ ricorsiva\ di\ ciascun\ argomento\ logico}}
-\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ arg\ :\ lit.args)\ \{}
-\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ \ \ \ \ new\_args.push\_back(\mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(arg,\ suffix));}
-\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Vettore\ di\ supporto\ per\ memorizzare\ le\ nuove\ annotazioni\ tipiche\ degli\ agenti\ BDI}}
-\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ std::vector<Term>\ new\_anns;}
-\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ new\_anns.reserve(lit.annotations.size());}
-\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Rinomina\ ricorsiva\ di\ ciascuna\ annotazione\ logica}}
-\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ ann\ :\ lit.annotations)\ \{}
-\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ \ \ \ \ new\_anns.push\_back(\mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(ann,\ suffix));}
-\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Restituisce\ un\ nuovo\ termine\ composto\ assemblato\ con\ i\ nuovi\ argomenti\ e\ annotazioni}}
-\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(lit.functor,\ new\_args,\ new\_anns));}
-\DoxyCodeLine{00179\ \ \ \ \ \}}
-\DoxyCodeLine{00180\ \ \ \ \ \textcolor{comment}{//\ Stringhe\ e\ Numeri\ rimangono\ invariati\ (costanti\ atomiche)}}
-\DoxyCodeLine{00181\ \ \ \ \ \textcolor{keywordflow}{return}\ t;\ }
-\DoxyCodeLine{00182\ \}}
-\DoxyCodeLine{00183\ }
-\DoxyCodeLine{00187\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ \mbox{\hyperlink{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}{rename\_literal\_vars}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ lit,\ \textcolor{keywordtype}{int}\ suffix)\ \{}
-\DoxyCodeLine{00188\ \ \ \ \ \textcolor{comment}{//\ Vettore\ per\ i\ nuovi\ argomenti\ del\ letterale}}
-\DoxyCodeLine{00189\ \ \ \ \ std::vector<Term>\ new\_args;}
-\DoxyCodeLine{00190\ \ \ \ \ new\_args.reserve(lit.args.size());}
-\DoxyCodeLine{00191\ \ \ \ \ \textcolor{comment}{//\ Scansione\ e\ rinomina\ di\ tutti\ gli\ argomenti\ del\ letterale}}
-\DoxyCodeLine{00192\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ arg\ :\ lit.args)\ \{}
-\DoxyCodeLine{00193\ \ \ \ \ \ \ \ \ new\_args.push\_back(\mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(arg,\ suffix));}
-\DoxyCodeLine{00194\ \ \ \ \ \}}
-\DoxyCodeLine{00195\ \ \ \ \ \textcolor{comment}{//\ Vettore\ per\ le\ nuove\ annotazioni\ del\ letterale}}
-\DoxyCodeLine{00196\ \ \ \ \ std::vector<Term>\ new\_anns;}
-\DoxyCodeLine{00197\ \ \ \ \ new\_anns.reserve(lit.annotations.size());}
-\DoxyCodeLine{00198\ \ \ \ \ \textcolor{comment}{//\ Scansione\ e\ rinomina\ di\ tutte\ le\ annotazioni\ del\ letterale}}
-\DoxyCodeLine{00199\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ ann\ :\ lit.annotations)\ \{}
-\DoxyCodeLine{00200\ \ \ \ \ \ \ \ \ new\_anns.push\_back(\mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(ann,\ suffix));}
-\DoxyCodeLine{00201\ \ \ \ \ \}}
-\DoxyCodeLine{00202\ \ \ \ \ \textcolor{comment}{//\ Restituisce\ il\ nuovo\ oggetto\ Literal\ finale}}
-\DoxyCodeLine{00203\ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(lit.functor,\ new\_args,\ new\_anns);}
-\DoxyCodeLine{00204\ \}}
-\DoxyCodeLine{00205\ }
-\DoxyCodeLine{00209\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_ae605173d8e90140b003f8132eb398824}{ResolutionEngine::ResolutionEngine}}()\ :\ variable\_suffix\_counter(0)\ \{\}}
-\DoxyCodeLine{00210\ }
-\DoxyCodeLine{00214\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{structbdi_1_1Clause}{Clause}}\ ResolutionEngine::standardize\_apart(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Clause}{Clause}}\&\ clause)\ \{}
-\DoxyCodeLine{00215\ \ \ \ \ \textcolor{comment}{//\ Incrementa\ il\ contatore\ per\ ottenere\ un\ ID\ di\ scope\ unico\ per\ questa\ istanziazione}}
-\DoxyCodeLine{00216\ \ \ \ \ \textcolor{keywordtype}{int}\ suffix\ =\ ++variable\_suffix\_counter;}
-\DoxyCodeLine{00217\ \ \ \ \ \textcolor{comment}{//\ Rinomina\ la\ testa\ della\ clausola}}
-\DoxyCodeLine{00218\ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ new\_head\ =\ \mbox{\hyperlink{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}{rename\_literal\_vars}}(clause.head,\ suffix);}
-\DoxyCodeLine{00219\ \ \ \ \ \textcolor{comment}{//\ Alloca\ lo\ spazio\ per\ memorizzare\ il\ nuovo\ corpo\ della\ clausola\ normalizzata}}
-\DoxyCodeLine{00220\ \ \ \ \ std::vector<Literal>\ new\_body;}
-\DoxyCodeLine{00221\ \ \ \ \ new\_body.reserve(clause.body.size());}
-\DoxyCodeLine{00222\ \ \ \ \ \textcolor{comment}{//\ Itera\ su\ ogni\ letterale\ del\ corpo\ per\ rinominarne\ le\ variabili\ internamente}}
-\DoxyCodeLine{00223\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ body\_lit\ :\ clause.body)\ \{\ new\_body.push\_back(\mbox{\hyperlink{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}{rename\_literal\_vars}}(body\_lit,\ suffix));\ \}}
-\DoxyCodeLine{00224\ \ \ \ \ \textcolor{comment}{//\ Ritorna\ la\ nuova\ clausola\ completamente\ isolata\ dal\ punto\ di\ vista\ dello\ scope}}
-\DoxyCodeLine{00225\ \ \ \ \ \textcolor{keywordflow}{return}\ Clause(new\_head,\ new\_body);}
-\DoxyCodeLine{00226\ \}}
-\DoxyCodeLine{00227\ }
-\DoxyCodeLine{00231\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ ResolutionEngine::resolve\_dfs(std::vector<Literal>\ goals,\ Substitution\&\ uf)\ \{}
-\DoxyCodeLine{00232\ \ \ \ \ \textcolor{comment}{//\ Caso\ base:\ se\ non\ ci\ sono\ più\ obiettivi\ da\ dimostrare,\ la\ dimostrazione\ ha\ avuto\ successo}}
-\DoxyCodeLine{00233\ \ \ \ \ \textcolor{keywordflow}{if}\ (goals.empty())\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};\ }
-\DoxyCodeLine{00234\ \ \ \ \ }
-\DoxyCodeLine{00235\ \ \ \ \ \textcolor{comment}{//\ Estrae\ il\ primo\ obiettivo\ correntemente\ in\ cima\ alla\ coda\ (strategia\ Prolog\ standard)}}
-\DoxyCodeLine{00236\ \ \ \ \ Literal\ current\_goal\ =\ goals.front();}
-\DoxyCodeLine{00237\ }
-\DoxyCodeLine{00238\ \ \ \ \ \textcolor{comment}{//\ Separa\ i\ restanti\ obiettivi\ da\ valutare\ successivamente\ in\ caso\ di\ successo}}
-\DoxyCodeLine{00239\ \ \ \ \ std::vector<Literal>\ remaining\_goals(goals.begin()\ +\ 1,\ goals.end());}
-\DoxyCodeLine{00240\ }
-\DoxyCodeLine{00241\ \ \ \ \ \textcolor{comment}{//\ Gestione\ nativa\ del\ Negation\ as\ Failure\ (NOT\ logico)}}
-\DoxyCodeLine{00242\ \ \ \ \ \textcolor{keywordflow}{if}\ (current\_goal.functor\ ==\ \textcolor{stringliteral}{"{}\string~not\string~"{}}\ \&\&\ !current\_goal.args.empty())\ \{}
-\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ Literal\ inner\_goal(\textcolor{stringliteral}{"{}"{}},\ \{\});}
-\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (current\_goal.args[0].is\_compound())\ \{}
-\DoxyCodeLine{00245\ \ \ \ \ \ \ \ \ \ \ \ \ inner\_goal\ =\ current\_goal.args[0].as\_literal();}
-\DoxyCodeLine{00246\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (current\_goal.args[0].is\_string())\ \{}
-\DoxyCodeLine{00247\ \ \ \ \ \ \ \ \ \ \ \ \ inner\_goal\ =\ Literal(current\_goal.args[0].as\_string(),\ \{\});}
-\DoxyCodeLine{00248\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
-\DoxyCodeLine{00249\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};\ \textcolor{comment}{//\ Errore\ di\ tipo}}
-\DoxyCodeLine{00250\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00251\ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00252\ \ \ \ \ \ \ \ \ Substitution\ temp\_uf\ =\ uf;\ \textcolor{comment}{//\ Esegue\ la\ sub-\/query\ in\ un\ ambiente\ isolato}}
-\DoxyCodeLine{00253\ \ \ \ \ \ \ \ \ std::vector<Literal>\ inner\_goals\ =\ \{\ inner\_goal\ \};}
-\DoxyCodeLine{00254\ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00255\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (resolve\_dfs(inner\_goals,\ temp\_uf))\ \{}
-\DoxyCodeLine{00256\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ l'obiettivo\ interno\ ha\ successo,\ il\ NOT\ fallisce}}
-\DoxyCodeLine{00257\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00258\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
-\DoxyCodeLine{00259\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ l'obiettivo\ interno\ fallisce,\ il\ NOT\ ha\ successo.}}
-\DoxyCodeLine{00260\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Si\ procede\ con\ i\ restanti\ goal\ mantenendo\ l'ambiente\ di\ sostituzione\ inalterato}}
-\DoxyCodeLine{00261\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ resolve\_dfs(remaining\_goals,\ uf);}
-\DoxyCodeLine{00262\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00263\ \ \ \ \ \}}
-\DoxyCodeLine{00264\ }
-\DoxyCodeLine{00265\ \ \ \ \ \textcolor{comment}{//\ 1.\ Cerca\ una\ corrispondenza\ nei\ fatti\ esterni\ (es.\ BeliefBase)\ tramite\ la\ callback}}
-\DoxyCodeLine{00266\ \ \ \ \ \textcolor{keywordflow}{if}\ (fact\_query\_cb)\ \{}
-\DoxyCodeLine{00267\ \ \ \ \ \ \ \ \ std::vector<Substitution>\ fact\_solutions\ =\ fact\_query\_cb(current\_goal,\ uf);}
-\DoxyCodeLine{00268\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ fact\_subst\ :\ fact\_solutions)\ \{}
-\DoxyCodeLine{00269\ \ \ \ \ \ \ \ \ \ \ \ \ Substitution\ next\_uf\ =\ fact\_subst;}
-\DoxyCodeLine{00270\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ il\ fatto\ unifica,\ procedi\ con\ i\ restanti\ goal\ usando\ l'ambiente\ aggiornato}}
-\DoxyCodeLine{00271\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (resolve\_dfs(remaining\_goals,\ next\_uf))\ \{}
-\DoxyCodeLine{00272\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uf\ =\ std::move(next\_uf);}
-\DoxyCodeLine{00273\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
-\DoxyCodeLine{00274\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00275\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00276\ \ \ \ \ \}}
-\DoxyCodeLine{00277\ }
-\DoxyCodeLine{00278\ \ \ \ \ \textcolor{comment}{//\ 2.\ Cerca\ una\ corrispondenza\ provando\ a\ scorrere\ ogni\ clausola\ (regola)\ presente\ nel\ database}}
-\DoxyCodeLine{00279\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ clause\ :\ database)\ \{}
-\DoxyCodeLine{00280\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Esegue\ una\ copia\ locale\ dello\ stato\ delle\ sostituzioni\ (ambiente\ di\ unificazione\ corrente)}}
-\DoxyCodeLine{00281\ \ \ \ \ \ \ \ \ Substitution\ uf\_copy\ =\ uf;}
-\DoxyCodeLine{00282\ }
-\DoxyCodeLine{00283\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Applica\ lo\ standardize\_apart\ per\ istanziare\ la\ regola\ corrente\ con\ variabili\ fresche}}
-\DoxyCodeLine{00284\ \ \ \ \ \ \ \ \ Clause\ fresh\_clause\ =\ standardize\_apart(clause);}
-\DoxyCodeLine{00285\ }
-\DoxyCodeLine{00286\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Tenta\ l'unificazione\ tra\ l'obiettivo\ corrente\ e\ la\ testa\ della\ clausola\ fresca}}
-\DoxyCodeLine{00287\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (current\_goal.unify\_with(fresh\_clause.head,\ uf\_copy))\ \{}
-\DoxyCodeLine{00288\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ l'unificazione\ riesce,\ i\ sotto-\/obiettivi\ del\ corpo\ della\ regola\ diventano\ i\ nuovi\ goal\ primari}}
-\DoxyCodeLine{00289\ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Literal>\ next\_goals\ =\ fresh\_clause.body;}
-\DoxyCodeLine{00290\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Accoda\ i\ vecchi\ obiettivi\ rimanenti\ subito\ dopo\ i\ nuovi\ sotto-\/obiettivi\ (strategia\ DFS)}}
-\DoxyCodeLine{00291\ \ \ \ \ \ \ \ \ \ \ \ \ next\_goals.insert(next\_goals.end(),\ remaining\_goals.begin(),\ remaining\_goals.end());}
-\DoxyCodeLine{00292\ }
-\DoxyCodeLine{00293\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Chiamata\ ricorsiva\ per\ tentare\ di\ risolvere\ la\ nuova\ lista\ combinata\ di\ obiettivi}}
-\DoxyCodeLine{00294\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (resolve\_dfs(next\_goals,\ uf\_copy))\ \{}
-\DoxyCodeLine{00295\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ la\ sotto-\/catena\ ha\ successo,\ consolida\ e\ propaga\ le\ unificazioni\ trovate\ all'esterno}}
-\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uf\ =\ std::move(uf\_copy);}
-\DoxyCodeLine{00297\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
-\DoxyCodeLine{00298\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00300\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ l'unificazione\ o\ i\ sotto-\/obiettivi\ falliscono,\ il\ ciclo\ prosegue\ (Backtracking\ implicito)}}
-\DoxyCodeLine{00301\ \ \ \ \ \}}
-\DoxyCodeLine{00302\ \ \ \ \ \textcolor{comment}{//\ Se\ nessuna\ clausola\ nel\ database\ riesce\ a\ soddisfare\ l'obiettivo,\ ritorna\ fallimento}}
-\DoxyCodeLine{00303\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00304\ \}}
-\DoxyCodeLine{00305\ }
-\DoxyCodeLine{00309\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765}{ResolutionEngine::add\_clause}}(\mbox{\hyperlink{structbdi_1_1Clause}{Clause}}\ clause)\ \{}
-\DoxyCodeLine{00310\ \ \ \ \ database.push\_back(std::move(clause));}
-\DoxyCodeLine{00311\ \}}
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}{query}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}{query}},\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ uf);}
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00120\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708}{set\_fact\_query\_cb}}(std::function<std::vector<Substitution>(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&)>\ cb)\ \{}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ fact\_query\_cb\ =\ std::move(cb);}
+\DoxyCodeLine{00122\ \ \ \ \ \}}
+\DoxyCodeLine{00123\ \};}
+\DoxyCodeLine{00124\ }
+\DoxyCodeLine{00131\ Term\ \mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(\textcolor{keyword}{const}\ Term\&\ t,\ \textcolor{keywordtype}{int}\ suffix);}
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00139\ Literal\ \mbox{\hyperlink{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}{rename\_literal\_vars}}(\textcolor{keyword}{const}\ Literal\&\ lit,\ \textcolor{keywordtype}{int}\ suffix);}
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00144\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{structbdi_1_1Clause_a4b3bb9fdeeb1e1e083b6edd48b174c0b}{Clause::Clause}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ h,\ std::vector<Literal>\ b)\ }
+\DoxyCodeLine{00145\ \ \ \ \ :\ head(std::move(h)),\ body(std::move(b))\ \{\}}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00150\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}\ \mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ t,\ \textcolor{keywordtype}{int}\ suffix)\ \{}
+\DoxyCodeLine{00151\ \ \ \ \ \textcolor{comment}{//\ Se\ il\ termine\ t\ è\ una\ variabile\ allora\ viene\ rinominata\ aggiungendo\ un\ suffisso}}
+\DoxyCodeLine{00152\ \ \ \ \ \textcolor{keywordflow}{if}\ (t.is\_variable())\ \{}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ Term::create\_variable(t.get\_name()\ +\ \textcolor{stringliteral}{"{}\_"{}}\ +\ std::to\_string(suffix));}
+\DoxyCodeLine{00154\ \ \ \ \ \}}
+\DoxyCodeLine{00155\ \ \ \ \ \textcolor{comment}{//\ Se\ il\ termine\ t\ è\ una\ lista,\ allora\ viene\ rinominata\ aggiungendo\ un\ suffisso\ ad\ ogni\ elemento}}
+\DoxyCodeLine{00156\ \ \ \ \ \textcolor{keywordflow}{if}\ (t.is\_list())\ \{}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Viene\ creata\ una\ nuova\ lista\ di\ termini}}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ std::vector<Term>\ new\_list;}
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Viene\ riservata\ memoria\ per\ la\ nuova\ lista\ per\ ottimizzare\ l'allocazione}}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ new\_list.reserve(t.get\_list().size());}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Per\ ogni\ elemento\ della\ lista\ viene\ richiamata\ la\ funzione\ ricorsivamente}}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ item\ :\ t.get\_list())\ \{}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ new\_list.push\_back(\mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(item,\ suffix));}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Viene\ restituito\ un\ nuovo\ termine\ lista\ con\ le\ variabili\ rinominate}}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ Term::create\_list(new\_list);}
+\DoxyCodeLine{00167\ \ \ \ \ \}}
+\DoxyCodeLine{00168\ \ \ \ \ \textcolor{comment}{//\ Se\ il\ termine\ t\ è\ un\ termine\ composto,\ allora\ viene\ rinominata\ aggiungendo\ un\ suffisso\ ad\ ogni\ argomento}}
+\DoxyCodeLine{00169\ \ \ \ \ \textcolor{keywordflow}{if}\ (t.is\_compound())\ \{}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Cast\ o\ conversione\ in\ vista\ Letterale\ del\ termine\ composto}}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ lit\ =\ t.as\_literal();}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Vettore\ di\ supporto\ per\ memorizzare\ i\ nuovi\ argomenti\ del\ termine\ composto}}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ std::vector<Term>\ new\_args;}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ new\_args.reserve(lit.args.size());}
+\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Rinomina\ ricorsiva\ di\ ciascun\ argomento\ logico}}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ arg\ :\ lit.args)\ \{}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ \ \ \ \ new\_args.push\_back(\mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(arg,\ suffix));}
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00179\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Vettore\ di\ supporto\ per\ memorizzare\ le\ nuove\ annotazioni\ tipiche\ degli\ agenti\ BDI}}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ std::vector<Term>\ new\_anns;}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ new\_anns.reserve(lit.annotations.size());}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Rinomina\ ricorsiva\ di\ ciascuna\ annotazione\ logica}}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ ann\ :\ lit.annotations)\ \{}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \ \ \ \ new\_anns.push\_back(\mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(ann,\ suffix));}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Restituisce\ un\ nuovo\ termine\ composto\ assemblato\ con\ i\ nuovi\ argomenti\ e\ annotazioni}}
+\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(lit.functor,\ new\_args,\ new\_anns));}
+\DoxyCodeLine{00188\ \ \ \ \ \}}
+\DoxyCodeLine{00189\ \ \ \ \ \textcolor{comment}{//\ Stringhe\ e\ Numeri\ rimangono\ invariati\ (costanti\ atomiche)}}
+\DoxyCodeLine{00190\ \ \ \ \ \textcolor{keywordflow}{return}\ t;\ }
+\DoxyCodeLine{00191\ \}}
+\DoxyCodeLine{00192\ }
+\DoxyCodeLine{00196\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ \mbox{\hyperlink{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}{rename\_literal\_vars}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ lit,\ \textcolor{keywordtype}{int}\ suffix)\ \{}
+\DoxyCodeLine{00197\ \ \ \ \ \textcolor{comment}{//\ Vettore\ per\ i\ nuovi\ argomenti\ del\ letterale}}
+\DoxyCodeLine{00198\ \ \ \ \ std::vector<Term>\ new\_args;}
+\DoxyCodeLine{00199\ \ \ \ \ new\_args.reserve(lit.args.size());}
+\DoxyCodeLine{00200\ \ \ \ \ \textcolor{comment}{//\ Scansione\ e\ rinomina\ di\ tutti\ gli\ argomenti\ del\ letterale}}
+\DoxyCodeLine{00201\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ arg\ :\ lit.args)\ \{}
+\DoxyCodeLine{00202\ \ \ \ \ \ \ \ \ new\_args.push\_back(\mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(arg,\ suffix));}
+\DoxyCodeLine{00203\ \ \ \ \ \}}
+\DoxyCodeLine{00204\ \ \ \ \ \textcolor{comment}{//\ Vettore\ per\ le\ nuove\ annotazioni\ del\ letterale}}
+\DoxyCodeLine{00205\ \ \ \ \ std::vector<Term>\ new\_anns;}
+\DoxyCodeLine{00206\ \ \ \ \ new\_anns.reserve(lit.annotations.size());}
+\DoxyCodeLine{00207\ \ \ \ \ \textcolor{comment}{//\ Scansione\ e\ rinomina\ di\ tutte\ le\ annotazioni\ del\ letterale}}
+\DoxyCodeLine{00208\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ ann\ :\ lit.annotations)\ \{}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ new\_anns.push\_back(\mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\_term\_vars}}(ann,\ suffix));}
+\DoxyCodeLine{00210\ \ \ \ \ \}}
+\DoxyCodeLine{00211\ \ \ \ \ \textcolor{comment}{//\ Restituisce\ il\ nuovo\ oggetto\ Literal\ finale}}
+\DoxyCodeLine{00212\ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(lit.functor,\ new\_args,\ new\_anns);}
+\DoxyCodeLine{00213\ \}}
+\DoxyCodeLine{00214\ }
+\DoxyCodeLine{00218\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_ae605173d8e90140b003f8132eb398824}{ResolutionEngine::ResolutionEngine}}()\ :\ variable\_suffix\_counter(0)\ \{\}}
+\DoxyCodeLine{00219\ }
+\DoxyCodeLine{00223\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{structbdi_1_1Clause}{Clause}}\ ResolutionEngine::standardize\_apart(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Clause}{Clause}}\&\ clause)\ \{}
+\DoxyCodeLine{00224\ \ \ \ \ \textcolor{comment}{//\ Incrementa\ il\ contatore\ per\ ottenere\ un\ ID\ di\ scope\ unico\ per\ questa\ istanziazione}}
+\DoxyCodeLine{00225\ \ \ \ \ \textcolor{keywordtype}{int}\ suffix\ =\ ++variable\_suffix\_counter;}
+\DoxyCodeLine{00226\ \ \ \ \ \textcolor{comment}{//\ Rinomina\ la\ testa\ della\ clausola}}
+\DoxyCodeLine{00227\ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ new\_head\ =\ \mbox{\hyperlink{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}{rename\_literal\_vars}}(clause.head,\ suffix);}
+\DoxyCodeLine{00228\ \ \ \ \ \textcolor{comment}{//\ Alloca\ lo\ spazio\ per\ memorizzare\ il\ nuovo\ corpo\ della\ clausola\ normalizzata}}
+\DoxyCodeLine{00229\ \ \ \ \ std::vector<Literal>\ new\_body;}
+\DoxyCodeLine{00230\ \ \ \ \ new\_body.reserve(clause.body.size());}
+\DoxyCodeLine{00231\ \ \ \ \ \textcolor{comment}{//\ Itera\ su\ ogni\ letterale\ del\ corpo\ per\ rinominarne\ le\ variabili\ internamente}}
+\DoxyCodeLine{00232\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ body\_lit\ :\ clause.body)\ \{\ new\_body.push\_back(\mbox{\hyperlink{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}{rename\_literal\_vars}}(body\_lit,\ suffix));\ \}}
+\DoxyCodeLine{00233\ \ \ \ \ \textcolor{comment}{//\ Ritorna\ la\ nuova\ clausola\ completamente\ isolata\ dal\ punto\ di\ vista\ dello\ scope}}
+\DoxyCodeLine{00234\ \ \ \ \ \textcolor{keywordflow}{return}\ Clause(new\_head,\ new\_body);}
+\DoxyCodeLine{00235\ \}}
+\DoxyCodeLine{00236\ }
+\DoxyCodeLine{00241\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ ResolutionEngine::resolve\_dfs(std::vector<Literal>\ initial\_goals,\ Substitution\&\ uf)\ \{}
+\DoxyCodeLine{00242\ \ \ \ \ \textcolor{keywordflow}{if}\ (initial\_goals.empty())\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00243\ }
+\DoxyCodeLine{00244\ \ \ \ \ \textcolor{comment}{//\ Stack\ esplicito\ di\ punti\ di\ scelta\ (ChoicePoints)\ per\ il\ backtracking\ iterativo}}
+\DoxyCodeLine{00245\ \ \ \ \ std::vector<ChoicePoint>\ choice\_stack;}
+\DoxyCodeLine{00246\ \ \ \ \ choice\_stack.reserve(64);\ \textcolor{comment}{//\ Object\ Pooling\ pre-\/allocato\ per\ prevenire\ riallocazioni\ dinamiche}}
+\DoxyCodeLine{00247\ }
+\DoxyCodeLine{00248\ \ \ \ \ std::vector<Literal>\ current\_goals\ =\ std::move(initial\_goals);}
+\DoxyCodeLine{00249\ \ \ \ \ Substitution\ current\_subst\ =\ uf;}
+\DoxyCodeLine{00250\ \ \ \ \ \textcolor{keywordtype}{size\_t}\ clause\_start\_idx\ =\ 0;}
+\DoxyCodeLine{00251\ }
+\DoxyCodeLine{00252\ \ \ \ \ \textcolor{keywordflow}{while}\ (\textcolor{keyword}{true})\ \{}
+\DoxyCodeLine{00253\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ non\ vi\ sono\ più\ obiettivi\ da\ dimostrare,\ la\ dimostrazione\ ha\ avuto\ successo!}}
+\DoxyCodeLine{00254\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (current\_goals.empty())\ \{}
+\DoxyCodeLine{00255\ \ \ \ \ \ \ \ \ \ \ \ \ uf\ =\ std::move(current\_subst);}
+\DoxyCodeLine{00256\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00257\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00258\ }
+\DoxyCodeLine{00259\ \ \ \ \ \ \ \ \ Literal\ current\_goal\ =\ current\_goals.front();}
+\DoxyCodeLine{00260\ \ \ \ \ \ \ \ \ std::vector<Literal>\ remaining\_goals(current\_goals.begin()\ +\ 1,\ current\_goals.end());}
+\DoxyCodeLine{00261\ }
+\DoxyCodeLine{00262\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Gestione\ nativa\ del\ Negation\ as\ Failure\ (NOT\ logico)}}
+\DoxyCodeLine{00263\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (current\_goal.functor\ ==\ \textcolor{stringliteral}{"{}\string~not\string~"{}}\ \&\&\ !current\_goal.args.empty())\ \{}
+\DoxyCodeLine{00264\ \ \ \ \ \ \ \ \ \ \ \ \ Literal\ inner\_goal(\textcolor{stringliteral}{"{}"{}},\ \{\});}
+\DoxyCodeLine{00265\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (current\_goal.args[0].is\_compound())\ \{}
+\DoxyCodeLine{00266\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ inner\_goal\ =\ current\_goal.args[0].as\_literal();}
+\DoxyCodeLine{00267\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (current\_goal.args[0].is\_string())\ \{}
+\DoxyCodeLine{00268\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ inner\_goal\ =\ Literal(current\_goal.args[0].as\_string(),\ \{\});}
+\DoxyCodeLine{00269\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00270\ }
+\DoxyCodeLine{00271\ \ \ \ \ \ \ \ \ \ \ \ \ Substitution\ temp\_uf\ =\ current\_subst;}
+\DoxyCodeLine{00272\ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Literal>\ inner\_goals\ =\ \{\ inner\_goal\ \};}
+\DoxyCodeLine{00273\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ inner\_success\ =\ resolve\_dfs(inner\_goals,\ temp\_uf);}
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00275\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (inner\_success)\ \{}
+\DoxyCodeLine{00276\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ il\ sotto-\/obiettivo\ ha\ successo,\ il\ NOT\ fallisce:\ backtracking\ iterativo}}
+\DoxyCodeLine{00277\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (choice\_stack.empty())\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00278\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ChoicePoint\ cp\ =\ std::move(choice\_stack.back());}
+\DoxyCodeLine{00279\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ choice\_stack.pop\_back();}
+\DoxyCodeLine{00280\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ current\_goals\ =\ std::move(cp.goals);}
+\DoxyCodeLine{00281\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ current\_subst\ =\ std::move(cp.subst);}
+\DoxyCodeLine{00282\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ clause\_start\_idx\ =\ cp.next\_clause\_idx;}
+\DoxyCodeLine{00283\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00284\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00285\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ il\ sotto-\/obiettivo\ fallisce,\ il\ NOT\ ha\ successo:\ si\ prosegue\ con\ i\ rimanenti}}
+\DoxyCodeLine{00286\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ current\_goals\ =\ std::move(remaining\_goals);}
+\DoxyCodeLine{00287\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ clause\_start\_idx\ =\ 0;}
+\DoxyCodeLine{00288\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00289\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00290\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00291\ }
+\DoxyCodeLine{00292\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ matched\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00293\ }
+\DoxyCodeLine{00294\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 1.\ Cerca\ una\ corrispondenza\ nei\ fatti\ esterni\ (es.\ BeliefBase)\ tramite\ la\ callback}}
+\DoxyCodeLine{00295\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (clause\_start\_idx\ ==\ 0\ \&\&\ fact\_query\_cb)\ \{}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Substitution>\ fact\_solutions\ =\ fact\_query\_cb(current\_goal,\ current\_subst);}
+\DoxyCodeLine{00297\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!fact\_solutions.empty())\ \{}
+\DoxyCodeLine{00298\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ k\ =\ 1;\ k\ <\ fact\_solutions.size();\ ++k)\ \{}
+\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ChoicePoint\ cp;}
+\DoxyCodeLine{00300\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cp.next\_clause\_idx\ =\ database.size();}
+\DoxyCodeLine{00301\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cp.goals\ =\ current\_goals;}
+\DoxyCodeLine{00302\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cp.subst\ =\ fact\_solutions[k];}
+\DoxyCodeLine{00303\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ choice\_stack.push\_back(std::move(cp));}
+\DoxyCodeLine{00304\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00305\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ current\_subst\ =\ fact\_solutions[0];}
+\DoxyCodeLine{00306\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ current\_goals\ =\ std::move(remaining\_goals);}
+\DoxyCodeLine{00307\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ clause\_start\_idx\ =\ 0;}
+\DoxyCodeLine{00308\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ matched\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00309\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00310\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00311\ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00312\ }
-\DoxyCodeLine{00316\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}{ResolutionEngine::query}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ query\_lit,\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ uf)\ \{}
-\DoxyCodeLine{00317\ \ \ \ \ \textcolor{comment}{//\ Converte\ la\ singola\ query\ nel\ vettore\ iniziale\ contenente\ l'unico\ goal\ di\ partenza}}
-\DoxyCodeLine{00318\ \ \ \ \ std::vector<Literal>\ goals\ =\ \{\ query\_lit\ \};}
-\DoxyCodeLine{00319\ \ \ \ \ \textcolor{comment}{//\ Avvia\ l'algoritmo\ DFS\ ricorsivo}}
-\DoxyCodeLine{00320\ \ \ \ \ \textcolor{keywordflow}{return}\ resolve\_dfs(goals,\ uf);}
-\DoxyCodeLine{00321\ \}}
-\DoxyCodeLine{00322\ }
-\DoxyCodeLine{00323\ \}\ }
-\DoxyCodeLine{00324\ }
-\DoxyCodeLine{00325\ \textcolor{preprocessor}{\#endif\ }}
+\DoxyCodeLine{00313\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 2.\ Cerca\ una\ corrispondenza\ nelle\ clausole\ del\ database\ a\ partire\ da\ clause\_start\_idx}}
+\DoxyCodeLine{00314\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ clause\_start\_idx;\ i\ <\ database.size();\ ++i)\ \{}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \ \ \ \ Substitution\ uf\_copy\ =\ current\_subst;}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ \ \ \ \ Clause\ fresh\_clause\ =\ standardize\_apart(database[i]);}
+\DoxyCodeLine{00317\ }
+\DoxyCodeLine{00318\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (current\_goal.unify\_with(fresh\_clause.head,\ uf\_copy))\ \{}
+\DoxyCodeLine{00319\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ ci\ sono\ altre\ clausole\ nel\ DB\ da\ provare\ in\ seguito,\ salva\ un\ ChoicePoint\ nello\ stack}}
+\DoxyCodeLine{00320\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i\ +\ 1\ <\ database.size())\ \{}
+\DoxyCodeLine{00321\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ChoicePoint\ cp;}
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cp.next\_clause\_idx\ =\ i\ +\ 1;}
+\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cp.goals\ =\ current\_goals;}
+\DoxyCodeLine{00324\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cp.subst\ =\ current\_subst;}
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ choice\_stack.push\_back(std::move(cp));}
+\DoxyCodeLine{00326\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00327\ }
+\DoxyCodeLine{00328\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Costruisce\ la\ nuova\ lista\ dei\ goal\ (corpo\ della\ regola\ +\ goal\ rimanenti)}}
+\DoxyCodeLine{00329\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Literal>\ next\_goals;}
+\DoxyCodeLine{00330\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ next\_goals.reserve(fresh\_clause.body.size()\ +\ remaining\_goals.size());}
+\DoxyCodeLine{00331\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ next\_goals.insert(next\_goals.end(),\ fresh\_clause.body.begin(),\ fresh\_clause.body.end());}
+\DoxyCodeLine{00332\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ next\_goals.insert(next\_goals.end(),\ remaining\_goals.begin(),\ remaining\_goals.end());}
+\DoxyCodeLine{00333\ }
+\DoxyCodeLine{00334\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ current\_goals\ =\ std::move(next\_goals);}
+\DoxyCodeLine{00335\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ current\_subst\ =\ std::move(uf\_copy);}
+\DoxyCodeLine{00336\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ clause\_start\_idx\ =\ 0;}
+\DoxyCodeLine{00337\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ matched\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00338\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00339\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00340\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00341\ }
+\DoxyCodeLine{00342\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Se\ l'obiettivo\ non\ unifica\ con\ alcuna\ regola\ ed\ i\ rami\ sono\ falliti,\ esegui\ il\ BACKTRACKING}}
+\DoxyCodeLine{00343\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!matched)\ \{}
+\DoxyCodeLine{00344\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (choice\_stack.empty())\ \{}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};\ \textcolor{comment}{//\ Backtracking\ esaurito,\ l'obiettivo\ non\ è\ dimostrabile}}
+\DoxyCodeLine{00346\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \ \ \ \ ChoicePoint\ cp\ =\ std::move(choice\_stack.back());}
+\DoxyCodeLine{00348\ \ \ \ \ \ \ \ \ \ \ \ \ choice\_stack.pop\_back();}
+\DoxyCodeLine{00349\ }
+\DoxyCodeLine{00350\ \ \ \ \ \ \ \ \ \ \ \ \ current\_goals\ =\ std::move(cp.goals);}
+\DoxyCodeLine{00351\ \ \ \ \ \ \ \ \ \ \ \ \ current\_subst\ =\ std::move(cp.subst);}
+\DoxyCodeLine{00352\ \ \ \ \ \ \ \ \ \ \ \ \ clause\_start\_idx\ =\ cp.next\_clause\_idx;}
+\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00354\ \ \ \ \ \}}
+\DoxyCodeLine{00355\ \}}
+\DoxyCodeLine{00356\ }
+\DoxyCodeLine{00360\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765}{ResolutionEngine::add\_clause}}(\mbox{\hyperlink{structbdi_1_1Clause}{Clause}}\ clause)\ \{}
+\DoxyCodeLine{00361\ \ \ \ \ database.push\_back(std::move(clause));}
+\DoxyCodeLine{00362\ \}}
+\DoxyCodeLine{00363\ }
+\DoxyCodeLine{00367\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}{ResolutionEngine::query}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ query\_lit,\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ uf)\ \{}
+\DoxyCodeLine{00368\ \ \ \ \ \textcolor{comment}{//\ Converte\ la\ singola\ query\ nel\ vettore\ iniziale\ contenente\ l'unico\ goal\ di\ partenza}}
+\DoxyCodeLine{00369\ \ \ \ \ std::vector<Literal>\ goals\ =\ \{\ query\_lit\ \};}
+\DoxyCodeLine{00370\ \ \ \ \ \textcolor{comment}{//\ Avvia\ l'algoritmo\ DFS\ ricorsivo}}
+\DoxyCodeLine{00371\ \ \ \ \ \textcolor{keywordflow}{return}\ resolve\_dfs(goals,\ uf);}
+\DoxyCodeLine{00372\ \}}
+\DoxyCodeLine{00373\ }
+\DoxyCodeLine{00374\ \}\ }
+\DoxyCodeLine{00375\ }
+\DoxyCodeLine{00376\ \textcolor{preprocessor}{\#endif\ }}
 
 \end{DoxyCode}

@@ -1,3 +1,8 @@
+/**
+ * @file register_types.cpp
+ * @brief Implementazione dell'entry-point GDExtension e registrazione delle classi C++ per Godot 4.
+ */
+
 #include "register_types.hpp"
 
 #include "bdi_agent_node.hpp"
@@ -26,7 +31,13 @@ void uninitialize_bdi_module(ModuleInitializationLevel p_level) {
 }
 
 extern "C" {
-// Initialization.
+/**
+ * @brief Entry point principale esportato dalla libreria dinamica (.so / .dll) caricata da Godot.
+ * @param p_get_proc_address Puntatore alla funzione di risoluzione simboli della GDExtension.
+ * @param p_library Handle della libreria dinamica caricata.
+ * @param r_initialization Struttura per registrare le funzioni di init/deinit.
+ * @return GDExtensionBool true se l'inizializzazione ha avuto successo.
+ */
 GDExtensionBool GDE_EXPORT bdi_library_init(GDExtensionInterfaceGetProcAddress p_get_proc_address, const GDExtensionClassLibraryPtr p_library, GDExtensionInitialization *r_initialization) {
     godot::GDExtensionBinding::InitObject init_obj(p_get_proc_address, p_library, r_initialization);
 

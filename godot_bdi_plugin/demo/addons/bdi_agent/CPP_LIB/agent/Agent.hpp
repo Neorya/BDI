@@ -2,10 +2,11 @@
  * @file Agent.hpp
  * @brief Definizione del motore principale dell'agente BDI.
  * 
- * Questo file contiene la classe "Agent", che è letteralmente il cervello
- * dell'agente. Immagina la classe Agent come il direttore d'orchestra che coordina
- * tutte le altre parti: la memoria (BeliefBase), la libreria di azioni (Piani), 
- * e le cose da fare (Eventi e Intenzioni).
+ * Questo file contiene la classe "Agent", che è il cervello
+ * dell'agente. 
+ * La classe Agent contiene le tre parti basiche di un sistema 
+ * BDI, ovvero i Belief dell'agente, i Piani che l'agente può eseguire, 
+ * e gli Eventi che l'agente deve gestire.
  */
 
 #ifndef BDI_AGENT_HPP
@@ -47,7 +48,7 @@ private:
     // Il nome del nostro agente 
     std::string name;                                 
 
-    // Il "database" della memoria: tutte le sue credenze (fatti noti)
+    // Il database che contiene i vari belief o fatti noti all'agente 
     BeliefBase belief_base;                           
 
     // Il "manuale di istruzioni": l'elenco di tutti i piani disponibili 
@@ -55,10 +56,13 @@ private:
     std::vector<std::unique_ptr<Plan>> plan_library;  
 
     // La coda, FIFO, delle cose da gestire 
+    // In genere la coda degli eventi è gestita per 
+    // dare priorità a certi eventi o meno, difatti  
     std::deque<Event> event_queue;                    
     mutable std::mutex event_queue_mutex;
 
-    // La lista dei lavori "in corso" (i piani scelti che sta eseguendo passo passo)
+    // La lista dei vari piani scelti che sta eseguendo 
+    // passo dopo passo 
     std::vector<std::unique_ptr<Intention>> intentions; 
 
     // Un segnalibro che gli ricorda quale lavoro deve portare avanti in questo turno
@@ -74,8 +78,11 @@ private:
     ResolutionEngine resolution_engine;
 
     // Per poter permettere una comunicazione tra i vari agenti 
-    // è stata definita e creata una matrice statica che associa il nome dell'agente
-    // al suo puntatore
+    // è stata definita e creata una matrice che mette in corrispondenza
+    // il nome dell'agente al suo puntatore 
+    // Questa risorsa è statica e quindi tutti gli agenti ci possono 
+    // interagire, per evitare che più agenti ci possano interagire 
+    // sopra allo stesso tempo è stata definita e creata una shared_mutex
     static inline std::unordered_map<std::string, Agent*> directory;
     static inline std::shared_mutex directory_mutex;
 
@@ -83,12 +90,16 @@ public:
     /** 
      * @brief Costruttore dell'agente. 
      * @param n Il nome che vogliamo dare a questo agente.
-     * Quando creiamo un agente, gli diamo semplicemente un nome per iniziare.
+     * Quando creiamo un agente, gli si da semplicemente un nome per iniziare.
      * Per poi quanto riguarda l'aggiunta di belief e piani questo avverrà in una fase successiva
      * tramite l'utilizzo di appositi metodi. 
      */
     Agent(std::string n) : name(std::move(n)) { 
         {
+            // Si aggiunge alla directory il nome del nuovo 
+            // agente e lo si fa puntare all'agente creato. 
+            // Ovviamente per farlo serve far si che prima la 
+            // risorsa directory sia lokkata
             std::unique_lock<std::shared_mutex> lock(directory_mutex);
             directory[name] = this; 
         }
@@ -102,11 +113,16 @@ public:
         });
     }
     ~Agent() {
+        // Nel momento della distruzione dell'agente viene rimosso
+        // dalla directory per evitare che ci siano riferimenti nulli 
         std::unique_lock<std::shared_mutex> lock(directory_mutex);
         directory.erase(name);
     }
 
-    /** @brief Recupera un agente dalla directory tramite nome. */
+    /** @brief Recupera un agente dalla matrice condivisa tra gli tramite nome. 
+      * @param n Il nome dell'agente da recuperare. 
+      * @return Un puntatore all'agente se trovato, altrimenti nullptr. 
+    */
     static Agent* get_agent(const std::string& n) {
         std::shared_lock<std::shared_mutex> lock(directory_mutex);
         auto it = directory.find(n);
@@ -114,22 +130,28 @@ public:
     }
 
     /** 
-        @brief Invia in broadcast un evento a tutti gli agenti tranne il mittente. 
-        
+        @brief Invia in broadcast un evento a tutti gli agenti 
+        presenti all'interno della unordered_map, tranne il mittente. 
         Questo metodo viene utilizzato quando un agente deve comunicare un evento
         a tutti gli altri agenti.
+        @param e L'evento da inviare. 
+        @param sender Il nome del mittente.
     */
     static void broadcast_event(const Event& e, const std::string& sender) {
         std::shared_lock<std::shared_mutex> lock(directory_mutex);
         for (auto& pair : directory) if (pair.first != sender) pair.second->postEvent(e);
     }
 
-    /** @brief Restituisce il nome dell'agente. */
+    /** 
+     * @brief Restituisce il nome dell'agente. 
+     * @return Il nome dell'agente. 
+     */
     std::string getName() const { return name; }
     
     /** 
-     * @brief Aggiunge un nuovo piano al suo "manuale di istruzioni". 
-     * Questo viene solitamente fatto all'inizio quando si caricano i file .asl
+     * @brief Aggiunge un nuovo piano al suo manuale di istruzioni. 
+     * Funzione utilizzata per aggiungere nuovi piani all'agente in 
+     * fase di inizializzazione.
      */
     void registerPlan(Plan* p) { plan_library.emplace_back(p); }
     
@@ -143,25 +165,41 @@ public:
     
     /** 
      * @brief Permette di accedere e leggere la memoria (Belief Base) dell'agente. 
+     * @return Un riferimento alla BeliefBase dell'agente.
      */
     BeliefBase& getBeliefBase() { return belief_base; }
 
     /** 
      * @brief Permette di accedere al motore di risoluzione dell'agente.
+     * @return Un riferimento al ResolutionEngine dell'agente. 
      */
     ResolutionEngine& getResolutionEngine() { return resolution_engine; }
 
-    /** @brief Registra una funzione custom associandola a un funtore. */
+    /** 
+     * @brief Registra una funzione custom associandola a un funtore. 
+     * @param action_name Il nome del funtore da associare. 
+     * @param action Il puntatore alla funzione custom da registrare. 
+     */
     void registerCustomAction(const std::string& action_name, CustomAction action) {
         custom_actions[action_name] = std::move(action);
     }
 
-    /** @brief Imposta il callback per le azioni esterne sull'ambiente. */
+    /** 
+     * @brief Imposta il callback per le azioni esterne sull'ambiente. 
+     * @param cb Il callback per le azioni esterne. 
+     */
     void setEnvActionCallback(std::function<void(const std::string&, const std::vector<Term>&, Intention*)> cb) {
         env_action_callback = std::move(cb);
     }
 
-    /** @brief Tenta di eseguire una funzione custom registrata. */
+    /** 
+     * @brief Tenta di eseguire una funzione custom registrata. 
+     * @param action_name Il nome del funtore da eseguire. 
+     * @param ctx Il contesto dell'agente. 
+     * @param args Gli argomenti del funtore. 
+     * @param subst La sostituzione dei termini. 
+     * @return true se la funzione è stata eseguita con successo, false altrimenti. 
+     */
     bool executeCustomAction(const std::string& action_name, AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
         auto it = custom_actions.find(action_name);
         if (it != custom_actions.end()) return it->second(ctx, args, subst); 
@@ -169,16 +207,9 @@ public:
         return false;
     }
 
-    /**
-     * @brief Il "Battito Cardiaco" dell'agente. Esegue un singolo ciclo di pensiero/azione.
-     * 
-     * Questo metodo è il nucleo dell'intelligenza. Si divide in due parti:
-     * Pensiero (Scelta del Piano): Guarda se c'è qualcosa di nuovo da fare (un evento) e, se sì, trova il piano giusto.
-     * Azione (Esecuzione): Fa un singolo passo in avanti su uno dei lavori (intenzioni) già iniziati.
-     */
+    /** @brief Il ciclo di ragionamento dell'agente.  */
     void reasoningCycle() {
         std::vector<Plan*> rel_plans;
-
         Event e;
         bool has_event = false;
         {

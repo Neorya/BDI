@@ -30,46 +30,52 @@
 \DoxyCodeLine{00030\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ \mbox{\hyperlink{structbdi_1_1Term_a47f07c1114695ff9d7315e6e25e2ccbb}{Term::list\_head}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<std::shared\_ptr<ListCons>>(value)-\/>head;\ \}}
 \DoxyCodeLine{00031\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ \mbox{\hyperlink{structbdi_1_1Term_afbf08abaf378143993fd44ba5fb37500}{Term::list\_tail}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<std::shared\_ptr<ListCons>>(value)-\/>tail;\ \}}
 \DoxyCodeLine{00032\ }
-\DoxyCodeLine{00033\ \textcolor{keyword}{inline}\ std::string\ \mbox{\hyperlink{structbdi_1_1Term_a0337ad57591f6a83c0644633ee1a3131}{Term::to\_string}}()\textcolor{keyword}{\ const\ }\{}
-\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordflow}{switch}\ (type)\ \{}
-\DoxyCodeLine{00035\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ STRING:\ \ \ \ \textcolor{keywordflow}{return}\ std::get<std::string>(value);}
-\DoxyCodeLine{00036\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ NUMBER:\ \{}
-\DoxyCodeLine{00037\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ v\ =\ std::get<double>(value);}
-\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (v\ ==\ std::floor(v))\ ?\ std::to\_string(\textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{long}\ \textcolor{keywordtype}{long}\textcolor{keyword}{>}(v))\ :\ std::to\_string(v);}
-\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00040\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ VARIABLE:\ \ \textcolor{keywordflow}{return}\ std::get<std::string>(value);}
-\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ LIST:\ \{}
-\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ s\ =\ \textcolor{stringliteral}{"{}["{}};}
-\DoxyCodeLine{00043\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ l\ =\ std::get<std::vector<Term>>(value);}
-\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ l.size();\ ++i)\ \{}
-\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ s\ +=\ l[i].to\_string()\ +\ (i\ +\ 1\ ==\ l.size()\ ?\ \textcolor{stringliteral}{"{}"{}}\ :\ \textcolor{stringliteral}{"{},\ "{}});}
-\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ s\ +\ \textcolor{stringliteral}{"{}]"{}};}
-\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ LIST\_CONS:\ \{}
-\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ lc\ =\ std::get<std::shared\_ptr<ListCons>>(value);}
-\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}["{}}\ +\ lc-\/>head.to\_string()\ +\ \textcolor{stringliteral}{"{}|"{}}\ +\ lc-\/>tail.to\_string()\ +\ \textcolor{stringliteral}{"{}]"{}};}
-\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ COMPOUND:\ \ \textcolor{keywordflow}{return}\ std::get<std::shared\_ptr<Literal>>(value)-\/>\mbox{\hyperlink{structbdi_1_1Term_a0337ad57591f6a83c0644633ee1a3131}{to\_string}}();}
-\DoxyCodeLine{00054\ \ \ \ \ \}}
-\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}unknown"{}};}
-\DoxyCodeLine{00056\ \}}
-\DoxyCodeLine{00057\ }
-\DoxyCodeLine{00058\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ Term::operator==(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ other)\textcolor{keyword}{\ const\ }\{}
-\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordflow}{if}\ (type\ !=\ other.type)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordflow}{switch}\ (type)\ \{}
-\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ STRING:\ \ \ \ \textcolor{keywordflow}{return}\ std::get<std::string>(value)\ ==\ std::get<std::string>(other.value);}
-\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ NUMBER:\ \ \ \ \textcolor{keywordflow}{return}\ std::get<double>(value)\ ==\ std::get<double>(other.value);}
-\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ VARIABLE:\ \ \textcolor{keywordflow}{return}\ std::get<std::string>(value)\ ==\ std::get<std::string>(other.value);}
-\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ LIST:\ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::get<std::vector<Term>>(value)\ ==\ std::get<std::vector<Term>>(other.value);}
-\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ LIST\_CONS:\ \textcolor{keywordflow}{return}\ *std::get<std::shared\_ptr<ListCons>>(value)\ ==\ *std::get<std::shared\_ptr<ListCons>>(other.value);}
-\DoxyCodeLine{00066\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ COMPOUND:\ \ \textcolor{keywordflow}{return}\ *std::get<std::shared\_ptr<Literal>>(value)\ ==\ *std::get<std::shared\_ptr<Literal>>(other.value);}
-\DoxyCodeLine{00067\ \ \ \ \ \}}
-\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00069\ \}}
-\DoxyCodeLine{00070\ }
-\DoxyCodeLine{00071\ \}\ }
-\DoxyCodeLine{00072\ }
-\DoxyCodeLine{00073\ \textcolor{preprocessor}{\#endif\ }}
+\DoxyCodeLine{00033\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ *\ @brief\ Converte\ il\ termine\ Term\ passato\ in\ una\ stringa\ }}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ *\ leggebile,\ utilizza\ e\ prende\ in\ considerazione\ i\ vari\ }}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ *\ tipi\ che\ possono\ essere\ contenuti\ e\ presenti\ all'interno\ }}
+\DoxyCodeLine{00037\ \textcolor{comment}{\ *\ di\ Term}}
+\DoxyCodeLine{00038\ \textcolor{comment}{*/}}
+\DoxyCodeLine{00039\ \textcolor{keyword}{inline}\ std::string\ \mbox{\hyperlink{structbdi_1_1Term_a0337ad57591f6a83c0644633ee1a3131}{Term::to\_string}}()\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keywordflow}{switch}\ (type)\ \{}
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ STRING:\ \ \ \ \textcolor{keywordflow}{return}\ std::get<std::string>(value);}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ NUMBER:\ \{}
+\DoxyCodeLine{00043\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ v\ =\ std::get<double>(value);}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (v\ ==\ std::floor(v))\ ?\ std::to\_string(\textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{long}\ \textcolor{keywordtype}{long}\textcolor{keyword}{>}(v))\ :\ std::to\_string(v);}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ VARIABLE:\ \ \textcolor{keywordflow}{return}\ std::get<std::string>(value);}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ LIST:\ \{}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ s\ =\ \textcolor{stringliteral}{"{}["{}};}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ l\ =\ std::get<std::vector<Term>>(value);}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ l.size();\ ++i)\ \{}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ s\ +=\ l[i].to\_string()\ +\ (i\ +\ 1\ ==\ l.size()\ ?\ \textcolor{stringliteral}{"{}"{}}\ :\ \textcolor{stringliteral}{"{},\ "{}});}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ s\ +\ \textcolor{stringliteral}{"{}]"{}};}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ LIST\_CONS:\ \{}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ lc\ =\ std::get<std::shared\_ptr<ListCons>>(value);}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}["{}}\ +\ lc-\/>head.to\_string()\ +\ \textcolor{stringliteral}{"{}|"{}}\ +\ lc-\/>tail.to\_string()\ +\ \textcolor{stringliteral}{"{}]"{}};}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ COMPOUND:\ \ \textcolor{keywordflow}{return}\ std::get<std::shared\_ptr<Literal>>(value)-\/>\mbox{\hyperlink{structbdi_1_1Term_a0337ad57591f6a83c0644633ee1a3131}{to\_string}}();}
+\DoxyCodeLine{00060\ \ \ \ \ \}}
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}unknown"{}};}
+\DoxyCodeLine{00062\ \}}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ Term::operator==(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ other)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordflow}{if}\ (type\ !=\ other.type)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordflow}{switch}\ (type)\ \{}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ STRING:\ \ \ \ \textcolor{keywordflow}{return}\ std::get<std::string>(value)\ ==\ std::get<std::string>(other.value);}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ NUMBER:\ \ \ \ \textcolor{keywordflow}{return}\ std::get<double>(value)\ ==\ std::get<double>(other.value);}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ VARIABLE:\ \ \textcolor{keywordflow}{return}\ std::get<std::string>(value)\ ==\ std::get<std::string>(other.value);}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ LIST:\ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::get<std::vector<Term>>(value)\ ==\ std::get<std::vector<Term>>(other.value);}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ LIST\_CONS:\ \textcolor{keywordflow}{return}\ *std::get<std::shared\_ptr<ListCons>>(value)\ ==\ *std::get<std::shared\_ptr<ListCons>>(other.value);}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ COMPOUND:\ \ \textcolor{keywordflow}{return}\ *std::get<std::shared\_ptr<Literal>>(value)\ ==\ *std::get<std::shared\_ptr<Literal>>(other.value);}
+\DoxyCodeLine{00073\ \ \ \ \ \}}
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00075\ \}}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \}\ }
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \textcolor{preprocessor}{\#endif\ }}
 
 \end{DoxyCode}

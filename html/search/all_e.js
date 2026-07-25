@@ -10,5 +10,6 @@ var searchData=
   ['reset_5faction_5fstatus_7',['reset_action_status',['../classbdi_1_1AgentContext.html#a2c36dae6f93f7918558b34801d2ec5d4',1,'bdi::AgentContext::reset_action_status()'],['../classbdi_1_1Intention.html#ad3c2f393bc1205cce15efff782ceef06',1,'bdi::Intention::reset_action_status()']]],
   ['resolutionengine_8',['resolutionengine',['../classbdi_1_1ResolutionEngine.html',1,'bdi::ResolutionEngine'],['../classbdi_1_1ResolutionEngine.html#ae605173d8e90140b003f8132eb398824',1,'bdi::ResolutionEngine::ResolutionEngine()'],['../classbdi_1_1ResolutionEngine.html#ae0333f4326470a85e9e3dd8ea8382fa1',1,'bdi::ResolutionEngine::ResolutionEngine(std::vector&lt; Clause &gt; base)']]],
   ['resolve_5fnum_9',['resolve_num',['../namespacebdi.html#a91674c1ae0af4aa61b5d8b5eaa6faca1',1,'bdi']]],
-  ['run_5fstep_10',['run_step',['../classbdi_1_1Intention.html#ab14ab4a42dd387335e8ded42aeba0109',1,'bdi::Intention']]]
+  ['run_5fall_5fmas_5ftests_10',['run_all_mas_tests',['../namespacerun__all__mas__tests.html',1,'']]],
+  ['run_5fstep_11',['run_step',['../classbdi_1_1Intention.html#ab14ab4a42dd387335e8ded42aeba0109',1,'bdi::Intention']]]
 ];

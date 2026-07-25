@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['core_0',['Libreria BDI Agent Core',['../index.html',1,'']]]
+  ['core_20godot_20gdextension_20framework_0',['BDI Agent Core &amp; Godot GDExtension Framework',['../index.html',1,'']]]
 ];

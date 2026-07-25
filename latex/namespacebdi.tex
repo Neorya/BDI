@@ -32,8 +32,8 @@ class \mbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}}
  Forma implicita (quella usata in prolog)\+: A v B v C -\/\texorpdfstring{$>$}{>} F ~\newline
  \end{DoxyCompactList}\item 
 struct \mbox{\hyperlink{structbdi_1_1Term}{Term}}
-\begin{DoxyCompactList}\small\item\em Mattoncino logico fondamentale dell\textquotesingle{}agente BDI. ~\newline
- \texorpdfstring{$\ast$}{*} Un {\ttfamily \doxylink{structbdi_1_1Term}{Term}} è l\textquotesingle{}unità base di informazione. Può rappresentare\+: \end{DoxyCompactList}\item 
+\begin{DoxyCompactList}\small\item\em Serve come tipo principale per poter rapprensentare i vari termini presenti all\textquotesingle{}interno di Agent\+Speak. ~\newline
+ Un {\ttfamily \doxylink{structbdi_1_1Term}{Term}} è l\textquotesingle{}unità base di informazione. Può rappresentare\+: \end{DoxyCompactList}\item 
 class \mbox{\hyperlink{classbdi_1_1UnionFind}{Union\+Find}}
 \begin{DoxyCompactList}\small\item\em Motore di sostituzione ed equivalenza per le variabili logiche dell\textquotesingle{}agente. ~\newline
  \texorpdfstring{$\ast$}{*} Implementa l\textquotesingle{}algoritmo Union-\/\+Find con compressione dei percorsi. Tiene track di quali variabili logiche sono associate tra loro o vincolate a specifici valori \doxylink{structbdi_1_1Term}{Term} fisici. \end{DoxyCompactList}\end{DoxyCompactItemize}
@@ -68,6 +68,10 @@ enum \mbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7dee}{Type}} \{ 
 \doxysubsubsection*{Functions}
 \begin{DoxyCompactItemize}
 \item 
+bool \mbox{\hyperlink{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390}{action\+\_\+send}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Esegue l\textquotesingle{}azione interna {\ttfamily .send} per la comunicazione punto-\/a-\/punto tra agenti. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa}{action\+\_\+broadcast}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Esegue l\textquotesingle{}azione interna {\ttfamily .broadcast} per inviare un messaggio a tutti gli agenti attivi. \end{DoxyCompactList}\item 
 \mbox{\hyperlink{structbdi_1_1Term}{Term}} \mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\+\_\+term\+\_\+vars}} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t, int suffix)
 \begin{DoxyCompactList}\small\item\em Rinomina ricorsivamente le variabili all\textquotesingle{}interno di un termine logico. \end{DoxyCompactList}\item 
 \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \mbox{\hyperlink{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}{rename\+\_\+literal\+\_\+vars}} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&lit, int suffix)
@@ -102,10 +106,6 @@ bool \mbox{\hyperlink{namespacebdi_a997e97cbf40010606dc56417cee6d9fc}{action\+\_
 \Hypertarget{namespacebdi_ab947e55ce57881f63f9c3679198e6baf}\label{namespacebdi_ab947e55ce57881f63f9c3679198e6baf} 
 bool {\bfseries action\+\_\+wait\+\_\+legacy} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
 \item 
-bool \mbox{\hyperlink{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390}{action\+\_\+send}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Spedisce un messaggio ad un altro agente specifico registrato nella simulazione. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa}{action\+\_\+broadcast}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Invia in broadcast un messaggio a tutti gli agenti attivi dell\textquotesingle{}ambiente. \end{DoxyCompactList}\item 
 \Hypertarget{namespacebdi_a13ed1e6ee846283424195f8d37329ae5}\label{namespacebdi_a13ed1e6ee846283424195f8d37329ae5} 
 bool {\bfseries action\+\_\+drop\+\_\+intention} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
 \begin{DoxyCompactList}\small\item\em Forza l\textquotesingle{}interruzione e la rimozione dell\textquotesingle{}intenzione BDI corrente dal ciclo di esecuzione. \end{DoxyCompactList}\item 
@@ -153,11 +153,14 @@ bool \mbox{\hyperlink{namespacebdi_a50c13d7736e4f12e138a4aec4478af1f}{arith\+\_\
 \begin{DoxyCompactList}\small\item\em Trova il massimo tra due termini numerici. \end{DoxyCompactList}\item 
 bool \mbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{execute\+\_\+internal\+\_\+action}} (const std\+::string \&name, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst, \mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx)
 \begin{DoxyCompactList}\small\item\em Router centrale deputato a reindirizzare la chiamata verso l\textquotesingle{}azione interna corretta. \end{DoxyCompactList}\item 
+\Hypertarget{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73}\label{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73} 
+const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*} {\bfseries find\+\_\+root\+\_\+ptr} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*}t, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+\begin{DoxyCompactList}\small\item\em Risolve ricorsivamente i puntatori logici di un termine fino a trovare il valore reale o la variabile radice libera. \end{DoxyCompactList}\item 
 \Hypertarget{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}\label{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d} 
 \mbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries find\+\_\+root} (\mbox{\hyperlink{structbdi_1_1Term}{Term}} t, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
-\begin{DoxyCompactList}\small\item\em Risolve ricorsivamente i puntatori logici di un termine fino a trovare il valore reale o la variabile radice libera. \end{DoxyCompactList}\item 
-\Hypertarget{namespacebdi_a19486652b56b5f294c442b6b2edce91a}\label{namespacebdi_a19486652b56b5f294c442b6b2edce91a} 
-bool {\bfseries unify} (\mbox{\hyperlink{structbdi_1_1Term}{Term}} t1, \mbox{\hyperlink{structbdi_1_1Term}{Term}} t2, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+\item 
+\Hypertarget{namespacebdi_aecee4edb318df5946c0404a402cb51af}\label{namespacebdi_aecee4edb318df5946c0404a402cb51af} 
+bool {\bfseries unify} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t1, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t2, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
 \begin{DoxyCompactList}\small\item\em Esegue l\textquotesingle{}unificazione logica standard (MGU) tra due termini, aggiornando le sostituzioni. \end{DoxyCompactList}\item 
 \Hypertarget{namespacebdi_a0deeec9ac7571828ab12046d377d88fb}\label{namespacebdi_a0deeec9ac7571828ab12046d377d88fb} 
 bool {\bfseries unify\+\_\+list\+\_\+cons} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&pattern, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&other, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
@@ -219,17 +222,29 @@ true Se l\textquotesingle{}azione è stata eseguita con successo
 
 
 
-Invia in broadcast un messaggio a tutti gli agenti attivi dell\textquotesingle{}ambiente. 
+Esegue l\textquotesingle{}azione interna {\ttfamily .broadcast} per inviare un messaggio a tutti gli agenti attivi. 
+
+Invia in broadcast un messaggio a tutti gli agenti attivi dell\textquotesingle{}ambiente.
+
+Invia in broadcast un evento a tutti gli agenti registrati nella simulazione (escluso il mittente)\+:
+\begin{DoxyItemize}
+\item Valuta la performativa e il contenuto del messaggio.
+\item Converte la performativa nel tipo di trigger BDI scatenante.
+\item Inserisce l\textquotesingle{}evento nelle code di tutti gli agenti destinatari.
+\end{DoxyItemize}
 
 
 \begin{DoxyParams}{Parameters}
-{\em ctx} & Contesto dell\textquotesingle{}agente \\
+{\em ctx} & Il contesto dell\textquotesingle{}agente mittente in esecuzione. \\
 \hline
-{\em args} & Argomenti attesi\+: \mbox{[}Performativa, Contenuto\mbox{]} \\
+{\em args} & Vettore degli argomenti attesi\+: {\ttfamily \mbox{[}Performativa, Contenuto\mbox{]}}. \\
 \hline
-{\em subst} & Sostituzione corrente per risolvere le variabili \\
+{\em subst} & Mappa delle sostituzioni locali per la risoluzione delle variabili. \\
 \hline
 \end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true se il broadcast è completato con successo, false se gli argomenti sono insufficienti. 
+\end{DoxyReturn}
 \Hypertarget{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75}\label{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75} 
 \index{bdi@{bdi}!action\_count@{action\_count}}
 \index{action\_count@{action\_count}!bdi@{bdi}}
@@ -348,19 +363,29 @@ Genera un numero pseudo-\/casuale decimale nell\textquotesingle{}intervallo \mbo
 
 
 
-Spedisce un messaggio ad un altro agente specifico registrato nella simulazione. 
+Esegue l\textquotesingle{}azione interna {\ttfamily .send} per la comunicazione punto-\/a-\/punto tra agenti. 
+
+Spedisce un messaggio ad un altro agente specifico registrato nella simulazione.
+
+Questa funzione gestisce l\textquotesingle{}invio diretto di messaggi da un agente mittente a un agente destinatario\+:
+\begin{DoxyItemize}
+\item Valuta e risolve gli argomenti logici (ricevente, performativa, contenuto).
+\item Cerca il destinatario nel registro globale degli agenti ({\ttfamily \doxylink{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}{Agent\+::get\+\_\+agent}}).
+\item Converte la performativa FIPA-\/\+ACL (es. {\ttfamily tell}, {\ttfamily achieve}) nel tipo di trigger BDI corrispondente ({\ttfamily +}, {\ttfamily +!}).
+\item Inserisce thread-\/safely l\textquotesingle{}evento nella coda eventi del destinatario.
+\end{DoxyItemize}
 
 
 \begin{DoxyParams}{Parameters}
-{\em ctx} & Contesto dell\textquotesingle{}agente \\
+{\em ctx} & Il contesto dell\textquotesingle{}agente mittente in esecuzione. \\
 \hline
-{\em args} & Argomenti attesi\+: \mbox{[}Agente\+Ricevente, Performativa, Contenuto\mbox{]} \\
+{\em args} & Vettore degli argomenti attesi\+: {\ttfamily \mbox{[}Ricevente, Performativa, Contenuto\mbox{]}}. \\
 \hline
-{\em subst} & Sostituzione corrente per risolvere le variabili \\
+{\em subst} & Mappa delle sostituzioni locali per la risoluzione delle variabili. \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
-true Se l\textquotesingle{}azione è stata eseguita con successo 
+true se l\textquotesingle{}invio è completato correttamente, false se gli argomenti sono insufficienti. 
 \end{DoxyReturn}
 \Hypertarget{namespacebdi_aa2c37e757589cac7a0cb52a0a9ab8ff1}\label{namespacebdi_aa2c37e757589cac7a0cb52a0a9ab8ff1} 
 \index{bdi@{bdi}!action\_time@{action\_time}}

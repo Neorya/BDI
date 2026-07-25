@@ -1,17 +1,18 @@
-\chapter{Libreria BDI Agent Core}
-\hypertarget{index}{}\label{index}\index{Libreria BDI Agent Core@{Libreria BDI Agent Core}}
-Questo insieme di file fornisce un\textquotesingle{}implementazione leggera ed efficiente di un motore di ragionamento BDI (Belief-\/\+Desire-\/\+Intention) ispirato al linguaggio Agent\+Speak.\hypertarget{index_features}{}\doxysection{\texorpdfstring{Caratteristiche principali\+:}{Caratteristiche principali:}}\label{index_features}
+\chapter{BDI Agent Core \& Godot GDExtension Framework}
+\hypertarget{index}{}\label{index}\index{BDI Agent Core \& Godot GDExtension Framework@{BDI Agent Core \& Godot GDExtension Framework}}
+\hypertarget{index_intro_sec}{}\doxysection{\texorpdfstring{Introduzione}{Introduzione}}\label{index_intro_sec}
+Questo framework fornisce un\textquotesingle{}implementazione ad alte prestazioni, leggera e modulare di un motore di ragionamento {\bfseries{BDI (Belief-\/\+Desire-\/\+Intention)}} in C++17, ottimizzato per l\textquotesingle{}integrazione nativa nei Game Engine real-\/time (es. Godot Engine tramite GDExtension).\hypertarget{index_architecture_sec}{}\doxysection{\texorpdfstring{Architettura delle Classi e Diagramma UML}{Architettura delle Classi e Diagramma UML}}\label{index_architecture_sec}
+Di seguito viene illustrata la struttura generale delle classi principali del core C++ e del binding GDExtension per Godot\+:
+
+
+\begin{DoxyImageNoCaption}
+  \mbox{\includegraphics[width=\textwidth,height=\textheight/2,keepaspectratio=true]{dot_inline_dotgraph_1}}
+\end{DoxyImageNoCaption}
+\hypertarget{index_features_sec}{}\doxysection{\texorpdfstring{Caratteristiche Principali}{Caratteristiche Principali}}\label{index_features_sec}
 
 \begin{DoxyItemize}
-\item {\bfseries{Motore di Unificazione}}\+: Supporto completo per variabili logiche e liste.
-\item {\bfseries{Belief Base Indicizzata}}\+: Ricerca efficiente dei fatti e backtracking logico.
-\item {\bfseries{Ciclo di Ragionamento Round-\/\+Robin}}\+: Scheduling equo delle intenzioni attive.
-\item {\bfseries{Architettura Modulare}}\+: Suddivisione in componenti riutilizzabili.
-\end{DoxyItemize}\hypertarget{index_components}{}\doxysection{\texorpdfstring{Componenti\+:}{Componenti:}}\label{index_components}
-
-\begin{DoxyItemize}
-\item \doxylink{classbdi_1_1Agent}{bdi\+::\+Agent} \+: Il cuore del sistema.
-\item \doxylink{classbdi_1_1BeliefBase}{bdi\+::\+Belief\+Base} \+: Gestione della conoscenza.
-\item \doxylink{classbdi_1_1Intention}{bdi\+::\+Intention} \+: Esecuzione dei piani attivi.
-\item \doxylink{structbdi_1_1Term}{bdi\+::\+Term} \+: Rappresentazione dei dati logici. 
+\item {\bfseries{Unificazione \& Risoluzione SLD}}\+: Motore logico basato su algoritmo Union-\/\+Find.
+\item {\bfseries{Belief Base Indicizzata}}\+: Memorizzazione e ricupero rapido delle credenze.
+\item {\bfseries{Ciclo BDI Reattivo}}\+: Gestione di intenzioni concorrenti e azioni ambientali asincrone.
+\item {\bfseries{Integrazione GDExtension}}\+: Esposizione nativa degli agenti come nodi Godot 4. 
 \end{DoxyItemize}

@@ -20,15 +20,16 @@ var searchData=
   ['add_5fgoal_17',['ADD_GOAL',['../structbdi_1_1Event.html#a5069dd359ece16f2526941b9e2dc295dabd73ae36c723137054a403ed92b33f19',1,'bdi::Event']]],
   ['add_5ftest_18',['ADD_TEST',['../structbdi_1_1Event.html#a5069dd359ece16f2526941b9e2dc295da1dd6cfe5a2f52357aee629b3ca203579',1,'bdi::Event']]],
   ['agent_19',['agent',['../classbdi_1_1Agent.html#ada3e2c34c79af92cdd3d031c21b593ea',1,'bdi::Agent::Agent()'],['../classbdi_1_1Agent.html',1,'bdi::Agent']]],
-  ['agent_20core_20',['Libreria BDI Agent Core',['../index.html',1,'']]],
+  ['agent_20core_20godot_20gdextension_20framework_20',['BDI Agent Core &amp; Godot GDExtension Framework',['../index.html',1,'']]],
   ['agent_2ehpp_21',['Agent.hpp',['../Agent_8hpp.html',1,'']]],
   ['agentcontext_22',['AgentContext',['../classbdi_1_1AgentContext.html',1,'bdi']]],
   ['agentcontext_2ehpp_23',['AgentContext.hpp',['../AgentContext_8hpp.html',1,'']]],
   ['agentspeaktodata_24',['AgentSpeakToData',['../classAgentSpeakToData_1_1AgentSpeakToData.html',1,'AgentSpeakToData']]],
-  ['arith_5fadd_25',['arith_add',['../namespacebdi.html#ada24b2393ac21e678d65fd797563db9a',1,'bdi']]],
-  ['arith_5fdiv_26',['arith_div',['../namespacebdi.html#aa43939fcc45a404f96f1cbf872106915',1,'bdi']]],
-  ['arith_5fmax_27',['arith_max',['../namespacebdi.html#a50c13d7736e4f12e138a4aec4478af1f',1,'bdi']]],
-  ['arith_5fmin_28',['arith_min',['../namespacebdi.html#a635842db76b941a6752f68e9e228ded9',1,'bdi']]],
-  ['arith_5fmul_29',['arith_mul',['../namespacebdi.html#abd7db50a3a8a80d836fdad889d2ddd7f',1,'bdi']]],
-  ['arith_5fsub_30',['arith_sub',['../namespacebdi.html#a5ad147db2c301980bc4d3f9347f5cc04',1,'bdi']]]
+  ['architettura_20delle_20classi_20e_20diagramma_20uml_25',['Architettura delle Classi e Diagramma UML',['../index.html#architecture_sec',1,'']]],
+  ['arith_5fadd_26',['arith_add',['../namespacebdi.html#ada24b2393ac21e678d65fd797563db9a',1,'bdi']]],
+  ['arith_5fdiv_27',['arith_div',['../namespacebdi.html#aa43939fcc45a404f96f1cbf872106915',1,'bdi']]],
+  ['arith_5fmax_28',['arith_max',['../namespacebdi.html#a50c13d7736e4f12e138a4aec4478af1f',1,'bdi']]],
+  ['arith_5fmin_29',['arith_min',['../namespacebdi.html#a635842db76b941a6752f68e9e228ded9',1,'bdi']]],
+  ['arith_5fmul_30',['arith_mul',['../namespacebdi.html#abd7db50a3a8a80d836fdad889d2ddd7f',1,'bdi']]],
+  ['arith_5fsub_31',['arith_sub',['../namespacebdi.html#a5ad147db2c301980bc4d3f9347f5cc04',1,'bdi']]]
 ];
