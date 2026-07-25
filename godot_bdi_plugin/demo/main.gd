@@ -36,6 +36,16 @@ var room_positions = {
 ## Riferimento al pannello di console testo dell'UI per la registrazione dei log di simulazione
 @onready var log_text_edit: TextEdit = $UI/LogPanel/VBoxContainer/LogTextEdit
 
+## Riferimenti onready alle barre della batteria visive ed etichette HUD
+@onready var cleaner_battery_bar: ProgressBar = $Environment2D/CleanerRobotVisual/BatteryBar
+@onready var smart_battery_bar: ProgressBar = $Environment2D/SmartRobotVisual/BatteryBar
+@onready var cleaner_battery_label: Label = $UI/HeaderPanel/VBoxContainer/BatteryInfoContainer/CleanerBatteryLabel
+@onready var smart_battery_label: Label = $UI/HeaderPanel/VBoxContainer/BatteryInfoContainer/SmartBatteryLabel
+
+## Valori correnti della batteria
+var cleaner_battery_val: float = 100.0
+var smart_battery_val: float = 80.0
+
 ## Oggetti Tween per la gestione delle animazioni di movimento dei due robot in parallelo
 var cleaner_tween: Tween
 var smart_tween: Tween
@@ -57,7 +67,24 @@ func _ready():
 	dirt_cucina_visual.visible = true
 	dirt_soggiorno_visual.visible = true
 	
+	_update_battery_ui()
 	log_message("[SISTEMA] Agenti collegati e pronti all'esecuzione.")
+
+
+## Aggiorna gli indici ed i segnalini visivi di carica della batteria
+func _update_battery_ui():
+	if cleaner_battery_bar:
+		cleaner_battery_bar.value = cleaner_battery_val
+	if smart_battery_bar:
+		smart_battery_bar.value = smart_battery_val
+		
+	if cleaner_battery_label:
+		var status = "🔋 OK" if cleaner_battery_val > 30 else "⚠️ LOW"
+		cleaner_battery_label.text = "🤖 Cleaner: %d%% (%s)" % [int(cleaner_battery_val), status]
+		
+	if smart_battery_label:
+		var status = "🔋 OK" if smart_battery_val > 20 else "⚠️ LOW"
+		smart_battery_label.text = "🧠 Smart: %d%% (%s)" % [int(smart_battery_val), status]
 
 
 # ------------------------------------------------------------------------------
@@ -75,6 +102,9 @@ func _on_cleaner_agent_action(action_name: String, args: Array, action_handle: R
 		"muoviti":
 			# Estrae la stanza di destinazione dagli argomenti dell'azione
 			var target_room = str(args[0]) if args.size() > 0 else "caricabatterie"
+			if cleaner_battery_val > 30.0 and target_room != "caricabatterie":
+				cleaner_battery_val = max(35.0, cleaner_battery_val - 10.0)
+				_update_battery_ui()
 			# Avvia il movimento 2D del robot. Al termine, invoca action_handle.complete() per proseguire il piano BDI.
 			_move_robot(cleaner_robot_visual, target_room, Vector2(-30, 0), func():
 				log_message("[CLEANER ROBOT] Raggiunta destinazione: " + target_room)
@@ -90,8 +120,8 @@ func _on_cleaner_agent_action(action_name: String, args: Array, action_handle: R
 			)
 			
 		"ricarica":
-			# Esegue l'effetto di ricarica batteria ed il completamento dell'azione BDI
-			_recharge_effect(cleaner_robot_visual, func():
+			# Esegue l'effetto di ricarica batteria graduale ed il completamento dell'azione BDI
+			_recharge_effect(cleaner_robot_visual, true, func():
 				log_message("[CLEANER ROBOT] Ricarica completata (100%).")
 				action_handle.call("complete")
 			)
@@ -115,6 +145,9 @@ func _on_smart_agent_action(action_name: String, args: Array, action_handle: Ref
 	match action_name:
 		"muoviti":
 			var target_room = str(args[0]) if args.size() > 0 else "caricabatterie"
+			if smart_battery_val > 20.0 and target_room != "caricabatterie":
+				smart_battery_val = max(25.0, smart_battery_val - 10.0)
+				_update_battery_ui()
 			_move_robot(smart_robot_visual, target_room, Vector2(30, 0), func():
 				log_message("[SMART ROBOT] Raggiunta destinazione: " + target_room)
 				action_handle.call("complete")
@@ -128,7 +161,7 @@ func _on_smart_agent_action(action_name: String, args: Array, action_handle: Ref
 			)
 
 		"ricarica":
-			_recharge_effect(smart_robot_visual, func():
+			_recharge_effect(smart_robot_visual, false, func():
 				log_message("[SMART ROBOT] Ricarica completata (100%).")
 				action_handle.call("complete")
 			)
@@ -165,8 +198,12 @@ func _clean_room_effect(robot_visual: Node2D, room_name: String, on_complete: Ca
 	# Nasconde l'elemento visivo dello sporco nella stanza corrispondente
 	if room_name == "cucina":
 		dirt_cucina_visual.visible = false
+		cleaner_agent_node.remove_belief("sporco", ["cucina"])
+		smart_agent_node.remove_belief("dirt_detected", ["cucina"])
 	elif room_name == "soggiorno" or room_name == "salotto":
 		dirt_soggiorno_visual.visible = false
+		cleaner_agent_node.remove_belief("sporco", ["soggiorno"])
+		smart_agent_node.remove_belief("dirt_detected", ["soggiorno"])
 		
 	# Effetto visivo di ingrandimento/pulsazione della figura 2D del robot
 	var tween = create_tween()
@@ -175,15 +212,39 @@ func _clean_room_effect(robot_visual: Node2D, room_name: String, on_complete: Ca
 	tween.tween_callback(on_complete)
 
 
-## Effettua l'animazione visiva di ricarica della batteria alla stazione
+## Effettua l'animazione visiva ed incrementale di ricarica della batteria alla stazione (3 secondi)
 ## @param robot_visual Il nodo 2D del robot che si sta ricaricando
+## @param is_cleaner True se è Cleaner Robot, False se è Smart Robot
 ## @param on_complete La funzione callback da eseguire al termine della ricarica
-func _recharge_effect(robot_visual: Node2D, on_complete: Callable):
-	# Fa lampeggiare di colore giallo brillante la figura 2D del robot
-	var tween = create_tween()
-	tween.tween_property(robot_visual, "modulate", Color(1.5, 1.5, 0.5), 0.3)
-	tween.tween_property(robot_visual, "modulate", Color(1.0, 1.0, 1.0), 0.3)
-	tween.tween_callback(on_complete)
+func _recharge_effect(robot_visual: Node2D, is_cleaner: bool, on_complete: Callable):
+	var start_val = cleaner_battery_val if is_cleaner else smart_battery_val
+	var duration = 3.0 # Durata della ricarica graduale in secondi
+	
+	# Fa lampeggiare/pulsare visivamente il robot durante la carica (loop di 0.5s x 6 = 3.0s)
+	var visual_tween = create_tween().set_loops(6)
+	visual_tween.tween_property(robot_visual, "modulate", Color(1.5, 1.5, 0.5), 0.25)
+	visual_tween.tween_property(robot_visual, "modulate", Color(1.0, 1.0, 1.0), 0.25)
+	
+	# Tween per incrementare gradualmente la percentuale di carica sulla barra visiva e sull'HUD
+	var battery_tween = create_tween()
+	battery_tween.set_trans(Tween.TRANS_LINEAR)
+	
+	battery_tween.tween_method(func(val: float):
+		if is_cleaner:
+			cleaner_battery_val = val
+		else:
+			smart_battery_val = val
+		_update_battery_ui()
+	, start_val, 100.0, duration)
+	
+	battery_tween.tween_callback(func():
+		if is_cleaner:
+			cleaner_battery_val = 100.0
+		else:
+			smart_battery_val = 100.0
+		_update_battery_ui()
+		on_complete.call()
+	)
 
 
 # ------------------------------------------------------------------------------
@@ -214,6 +275,8 @@ func _on_btn_dirty_soggiorno_pressed():
 ## Callback del pulsante UI per simulare la batteria bassa sul Cleaner Robot (15%)
 func _on_btn_low_battery_cleaner_pressed():
 	log_message("[UTENTE] Simulata Batteria Bassa (15%) su Cleaner Robot.")
+	cleaner_battery_val = 15.0
+	_update_battery_ui()
 	cleaner_agent_node.remove_belief("batteria", [100])
 	cleaner_agent_node.add_belief("batteria", [15])
 	cleaner_agent_node.post_event("+!", "ispeziona", [])
@@ -222,7 +285,10 @@ func _on_btn_low_battery_cleaner_pressed():
 ## Callback del pulsante UI per simulare la batteria bassa sullo Smart Robot (15%)
 func _on_btn_low_battery_smart_pressed():
 	log_message("[UTENTE] Simulata Batteria Bassa (15%) su Smart Robot.")
+	smart_battery_val = 15.0
+	_update_battery_ui()
 	smart_agent_node.remove_belief("battery_level", [80])
+	smart_agent_node.remove_belief("battery_level", [100])
 	smart_agent_node.add_belief("battery_level", [15])
 	smart_agent_node.post_event("+!", "clean_rooms", [])
 

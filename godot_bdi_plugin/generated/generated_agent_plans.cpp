@@ -1,6 +1,21 @@
 #include <iostream>
 #include "../../TRANSPILER/CPP_LIB/bdi_core.hpp"
 
+/**
+ * @file Plan_template.j2
+ * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * 
+ * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
+ * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
+ * - Unificazione e corrispondenza del trigger (metodo `match`).
+ * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
+ * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
+ * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * 
+ * @param plan_id Identificativo univoco generato per il piano.
+ * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ */
+
 
 
 
@@ -85,6 +100,21 @@ public:
         return std::make_unique<Plan_Static_cleaner_robot_0>(*this);
     }
 };
+
+/**
+ * @file Plan_template.j2
+ * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * 
+ * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
+ * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
+ * - Unificazione e corrispondenza del trigger (metodo `match`).
+ * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
+ * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
+ * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * 
+ * @param plan_id Identificativo univoco generato per il piano.
+ * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ */
 
 
 
@@ -191,6 +221,21 @@ public:
     }
 };
 
+/**
+ * @file Plan_template.j2
+ * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * 
+ * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
+ * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
+ * - Unificazione e corrispondenza del trigger (metodo `match`).
+ * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
+ * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
+ * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * 
+ * @param plan_id Identificativo univoco generato per il piano.
+ * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ */
+
 
 
 
@@ -295,6 +340,21 @@ public:
         return std::make_unique<Plan_Static_cleaner_robot_2>(*this);
     }
 };
+
+/**
+ * @file Plan_template.j2
+ * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * 
+ * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
+ * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
+ * - Unificazione e corrispondenza del trigger (metodo `match`).
+ * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
+ * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
+ * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * 
+ * @param plan_id Identificativo univoco generato per il piano.
+ * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ */
 
 
 
@@ -453,6 +513,21 @@ public:
     }
 };
 
+/**
+ * @file Plan_template.j2
+ * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * 
+ * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
+ * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
+ * - Unificazione e corrispondenza del trigger (metodo `match`).
+ * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
+ * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
+ * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * 
+ * @param plan_id Identificativo univoco generato per il piano.
+ * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ */
+
 
 
 
@@ -591,6 +666,21 @@ public:
     }
 };
 
+/**
+ * @file Plan_template.j2
+ * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * 
+ * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
+ * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
+ * - Unificazione e corrispondenza del trigger (metodo `match`).
+ * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
+ * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
+ * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * 
+ * @param plan_id Identificativo univoco generato per il piano.
+ * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ */
+
 
 
 
@@ -723,6 +813,21 @@ public:
     }
 };
 
+/**
+ * @file Plan_template.j2
+ * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * 
+ * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
+ * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
+ * - Unificazione e corrispondenza del trigger (metodo `match`).
+ * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
+ * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
+ * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * 
+ * @param plan_id Identificativo univoco generato per il piano.
+ * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ */
+
 
 
 
@@ -851,6 +956,21 @@ public:
     }
 };
 
+/**
+ * @file Plan_template.j2
+ * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * 
+ * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
+ * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
+ * - Unificazione e corrispondenza del trigger (metodo `match`).
+ * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
+ * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
+ * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * 
+ * @param plan_id Identificativo univoco generato per il piano.
+ * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ */
+
 
 
 
@@ -936,6 +1056,21 @@ public:
     }
 };
 
+/**
+ * @file Plan_template.j2
+ * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * 
+ * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
+ * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
+ * - Unificazione e corrispondenza del trigger (metodo `match`).
+ * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
+ * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
+ * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * 
+ * @param plan_id Identificativo univoco generato per il piano.
+ * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ */
+
 
 
 
@@ -981,13 +1116,32 @@ public:
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
         {
-        bdi::Literal query_lit("needs_cleaning", {
+        {
+        {
+        bdi::Literal query_lit("dirt_detected", {
             bdi::Term("R", true),
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
             bdi::Substitution current_subst = sol;
-            subst = current_subst; return true;
+            {
+        bdi::Literal query_lit("battery_level", {
+            bdi::Term("B", true),
+        });
+        for (auto& sol : bb.query(query_lit, current_subst)) {
+            bdi::Substitution current_subst = sol;
+            {
+        {
+            bdi::Term left  = bdi::find_root(bdi::Term("B", true), current_subst);
+            bdi::Term right = bdi::find_root(bdi::Term(20.0), current_subst);
+            bool ok = false; ok = left.as_double() > right.as_double();
+            if (ok) { subst = current_subst; return true; }
         }
+}
+        }
+}
+        }
+}
+}
 }
         return false;
     }
@@ -1067,6 +1221,21 @@ public:
     }
 };
 
+/**
+ * @file Plan_template.j2
+ * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * 
+ * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
+ * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
+ * - Unificazione e corrispondenza del trigger (metodo `match`).
+ * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
+ * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
+ * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * 
+ * @param plan_id Identificativo univoco generato per il piano.
+ * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ */
+
 
 
 
@@ -1112,12 +1281,22 @@ public:
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
         {
-        bdi::Literal query_lit("low_battery", {
+        {
+        bdi::Literal query_lit("battery_level", {
+            bdi::Term("B", true),
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
             bdi::Substitution current_subst = sol;
-            subst = current_subst; return true;
+            {
+        {
+            bdi::Term left  = bdi::find_root(bdi::Term("B", true), current_subst);
+            bdi::Term right = bdi::find_root(bdi::Term(20.0), current_subst);
+            bool ok = false; ok = left.as_double() <= right.as_double();
+            if (ok) { subst = current_subst; return true; }
         }
+}
+        }
+}
 }
         return false;
     }
@@ -1203,6 +1382,21 @@ public:
         return std::make_unique<Plan_Static_smart_robot_2>(*this);
     }
 };
+
+/**
+ * @file Plan_template.j2
+ * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * 
+ * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
+ * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
+ * - Unificazione e corrispondenza del trigger (metodo `match`).
+ * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
+ * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
+ * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * 
+ * @param plan_id Identificativo univoco generato per il piano.
+ * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ */
 
 
 

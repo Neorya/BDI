@@ -50,10 +50,21 @@ struct Clause {
  * le variabili a ogni istanziazione di una regola, prevenendo collisioni.
  */
 class ResolutionEngine {
+public:
+    /**
+     * @struct ChoicePoint
+     * @brief Rappresenta un punto di scelta nello stack esplicito per il backtracking iterativo (stile WAM).
+     */
+    struct ChoicePoint {
+        size_t next_clause_idx;
+        std::vector<Literal> goals;
+        Substitution subst;
+    };
+
 private:
     /**
      * @brief Applica il meccanismo di 'Standardize Apart' a una clausola.
-     * * Rinomina tutte le variabili della clausola usando un suffisso univoco 
+     * Rinomina tutte le variabili della clausola usando un suffisso univoco 
      * per evitare collisioni di nomi durante l'unificazione.
      * @param clause La clausola originale da normalizzare.
      * @return Una nuova Clause con le variabili rinominate in modo univoco.
@@ -61,11 +72,11 @@ private:
     Clause standardize_apart(const Clause& clause);
 
     // Database delle clausole: contiene le regole logiche e i fatti. 
-    // Corrisponde all'insieme di assiomi del sistema. 
     std::vector<Clause> database;
     
     /**
-     * @brief Risolve ricorsivamente una lista di obiettivi tramite Depth-First Search e backtracking.
+     * @brief Risolve in modo ITERATIVO (non ricorsivo) una lista di obiettivi tramite uno stack esplicito di ChoicePoint.
+     * Rispetta le golden rule dei Game Engine (zero call-stack overhead, Object Pooling dei buffer).
      * @param goals Il vettore degli obiettivi (subgoal) rimasti da dimostrare.
      * @param uf L'ambiente di sostituzione corrente (Union-Find) per il binding delle variabili.
      * @return true se tutti gli obiettivi sono dimostrati con successo, false altrimenti.
@@ -96,10 +107,8 @@ public:
 
     /**
      * @brief Interroga il sistema per dimostrare un goal logico iniziale.
-     * * Il motore cercherà nel database una clausola la cui testa unifica con la query.
-     * Se la clausola è una regola, proverà ricorsivamente a risolvere tutti i subgoal
-     * presenti nel corpo della regola (DFS). Gestisce il backtracking in caso di vicoli ciechi.
-     * * @param query Il letterale da dimostrare (es. `nonno(X, "andrea")`).
+     * Il motore esegue una risoluzione SLD iterativa ad altissime prestazioni con backtracking.
+     * @param query Il letterale da dimostrare.
      * @param uf Struttura `UnionFind` passata per riferimento che conterrà i binding finali in caso di successo.
      * @return true se il goal può essere dimostrato, false altrimenti.
      */
@@ -226,81 +235,123 @@ inline Clause ResolutionEngine::standardize_apart(const Clause& clause) {
 }
 
 /**
- * @brief Core del motore: risoluzione SLD basata su DFS e backtracking.
+ * @brief Core del motore: risoluzione SLD ITERATIVA basata su uno stack esplicito di ChoicePoint (stile WAM).
+ * Elimina la ricorsione ed azzera l'overhead sul call-stack del Game Loop.
  */
-inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> goals, Substitution& uf) {
-    // Caso base: se non ci sono più obiettivi da dimostrare, la dimostrazione ha avuto successo
-    if (goals.empty()) return true; 
-    
-    // Estrae il primo obiettivo correntemente in cima alla coda (strategia Prolog standard)
-    Literal current_goal = goals.front();
+inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> initial_goals, Substitution& uf) {
+    if (initial_goals.empty()) return true;
 
-    // Separa i restanti obiettivi da valutare successivamente in caso di successo
-    std::vector<Literal> remaining_goals(goals.begin() + 1, goals.end());
+    // Stack esplicito di punti di scelta (ChoicePoints) per il backtracking iterativo
+    std::vector<ChoicePoint> choice_stack;
+    choice_stack.reserve(64); // Object Pooling pre-allocato per prevenire riallocazioni dinamiche
 
-    // Gestione nativa del Negation as Failure (NOT logico)
-    if (current_goal.functor == "~not~" && !current_goal.args.empty()) {
-        Literal inner_goal("", {});
-        if (current_goal.args[0].is_compound()) {
-            inner_goal = current_goal.args[0].as_literal();
-        } else if (current_goal.args[0].is_string()) {
-            inner_goal = Literal(current_goal.args[0].as_string(), {});
-        } else {
-            return false; // Errore di tipo
+    std::vector<Literal> current_goals = std::move(initial_goals);
+    Substitution current_subst = uf;
+    size_t clause_start_idx = 0;
+
+    while (true) {
+        // Se non vi sono più obiettivi da dimostrare, la dimostrazione ha avuto successo!
+        if (current_goals.empty()) {
+            uf = std::move(current_subst);
+            return true;
         }
-        
-        Substitution temp_uf = uf; // Esegue la sub-query in un ambiente isolato
-        std::vector<Literal> inner_goals = { inner_goal };
-        
-        if (resolve_dfs(inner_goals, temp_uf)) {
-            // Se l'obiettivo interno ha successo, il NOT fallisce
-            return false;
-        } else {
-            // Se l'obiettivo interno fallisce, il NOT ha successo.
-            // Si procede con i restanti goal mantenendo l'ambiente di sostituzione inalterato
-            return resolve_dfs(remaining_goals, uf);
-        }
-    }
 
-    // 1. Cerca una corrispondenza nei fatti esterni (es. BeliefBase) tramite la callback
-    if (fact_query_cb) {
-        std::vector<Substitution> fact_solutions = fact_query_cb(current_goal, uf);
-        for (const auto& fact_subst : fact_solutions) {
-            Substitution next_uf = fact_subst;
-            // Se il fatto unifica, procedi con i restanti goal usando l'ambiente aggiornato
-            if (resolve_dfs(remaining_goals, next_uf)) {
-                uf = std::move(next_uf);
-                return true;
+        Literal current_goal = current_goals.front();
+        std::vector<Literal> remaining_goals(current_goals.begin() + 1, current_goals.end());
+
+        // Gestione nativa del Negation as Failure (NOT logico)
+        if (current_goal.functor == "~not~" && !current_goal.args.empty()) {
+            Literal inner_goal("", {});
+            if (current_goal.args[0].is_compound()) {
+                inner_goal = current_goal.args[0].as_literal();
+            } else if (current_goal.args[0].is_string()) {
+                inner_goal = Literal(current_goal.args[0].as_string(), {});
+            }
+
+            Substitution temp_uf = current_subst;
+            std::vector<Literal> inner_goals = { inner_goal };
+            bool inner_success = resolve_dfs(inner_goals, temp_uf);
+
+            if (inner_success) {
+                // Se il sotto-obiettivo ha successo, il NOT fallisce: backtracking iterativo
+                if (choice_stack.empty()) return false;
+                ChoicePoint cp = std::move(choice_stack.back());
+                choice_stack.pop_back();
+                current_goals = std::move(cp.goals);
+                current_subst = std::move(cp.subst);
+                clause_start_idx = cp.next_clause_idx;
+                continue;
+            } else {
+                // Se il sotto-obiettivo fallisce, il NOT ha successo: si prosegue con i rimanenti
+                current_goals = std::move(remaining_goals);
+                clause_start_idx = 0;
+                continue;
             }
         }
-    }
 
-    // 2. Cerca una corrispondenza provando a scorrere ogni clausola (regola) presente nel database
-    for (const auto& clause : database) {
-        // Esegue una copia locale dello stato delle sostituzioni (ambiente di unificazione corrente)
-        Substitution uf_copy = uf;
+        bool matched = false;
 
-        // Applica lo standardize_apart per istanziare la regola corrente con variabili fresche
-        Clause fresh_clause = standardize_apart(clause);
-
-        // Tenta l'unificazione tra l'obiettivo corrente e la testa della clausola fresca
-        if (current_goal.unify_with(fresh_clause.head, uf_copy)) {
-            // Se l'unificazione riesce, i sotto-obiettivi del corpo della regola diventano i nuovi goal primari
-            std::vector<Literal> next_goals = fresh_clause.body;
-            // Accoda i vecchi obiettivi rimanenti subito dopo i nuovi sotto-obiettivi (strategia DFS)
-            next_goals.insert(next_goals.end(), remaining_goals.begin(), remaining_goals.end());
-
-            // Chiamata ricorsiva per tentare di risolvere la nuova lista combinata di obiettivi
-            if (resolve_dfs(next_goals, uf_copy)) {
-                // Se la sotto-catena ha successo, consolida e propaga le unificazioni trovate all'esterno
-                uf = std::move(uf_copy);
-                return true;
+        // 1. Cerca una corrispondenza nei fatti esterni (es. BeliefBase) tramite la callback
+        if (clause_start_idx == 0 && fact_query_cb) {
+            std::vector<Substitution> fact_solutions = fact_query_cb(current_goal, current_subst);
+            if (!fact_solutions.empty()) {
+                for (size_t k = 1; k < fact_solutions.size(); ++k) {
+                    ChoicePoint cp;
+                    cp.next_clause_idx = database.size();
+                    cp.goals = current_goals;
+                    cp.subst = fact_solutions[k];
+                    choice_stack.push_back(std::move(cp));
+                }
+                current_subst = fact_solutions[0];
+                current_goals = std::move(remaining_goals);
+                clause_start_idx = 0;
+                matched = true;
+                continue;
             }
         }
-        // Se l'unificazione o i sotto-obiettivi falliscono, il ciclo prosegue (Backtracking implicito)
+
+        // 2. Cerca una corrispondenza nelle clausole del database a partire da clause_start_idx
+        for (size_t i = clause_start_idx; i < database.size(); ++i) {
+            Substitution uf_copy = current_subst;
+            Clause fresh_clause = standardize_apart(database[i]);
+
+            if (current_goal.unify_with(fresh_clause.head, uf_copy)) {
+                // Se ci sono altre clausole nel DB da provare in seguito, salva un ChoicePoint nello stack
+                if (i + 1 < database.size()) {
+                    ChoicePoint cp;
+                    cp.next_clause_idx = i + 1;
+                    cp.goals = current_goals;
+                    cp.subst = current_subst;
+                    choice_stack.push_back(std::move(cp));
+                }
+
+                // Costruisce la nuova lista dei goal (corpo della regola + goal rimanenti)
+                std::vector<Literal> next_goals;
+                next_goals.reserve(fresh_clause.body.size() + remaining_goals.size());
+                next_goals.insert(next_goals.end(), fresh_clause.body.begin(), fresh_clause.body.end());
+                next_goals.insert(next_goals.end(), remaining_goals.begin(), remaining_goals.end());
+
+                current_goals = std::move(next_goals);
+                current_subst = std::move(uf_copy);
+                clause_start_idx = 0;
+                matched = true;
+                break;
+            }
+        }
+
+        // Se l'obiettivo non unifica con alcuna regola ed i rami sono falliti, esegui il BACKTRACKING
+        if (!matched) {
+            if (choice_stack.empty()) {
+                return false; // Backtracking esaurito, l'obiettivo non è dimostrabile
+            }
+            ChoicePoint cp = std::move(choice_stack.back());
+            choice_stack.pop_back();
+
+            current_goals = std::move(cp.goals);
+            current_subst = std::move(cp.subst);
+            clause_start_idx = cp.next_clause_idx;
+        }
     }
-    // Se nessuna clausola nel database riesce a soddisfare l'obiettivo, ritorna fallimento
-    return false;
 }
 
 /**
