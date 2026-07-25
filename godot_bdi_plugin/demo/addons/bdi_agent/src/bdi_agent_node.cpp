@@ -336,7 +336,11 @@ void BDIAgentNative::add_belief(const String& functor, const Array& args) {
     for (int i = 0; i < args.size(); ++i) {
         terms.push_back(variant_to_bdi_term(args[i]));
     }
+
+    // Aggiunge il belief alla memoria dell'agente
     agent->getBeliefBase().add(func_std, terms);
+
+    // Aggiunge un evento per notificare la modifica alla memoria dell'agente
     agent->postEvent(bdi::Event("+", func_std, terms));
 }
 
@@ -353,7 +357,11 @@ void BDIAgentNative::remove_belief(const String& functor, const Array& args) {
         terms.push_back(variant_to_bdi_term(args[i]));
     }
     bdi::Literal lit(func_std, terms);
+
+    // Rimuove un belief dall'agente
     agent->getBeliefBase().remove(lit);
+
+    // Aggiunge un evento per notificare la modifica alla memoria dell'agente
     agent->postEvent(bdi::Event("-", func_std, terms));
 }
 
@@ -365,12 +373,17 @@ void BDIAgentNative::remove_belief(const String& functor, const Array& args) {
 */
 bool BDIAgentNative::check_belief(const String& functor, const Array& args) {
     if (!agent) return false;
-    std::string func_std = functor.utf8().get_data();
     std::vector<bdi::Term> terms;
+
+    // Converte gli argomenti da GDScript a bdi::Term 
+    // e li inserisce in un vettore di termini
     for (int i = 0; i < args.size(); ++i) {
         terms.push_back(variant_to_bdi_term(args[i]));
     }
-    return agent->getBeliefBase().contains(bdi::Literal(func_std, terms));
+
+    // Verifica se una credenza è presente nella memoria dell'agente 
+    // e ritorna il risultato della funzione
+    return agent->getBeliefBase().contains(bdi::Literal(functor.utf8().get_data(), terms));
 }
 
 /**

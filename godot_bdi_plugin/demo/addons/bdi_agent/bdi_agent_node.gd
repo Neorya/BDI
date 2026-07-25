@@ -1,19 +1,3 @@
-# ==============================================================================
-# @file bdi_agent_node.gd
-# @brief Nodo wrapper GDScript per l'integrazione dell'agente BDI in Godot Engine.
-#
-# Questo script definisce il nodo custom 'BDIAgentNode'. Agisce da ponte/interfaccia 
-# tra la scena di gioco (GDScript/Inspector) ed il motore di ragionamento BDI 
-# ad alte prestazioni scritto in C++ (caricato via GDExtension come 'BDIAgentNative').
-# 
-# Funzionalità principali:
-# 1. Espone i parametri configurabili nell'Inspector di Godot (nome agente, cicli per frame, attivo).
-# 2. Istanzia a runtime la classe nativa C++ 'BDIAgentNative' registrata in ClassDB.
-# 3. Collega e ridireziona il segnale 'environment_action' ai nodi di gioco per le azioni fisiche 2D/3D.
-# 4. Fornisce metodi helper GDScript (add_belief, remove_belief, check_belief, post_event)
-#    per manipolare la memoria (Belief Base) e la coda degli eventi dell'agente BDI.
-# ==============================================================================
-
 @tool
 class_name BDIAgentNode
 extends Node
@@ -29,8 +13,8 @@ extends Node
 @export var active: bool = true
 
 ## Segnale emesso quando il motore BDI C++ richiede l'esecuzione di un'azione nel mondo di gioco.
-## @param action_name Nome dell'azione da compiere (es. "muoviti", "pulisci", "ricarica")
-## @param args Argomenti passati all'azione dall'agente (es. ["soggiorno"])
+## @param action_name Nome dell'azione da compiere 
+## @param args Argomenti passati all'azione dall'agente 
 ## @param handle Oggetto BDIActionHandle usato da GDScript per sbloccare l'intenzione tramite .complete() o .fail()
 signal environment_action(action_name: String, args: Array, handle: Object)
 
@@ -38,13 +22,15 @@ signal environment_action(action_name: String, args: Array, handle: Object)
 var _cpp_node: Node = null
 
 
-## Inizializzazione del nodo al suo inserimento nell'albero della scena
+## @brief Inizializzazione del nodo al suo inserimento nell'albero della scena
 func _ready():
-	# Non eseguire la logica di runtime se il nodo viene aperto/ispezionato all'interno dell'Editor di Godot
+	# Non eseguire la logica di runtime se il nodo 
+	# viene aperto/ispezionato all'interno dell'Editor di Godot
 	if Engine.is_editor_hint():
 		return
 		
-	# Verifica se la classe C++ GDExtension nativa 'BDIAgentNative' è registrata ed istanziabile da ClassDB
+	# Verifica se la classe C++ GDExtension nativa 
+	# 'BDIAgentNative' è registrata ed istanziabile da ClassDB
 	if ClassDB.class_exists("BDIAgentNative") and ClassDB.can_instantiate("BDIAgentNative"):
 		print("[BDI Plugin GDScript] Initializing BDIAgentNode for agent: ", agent_name)
 		var cpp_instance = ClassDB.instantiate("BDIAgentNative")

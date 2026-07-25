@@ -181,6 +181,7 @@ inline bool action_time(const std::vector<Term>& args, Substitution& subst) {
  * @brief Recupera la data corrente del sistema in formato stringa YYYY/MM/DD.
  * @param args Vettore contenente la variabile di destinazione.
  * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool action_date(const std::vector<Term>& args, Substitution& subst) {
     auto now = std::chrono::system_clock::now();
@@ -195,15 +196,17 @@ inline bool action_date(const std::vector<Term>& args, Substitution& subst) {
  * @param ctx Contesto dell'agente
  * @param args Vettore contenente la variabile di destinazione.
  * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool action_my_name(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     return unify_result(args, 0, Term::create_string(ctx.get_agent_name()), subst);
 }
 
-/*
+/**
  * @brief Azione legacy per la sospensione temporanea dell'esecuzione del piano corrente.
  * @param args Vettore contenente la variabile di destinazione.
  * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
 */
 inline bool action_wait_legacy(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
