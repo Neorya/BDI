@@ -1,0 +1,74 @@
+digraph Agent_Class_Diagram {
+    fontname="Outfit, Helvetica, Arial, sans-serif"
+    fontsize=12
+    bgcolor="#0f172a"
+    rankdir=LR
+    pad=0.4
+    nodesep=0.5
+    ranksep=0.6
+
+    node [
+        fontname="Fira Code, monospace"
+        fontsize=10
+        shape=record
+        style="filled,rounded"
+        fillcolor="#1e293b"
+        color="#4ade80"
+        fontcolor="#f8fafc"
+        penwidth=1.5
+    ]
+
+    edge [
+        fontname="Outfit, sans-serif"
+        fontsize=9
+        color="#94a3b8"
+        fontcolor="#cbd5e1"
+        arrowsize=0.8
+        penwidth=1.2
+    ]
+
+    Agent [
+        fillcolor="#1e293b"
+        color="#4ade80"
+        penwidth=2.5
+        label="{Agent (Class)|- name : std::string\l- belief_base : BeliefBase\l- plan_library : vector\<unique_ptr\<Plan\>\>\l- event_queue : deque\<Event\>\l- event_queue_mutex : std::mutex\l- intentions : vector\<unique_ptr\<Intention\>\>\l- next_intention_idx : size_t\l- custom_actions : unordered_map\<string, CustomAction\>\l- env_action_callback : std::function\<...\>\l- resolution_engine : ResolutionEngine\l- directory : unordered_map\<string, Agent*\> [static]\l- directory_mutex : std::shared_mutex [static]\l|+ Agent(string n)\l+ get_name() : const string&\l+ postEvent(const Event& e)\l+ post_event_by_name(name, e) [static]\l+ broadcast_event(e, sender) [static]\l+ get_agent(name) [static]\l+ addBelief(functor, args, annots)\l+ removeBelief(functor, args)\l+ addPlan(unique_ptr\<Plan\> p)\l+ addRule(Clause c)\l+ reasoningCycle()\l+ getBeliefBase() : BeliefBase&\l+ getResolutionEngine() : ResolutionEngine&\l+ registerCustomAction(action_name, action)\l+ setEnvActionCallback(cb)\l+ executeCustomAction(action_name, ctx, args, subst)\l}"
+    ]
+
+    BeliefBase [
+        fillcolor="#1e293b"
+        color="#f59e0b"
+        label="{BeliefBase (Class)|- facts : multimap\<string, Literal\>\l- resolution_engine_ptr : ResolutionEngine*\l|+ add()\l+ query()\l+ remove()\l}"
+    ]
+
+    ResolutionEngine [
+        fillcolor="#1e293b"
+        color="#a855f7"
+        label="{ResolutionEngine (Class)|- database : vector\<Clause\>\l- variable_suffix_counter : int\l|+ add_clause()\l+ query()\l}"
+    ]
+
+    Plan [
+        fillcolor="#1e293b"
+        color="#38bdf8"
+        label="{\<\<abstract\>\>\nPlan (Class)||+ match()* : bool\l+ check_context()* : bool\l+ execute_step()* : ExecutionStatus\l}"
+    ]
+
+    Event [
+        fillcolor="#1e293b"
+        color="#f43f5e"
+        label="{Event (Struct)|+ trigger_type : std::string\l+ literal : Literal\l}"
+    ]
+
+    Intention [
+        fillcolor="#1e293b"
+        color="#a855f7"
+        label="{Intention (Class)|- agent_name : std::string\l- plan : unique_ptr\<Plan\>\l- owner : Agent*\l|+ run_step() : ExecutionStatus\l}"
+    ]
+
+    // Composizioni / Aggregazioni
+    edge [arrowhead="diamond", color="#4ade80", penwidth=1.5]
+    Agent -> BeliefBase [label="belief_base (1)"]
+    Agent -> ResolutionEngine [label="resolution_engine (1)"]
+    Agent -> Plan [label="plan_library (*)"]
+    Agent -> Event [label="event_queue (*)"]
+    Agent -> Intention [label="intentions (*)"]
+}

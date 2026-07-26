@@ -1,0 +1,59 @@
+digraph Resolution_Class_Diagram {
+    fontname="Outfit, Helvetica, Arial, sans-serif"
+    fontsize=12
+    bgcolor="#0f172a"
+    rankdir=LR
+    pad=0.4
+    nodesep=0.5
+    ranksep=0.6
+
+    node [
+        fontname="Fira Code, monospace"
+        fontsize=10
+        shape=record
+        style="filled,rounded"
+        fillcolor="#1e293b"
+        color="#a855f7"
+        fontcolor="#f8fafc"
+        penwidth=1.5
+    ]
+
+    edge [
+        fontname="Outfit, sans-serif"
+        fontsize=9
+        color="#94a3b8"
+        fontcolor="#cbd5e1"
+        arrowsize=0.8
+        penwidth=1.2
+    ]
+
+    ResolutionEngine [
+        fillcolor="#1e293b"
+        color="#a855f7"
+        penwidth=2.5
+        label="{ResolutionEngine (Class)|- database : std::vector\<Clause\>\l- variable_suffix_counter : int\l- fact_query_cb : std::function\<...\>\l|+ ResolutionEngine()\l+ add_clause(clause)\l+ query(query_lit, uf) : bool\l+ set_fact_query_cb(cb)\l- standardize_apart(clause) : Clause\l- resolve_dfs(goals, uf) : bool\l}"
+    ]
+
+    Clause [
+        fillcolor="#1e293b"
+        color="#e2e8f0"
+        label="{Clause (Struct)|+ head : Literal\l+ body : std::vector\<Literal\>\l|+ Clause(head, body)\l}"
+    ]
+
+    ChoicePoint [
+        fillcolor="#1e293b"
+        color="#e2e8f0"
+        label="{ChoicePoint (Struct)|+ next_clause_idx : size_t\l+ goals : std::vector\<Literal\>\l+ subst : Substitution\l}"
+    ]
+
+    Literal [
+        fillcolor="#1e293b"
+        color="#4ade80"
+        label="{Literal (Struct)|+ functor : std::string\l+ args : std::vector\<Term\>\l}"
+    ]
+
+    ResolutionEngine -> Clause [label="database (*)"]
+    ResolutionEngine -> ChoicePoint [label="choice_stack (*)"]
+    Clause -> Literal [label="head / body"]
+    ChoicePoint -> Literal [label="goals (*)"]
+}

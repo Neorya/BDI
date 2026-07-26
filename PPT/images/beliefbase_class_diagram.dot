@@ -1,0 +1,51 @@
+digraph BeliefBase_Class_Diagram {
+    fontname="Outfit, Helvetica, Arial, sans-serif"
+    fontsize=12
+    bgcolor="#0f172a"
+    rankdir=LR
+    pad=0.4
+    nodesep=0.5
+    ranksep=0.6
+
+    node [
+        fontname="Fira Code, monospace"
+        fontsize=10
+        shape=record
+        style="filled,rounded"
+        fillcolor="#1e293b"
+        color="#f59e0b"
+        fontcolor="#f8fafc"
+        penwidth=1.5
+    ]
+
+    edge [
+        fontname="Outfit, sans-serif"
+        fontsize=9
+        color="#94a3b8"
+        fontcolor="#cbd5e1"
+        arrowsize=0.8
+        penwidth=1.2
+    ]
+
+    BeliefBase [
+        fillcolor="#1e293b"
+        color="#f59e0b"
+        penwidth=2.5
+        label="{BeliefBase (Class)|- facts : std::multimap\<string, Literal\>\l- resolution_engine_ptr : ResolutionEngine*\l|+ setResolutionEngine(re)\l+ add(functor, args, annots)\l+ query_facts(query, subst) : vector\<Substitution\>\l+ query(query, subst) : vector\<Substitution\>\l+ contains(query) : bool\l+ remove(target_literal)\l}"
+    ]
+
+    Literal [
+        fillcolor="#1e293b"
+        color="#4ade80"
+        label="{Literal (Struct)|+ functor : std::string\l+ args : std::vector\<Term\>\l+ annotations : std::vector\<Term\>\l|+ to_string()\l+ unify_with()\l}"
+    ]
+
+    ResolutionEngine [
+        fillcolor="#1e293b"
+        color="#a855f7"
+        label="{ResolutionEngine (Class)|- database : vector\<Clause\>\l|+ query()\l}"
+    ]
+
+    BeliefBase -> Literal [label="facts (multimap)"]
+    BeliefBase -> ResolutionEngine [label="resolution_engine_ptr"]
+}

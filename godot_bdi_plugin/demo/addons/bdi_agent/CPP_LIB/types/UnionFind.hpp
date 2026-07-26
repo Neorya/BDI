@@ -25,15 +25,37 @@ namespace bdi {
 class UnionFind {
 private:
     struct Node {
-        std::string               name;   // Nome del nodo
-        int                       parent; // Id del padre del nodo
-        std::shared_ptr<Term>     bound_value; // Termine associato al nodo
+        /** 
+         * @var name 
+         * @brief Nome del nodo / variabile
+        */
+        std::string               name;
+
+        /** 
+         * @var parent 
+         * @brief Indice del nodo padre nella struttura Union-Find
+        */
+        int                       parent;
+
+        /** 
+         * @var bound_value 
+         * @brief Termine vincolato/associato al nodo
+        */
+        std::shared_ptr<Term>     bound_value;
+
         Node(std::string n, int p) : name(std::move(n)), parent(p), bound_value(nullptr) {}
     };
 
-    // Vettore dei vari nodi
+    /** 
+     * @var nodes 
+     * @brief Vettore dei vari nodi della struttura Union-Find
+    */
     std::vector<Node>                    nodes;
-    // Mappa dei nomi dei nodi agli indici
+
+    /** 
+     * @var name_to_id 
+     * @brief Mappa dei nomi delle variabili agli indici dei nodi
+    */
     std::unordered_map<std::string, int> name_to_id;
 
 public:
@@ -51,9 +73,13 @@ public:
         // un nuovo nodo all'interno della struttura dati
         auto it = name_to_id.find(name);
         if (it != name_to_id.end()) return it->second;
+        
+        // se il nome non esiste, creo un nuovo nodo con il nome specificato
         int id = static_cast<int>(nodes.size());
         nodes.emplace_back(name, id);
         name_to_id[name] = id;
+        
+        // ritorno l'id del nodo appena creato
         return id;
     }
 

@@ -15,7 +15,16 @@ namespace bdi {
  * @brief Struttura di supporto per coppie di celle Prolog [Head | Tail].
  */
 struct ListCons {
+    /** 
+     * @var head 
+     * @brief La testa della lista (primo elemento)
+    */
     Term head;
+
+    /** 
+     * @var tail 
+     * @brief La coda della lista (resto della lista)
+    */
     Term tail;
 
     ListCons(Term h, Term t);

@@ -1,0 +1,70 @@
+digraph Context_Class_Diagram {
+    fontname="Outfit, Helvetica, Arial, sans-serif"
+    fontsize=12
+    bgcolor="#0f172a"
+    rankdir=LR
+    pad=0.4
+    nodesep=0.5
+    ranksep=0.6
+
+    node [
+        fontname="Fira Code, monospace"
+        fontsize=10
+        shape=record
+        style="filled,rounded"
+        fillcolor="#1e293b"
+        color="#38bdf8"
+        fontcolor="#f8fafc"
+        penwidth=1.5
+    ]
+
+    edge [
+        fontname="Outfit, sans-serif"
+        fontsize=9
+        color="#94a3b8"
+        fontcolor="#cbd5e1"
+        arrowsize=0.8
+        penwidth=1.2
+    ]
+
+    AgentContext [
+        fillcolor="#1e293b"
+        color="#38bdf8"
+        penwidth=2.5
+        label="{\<\<interface\>\>\nAgentContext (Class)||+ ~AgentContext()\l+ act_on_environment(action, args)*\l+ is_action_started()* : bool\l+ is_action_completed()* : bool\l+ environment_action_failed()* : bool\l+ reset_action_status()*\l+ get_agent_name()* : std::string\l+ post_event(e)*\l+ check_belief(query)* : bool\l+ query_beliefs(query)* : std::vector\<Substitution\>\l+ add_belief(functor, args)*\l+ remove_belief(functor, args)*\l+ execute_custom_action(name, args, subst)* : bool\l+ suspend_for(ms)*\l}"
+    ]
+
+    Intention [
+        fillcolor="#1e293b"
+        color="#a855f7"
+        label="{Intention (Class)|- agent_name : std::string\l- plan : std::unique_ptr\<Plan\>\l- owner : Agent*\l|+ run_step() : ExecutionStatus\l+ act_on_environment()\l+ post_event()\l+ check_belief()\l+ query_beliefs()\l+ add_belief()\l+ remove_belief()\l+ execute_custom_action()\l}"
+    ]
+
+    Event [
+        fillcolor="#1e293b"
+        color="#f43f5e"
+        label="{Event (Struct)|+ trigger_type : std::string\l+ literal : Literal\l}"
+    ]
+
+    Literal [
+        fillcolor="#1e293b"
+        color="#f59e0b"
+        label="{Literal (Struct)|+ functor : std::string\l+ args : std::vector\<Term\>\l}"
+    ]
+
+    UnionFind [
+        fillcolor="#1e293b"
+        color="#4ade80"
+        label="{Substitution (UnionFind)|+ get_bindings()\l}"
+    ]
+
+    // Ereditarietà
+    edge [arrowhead="onormal", color="#38bdf8", penwidth=1.8, label="inherits"]
+    Intention -> AgentContext
+
+    // Dipendenze
+    edge [arrowhead="vee", style="dashed", color="#94a3b8"]
+    AgentContext -> Event [label="post_event()"]
+    AgentContext -> Literal [label="check / query belief"]
+    AgentContext -> UnionFind [label="query_beliefs()"]
+}

@@ -1,0 +1,77 @@
+digraph Intention_Class_Diagram {
+    fontname="Outfit, Helvetica, Arial, sans-serif"
+    fontsize=12
+    bgcolor="#0f172a"
+    rankdir=LR
+    pad=0.4
+    nodesep=0.5
+    ranksep=0.6
+
+    node [
+        fontname="Fira Code, monospace"
+        fontsize=10
+        shape=record
+        style="filled,rounded"
+        fillcolor="#1e293b"
+        color="#a855f7"
+        fontcolor="#f8fafc"
+        penwidth=1.5
+    ]
+
+    edge [
+        fontname="Outfit, sans-serif"
+        fontsize=9
+        color="#94a3b8"
+        fontcolor="#cbd5e1"
+        arrowsize=0.8
+        penwidth=1.2
+    ]
+
+    AgentContext [
+        fillcolor="#1e293b"
+        color="#38bdf8"
+        label="{\<\<interface\>\>\nAgentContext|+ act_on_environment()* \l+ is_action_started()* \l+ is_action_completed()* \l+ environment_action_failed()* \l+ reset_action_status()* \l+ get_agent_name()* \l+ post_event()* \l+ check_belief()* \l+ query_beliefs()* \l+ add_belief()* \l+ remove_belief()* \l+ execute_custom_action()* \l+ suspend_for()* \l}"
+    ]
+
+    Intention [
+        fillcolor="#1e293b"
+        color="#a855f7"
+        penwidth=2.5
+        label="{Intention (Class)|- agent_name : std::string\l- plan : std::unique_ptr\<Plan\>\l- owner : Agent*\l- action_started : bool\l- action_completed : bool\l- action_failed : bool\l- wake_up_time : long long\l+ subst : Substitution\l+ triggering_event : Event\l|+ Intention(name, plan, subst, owner, event)\l+ run_step() : ExecutionStatus\l+ act_on_environment()\l+ suspend_for()\l+ post_event()\l+ check_belief()\l+ query_beliefs()\l+ add_belief()\l+ remove_belief()\l+ execute_custom_action()\l}"
+    ]
+
+    Agent [
+        fillcolor="#1e293b"
+        color="#4ade80"
+        label="{Agent (Class)|- name : std::string\l- belief_base : BeliefBase\l- plan_library : vector\<unique_ptr\<Plan\>\>\l- event_queue : deque\<Event\>\l- intentions : vector\<unique_ptr\<Intention\>\>\l|+ reasoningCycle()\l+ postEvent()\l}"
+    ]
+
+    Plan [
+        fillcolor="#1e293b"
+        color="#38bdf8"
+        label="{\<\<abstract\>\>\nPlan (Class)||+ match(event, subst)* : bool\l+ check_context(subst, bb)* : bool\l+ execute_step(subst, ctx)* : ExecutionStatus\l+ clone()* : unique_ptr\<Plan\>\l}"
+    ]
+
+    Event [
+        fillcolor="#1e293b"
+        color="#f43f5e"
+        label="{Event (Struct)|+ trigger_type : std::string\l+ literal : Literal\l}"
+    ]
+
+    UnionFind [
+        fillcolor="#1e293b"
+        color="#4ade80"
+        label="{Substitution (UnionFind)|- nodes : std::vector\<Node\>\l- name_to_id : unordered_map\<string, int\>\l|+ bind(), find_set(), unite()\l}"
+    ]
+
+    // Ereditarietà
+    edge [arrowhead="onormal", color="#38bdf8", penwidth=1.8, label="inherits"]
+    Intention -> AgentContext
+
+    // Associazioni
+    edge [arrowhead="odiamond", color="#a855f7", penwidth=1.2]
+    Intention -> Plan [label="plan (unique_ptr)"]
+    Intention -> Agent [label="owner (pointer)"]
+    Intention -> UnionFind [label="subst"]
+    Intention -> Event [label="triggering_event"]
+}

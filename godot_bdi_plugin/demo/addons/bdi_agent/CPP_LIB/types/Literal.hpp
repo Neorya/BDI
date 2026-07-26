@@ -21,8 +21,22 @@ namespace bdi {
  * Possiede un nome (`functor`) e una lista ordinata di sotto-argomenti (`args`).
  */
 struct Literal {
+    /** 
+     * @var functor 
+     * @brief Il nome del funtore o predicato logico
+    */
     std::string       functor;
+
+    /** 
+     * @var args 
+     * @brief Lista degli argomenti del letterale
+    */
     std::vector<Term> args;
+
+    /** 
+     * @var annotations 
+     * @brief Lista delle annotazioni del letterale (es: [source(self)])
+    */
     std::vector<Term> annotations;
 
     Literal() = default;

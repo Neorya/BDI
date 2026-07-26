@@ -1,0 +1,77 @@
+digraph Plan_Class_Diagram {
+    fontname="Outfit, Helvetica, Arial, sans-serif"
+    fontsize=12
+    bgcolor="#0f172a"
+    rankdir=LR
+    pad=0.4
+    nodesep=0.5
+    ranksep=0.6
+
+    node [
+        fontname="Fira Code, monospace"
+        fontsize=10
+        shape=record
+        style="filled,rounded"
+        fillcolor="#1e293b"
+        color="#38bdf8"
+        fontcolor="#f8fafc"
+        penwidth=1.5
+    ]
+
+    edge [
+        fontname="Outfit, sans-serif"
+        fontsize=9
+        color="#94a3b8"
+        fontcolor="#cbd5e1"
+        arrowsize=0.8
+        penwidth=1.2
+    ]
+
+    Plan [
+        fillcolor="#1e293b"
+        color="#38bdf8"
+        penwidth=2.5
+        label="{\<\<abstract\>\>\nPlan (Class)||+ ~Plan()\l+ match(event, subst)* : bool\l+ check_context(subst, bb)* : bool\l+ execute_step(subst, ctx)* : ExecutionStatus\l+ clone()* : std::unique_ptr\<Plan\>\l}"
+    ]
+
+    DerivedPlan [
+        fillcolor="#1e293b"
+        color="#a855f7"
+        label="{Plan_Generated (Transpiled Class)|- step_index : int\l|+ match(event, subst) : bool\l+ check_context(subst, bb) : bool\l+ execute_step(subst, ctx) : ExecutionStatus\l+ clone() : std::unique_ptr\<Plan\>\l}"
+    ]
+
+    Event [
+        fillcolor="#1e293b"
+        color="#f43f5e"
+        label="{Event (Struct)|+ trigger_type : std::string\l+ literal : Literal\l}"
+    ]
+
+    BeliefBase [
+        fillcolor="#1e293b"
+        color="#f59e0b"
+        label="{BeliefBase (Class)|+ query()\l+ contains()\l}"
+    ]
+
+    AgentContext [
+        fillcolor="#1e293b"
+        color="#4ade80"
+        label="{\<\<interface\>\>\nAgentContext|+ act_on_environment()\l+ post_event()\l}"
+    ]
+
+    ExecutionStatus [
+        fillcolor="#1e293b"
+        color="#e2e8f0"
+        label="{\<\<enum\>\>\nExecutionStatus|+ RUNNING\l+ SUCCESS\l+ FAILED\l+ SUSPENDED\l}"
+    ]
+
+    // Ereditarietà
+    edge [arrowhead="onormal", color="#38bdf8", penwidth=1.8, label="inherits"]
+    DerivedPlan -> Plan
+
+    // Dipendenze e relazioni
+    edge [arrowhead="vee", style="dashed", color="#94a3b8"]
+    Plan -> Event [label="match(event)"]
+    Plan -> BeliefBase [label="check_context(bb)"]
+    Plan -> AgentContext [label="execute_step(ctx)"]
+    Plan -> ExecutionStatus [label="returns"]
+}

@@ -39,9 +39,16 @@ struct Event {
         DEL_TEST       /**< -?goal: Rimozione di un obiettivo di test. */
     };
 
-    /** @var trigger_type Stringa grezza del trigger (es: "+!", "+"). */
+    /** 
+     * @var trigger_type 
+     * @brief Stringa grezza del trigger (es: "+!", "+")
+    */
     std::string trigger_type; 
-    /** @var literal Il contenuto logico dell'evento. */
+
+    /** 
+     * @var literal 
+     * @brief Il contenuto logico dell'evento
+    */
     Literal literal;
 
     Event() = default;

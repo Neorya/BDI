@@ -1,0 +1,179 @@
+digraph BDI_Class_Diagram {
+    fontname="Outfit, Helvetica, Arial, sans-serif"
+    fontsize=12
+    bgcolor="#0f172a"
+    rankdir=TB
+    pad=0.5
+    nodesep=0.6
+    ranksep=0.8
+
+    node [
+        fontname="Fira Code, monospace"
+        fontsize=10
+        shape=record
+        style="filled,rounded"
+        fillcolor="#1e293b"
+        color="#38bdf8"
+        fontcolor="#f8fafc"
+        penwidth=1.5
+    ]
+
+    edge [
+        fontname="Outfit, sans-serif"
+        fontsize=9
+        color="#94a3b8"
+        fontcolor="#cbd5e1"
+        arrowsize=0.8
+        penwidth=1.2
+    ]
+
+    // AGENT MODULE
+    subgraph cluster_agent {
+        label="Modulo Agent (C++ Core)"
+        fontname="Outfit, sans-serif"
+        fontsize=13
+        fontcolor="#38bdf8"
+        style="dashed"
+        color="#38bdf8"
+        bgcolor="#1e1b4b"
+
+        AgentContext [
+            fillcolor="#1e293b"
+            color="#38bdf8"
+            label="{\<\<interface\>\>\nAgentContext|+ act_on_environment()* \l+ is_action_started()* \l+ is_action_completed()* \l+ environment_action_failed()* \l+ reset_action_status()* \l+ get_agent_name()* \l+ post_event()* \l+ check_belief()* \l+ query_beliefs()* \l+ add_belief()* \l+ remove_belief()* \l+ execute_custom_action()* \l+ suspend_for()* \l}"
+        ]
+
+        Agent [
+            fillcolor="#1e293b"
+            color="#4ade80"
+            label="{Agent (Class)|- name : std::string\l- belief_base : BeliefBase\l- plan_library : std::vector\<unique_ptr\<Plan\>\>\l- event_queue : std::deque\<Event\>\l- event_queue_mutex : std::mutex\l- intentions : std::vector\<unique_ptr\<Intention\>\>\l- next_intention_idx : size_t\l- custom_actions : unordered_map\<string, CustomAction\>\l- env_action_callback : std::function\<...\>\l- resolution_engine : ResolutionEngine\l- directory : unordered_map\<string, Agent*\> [static]\l- directory_mutex : std::shared_mutex [static]\l|+ reasoningCycle()\l+ postEvent()\l+ addBelief()\l+ removeBelief()\l+ registerCustomAction()\l+ setEnvActionCallback()\l+ executeCustomAction()\l}"
+        ]
+
+        Intention [
+            fillcolor="#1e293b"
+            color="#a855f7"
+            label="{Intention (Class)|- agent_name : std::string\l- plan : std::unique_ptr\<Plan\>\l- owner : Agent*\l- action_started : bool\l- action_completed : bool\l- action_failed : bool\l- wake_up_time : long long\l+ subst : Substitution\l+ triggering_event : Event\l|+ run_step() : ExecutionStatus\l+ act_on_environment()\l+ suspend_for()\l+ post_event()\l+ check_belief()\l+ query_beliefs()\l+ add_belief()\l+ remove_belief()\l+ execute_custom_action()\l}"
+        ]
+
+        BeliefBase [
+            fillcolor="#1e293b"
+            color="#f59e0b"
+            label="{BeliefBase (Class)|- facts : std::multimap\<string, Literal\>\l- resolution_engine_ptr : ResolutionEngine*\l|+ setResolutionEngine()\l+ add()\l+ query_facts()\l+ query()\l+ contains()\l+ remove()\l}"
+        ]
+
+        Plan [
+            fillcolor="#1e293b"
+            color="#38bdf8"
+            label="{\<\<abstract\>\>\nPlan (Class)||+ match(event, subst)* : bool\l+ check_context(subst, bb)* : bool\l+ execute_step(subst, ctx)* : ExecutionStatus\l+ clone()* : unique_ptr\<Plan\>\l}"
+        ]
+
+        Event [
+            fillcolor="#1e293b"
+            color="#f43f5e"
+            label="{Event (Struct)|+ trigger_type : std::string\l+ literal : Literal\l|+ Event()\l}"
+        ]
+    }
+
+    // RESOLUTION MODULE
+    subgraph cluster_resolution {
+        label="Modulo Resolution (Prolog-style SLD Engine)"
+        fontname="Outfit, sans-serif"
+        fontsize=13
+        fontcolor="#a855f7"
+        style="dashed"
+        color="#a855f7"
+        bgcolor="#0f172a"
+
+        ResolutionEngine [
+            fillcolor="#1e293b"
+            color="#a855f7"
+            label="{ResolutionEngine (Class)|- database : std::vector\<Clause\>\l- variable_suffix_counter : int\l- fact_query_cb : std::function\<...\>\l|+ add_clause()\l+ query()\l+ set_fact_query_cb()\l- standardize_apart()\l- resolve_dfs()\l}"
+        ]
+
+        ChoicePoint [
+            fillcolor="#1e293b"
+            color="#e2e8f0"
+            label="{ChoicePoint (Struct)|+ next_clause_idx : size_t\l+ goals : std::vector\<Literal\>\l+ subst : Substitution\l}"
+        ]
+
+        Clause [
+            fillcolor="#1e293b"
+            color="#e2e8f0"
+            label="{Clause (Struct)|+ head : Literal\l+ body : std::vector\<Literal\>\l|+ Clause()\l}"
+        ]
+    }
+
+    // TYPES MODULE
+    subgraph cluster_types {
+        label="Modulo Types (Data & Substitutions)"
+        fontname="Outfit, sans-serif"
+        fontsize=13
+        fontcolor="#4ade80"
+        style="dashed"
+        color="#4ade80"
+        bgcolor="#0f172a"
+
+        Term [
+            fillcolor="#1e293b"
+            color="#4ade80"
+            label="{Term (Struct)|+ type : Type\l+ value : std::variant\<string, double, vector\<Term\>, shared_ptr\<ListCons\>, shared_ptr\<Literal\>\>\l|+ is_string(), is_number()\l+ is_variable(), is_list()\l+ is_list_cons(), is_compound()\l+ as_string(), as_double()\l+ list_head(), list_tail()\l+ to_string()\l}"
+        ]
+
+        Literal [
+            fillcolor="#1e293b"
+            color="#4ade80"
+            label="{Literal (Struct)|+ functor : std::string\l+ args : std::vector\<Term\>\l+ annotations : std::vector\<Term\>\l|+ to_string()\l+ unify_with()\l}"
+        ]
+
+        ListCons [
+            fillcolor="#1e293b"
+            color="#4ade80"
+            label="{ListCons (Struct)|+ head : Term\l+ tail : Term\l|+ ListCons()\l}"
+        ]
+
+        UnionFind [
+            fillcolor="#1e293b"
+            color="#4ade80"
+            label="{UnionFind / Substitution (Class)|- nodes : std::vector\<Node\>\l- name_to_id : unordered_map\<string, int\>\l|+ get_or_create()\l+ find_set()\l+ unite()\l+ bind()\l+ get_bound_value()\l+ get_bindings()\l}"
+        ]
+
+        UFNode [
+            fillcolor="#1e293b"
+            color="#cbd5e1"
+            label="{Node (Struct)|+ name : std::string\l+ parent : int\l+ bound_value : shared_ptr\<Term\>\l}"
+        ]
+    }
+
+    // EREDITARIETÀ (Inheritance)
+    edge [arrowhead="onormal", color="#38bdf8", penwidth=1.8, label="inherits"]
+    Intention -> AgentContext
+
+    // COMPOSIZIONE / AGGREGAZIONE (Relationships)
+    edge [arrowhead="diamond", color="#4ade80", penwidth=1.2, label=""]
+    Agent -> BeliefBase [label="1"]
+    Agent -> Plan [label="*"]
+    Agent -> Event [label="*"]
+    Agent -> Intention [label="*"]
+    Agent -> ResolutionEngine [label="1"]
+
+    edge [arrowhead="odiamond", color="#a855f7"]
+    Intention -> Plan [label="1"]
+    Intention -> Agent [label="owner"]
+    Intention -> UnionFind [label="subst"]
+    Intention -> Event [label="triggering_event"]
+
+    BeliefBase -> Literal [label="facts *"]
+    BeliefBase -> ResolutionEngine [label="ptr"]
+
+    ResolutionEngine -> Clause [label="database *"]
+    ResolutionEngine -> ChoicePoint [label="stack *"]
+
+    Clause -> Literal [label="head / body"]
+
+    Event -> Literal [label="literal"]
+
+    Literal -> Term [label="args / annots"]
+    ListCons -> Term [label="head / tail"]
+    UnionFind -> UFNode [label="nodes *"]
+    UFNode -> Term [label="bound_value"]
+}

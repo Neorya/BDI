@@ -30,32 +30,59 @@ class Agent; // Dichiarazione preventiva per evitare inclusione circolare
  */
 class Intention : public AgentContext {
 private:
-    // Nome dell'agente proprietario dell'intenzione
+    /** 
+     * @var agent_name 
+     * @brief Nome dell'agente proprietario dell'intenzione
+    */
     std::string agent_name;        
 
-    // Il piano in esecuzione
+    /** 
+     * @var plan 
+     * @brief Puntatore all'istanza del piano in fase di esecuzione
+    */
     std::unique_ptr<Plan> plan;    
 
-    // Puntatore all'agente per l'accesso a BB e coda eventi
+    /** 
+     * @var owner 
+     * @brief Puntatore all'agente proprietario per l'accesso a BB e coda eventi
+    */
     Agent* owner;                  
 
-    // Stato interno per la gestione delle azioni asincrone
+    /** 
+     * @var action_started 
+     * @brief Indica se un'azione è stata avviata
+    */
     bool action_started = false;   
 
-    // Stato interno per la gestione delle azioni asincrone
+    /** 
+     * @var action_completed 
+     * @brief Indica se un'azione è stata completata
+    */
     bool action_completed = false; 
 
-    // Stato interno per la gestione delle azioni asincrone
+    /** 
+     * @var action_failed 
+     * @brief Indica se un'azione è fallita
+    */
     bool action_failed = false;
 
-    // Stato interno per la gestione delle azioni asincrone
+    /** 
+     * @var wake_up_time 
+     * @brief Tempo in cui l'intenzione deve essere risvegliata
+    */
     long long wake_up_time = 0;    
 
 public:
-    // Stack delle variabili locali a questa intenzione
+    /** 
+     * @var subst 
+     * @brief Stack delle variabili locali a questa intenzione
+    */
     Substitution subst;
     
-    // L'evento che ha scatenato questo piano
+    /** 
+     * @var triggering_event 
+     * @brief L'evento che ha scatenato questo piano
+    */
     Event triggering_event;
 
     /**
@@ -96,15 +123,37 @@ public:
     */
     void act_on_environment(const std::string& action, const std::vector<Term>& args) override;
 
+    /** 
+        @brief Controlla se un'azione è stata avviata. 
+        @return True se un'azione è stata avviata, false altrimenti.
+    */
     bool is_action_started() const override { return action_started; }
+    
+    /** 
+        @brief Controlla se un'azione è stata completata. 
+        @return True se un'azione è stata completata, false altrimenti.
+    */
     bool is_action_completed() const override { return action_completed; }
+    
+    /** 
+        @brief Controlla se un'azione è fallita. 
+        @return True se un'azione è fallita, false altrimenti.
+    */
     bool environment_action_failed() const override { return action_failed; }
+    
+    /** @brief Resetta lo stato dell'azione.  */
     void reset_action_status() override { action_started = false; action_completed = false; action_failed = false; }
 
+    /** @brief Imposta lo stato di avvio di un'azione. */
     void set_action_started(bool val) { action_started = val; }
+
+    /** @brief Imposta lo stato di completamento di un'azione. */
     void set_action_completed(bool val) { action_completed = val; }
+    
+    /** @brief Imposta lo stato di fallimento di un'azione. */
     void set_action_failed(bool val) { action_failed = val; }
     
+    /** @brief Sospende l'intenzione per un determinato periodo di tempo. */
     void suspend_for(long long ms) override {
         auto now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
         wake_up_time = now + ms;
@@ -113,22 +162,47 @@ public:
     // Tutte i seguenti metodi della classe Intention sono stati 
     // definiti in "Agent.hpp" tramite l'utilizzo di "override".
 
-    /** @brief Inoltra la richiesta di post_event all'agente proprietario. */
+    /** 
+     * @brief Inoltra la richiesta di post_event all'agente proprietario. 
+     * @param e L'evento da postare.
+    */
     void post_event(const Event& e) override;
 
-    /** @brief Consulta la Belief Base dell'agente proprietario. */
+    /** 
+        @brief Consulta la Belief Base dell'agente proprietario. 
+        @param query La query da eseguire sulla Belief Base.
+        @return True se la query è soddisfatta, false altrimenti.
+    */
     bool check_belief(const Literal& query) const override;
     
-    /** @brief Esegue una query sulla Belief Base dell'agente proprietario. */
+    /** 
+     * @brief Esegue una query sulla Belief Base dell'agente proprietario. 
+     * @param query La query da eseguire sulla Belief Base.
+     * @return std::vector<Substitution> Lista di tutte le soluzioni trovate.
+    */
     std::vector<Substitution> query_beliefs(const Literal& query) const override;
 
-    /** @brief Aggiunge una credenza all'agente proprietario. */
+    /** 
+     * @brief Aggiunge una credenza all'agente proprietario. 
+     * @param functor Il nome del fatto.
+     * @param args Gli argomenti del fatto.
+    */
     void add_belief(const std::string& functor, const std::vector<Term>& args) override;
     
-    /** @brief Rimuove una credenza dall'agente proprietario. */
+    /** 
+     * @brief Rimuove una credenza dall'agente proprietario. 
+     * @param functor Il nome del fatto.
+     * @param args Gli argomenti del fatto.
+    */
     void remove_belief(const std::string& functor, const std::vector<Term>& args) override;
 
-    /** @brief Esegue una funzione custom tramite l'agente proprietario. */
+    /** 
+     * @brief Esegue una funzione custom tramite l'agente proprietario. 
+     * @param name Il nome della funzione.
+     * @param args Gli argomenti della funzione.
+     * @param subst Le sostituzioni da applicare alla funzione.
+     * @return True se la funzione è stata eseguita con successo, false altrimenti.
+    */
     bool execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) override;
 };
 

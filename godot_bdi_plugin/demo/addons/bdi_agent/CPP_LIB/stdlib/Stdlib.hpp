@@ -45,7 +45,15 @@ inline double resolve_num(const Term& t, Substitution& subst) {
  * @return true Se l'unificazione ha successo o se i valori coincidono, false altrimenti.
  */
 inline bool unify_result(const std::vector<Term>& args, size_t res_idx, const Term& res_val, Substitution& subst) {
-    if (res_idx >= args.size()) return false;
+    // Controlla semplicemente che l'indice passato 
+    // esista o sia presente nel vettore di termini 
+    // se è così prende il valore passato a quell'indice
+    // guarda se è una variabile o no, se è una variabile 
+    // si prova ad unificarla col valore passato
+    // altrimenti si controlla se i due valori sono uguali
+    // in entrambi i casi ritorna true se l'unificazione ha successo
+    // e false altrimenti
+    if (res_idx >= args.size() || args.size() == 0) return false;
     Term root_target = find_root(args[res_idx], subst);
     if (root_target.is_variable()) {
         int var_id = subst.get_or_create(root_target.as_variable());
@@ -89,6 +97,10 @@ inline Term make_list_term(const std::vector<Term>& elements) {
 /**
  * @brief Stampa in standard output tutti i termini passati come argomento.
  * * Separa i termini con uno spazio e inserisce un newline alla fine.
+ * @param ctx Contesto dell'agente
+ * @param args Vettore di Term da stampare
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool action_print(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     for (size_t i = 0; i < args.size(); ++i) {
@@ -133,14 +145,25 @@ inline bool action_printf(AgentContext& ctx, const std::vector<Term>& args, Subs
  */
 inline bool action_wait(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
+
+    // prende il termine del primo argomento passato
     Term t = find_root(args[0], subst);
     
+    // controlla che sia un numero intero o reale
     if (t.is_number()) {
+
+        // se è un numero, lo converte in long long e sospende per quel tempo
         long long ms = static_cast<long long>(t.as_double());
         ctx.suspend_for(ms);
         return true;
     }
+
+    // altrimenti controlla se è un letterale
     if (t.is_literal()) {
+        
+        // se è un letterale, lo converte in Literal
+        // e va a vedere se è presente tra le credenze dell'agente
+        // in caso affermativo termina con successo, altrimenti sospende per 10ms
         Literal query = t.as_literal();
         if (ctx.check_belief(query)) {
             return true;
@@ -158,7 +181,10 @@ inline bool action_wait(AgentContext& ctx, const std::vector<Term>& args, Substi
  * @param subst Sostituzione corrente per risolvere le variabili
 */
 inline bool action_random(const std::vector<Term>& args, Substitution& subst) {
+    // Se non ci sono argomenti ritorna false
     if (args.empty()) return false;
+
+    // crea un generatore pseudo-casuale
     thread_local std::mt19937 gen(std::random_device{}());
     std::uniform_real_distribution<double> dis(0.0, 1.0);
     return unify_result(args, 0, Term::create_number(dis(gen)), subst);
@@ -221,6 +247,9 @@ inline bool action_wait_legacy(const std::vector<Term>& args, Substitution& subs
  */
 inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 3) return false;
+
+    // estrae i vari argomenti da args 
+    // e li mette nelle apposite variabili
     std::string receiver = find_root(args[0], subst).as_string();
     std::string performative = find_root(args[1], subst).as_string();
     Term content = find_root(args[2], subst);
@@ -229,6 +258,11 @@ inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substi
               << " Perf: " << performative << " Contenuto: " << content.to_string() << std::endl;
 
     Agent* target = Agent::get_agent(receiver);
+
+    // come per broadcast qui non viene fatto il 
+    // vero e proprio invio del messaggio ma viene 
+    // solamente utilizzato per generare il giusto 
+    // evento all'agente di destinazione
     if (target) {
         std::string trigger_type = "+!";
         if (performative == "tell") trigger_type = "+";
@@ -245,7 +279,19 @@ inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substi
     return true;
 }
 
+/*
+ * @brief Effettua un broadcast a tutti gli agenti registrati nella simulazione.
+ * @param ctx Contesto dell'agente
+ * @param args Argomenti attesi: [Performativa, Contenuto]
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
+ */
 inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    // A differenza della funzione broadcast 
+    // che è presente nell'agente questa funzione non 
+    // fa il broadcast vero e proprio ma configura il tutto
+    // in base ai parametri passati così da fare il broadcast più
+    // corretto
     if (args.size() < 2) return false;
     std::string performative = find_root(args[0], subst).as_string();
     Term content = find_root(args[1], subst);
@@ -253,6 +299,9 @@ inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, S
     std::cout << "[BROADCAST] Da: " << ctx.get_agent_name() << " Perf: " << performative 
               << " Contenuto: " << content.to_string() << std::endl;
 
+    // Definisce che tipo di evento verrà 
+    // scatenato in base al tipo di broadcast 
+    // mandato
     std::string trigger_type = "+!";
     if (performative == "tell") trigger_type = "+";
     else if (performative == "untell") trigger_type = "-";
@@ -268,6 +317,10 @@ inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, S
 
 /**
  * @brief Forza l'interruzione e la rimozione dell'intenzione BDI corrente dal ciclo di esecuzione.
+ * @param ctx Contesto dell'agente
+ * @param args Argomenti attesi: Nessuno
+ * @param subst Sostituzione corrente per risolvere le variabili
+ * @return true Se l'azione è stata eseguita con successo
  */
 inline bool action_drop_intention(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     std::cout << "[BDI Core] .drop_intention eseguito per l'agente " << ctx.get_agent_name() << std::endl;

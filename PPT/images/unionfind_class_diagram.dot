@@ -1,0 +1,51 @@
+digraph UnionFind_Class_Diagram {
+    fontname="Outfit, Helvetica, Arial, sans-serif"
+    fontsize=12
+    bgcolor="#0f172a"
+    rankdir=LR
+    pad=0.4
+    nodesep=0.5
+    ranksep=0.6
+
+    node [
+        fontname="Fira Code, monospace"
+        fontsize=10
+        shape=record
+        style="filled,rounded"
+        fillcolor="#1e293b"
+        color="#4ade80"
+        fontcolor="#f8fafc"
+        penwidth=1.5
+    ]
+
+    edge [
+        fontname="Outfit, sans-serif"
+        fontsize=9
+        color="#94a3b8"
+        fontcolor="#cbd5e1"
+        arrowsize=0.8
+        penwidth=1.2
+    ]
+
+    UnionFind [
+        fillcolor="#1e293b"
+        color="#4ade80"
+        penwidth=2.5
+        label="{UnionFind / Substitution (Class)|- nodes : std::vector\<Node\>\l- name_to_id : unordered_map\<string, int\>\l|+ get_or_create(name) : int\l+ find_set(i) : int\l+ unite(i, j)\l+ bind(i, val)\l+ get_bound_value(i) : shared_ptr\<Term\>&\l+ has_var(name) : bool\l+ get_id(name) : int\l+ get_bindings() : vector\<pair\<string, Term\>\>\l}"
+    ]
+
+    UFNode [
+        fillcolor="#1e293b"
+        color="#cbd5e1"
+        label="{Node (Struct)|+ name : std::string\l+ parent : int\l+ bound_value : std::shared_ptr\<Term\>\l|+ Node(name, parent)\l}"
+    ]
+
+    Term [
+        fillcolor="#1e293b"
+        color="#38bdf8"
+        label="{Term (Struct)|+ type : Type\l+ value : Value\l}"
+    ]
+
+    UnionFind -> UFNode [label="nodes (*)"]
+    UFNode -> Term [label="bound_value"]
+}

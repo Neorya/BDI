@@ -45,45 +45,76 @@ namespace bdi {
 class Agent {
     friend class Intention;
 private:
-    // Il nome del nostro agente 
+    /** 
+     * @var name 
+     * @brief Il nome dell'agente 
+    */
     std::string name;                                 
 
-    // Il database che contiene i vari belief o fatti noti all'agente 
+    /** 
+     * @var belief_base 
+     * @brief Il database che contiene i vari belief o fatti noti all'agente 
+    */ 
     BeliefBase belief_base;                           
 
-    // Il "manuale di istruzioni": l'elenco di tutti i piani disponibili 
-    // all'interno dell'agente
+    /** 
+     * @var plan_library 
+     * @brief Il "manuale di istruzioni": l'elenco di tutti i piani disponibili all'interno dell'agente
+    */
     std::vector<std::unique_ptr<Plan>> plan_library;  
 
-    // La coda, FIFO, delle cose da gestire 
-    // In genere la coda degli eventi è gestita per 
-    // dare priorità a certi eventi o meno, difatti  
+    /** 
+     * @var event_queue 
+     * @brief La coda FIFO degli eventi da gestire
+    */
     std::deque<Event> event_queue;                    
+
+    /** 
+     * @var event_queue_mutex 
+     * @brief Mutex per garantire l'accesso thread-safe alla coda degli eventi
+    */
     mutable std::mutex event_queue_mutex;
 
-    // La lista dei vari piani scelti che sta eseguendo 
-    // passo dopo passo 
+    /** 
+     * @var intentions 
+     * @brief La lista dei vari piani scelti in corso di esecuzione passo dopo passo
+    */
     std::vector<std::unique_ptr<Intention>> intentions; 
 
-    // Un segnalibro che gli ricorda quale lavoro deve portare avanti in questo turno
+    /** 
+     * @var next_intention_idx 
+     * @brief Indice per la selezione round-robin dell'intenzione corrente da eseguire
+    */
     size_t next_intention_idx = 0;                    
 
-    // Registro delle funzioni custom dell'utente
+    /** 
+     * @var custom_actions 
+     * @brief Registro delle funzioni custom dell'utente
+    */
     std::unordered_map<std::string, CustomAction> custom_actions;
 
-    // Callback per le azioni ambientali/esterne
+    /** 
+     * @var env_action_callback 
+     * @brief Callback per le azioni ambientali/esterne
+    */
     std::function<void(const std::string&, const std::vector<Term>&, Intention*)> env_action_callback;
 
-    // Motore di risoluzione per le regole logiche Prolog-style
+    /** 
+     * @var resolution_engine 
+     * @brief Motore di risoluzione per le regole logiche Prolog-style
+    */
     ResolutionEngine resolution_engine;
 
-    // Per poter permettere una comunicazione tra i vari agenti 
-    // è stata definita e creata una matrice che mette in corrispondenza
-    // il nome dell'agente al suo puntatore 
-    // Questa risorsa è statica e quindi tutti gli agenti ci possono 
-    // interagire, per evitare che più agenti ci possano interagire 
-    // sopra allo stesso tempo è stata definita e creata una shared_mutex
+    /** 
+     * @var directory 
+     * @brief Registro globale statico delle istanze degli agenti (nome -> Agent*)
+    */
     static inline std::unordered_map<std::string, Agent*> directory;
+
+    /** 
+     * @var directory_mutex 
+     * @brief Mutex condiviso per la gestione thread-safe del registro degli agenti
+    */
     static inline std::shared_mutex directory_mutex;
 
 public:
@@ -224,7 +255,7 @@ public:
         if (has_event) {
             // Sfoglia tutti i piani presenti all'interno dell'agente 
             // e li mette tra i vari piani rilevanti che possono essere 
-            // applicati conservando le sostituzioni scaturite dal match
+            // applicati conservando le sostituzioni avvenute prima dal match
             std::vector<std::pair<Plan*, Substitution>> rel_plans;
 
             for (const auto& p : plan_library) {
@@ -301,6 +332,20 @@ inline void Intention::add_belief(const std::string& functor, const std::vector<
 inline void Intention::remove_belief(const std::string& functor, const std::vector<Term>& args) { owner->getBeliefBase().remove(Literal(functor, args)); }
 inline bool Intention::execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) { return owner->executeCustomAction(name, *this, args, subst); }
 
+/**
+ * @brief Esegue un'azione ambientale o esterna.
+ * 
+ * Questa funzione permette all'agente di interagire con il mondo esterno, ad esempio 
+ * controllando un personaggio in un videogioco. Se è presente un callback di tipo 
+ * `env_action_callback` registrato nel proprietario (`owner`), l'azione viene inoltrata 
+ * a quella funzione. Altrimenti, l'azione viene semplicemente stampata a console 
+ * come fallback. L'azione viene marcata come avviata, e lo stato di completamento viene 
+ * gestito in modo asincrono tramite il callback o impostato come completato/fallito nel 
+ * caso di fallback.
+ * 
+ * @param action Il nome dell'azione da eseguire.
+ * @param args Un vettore di `Term` contenente gli argomenti necessari all'azione.
+ */
 inline void Intention::act_on_environment(const std::string& action, const std::vector<Term>& args) {
     if (owner && owner->env_action_callback) {
         action_started = true;
@@ -332,7 +377,7 @@ inline void Intention::act_on_environment(const std::string& action, const std::
 inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 3) return false;
 
-    // 1. Estrazione e risoluzione delle variabili logiche per ricevente, performativa e contenuto
+    // Estrazione e risoluzione delle variabili logiche per ricevente, performativa e contenuto
     std::string receiver = find_root(args[0], subst).as_string();
     std::string performative = find_root(args[1], subst).as_string();
     Term content = find_root(args[2], subst);
@@ -341,16 +386,16 @@ inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substi
     std::cout << "[SEND] Da: " << ctx.get_agent_name() << " A: " << receiver 
               << " Perf: " << performative << " Contenuto: " << content.to_string() << std::endl;
 
-    // 2. Ricerca del destinatario nel registro globale thread-safe degli agenti
+    // Ricerca del destinatario nel registro globale thread-safe degli agenti
     Agent* target = Agent::get_agent(receiver);
     if (target) {
-        // 3. Mappatura della performativa FIPA-ACL nel simbolo del trigger BDI
+        // Mappatura della performativa FIPA-ACL nel simbolo del trigger BDI
         std::string trigger_type = "+!";
         if (performative == "tell") trigger_type = "+";
         else if (performative == "untell") trigger_type = "-";
         else if (performative == "askOne" || performative == "askHow") trigger_type = "+?";
 
-        // 4. Inserimento thread-safe dell'evento nella coda del destinatario
+        // Inserimento thread-safe dell'evento nella coda del destinatario
         if (content.is_literal()) {
             Literal lit = content.as_literal();
             target->postEvent(Event(trigger_type, lit.functor, lit.args));
@@ -377,7 +422,7 @@ inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substi
 inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
 
-    // 1. Estrazione e risoluzione della performativa e del contenuto
+    // Estrazione e risoluzione della performativa e del contenuto
     std::string performative = find_root(args[0], subst).as_string();
     Term content = find_root(args[1], subst);
 
@@ -385,12 +430,12 @@ inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, S
     std::cout << "[BROADCAST] Da: " << ctx.get_agent_name() << " Perf: " << performative 
               << " Contenuto: " << content.to_string() << std::endl;
 
-    // 2. Mappatura della performativa nel simbolo trigger BDI
+    // Mappatura della performativa nel simbolo trigger BDI
     std::string trigger_type = "+!";
     if (performative == "tell") trigger_type = "+";
     else if (performative == "untell") trigger_type = "-";
 
-    // 3. Trasmissione broadcast thread-safe verso tutti gli altri agenti
+    // Trasmissione broadcast thread-safe verso tutti gli altri agenti
     if (content.is_literal()) {
         Literal lit = content.as_literal();
         Agent::broadcast_event(Event(trigger_type, lit.functor, lit.args), ctx.get_agent_name());
