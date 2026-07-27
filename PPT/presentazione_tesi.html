@@ -169,13 +169,13 @@
 		/* Custom Lists */
 		.custom-list {
 			list-style: none !important;
-			margin: 0 !important;
-			padding: 0 !important;
+			margin: 8px 0 0 0 !important;
+			padding-left: 12px !important;
 		}
 
 		.custom-list li {
 			position: relative;
-			padding-left: 22px;
+			padding-left: 16px;
 			margin-bottom: 8px;
 			font-size: 0.78em;
 			color: #cbd5e1;
@@ -183,12 +183,12 @@
 		}
 
 		.custom-list li::before {
-			content: "▹";
+			content: "•";
 			position: absolute;
 			left: 0;
 			color: var(--accent-blue);
 			font-weight: bold;
-			font-size: 1.1em;
+			font-size: 1.0em;
 		}
 
 		/* Speaker / Footer meta */
@@ -279,84 +279,92 @@
 	<div class="reveal">
 		<div class="slides">
 
+			<!-- SLIDE 1: TITOLO -->
 			<section data-background-gradient="linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)" style="text-align: center;">
-
 				<h1>Architettura e Integrazione di Agenti BDI in Godot Engine</h1>
-				<div class="thesis-meta">
-					<div><strong>Candidato:</strong> Francesco Matano </div>
-					<div><strong>Relatore:</strong> Prof. Davide Ancona</div>
-				</div>
+
 
 				<div style="margin-top: 30px; display: flex; justify-content: center; gap: 12px;">
-					<span class="badge badge-blue">C++20</span>
+					<span class="badge badge-blue">C++</span>
 					<span class="badge badge-purple">AgentSpeak / BDI</span>
 					<span class="badge badge-green">Godot GDExtension</span>
 				</div>
 			</section>
 
-			<!-- SLIDE 2: CLASS DIAGRAM -->
+			<!-- SLIDE 2: CLASS DIAGRAM GENERALE -->
 			<section style="text-align: center;">
-				<h2>Class Diagram</h2>
+				<h2>Class Diagram Generale</h2>
 				<p style="font-size: 0.75em; color: #94a3b8; margin-bottom: 12px;">
-					Diagramma completo di tutte le classi e struct C++ dell'architettura BDI (<code style="color: var(--accent-blue);">CPP_LIB</code>).
+					Diagramma completo delle classi e struct C++ dell'architettura BDI (<code style="color: var(--accent-blue);">CPP_LIB</code>).
 				</p>
 
 				<div style="display: flex; justify-content: center; align-items: center;">
 					<div class="card" style="padding: 10px; background: rgba(15, 23, 42, 0.9); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1.5px solid var(--accent-blue);">
-						<img src="images/full_class_diagram.png" alt="Class Diagram Completo C++" style="max-height: 360px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
+						<img src="images/full_class_diagram.png" alt="Class Diagram Completo C++" style="max-height: 340px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
 					</div>
 				</div>
 			</section>
 
+			<!-- SLIDE 3: TERM CLASS DIAGRAM -->
 			<section style="text-align: center;">
 				<h2>Term Class</h2>
 				<p style="font-size: 0.75em; color: #94a3b8; margin-bottom: 14px;">
-					Diagramma dettagliato della struct <code style="color: var(--accent-green);">Term</code> e dei suoi tipi derivati e collegati (<code style="color: var(--accent-blue);">CPP_LIB/types/Term.hpp</code>).
+					Diagramma dettagliato della struct <code style="color: var(--accent-green);">Term</code> e dei suoi tipi derivati (<code style="color: var(--accent-blue);">CPP_LIB/types/Term.hpp</code>).
 				</p>
 
 				<div style="display: flex; justify-content: center; align-items: center;">
 					<div class="card" style="padding: 10px; background: rgba(15, 23, 42, 0.9); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1.5px solid var(--accent-green);">
-						<img src="images/term_class_diagram.png" alt="Class Diagram Term" style="max-height: 360px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
+						<img src="images/term_class_diagram.png" alt="Class Diagram Term" style="max-height: 340px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
 					</div>
 				</div>
 			</section>
 
-			<!-- SLIDE: TERM CLASS - TIPI E STRUTTURA -->
+			<!-- SLIDE 4: TERM CLASS - TIPI DI DATO -->
 			<section>
-				<h2>Term Class - Tipi di Dato e Struttura Memoria</h2>
+				<h2>Term Class - Tipi di Dato Supportati</h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
-					Tipo di dato polimorfico principale per la rappresentazione dei termini AgentSpeak (<code style="color: var(--accent-blue);">CPP_LIB/types/Term.hpp</code>).
+					Rappresentazione dei termini AgentSpeak nel sistema (<code style="color: var(--accent-blue);">CPP_LIB/types/Term.hpp</code>).
 				</p>
 
-				<div class="grid-2" style="align-items: start;">
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-green);">
-							Tipi di Dato Supportati (Type)
-						</div>
-						<ul class="custom-list">
-							<li><code style="color: var(--accent-green);">STRING</code>: Costanti stringa (es: <code style="color: var(--accent-blue);">"ciao"</code>).</li>
-							<li><code style="color: var(--accent-green);">NUMBER</code>: Valori numerici reali (es: <code style="color: var(--accent-blue);">42.0</code>).</li>
-							<li><code style="color: var(--accent-green);">VARIABLE</code>: Variabili logiche libere (es: <code style="color: var(--accent-blue);">X</code>).</li>
-							<li><code style="color: var(--accent-green);">LIST</code>: Liste vettoriali sequenziali (<code style="color: var(--accent-purple);">[1, 2, 3]</code>).</li>
-							<li><code style="color: var(--accent-green);">LIST_CONS</code>: Celle ricorsive Prolog (<code style="color: var(--accent-purple);">[Head|Tail]</code>).</li>
-							<li><code style="color: var(--accent-green);">COMPOUND</code>: Funtori e predicati (<code style="color: var(--accent-green);">temp(room, 22.5)</code>).</li>
-						</ul>
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-green);">
+						Tipi di Dato (Type)
 					</div>
-
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-blue);">
-							Campi Memoria Interni
-						</div>
-						<ul class="custom-list">
-							<li><strong><code style="color: var(--accent-blue);">Type type</code>:</strong> Identificatore esplicito del tipo di dato per l'ispezione immediata.</li>
-							<li><strong><code style="color: var(--accent-blue);">Value value</code>:</strong> Buffer <code style="color: var(--accent-purple);">std::variant</code> a dimensione fissa per evitare allocazioni dinamiche nei tipi primitivi.</li>
-							<li><strong>Puntatori Intelligenti:</strong> Gestione tramite <code style="color: var(--accent-green);">std::shared_ptr</code> per tipi ricorsivi (<code style="color: var(--accent-green);">ListCons</code> e <code style="color: var(--accent-green);">Literal</code>).</li>
-						</ul>
-					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						La struct <code style="color: var(--accent-green);">Term</code> gestisce in modo uniforme tutti i tipi di dati logici previsti dal linguaggio:
+					</p>
+					<ul class="custom-list">
+						<li><strong><code style="color: var(--accent-green);">STRING</code> & <code style="color: var(--accent-green);">NUMBER</code>:</strong> Costanti atomiche testuali e valori numerici reali.</li>
+						<li><strong><code style="color: var(--accent-green);">VARIABLE</code>:</strong> Variabili logiche libere da vincolare durante l'unificazione (es. <code style="color: var(--accent-blue);">X</code>).</li>
+						<li><strong><code style="color: var(--accent-purple);">LIST</code> & <code style="color: var(--accent-purple);">LIST_CONS</code>:</strong> Liste vettoriali sequenziali e celle ricorsive in stile Prolog (<code style="color: var(--accent-purple);">[Head|Tail]</code>).</li>
+						<li><strong><code style="color: var(--accent-green);">COMPOUND</code>:</strong> Funtori e predicati complessi con argomenti (es. <code style="color: var(--accent-green);">temp(room, 22.5)</code>).</li>
+					</ul>
 				</div>
 			</section>
 
-			<!-- SLIDE: TERM CLASS - UNIFICAZIONE -->
+			<!-- SLIDE 5: TERM CLASS - STRUTTURA E MEMORIA -->
+			<section>
+				<h2>Term Class - Campi Interni</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Organizzazione dei campi interni 
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-blue);">
+						Gestione Memoria & Varianti
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						L'architettura interna è progettata per massimizzare la velocità di accesso e minimizzare le allocazioni dinamiche:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Identificatore Esplicito (<code style="color: var(--accent-blue);">Type type</code>):</strong> Consente l'ispezione immediata del tipo senza runtime type info (RTTI).</li>
+						<li><strong>Buffer a Dimensione Fissa (<code style="color: var(--accent-purple);">Value value</code>):</strong> Basato su <code style="color: var(--accent-purple);">std::variant</code> per memorizzare tipi primitivi in-place.</li>
+						<li><strong>Puntatori Intelligenti:</strong> Utilizzo di <code style="color: var(--accent-green);">std::shared_ptr</code> per la gestione automatica e sicura delle strutture ricorsive (<code style="color: var(--accent-green);">ListCons</code> e <code style="color: var(--accent-green);">Literal</code>).</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 6: TERM CLASS - UNIFICAZIONE -->
 			<section>
 				<h2>Term Class - Algoritmo di Unificazione</h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
@@ -367,194 +375,292 @@
 					<div class="card-header" style="color: var(--accent-purple);">
 						Regole di Unificazione tra Termini
 					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						L'algoritmo di unificazione determina la compatibilità tra termini e stabilisce i vincoli necessari:
+					</p>
 					<ul class="custom-list">
-						<li><strong>Costanti Atomiche:</strong> Due costanti si unificano se e solo se hanno lo stesso tipo ed il medesimo valore.</li>
+						<li><strong>Costanti Atomiche:</strong> Due costanti si unificano se e solo se condividono lo stesso tipo e il medesimo valore.</li>
 						<li><strong>Variabili Libere:</strong> Se uno dei termini è una variabile, viene collegata al valore dell'altro termine tramite l'algoritmo **Union-Find**.</li>
-						<li><strong>Liste Prolog:</strong> L'unificazione tra una lista fissa ed una struttura <code style="color: var(--accent-purple);">[Head|Tail]</code> estrae ricorsivamente il primo elemento nella testa ed il resto della lista nella coda.</li>
+						<li><strong>Liste Prolog:</strong> L'unificazione tra una lista fissa e una struttura <code style="color: var(--accent-purple);">[Head|Tail]</code> estrae ricorsivamente la testa e la coda.</li>
 					</ul>
 				</div>
 			</section>
 
-			<!-- SLIDE: PLAN CLASS DIAGRAM & DESCRIZIONE -->
+			<!-- SLIDE 6A: LITERAL CLASS - PREDICATI E FUNTORI -->
+			<section>
+				<h2>Literal Class - Predicati e Funtori</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Rappresentazione dei predicati logici e degli eventi (<code style="color: var(--accent-blue);">CPP_LIB/types/Literal.hpp</code>).
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-green);">
+						Struttura del Letterale Logico
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						La struct <code style="color: var(--accent-green);">Literal</code> rappresenta atomi e predicati complessi (es. <code style="color: var(--accent-green);">stanza(cucina)</code>):
+					</p>
+					<ul class="custom-list">
+						<li><strong>Funtore (<code style="color: var(--accent-blue);">string functor</code>):</strong> Il nome identificativo del predicato o dell'azione (es. <code style="color: var(--accent-blue);">&quot;sporco&quot;</code>).</li>
+						<li><strong>Argomenti (<code style="color: var(--accent-purple);">vector&lt;Term&gt; args</code>):</strong> La lista dei parametri associati al predicato (es. <code style="color: var(--accent-purple);">[&quot;cucina&quot;]</code>).</li>
+						<li><strong>Annotazioni (<code style="color: var(--accent-pink);">vector&lt;Term&gt; annotations</code>):</strong> Metadati in stile AgentSpeak (es. <code style="color: var(--accent-pink);">[source(percept)]</code>).</li>
+						<li><strong>Metodo <code style="color: var(--accent-green);">unify_with()</code>:</strong> Confronta il funtore ed unifica gli argomenti coppia a coppia.</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 6B: CLAUSE CLASS - REGOLE DI HORN -->
+			<section>
+				<h2>Clause Class - Regole e Clausole di Horn</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Rappresentazione delle regole deduttive (<code style="color: var(--accent-blue);">CPP_LIB/resolution/Resolution.hpp</code>).
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-purple);">
+						Testa e Corpo della Regola (Head &larr; Body)
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						La struct <code style="color: var(--accent-purple);">Clause</code> modella le regole di inferenza Prolog-style del <code style="color: var(--accent-purple);">ResolutionEngine</code>:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Testa (<code style="color: var(--accent-blue);">Literal head</code>):</strong> Il letterale che rappresenta la conclusione della regola (es. <code style="color: var(--accent-blue);">puo_pulire(X)</code>).</li>
+						<li><strong>Corpo (<code style="color: var(--accent-pink);">vector&lt;Literal&gt; body</code>):</strong> I sotto-obiettivi che devono essere tutti dimostrati affinché la testa sia vera (es. <code style="color: var(--accent-pink);">[stanza(X), libero(X)]</code>).</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 7: PLAN CLASS DIAGRAM -->
 			<section style="text-align: center;">
 				<h2>Plan Class</h2>
 				<p style="font-size: 0.75em; color: #94a3b8; margin-bottom: 14px;">
-					Diagramma dell'interfaccia astratta <code style="color: var(--accent-blue);">Plan</code> e dei piani generati dal transpiler (<code style="color: var(--accent-blue);">CPP_LIB/agent/Plan.hpp</code>).
+					Diagramma dell'interfaccia astratta <code style="color: var(--accent-blue);">Plan</code> e dei piani del transpiler (<code style="color: var(--accent-blue);">CPP_LIB/agent/Plan.hpp</code>).
 				</p>
 
 				<div style="display: flex; justify-content: center; align-items: center;">
 					<div class="card" style="padding: 10px; background: rgba(15, 23, 42, 0.9); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1.5px solid var(--accent-blue);">
-						<img src="images/plan_class_diagram.png" alt="Class Diagram Plan" style="max-height: 360px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
+						<img src="images/plan_class_diagram.png" alt="Class Diagram Plan" style="max-height: 340px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
 					</div>
 				</div>
 			</section>
 
+			<!-- SLIDE 8: PLAN CLASS - METODI VIRTUALI -->
 			<section>
-				<h2>Plan Class - Esecuzione e Ciclo di Vita</h2>
+				<h2>Plan Class - Metodi Virtuali</h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
 					Interfaccia astratta per la rappresentazione e l'esecuzione dei piani BDI (<code style="color: var(--accent-blue);">CPP_LIB/agent/Plan.hpp</code>).
 				</p>
 
-				<div class="grid-2" style="align-items: start;">
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-blue);">
-							Metodi Virtuali del Transpiler
-						</div>
-						<ul class="custom-list">
-							<li><strong><code style="color: var(--accent-blue);">match(event, subst)</code>:</strong> Verifica se il trigger del piano coincide con l'evento percepito e vincola le variabili.</li>
-							<li><strong><code style="color: var(--accent-purple);">check_context(subst, bb)</code>:</strong> Valuta le precondizioni del piano interrogando la <code style="color: var(--accent-purple);">BeliefBase</code> ed il motore SLD.</li>
-							<li><strong><code style="color: var(--accent-green);">execute_step(subst, ctx)</code>:</strong> Avanza nell'esecuzione del corpo del piano uno step alla volta.</li>
-							<li><strong><code style="color: var(--accent-pink);">clone()</code>:</strong> Crea una copia profonda del piano per l'attivazione nell'intenzione.</li>
-						</ul>
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-blue);">
+						Interfaccia di Esecuzione dei Piani
 					</div>
-
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-purple);">
-							Generazione dal Transpiler
-						</div>
-						<p style="font-size: 0.72em; color: #cbd5e1; line-height: 1.35; margin-bottom: 10px;">
-							Il transpiler AgentSpeak converte ogni sorgente <code style="color: var(--accent-blue);">.asl</code> in una classe C++ nativa derivata da <code style="color: var(--accent-blue);">Plan</code>.
-						</p>
-						<ul class="custom-list">
-							<li>Mantiene uno <code style="color: var(--accent-green);">step_index</code> interno.</li>
-							<li>Restituisce lo stato <code style="color: var(--accent-pink);">ExecutionStatus</code> (<code style="color: var(--accent-green);">RUNNING</code>, <code style="color: var(--accent-blue);">SUCCESS</code>, <code style="color: var(--accent-pink);">FAILED</code>, <code style="color: var(--accent-purple);">SUSPENDED</code>).</li>
-						</ul>
-					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						Ogni piano AgentSpeak definisce una sequenza di metodi virtuali invocati dal Reasoning Cycle:
+					</p>
+					<ul class="custom-list">
+						<li><strong><code style="color: var(--accent-blue);">match(event, subst)</code>:</strong> Verifica se il trigger del piano coincide con l'evento percepito e vincola le variabili.</li>
+						<li><strong><code style="color: var(--accent-purple);">check_context(subst, bb)</code>:</strong> Valuta le precondizioni del piano interrogando la <code style="color: var(--accent-purple);">BeliefBase</code> ed il motore SLD.</li>
+						<li><strong><code style="color: var(--accent-green);">execute_step(subst, ctx)</code>:</strong> Avanza nell'esecuzione del corpo del piano uno step alla volta.</li>
+						<li><strong><code style="color: var(--accent-pink);">clone()</code>:</strong> Crea una copia profonda del piano per l'attivazione in un'intenzione.</li>
+					</ul>
 				</div>
 			</section>
 
-			<!-- SLIDE: AGENTCONTEXT CLASS DIAGRAM & DESCRIZIONE -->
+			<!-- SLIDE 9: PLAN CLASS - GENERAZIONE TRANSPILER -->
+			<section>
+				<h2>Plan Class - Generazione dal Transpiler</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Traduzione automatica dal codice AgentSpeak a C++ nativo.
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-purple);">
+						Compilazione ed Esecuzione Native
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						Il transpiler converte ogni file sorgente <code style="color: var(--accent-blue);">.asl</code> direttamente in classi C++ derivate da <code style="color: var(--accent-blue);">Plan</code>:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Stato Interno:</strong> Mantiene un indice <code style="color: var(--accent-green);">step_index</code> per tracciare la progressione delle istruzioni.</li>
+						<li><strong>Stati di Ritorno:</strong> Ogni passo restituisce un valore <code style="color: var(--accent-pink);">ExecutionStatus</code> (<code style="color: var(--accent-green);">RUNNING</code>, <code style="color: var(--accent-blue);">SUCCESS</code>, <code style="color: var(--accent-pink);">FAILED</code>, <code style="color: var(--accent-purple);">SUSPENDED</code>).</li>
+						<li><strong>Zero Overhead:</strong> Evita la presenza di un interprete runtime garantendo la massima velocità di esecuzione.</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 10: AGENTCONTEXT CLASS DIAGRAM -->
 			<section style="text-align: center;">
 				<h2>AgentContext Class</h2>
 				<p style="font-size: 0.75em; color: #94a3b8; margin-bottom: 14px;">
-					Interfaccia proxy per l'interazione protetta tra i piani in esecuzione, l'ambiente e le credenze (<code style="color: var(--accent-blue);">CPP_LIB/agent/AgentContext.hpp</code>).
+					Interfaccia proxy per l'interazione protetta tra i piani, l'ambiente e le credenze (<code style="color: var(--accent-blue);">CPP_LIB/agent/AgentContext.hpp</code>).
 				</p>
 
 				<div style="display: flex; justify-content: center; align-items: center;">
 					<div class="card" style="padding: 10px; background: rgba(15, 23, 42, 0.9); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1.5px solid var(--accent-purple);">
-						<img src="images/context_class_diagram.png" alt="Class Diagram Context" style="max-height: 360px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
+						<img src="images/context_class_diagram.png" alt="Class Diagram Context" style="max-height: 340px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
 					</div>
 				</div>
 			</section>
 
+			<!-- SLIDE 11: AGENTCONTEXT CLASS - AMBIENTE ED EVENTI -->
 			<section>
-				<h2>AgentContext Class - Interfaccia Proxy</h2>
+				<h2>AgentContext Class - Ambiente & Credenze</h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
-					Fornisce ai piani un punto di accesso sicuro e disaccoppiato alle risorse dell'agente.
+					Punto di accesso disaccoppiato alle risorse dell'agente.
 				</p>
 
-				<div class="grid-2" style="align-items: start;">
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-purple);">
-							Interazione Ambiente & Credenze
-						</div>
-						<ul class="custom-list">
-							<li><strong>Azioni Ambientali:</strong> <code style="color: var(--accent-blue);">act_on_environment()</code> e controllo dello stato dell'azione (<code style="color: var(--accent-green);">is_action_started</code>, <code style="color: var(--accent-green);">is_action_completed</code>).</li>
-							<li><strong>Manipolazione Credenze:</strong> <code style="color: var(--accent-purple);">add_belief()</code>, <code style="color: var(--accent-purple);">remove_belief()</code>, <code style="color: var(--accent-purple);">check_belief()</code>.</li>
-							<li><strong>Generazione Eventi:</strong> Metodo <code style="color: var(--accent-pink);">post_event()</code> per inserire nuovi sottogoal o eventi fisici nella coda.</li>
-						</ul>
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-purple);">
+						Interazione con l'Ambiente di Gioco
 					</div>
-
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-green);">
-							Sospensione & Azioni Personalizzate
-						</div>
-						<ul class="custom-list">
-							<li><strong>Sospensione Temporizzata:</strong> <code style="color: var(--accent-green);">suspend_for(ms)</code> permette a un'intenzione di attendere senza bloccare il thread principale dell'agente.</li>
-							<li><strong>Azioni Personalizzate:</strong> Esecuzione di callback esterne collegate al gioco Godot tramite <code style="color: var(--accent-blue);">execute_custom_action()</code>.</li>
-						</ul>
-					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						La classe fornisce ai piani in esecuzione le primitive per interagire con il mondo esterno:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Azioni Ambientali:</strong> Metodo <code style="color: var(--accent-blue);">act_on_environment()</code> e verifica dello stato (<code style="color: var(--accent-green);">is_action_started</code>, <code style="color: var(--accent-green);">is_action_completed</code>).</li>
+						<li><strong>Manipolazione Credenze:</strong> Aggiornamento dinamico della memoria via <code style="color: var(--accent-purple);">add_belief()</code>, <code style="color: var(--accent-purple);">remove_belief()</code> e <code style="color: var(--accent-purple);">check_belief()</code>.</li>
+						<li><strong>Generazione Eventi:</strong> Inserimento di nuovi sottogoal o percezioni fisiche con <code style="color: var(--accent-pink);">post_event()</code>.</li>
+					</ul>
 				</div>
 			</section>
 
-			<!-- SLIDE: INTENTION CLASS DIAGRAM & DESCRIZIONE -->
+			<!-- SLIDE 12: AGENTCONTEXT CLASS - SOSPENSIONE E CALLBACK -->
+			<section>
+				<h2>AgentContext Class - Sospensione & Callback</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Gestione delle pause e delle interazioni personalizzate.
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-green);">
+						Sospensione Asincrona & Azioni Custom
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						Fornisce meccanismi avanzati di controllo per non bloccare il ciclo principale dell'applicazione:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Sospensione Temporizzata:</strong> Il metodo <code style="color: var(--accent-green);">suspend_for(ms)</code> sospende la singola intenzione per il tempo richiesto senza bloccare il thread dell'agente.</li>
+						<li><strong>Azioni Personalizzate:</strong> Esecuzione di callback GDScript/C++ collegate all'albero delle scene di Godot via <code style="color: var(--accent-blue);">execute_custom_action()</code>.</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 13: INTENTION CLASS DIAGRAM -->
 			<section style="text-align: center;">
 				<h2>Intention Class</h2>
 				<p style="font-size: 0.75em; color: #94a3b8; margin-bottom: 14px;">
-					Rappresentazione di un piano attivo in fase di esecuzione passo-passo (<code style="color: var(--accent-blue);">CPP_LIB/agent/Intention.hpp</code>).
+					Rappresentazione di un piano attivo in esecuzione passo-passo (<code style="color: var(--accent-blue);">CPP_LIB/agent/Intention.hpp</code>).
 				</p>
 
 				<div style="display: flex; justify-content: center; align-items: center;">
 					<div class="card" style="padding: 10px; background: rgba(15, 23, 42, 0.9); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1.5px solid var(--accent-purple);">
-						<img src="images/intention_class_diagram.png" alt="Class Diagram Intention" style="max-height: 360px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
+						<img src="images/intention_class_diagram.png" alt="Class Diagram Intention" style="max-height: 340px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
 					</div>
 				</div>
 			</section>
 
+			<!-- SLIDE 14: INTENTION CLASS - GESTIONE STATO -->
 			<section>
 				<h2>Intention Class - Stato ed Esecuzione</h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
-					Incapsula l'istanza di un piano in esecuzione con la propria mappa delle sostituzioni delle variabili logiche.
+					Incapsulamento e avanzamento incrementale di un piano attivo.
 				</p>
 
-				<div class="grid-2" style="align-items: start;">
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-purple);">
-							Gestione Stato Intenzione
-						</div>
-						<ul class="custom-list">
-							<li><strong>Esecuzione Incrementale:</strong> Il metodo <code style="color: var(--accent-blue);">run_step()</code> esegue un singolo passo e restituisce lo stato di avanzamento.</li>
-							<li><strong>Ambito Variabili:</strong> Mantiene la propria istanza <code style="color: var(--accent-green);">Substitution subst</code> (Union-Find) contenente i valori correnti delle variabili logiche.</li>
-							<li><strong>Evento Scatenante:</strong> Conserva l'evento originale <code style="color: var(--accent-pink);">triggering_event</code> che ha generato l'intenzione.</li>
-						</ul>
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-purple);">
+						Esecuzione Incrementale delle Intenzioni
 					</div>
-
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-blue);">
-							Ereditarietà da AgentContext
-						</div>
-						<p style="font-size: 0.72em; color: #cbd5e1; line-height: 1.35; margin-bottom: 10px;">
-							Implementa l'interfaccia <code style="color: var(--accent-blue);">AgentContext</code> inoltrando le richieste di azione o credenza all'agente proprietario (<code style="color: var(--accent-blue);">owner</code>).
-						</p>
-					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						La classe incapsula l'istanza del piano garantendo l'isolamento dell'ambiente di esecuzione:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Esecuzione Incrementale:</strong> Il metodo <code style="color: var(--accent-blue);">run_step()</code> avanza l'intenzione di un singolo passo ritornando lo stato di progresso.</li>
+						<li><strong>Ambito Variabili Locale:</strong> Mantiene una propria istanza <code style="color: var(--accent-green);">Substitution subst</code> (Union-Find) con i valori vincolati.</li>
+						<li><strong>Evento Scatenante:</strong> Traccia l'evento originario <code style="color: var(--accent-pink);">triggering_event</code> che ne ha causato la creazione.</li>
+					</ul>
 				</div>
 			</section>
 
-			<!-- SLIDE: AGENT CLASS DIAGRAM & DESCRIZIONE -->
+			<!-- SLIDE 15: INTENTION CLASS - PROXYING AGENTCONTEXT -->
+			<section>
+				<h2>Intention Class - Ereditarietà da AgentContext</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Inoltro trasparente delle richieste verso l'agente proprietario.
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-blue);">
+						Disaccoppiamento tramite Interfaccia Proxy
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						La classe <code style="color: var(--accent-purple);">Intention</code> eredita dall'interfaccia <code style="color: var(--accent-blue);">AgentContext</code>:
+					</p>
+					<ul class="custom-list">
+						<li>Inoltra ogni operazione di modifica credenze o esecuzione azioni all'agente proprietario (<code style="color: var(--accent-blue);">owner</code>).</li>
+						<li>Garantisce la modularità del codice permettendo di eseguire e sospendere piani distinti in modo concorrente.</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 16: AGENT CLASS DIAGRAM -->
 			<section style="text-align: center;">
 				<h2>Agent Class</h2>
 				<p style="font-size: 0.75em; color: #94a3b8; margin-bottom: 14px;">
-					Diagramma di classe UML dell'agente BDI coordinatore del ciclo di ragionamento (<code style="color: var(--accent-green);">CPP_LIB/agent/Agent.hpp</code>).
+					Coordinatore centrale del ciclo di ragionamento BDI (<code style="color: var(--accent-green);">CPP_LIB/agent/Agent.hpp</code>).
 				</p>
 
 				<div style="display: flex; justify-content: center; align-items: center;">
 					<div class="card" style="padding: 10px; background: rgba(15, 23, 42, 0.9); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1.5px solid var(--accent-green);">
-						<img src="images/agent_class_diagram.png" alt="Class Diagram Agent" style="max-height: 360px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
+						<img src="images/agent_class_diagram.png" alt="Class Diagram Agent" style="max-height: 340px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
 					</div>
 				</div>
 			</section>
 
+			<!-- SLIDE 17: AGENT CLASS - REASONING CYCLE -->
 			<section>
-				<h2>Agent Class - Ciclo di Ragionamento & Concorrenza</h2>
+				<h2>Agent Class - Algoritmo del Reasoning Cycle</h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
-					Coordinatore centrale BDI con gestione asincrona degli eventi e thread-safety (<code style="color: var(--accent-green);">CPP_LIB/agent/Agent.hpp</code>).
+					Ciclo di elaborazione asincrono degli eventi e schedulazione intenzioni.
 				</p>
 
-				<div class="grid-2" style="align-items: start;">
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-green);">
-							Algoritmo del Reasoning Cycle
-						</div>
-						<ul class="custom-list">
-							<li><strong>Consumo Eventi:</strong> Estrae l'evento in testa a <code style="color: var(--accent-blue);">event_queue</code> proteggendo l'accesso tramite <code style="color: var(--accent-blue);">event_queue_mutex</code>.</li>
-							<li><strong>Selezione Piani:</strong> Scansiona <code style="color: var(--accent-purple);">plan_library</code> chiamando <code style="color: var(--accent-green);">match()</code> e valuta <code style="color: var(--accent-green);">check_context()</code> via <code style="color: var(--accent-purple);">BeliefBase</code>.</li>
-							<li><strong>Esecuzione Round-Robin:</strong> Avanza lo step dell'intenzione corrente e incrementa l'indice <code style="color: var(--accent-pink);">next_intention_idx</code>.</li>
-						</ul>
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-green);">
+						Passi del Ciclo di Ragionamento
 					</div>
-
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-blue);">
-							Registro Agenti & Thread-Safety
-						</div>
-						<ul class="custom-list">
-							<li><strong>Directory Statica:</strong> Mantiene la mappa globale degli agenti attivi (<code style="color: var(--accent-blue);">directory</code>) gestita da <code style="color: var(--accent-purple);">std::shared_mutex</code> per lettura/scrittura concorrente.</li>
-							<li><strong>Messaggistica Inter-Agente:</strong> Supporta comunicazioni punto-a-punto (<code style="color: var(--accent-green);">post_event_by_name</code>) e broadcast (<code style="color: var(--accent-green);">broadcast_event</code>).</li>
-						</ul>
-					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						Ad ogni iterazione, l'agente esegue le seguenti fasi principali:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Consumo Eventi:</strong> Preleva l'evento in testa alla coda thread-safe <code style="color: var(--accent-blue);">event_queue</code>.</li>
+						<li><strong>Selezione Piani:</strong> Scansiona <code style="color: var(--accent-purple);">plan_library</code> invocando <code style="color: var(--accent-green);">match()</code> e valutando <code style="color: var(--accent-green);">check_context()</code> sulla <code style="color: var(--accent-purple);">BeliefBase</code>.</li>
+						<li><strong>Esecuzione Round-Robin:</strong> Avanza lo step dell'intenzione corrente e incrementa l'indice <code style="color: var(--accent-pink);">next_intention_idx</code>.</li>
+					</ul>
 				</div>
 			</section>
 
-			<!-- SLIDE: BELIEFBASE CLASS DIAGRAM & DESCRIZIONE -->
+			<!-- SLIDE 18: AGENT CLASS - REGISTRO E CONCORRENZA -->
+			<section>
+				<h2>Agent Class - Registro Agenti & Concorrenza</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Comunicazione tra agenti e thread-safety per scenari multi-agente.
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-blue);">
+						Directory Statica & Messaggistica Inter-Agente
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						Supporto nativo all'infrastruttura di comunicazione tra più agenti BDI attivi:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Directory Statica:</strong> Mantiene la mappa globale degli agenti (<code style="color: var(--accent-blue);">directory</code>) protetta da <code style="color: var(--accent-purple);">std::shared_mutex</code> per accessi concorrenti.</li>
+						<li><strong>Messaggistica Punto-a-Punto & Broadcast:</strong> Invio diretto di messaggi ed eventi tramite <code style="color: var(--accent-green);">post_event_by_name</code> e notifiche massive via <code style="color: var(--accent-green);">broadcast_event</code>.</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 19: BELIEFBASE CLASS DIAGRAM -->
 			<section style="text-align: center;">
 				<h2>BeliefBase Class</h2>
 				<p style="font-size: 0.75em; color: #94a3b8; margin-bottom: 14px;">
@@ -563,30 +669,34 @@
 
 				<div style="display: flex; justify-content: center; align-items: center;">
 					<div class="card" style="padding: 10px; background: rgba(15, 23, 42, 0.9); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1.5px solid #f59e0b;">
-						<img src="images/beliefbase_class_diagram.png" alt="Class Diagram BeliefBase" style="max-height: 360px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
+						<img src="images/beliefbase_class_diagram.png" alt="Class Diagram BeliefBase" style="max-height: 340px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
 					</div>
 				</div>
 			</section>
 
+			<!-- SLIDE 20: BELIEFBASE CLASS - FATTI INDICIZZATI -->
 			<section>
 				<h2>BeliefBase Class - Gestione Fatti Indicizzati</h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
-					La memoria o "conoscenza del mondo" percepita dall'agente BDI (<code style="color: var(--accent-blue);">CPP_LIB/agent/BeliefBase.hpp</code>).
+					La conoscenza del mondo percepita dall'agente BDI (<code style="color: var(--accent-blue);">CPP_LIB/agent/BeliefBase.hpp</code>).
 				</p>
 
 				<div class="card">
 					<div class="card-header" style="color: #f59e0b;">
 						Base di Conoscenza Indicizzata
 					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						Organizzazione ad alte prestazioni della memoria a lungo/breve termine dell'agente:
+					</p>
 					<ul class="custom-list">
-						<li><strong>Indicizzazione su Funtore:</strong> Utilizza <code style="color: var(--accent-blue);">std::multimap&lt;string, Literal&gt;</code> per query rapide $O(\log N)$ senza scansionare l'intera base di fatti.</li>
-						<li><strong>Backtracking Logico:</strong> Una singola query può restituire un vettore di soluzioni <code style="color: var(--accent-green);">std::vector&lt;Substitution&gt;</code> per tutti i fatti che unificano.</li>
-						<li><strong>Query Integrate:</strong> Cerca prima tra i fatti espliciti e, se omesso o necessario, interpella il <code style="color: var(--accent-purple);">ResolutionEngine</code> per le regole logiche.</li>
+						<li><strong>Indicizzazione su Funtore:</strong> Utilizza <code style="color: var(--accent-blue);">std::multimap&lt;string, Literal&gt;</code> per query veloci $O(\log N)$ evitando lo scansione dell'intera memoria.</li>
+						<li><strong>Backtracking Logico:</strong> Restituisce un vettore di soluzioni <code style="color: var(--accent-green);">std::vector&lt;Substitution&gt;</code> con tutte le unificazioni valide.</li>
+						<li><strong>Query Integrate:</strong> Cerca tra i fatti espliciti e interpella il <code style="color: var(--accent-purple);">ResolutionEngine</code> per la deduzione di regole logiche.</li>
 					</ul>
 				</div>
 			</section>
 
-			<!-- SLIDE: RESOLUTIONENGINE CLASS DIAGRAM & DESCRIZIONE -->
+			<!-- SLIDE 21: RESOLUTIONENGINE CLASS DIAGRAM -->
 			<section style="text-align: center;">
 				<h2>ResolutionEngine Class</h2>
 				<p style="font-size: 0.75em; color: #94a3b8; margin-bottom: 14px;">
@@ -595,11 +705,12 @@
 
 				<div style="display: flex; justify-content: center; align-items: center;">
 					<div class="card" style="padding: 10px; background: rgba(15, 23, 42, 0.9); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1.5px solid var(--accent-purple);">
-						<img src="images/resolution_class_diagram.png" alt="Class Diagram ResolutionEngine" style="max-height: 360px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
+						<img src="images/resolution_class_diagram.png" alt="Class Diagram ResolutionEngine" style="max-height: 340px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
 					</div>
 				</div>
 			</section>
 
+			<!-- SLIDE 22: RESOLUTIONENGINE CLASS - ALGORITMO SLD -->
 			<section>
 				<h2>ResolutionEngine Class - Algoritmo SLD</h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
@@ -610,15 +721,91 @@
 					<div class="card-header" style="color: var(--accent-purple);">
 						Risoluzione SLD & Backtracking
 					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						Meccanismo di inferenza deduttiva avanzato per la risoluzione dei sotto-obiettivi:
+					</p>
 					<ul class="custom-list">
-						<li><strong>Stack Iterativo:</strong> Gestione del backtracking tramite uno stack di <code style="color: var(--accent-purple);">ChoicePoint</code> iterativo per evitare lo stack overflow ricorsivo.</li>
-						<li><strong>Standardize Apart:</strong> Ridenominazione univoca progressiva delle variabili per isolare gli scope ed evitare collisioni di nomi (`X` $\rightarrow$ `X_1`).</li>
-						<li><strong>Negazione per Fallimento:</strong> Supporto nativo per la negazione logica (<code style="color: var(--accent-pink);">~not~</code>) in stile Prolog.</li>
+						<li><strong>Stack Iterativo:</strong> Gestione del backtracking tramite uno stack iterativo di <code style="color: var(--accent-purple);">ChoicePoint</code> per prevenire lo stack overflow ricorsivo.</li>
+						<li><strong>Standardize Apart:</strong> Ridenominazione univoca delle variabili logiche ad ogni livello per evitare collisioni di scope.</li>
+						<li><strong>Negazione per Fallimento:</strong> Supporto per la negazione logica (<code style="color: var(--accent-pink);">~not~</code>) in perfetto stile Prolog.</li>
 					</ul>
 				</div>
 			</section>
 
-			<!-- SLIDE: UNIONFIND / SUBSTITUTION CLASS DIAGRAM & DESCRIZIONE -->
+			<!-- SLIDE 22A: RISOLUZIONE SLD PASSO-PASSO (AVANZAMENTO OBIETTIVI) -->
+			<section>
+				<h2>Risoluzione SLD - Avanzamento Obiettivi</h2>
+				<p style="font-size: 0.72em; color: #94a3b8; margin-bottom: 12px;">
+					Esempio dinamico: Dimostrazione dell'obiettivo <code style="color: var(--accent-blue);">puo_pulire(cucina)</code>.
+				</p>
+
+				<div class="card" style="margin-bottom: 14px; text-align: center; padding: 10px 14px;">
+					<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-purple); margin-bottom: 6px;">
+						Evoluzione della Lista Obiettivi (<code style="color: #fff;">current_goals</code>):
+					</div>
+					<div style="display: flex; justify-content: center; gap: 10px; align-items: center;">
+						<div class="uf-node-box uf-node-root" style="padding: 6px 12px;">
+							<strong>1. Query Iniziale</strong><br>
+							<span style="font-size: 0.72em; color: var(--accent-blue);">puo_pulire(cucina)</span>
+						</div>
+						<div style="color: var(--accent-purple); font-weight: bold; font-size: 1.1em;">&rarr;</div>
+						<div class="uf-node-box uf-node-linked" style="padding: 6px 12px;">
+							<strong>2. Sostituzione Regola</strong><br>
+							<span style="font-size: 0.72em; color: var(--accent-green);">stanza(cucina)</span>, <span style="font-size: 0.72em; color: var(--accent-pink);">libero(cucina)</span>
+						</div>
+					</div>
+				</div>
+
+				<div style="display: flex; flex-direction: column; gap: 10px; width: 100%;">
+					<div class="uf-step-card" style="border-left: 3.5px solid var(--accent-blue);">
+						<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-blue);">
+							1. Unificazione & Espansione Regola
+						</div>
+						<div style="font-size: 0.72em; color: #cbd5e1; margin-top: 2px;">
+							Unifica con la regola <code style="color: #fff;">puo_pulire(X) :- stanza(X), libero(X)</code>. Vincola <code style="color: var(--accent-green);">X = cucina</code> e sostituisce l'obiettivo coi suoi sotto-obiettivi.
+						</div>
+					</div>
+
+					<div class="uf-step-card" style="border-left: 3.5px solid var(--accent-green);">
+						<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-green);">
+							2. Match Fatto Diretto nella BeliefBase
+						</div>
+						<div style="font-size: 0.72em; color: #cbd5e1; margin-top: 2px;">
+							Prende il 1° obiettivo <code style="color: var(--accent-green);">stanza(cucina)</code>. Trova il fatto in memoria via <code style="color: var(--accent-purple);">fact_query_cb</code> e lo rimuove dalla lista!
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- SLIDE 22B: RISOLUZIONE SLD PASSO-PASSO (NEGAZIONE & BACKTRACKING) -->
+			<section>
+				<h2>Risoluzione SLD - Negazione & Backtracking</h2>
+				<p style="font-size: 0.72em; color: #94a3b8; margin-bottom: 16px;">
+					Gestione di <code style="color: var(--accent-pink);">Negation as Failure</code> e dello stack di riserva <code style="color: var(--accent-purple);">ChoicePoint</code>.
+				</p>
+
+				<div style="display: flex; flex-direction: column; gap: 12px; width: 100%;">
+					<div class="uf-step-card" style="border-left: 3.5px solid var(--accent-pink);">
+						<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-pink);">
+							3. Negation as Failure (<code style="color: #fff;">~not~</code>)
+						</div>
+						<div style="font-size: 0.72em; color: #cbd5e1; margin-top: 2px;">
+							Incontra <code style="color: var(--accent-pink);">not occupato(cucina)</code>. Lancia una sotto-query isolata per <code style="color: #fff;">occupato(cucina)</code>. Poiché il test fallisce, il NOT ha **successo**!
+						</div>
+					</div>
+
+					<div class="uf-step-card" style="border-left: 3.5px solid var(--accent-purple);">
+						<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-purple);">
+							4. Stack dei ChoicePoint & Backtracking Iterativo
+						</div>
+						<div style="font-size: 0.72em; color: #cbd5e1; margin-top: 2px;">
+							Se una strada fallisce (<code style="color: var(--accent-pink);">!matched</code>), estrae l'ultimo punto di scelta dallo stack <code style="color: var(--accent-purple);">choice_stack.pop_back()</code> e riprende dalla regola successiva senza rischiare lo Stack Overflow!
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- SLIDE 23: SUBSTITUTION CLASS DIAGRAM -->
 			<section style="text-align: center;">
 				<h2>Substitution Class (UnionFind)</h2>
 				<p style="font-size: 0.75em; color: #94a3b8; margin-bottom: 14px;">
@@ -627,31 +814,41 @@
 
 				<div style="display: flex; justify-content: center; align-items: center;">
 					<div class="card" style="padding: 10px; background: rgba(15, 23, 42, 0.9); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1.5px solid var(--accent-green);">
-						<img src="images/unionfind_class_diagram.png" alt="Class Diagram UnionFind" style="max-height: 360px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
+						<img src="images/unionfind_class_diagram.png" alt="Class Diagram UnionFind" style="max-height: 340px; max-width: 100%; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
 					</div>
 				</div>
 			</section>
 
+			<!-- SLIDE 24: SUBSTITUTION CLASS - ALGORITMO UNION-FIND -->
 			<section>
 				<h2>Substitution Class - Algoritmo Union-Find</h2>
-				<p style="font-size: 0.75em; color: #94a3b8; margin-bottom: 14px;">
-					Gestione dell'equivalenza e del binding delle variabili durante l'unificazione logica.
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Gestione dell'equivalenza e binding delle variabili durante l'unificazione logica.
 				</p>
 
-				<div class="grid-2" style="align-items: start;">
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-green);">
-							Algoritmo Union-Find & Compressione
-						</div>
-						<ul class="custom-list">
-							<li><strong>Compressione dei Percorsi:</strong> Metodo <code style="color: var(--accent-blue);">find_set()</code> a tempo ammortizzato quasi-costante $O(\alpha(N))$ per trovare la radice delle variabili legate.</li>
-							<li><strong>Unificazione Variabili:</strong> Mantiene classi di equivalenza tra variabili libere e associa i valori <code style="color: var(--accent-green);">Term</code> vincolati tramite <code style="color: var(--accent-green);">bind()</code>.</li>
-							<li><strong>Estrazione Legami:</strong> Metodo <code style="color: var(--accent-purple);">get_bindings()</code> per ricavare la lista finale di coppie (Variabile $\rightarrow$ Valore).</li>
-						</ul>
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-green);">
+						Compressione dei Percorsi & Binding
 					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						La struttura dati ottimizza l'assegnamento delle variabili logiche libere:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Compressione dei Percorsi:</strong> Metodo <code style="color: var(--accent-blue);">find_set()</code> a tempo ammortizzato quasi-costante $O(\alpha(N))$ per trovare la radice.</li>
+						<li><strong>Unificazione Variabili:</strong> Mantiene classi di equivalenza tra variabili libere e associa i valori <code style="color: var(--accent-green);">Term</code> vincolati via <code style="color: var(--accent-green);">bind()</code>.</li>
+						<li><strong>Estrazione Legami:</strong> Metodo <code style="color: var(--accent-purple);">get_bindings()</code> per ricavare la lista finale delle coppie (Variabile &rarr; Valore).</li>
+					</ul>
+				</div>
+			</section>
 
-					<div>
-						<pre><code class="language-cpp">// Da CPP_LIB/types/UnionFind.hpp
+			<!-- SLIDE 25: SUBSTITUTION CLASS - STRUTTURA C++ -->
+			<section>
+				<h2>Substitution Class - Struttura C++</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 14px;">
+					Definizione della classe <code style="color: var(--accent-blue);">UnionFind</code> (<code style="color: var(--accent-blue);">CPP_LIB/types/UnionFind.hpp</code>).
+				</p>
+
+				<pre style="max-width: 800px; margin: 0 auto; font-size: 0.44em;"><code class="language-cpp">// Da CPP_LIB/types/UnionFind.hpp
 class UnionFind {
 private:
     struct Node {
@@ -671,20 +868,17 @@ public:
 };
 
 using Substitution = UnionFind;</code></pre>
-					</div>
-				</div>
 			</section>
 
-			<!-- SLIDE: ESECUZIONE ANIMATA ALGORITMO UNION-FIND -->
+			<!-- SLIDE 26A: ESECUZIONE ANIMATA UNION-FIND (PASSO 1) -->
 			<section>
-				<h2>Esecuzione Animata dell'Algoritmo Union-Find</h2>
-				<p style="font-size: 0.72em; color: #94a3b8; margin-bottom: 8px;">
-					Passo-passo: Unificazione tra variabili logiche (<code style="color: var(--accent-blue);">unite(X, Y)</code>) e vincolo del valore (<code style="color: var(--accent-green);">bind(Y, 42.0)</code>).
+				<h2>Union-Find - Unificazione delle Variabili</h2>
+				<p style="font-size: 0.72em; color: #94a3b8; margin-bottom: 12px;">
+					Passo 1: Unificazione tra variabili logiche (<code style="color: var(--accent-blue);">unite(X, Y)</code>).
 				</p>
 
-				<!-- STATO NODI CON CARDS HIGHLIGHTED -->
-				<div class="card" style="margin-bottom: 8px; text-align: center; padding: 8px 12px;">
-					<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-blue); margin-bottom: 4px;">
+				<div class="card" style="margin-bottom: 14px; text-align: center; padding: 10px 14px;">
+					<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-blue); margin-bottom: 6px;">
 						Stato Dinamico dei Nodi Logici (<code style="color: #fff;">nodes</code>):
 					</div>
 					<div style="display: flex; justify-content: center; gap: 12px; align-items: center;">
@@ -693,13 +887,13 @@ using Substitution = UnionFind;</code></pre>
 							<span style="font-size: 0.72em; color: var(--accent-green);">parent: 0 (Root)</span><br>
 							<span style="font-size: 0.72em; color: var(--accent-green); font-weight: 700;">bound: 42.0</span>
 						</div>
-						<div style="color: var(--accent-purple); font-weight: bold; font-size: 1.2em;">⟵</div>
+						<div style="color: var(--accent-purple); font-weight: bold; font-size: 1.1em;">&larr;</div>
 						<div class="uf-node-box uf-node-linked">
 							<strong>Nodo Y</strong> (id: 1)<br>
-							<span style="font-size: 0.72em; color: var(--accent-purple);">parent: 0 (--> X)</span><br>
+							<span style="font-size: 0.72em; color: var(--accent-purple);">parent: 0 (&rarr; X)</span><br>
 							<span style="font-size: 0.72em; color: #94a3b8;">bound: (via X)</span>
 						</div>
-						<div style="color: var(--accent-purple); font-weight: bold; font-size: 1.2em;">⟵</div>
+						<div style="color: var(--accent-purple); font-weight: bold; font-size: 1.1em;">&larr;</div>
 						<div class="uf-node-box uf-node-linked">
 							<strong>Nodo Z</strong> (id: 2)<br>
 							<span style="font-size: 0.72em; color: var(--accent-purple);">parent: 0 (Compress)</span><br>
@@ -708,169 +902,309 @@ using Substitution = UnionFind;</code></pre>
 					</div>
 				</div>
 
-				<!-- PASSI ANIMATI REVEAL.JS FRAGMENTS -->
-				<div style="display: flex; flex-direction: column; gap: 6px; width: 100%;">
-					<div class="uf-step-card fragment fade-up" style="border-left: 3.5px solid var(--accent-blue);">
-						<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-blue);">
-							1. Unificazione: <code style="color: #fff;">unite(X, Y)</code>
-						</div>
-						<div style="font-size: 0.7em; color: #cbd5e1; margin-top: 1px;">
-							Trova le radici di `X` (`0`) e `Y` (`1`). Imposta <code style="color: var(--accent-green);">parent[1] = 0</code>. Le variabili <code style="color: var(--accent-blue);">X ≡ Y</code> condividono ora lo stesso insieme di equivalenza.
-						</div>
+				<div class="uf-step-card" style="border-left: 3.5px solid var(--accent-blue);">
+					<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-blue);">
+						1. Unificazione: <code style="color: #fff;">unite(X, Y)</code>
 					</div>
+					<div style="font-size: 0.72em; color: #cbd5e1; margin-top: 2px;">
+						Trova le radici di `X` (`0`) e `Y` (`1`). Imposta <code style="color: var(--accent-green);">parent[1] = 0</code>. Le variabili <code style="color: var(--accent-blue);">X ≡ Y</code> condividono ora lo stesso insieme di equivalenza.
+					</div>
+				</div>
+			</section>
 
-					<div class="uf-step-card fragment fade-up" style="border-left: 3.5px solid var(--accent-green);">
+			<!-- SLIDE 26B: ESECUZIONE ANIMATA UNION-FIND (PASSI 2 & 3) -->
+			<section>
+				<h2>Union-Find - Vincolo e Path Compression</h2>
+				<p style="font-size: 0.72em; color: #94a3b8; margin-bottom: 16px;">
+					Passi 2 & 3: Assegnamento del valore e ottimizzazione dell'albero.
+				</p>
+
+				<div style="display: flex; flex-direction: column; gap: 12px; width: 100%;">
+					<div class="uf-step-card" style="border-left: 3.5px solid var(--accent-green);">
 						<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-green);">
 							2. Vincolo Valore: <code style="color: #fff;">bind(Y, 42.0)</code>
 						</div>
-						<div style="font-size: 0.7em; color: #cbd5e1; margin-top: 1px;">
-							Risale alla radice via <code style="color: var(--accent-blue);">find_set(1) → 0 (X)</code> e imposta <code style="color: var(--accent-green);">bound_value[0] = 42.0</code>. Entrambe le variabili valgono istantaneamente `42.0` in $O(1)$!
+						<div style="font-size: 0.72em; color: #cbd5e1; margin-top: 2px;">
+							Risale alla radice via <code style="color: var(--accent-blue);">find_set(1) &rarr; 0 (X)</code> e imposta <code style="color: var(--accent-green);">bound_value[0] = 42.0</code>. Entrambe le variabili valgono istantaneamente `42.0` in $O(1)$!
 						</div>
 					</div>
 
-					<div class="uf-step-card fragment fade-up" style="border-left: 3.5px solid var(--accent-purple);">
+					<div class="uf-step-card" style="border-left: 3.5px solid var(--accent-purple);">
 						<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-purple);">
 							3. Path Compression: <code style="color: #fff;">find_set(Z)</code>
 						</div>
-						<div style="font-size: 0.7em; color: #cbd5e1; margin-top: 1px;">
+						<div style="font-size: 0.72em; color: #cbd5e1; margin-top: 2px;">
 							Durante la ricerca, l'albero si appiattisce aggiornando <code style="color: var(--accent-purple);">parent[2] = 0</code>. Prestazioni ammortizzate quasi-costanti $O(\alpha(N))$.
 						</div>
 					</div>
 				</div>
 			</section>
 
-			<!-- SLIDE: INSERIMENTO E UNIONE DI UN NUOVO NODO -->
+			<!-- SLIDE 27A: INSERIMENTO NUOVO NODO (W) - CREAZIONE -->
 			<section>
-				<h2>Inserimento ed Unione di un Nuovo Nodo (<code class="gradient-text">W</code>)</h2>
-				<p style="font-size: 0.72em; color: #94a3b8; margin-bottom: 8px;">
-					Comportamento dinamico dell'algoritmo quando viene introdotta la nuova variabile <code style="color: var(--accent-pink);">W</code>.
+				<h2>Inserimento Nuovo Nodo (<code class="gradient-text">W</code>)</h2>
+				<p style="font-size: 0.72em; color: #94a3b8; margin-bottom: 12px;">
+					Passo 1: Introduzione della nuova variabile logica <code style="color: var(--accent-pink);">W</code>.
 				</p>
 
-				<!-- VISUALIZZAZIONE GRAFICA NODI + NUOVO NODO -->
-				<div class="card" style="margin-bottom: 8px; text-align: center; padding: 8px 12px;">
-					<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-blue); margin-bottom: 4px;">
+				<div class="card" style="margin-bottom: 14px; text-align: center; padding: 10px 14px;">
+					<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-blue); margin-bottom: 6px;">
 						Evoluzione dell'Albero dei Nodi (<code style="color: #fff;">nodes</code>):
 					</div>
-					<div style="display: flex; justify-content: center; gap: 10px; align-items: center;">
-						<!-- RADICE PRINCIPALE -->
+					<div style="display: flex; justify-content: center; gap: 12px; align-items: center;">
 						<div class="uf-node-box uf-node-root">
 							<strong>Radice X</strong> (id: 0)<br>
 							<span style="font-size: 0.72em; color: var(--accent-green);">parent: 0</span><br>
 							<span style="font-size: 0.72em; color: var(--accent-green); font-weight: 700;">bound: 42.0</span>
 						</div>
 
-						<div style="color: var(--accent-purple); font-weight: bold; font-size: 1.1em;">⟵</div>
+						<div style="color: var(--accent-purple); font-weight: bold; font-size: 1.1em;">&larr;</div>
 						<div class="uf-node-box uf-node-linked">
 							<strong>Nodo Y</strong> (id: 1)<br>
 							<span style="font-size: 0.72em; color: var(--accent-purple);">parent: 0</span>
 						</div>
 
-						<div style="color: var(--accent-pink); font-weight: bold; font-size: 1.1em;" class="fragment fade-in">⟵</div>
+						<div style="color: var(--accent-pink); font-weight: bold; font-size: 1.1em;">&larr;</div>
 
-						<!-- NUOVO NODO W ANIMATO -->
-						<div class="uf-node-box fragment fade-in" style="border-color: var(--accent-pink); background: rgba(244, 63, 94, 0.15);">
+						<div class="uf-node-box" style="border-color: var(--accent-pink); background: rgba(244, 63, 94, 0.15);">
 							<strong style="color: var(--accent-pink);">Nuovo Nodo W</strong> (id: 3)<br>
-							<span style="font-size: 0.72em; color: var(--accent-pink);">parent: 0 (--> X)</span><br>
+							<span style="font-size: 0.72em; color: var(--accent-pink);">parent: 0 (&rarr; X)</span><br>
 							<span style="font-size: 0.72em; color: var(--accent-green); font-weight: 700;">valore: 42.0</span>
 						</div>
 					</div>
 				</div>
 
-				<!-- PASSI ESPLICATIVI FRAGMENTS -->
-				<div style="display: flex; flex-direction: column; gap: 6px; width: 100%;">
-					<div class="uf-step-card fragment fade-up" style="border-left: 3.5px solid var(--accent-pink);">
-						<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-pink);">
-							1. Creazione Istanza: <code style="color: #fff;">get_or_create("W")</code>
-						</div>
-						<div style="font-size: 0.7em; color: #cbd5e1; margin-top: 1px;">
-							Verifica che `"W"` non sia presente nella mappa. Assegna l'indice `3` ed inserisce il nodo <code style="color: var(--accent-pink);">Node("W", parent=3, bound=null)</code> come albero isolato.
-						</div>
+				<div class="uf-step-card" style="border-left: 3.5px solid var(--accent-pink);">
+					<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-pink);">
+						1. Creazione Istanza: <code style="color: #fff;">get_or_create("W")</code>
 					</div>
+					<div style="font-size: 0.72em; color: #cbd5e1; margin-top: 2px;">
+						Verifica che `"W"` non sia presente nella mappa. Assegna l'indice `3` ed inserisce il nodo <code style="color: var(--accent-pink);">Node("W", parent=3, bound=null)</code> come albero isolato.
+					</div>
+				</div>
+			</section>
 
-					<div class="uf-step-card fragment fade-up" style="border-left: 3.5px solid var(--accent-blue);">
+			<!-- SLIDE 27B: INSERIMENTO NUOVO NODO (W) - UNIONE ED EREDITARIETÀ -->
+			<section>
+				<h2>Unione & Ereditarietà Valore (<code class="gradient-text">W</code>)</h2>
+				<p style="font-size: 0.72em; color: #94a3b8; margin-bottom: 16px;">
+					Passi 2 & 3: Collegamento al set radice e condivisione istantanea del valore.
+				</p>
+
+				<div style="display: flex; flex-direction: column; gap: 12px; width: 100%;">
+					<div class="uf-step-card" style="border-left: 3.5px solid var(--accent-blue);">
 						<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-blue);">
 							2. Esecuzione dell'Unione: <code style="color: #fff;">unite(W, Y)</code>
 						</div>
-						<div style="font-size: 0.7em; color: #cbd5e1; margin-top: 1px;">
-							Risale alla radice di `W` (`3`) e alla radice di `Y` (`find_set(1) → 0 (X)`). Imposta il genitore di `W` a `X`: <code style="color: var(--accent-green);">parent[3] = 0</code>.
+						<div style="font-size: 0.72em; color: #cbd5e1; margin-top: 2px;">
+							Risale alla radice di `W` (`3`) e alla radice di `Y` (`find_set(1) &rarr; 0 (X)`). Imposta il genitore di `W` a `X`: <code style="color: var(--accent-green);">parent[3] = 0</code>.
 						</div>
 					</div>
 
-					<div class="uf-step-card fragment fade-up" style="border-left: 3.5px solid var(--accent-green);">
+					<div class="uf-step-card" style="border-left: 3.5px solid var(--accent-green);">
 						<div style="font-size: 0.75em; font-weight: 600; color: var(--accent-green);">
 							3. Ereditarietà Istantanea del Valore
 						</div>
-						<div style="font-size: 0.7em; color: #cbd5e1; margin-top: 1px;">
+						<div style="font-size: 0.72em; color: #cbd5e1; margin-top: 2px;">
 							Interrogando `W`, <code style="color: var(--accent-blue);">find_set(3)</code> risale direttamente alla radice `X` e restituisce il valore <code style="color: var(--accent-green);">42.0</code> in tempo $O(1)$ senza ricopiare dati!
 						</div>
 					</div>
 				</div>
 			</section>
 
-			<!-- SLIDE 5: SINTASSI AGENTSPEAK E UNIFICAZIONE -->
+			<!-- SLIDE 28: SINTASSI AGENTSPEAK - SORGENTE E PIANI -->
 			<section>
-				<h2>Sintassi AgentSpeak & Risoluzione Logica</h2>
+				<h2>Sintassi AgentSpeak - Struttura dei Piani</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Dichiarazione e sintassi nativa dei piani di reazione BDI.
+				</p>
 
-				<div class="grid-2" style="align-items: start;">
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-purple);">
-							Piano AgentSpeak
-						</div>
-						<pre><code class="language-prolog">// Trigger : Pre-condizioni (Contesto) <- Azioni
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-purple);">
+						Esempio di Piano AgentSpeak (.asl)
+					</div>
+					<pre style="margin-bottom: 12px;"><code class="language-prolog">// Trigger : Pre-condizioni (Contesto) <- Azioni
 +!raccogli(Risorsa) 
     : vicino(Risorsa) & capienza_zaino(C) & (C > 0)
     <- .print("Raccogliendo ", Risorsa);
        act_prendi(Risorsa);
        -+capienza_zaino(C - 1).</code></pre>
-						<p style="font-size: 0.7em; color: #cbd5e1; margin-top: 10px;">
-							Il transpiler traduce i sorgenti AgentSpeak in classi C++ derivate da <code style="color: var(--accent-blue);">Plan</code> a performance native.
-						</p>
-					</div>
-
-					<div class="card">
-						<div class="card-header" style="color: var(--accent-green);">
-							Motore di Unificazione & SLD
-						</div>
-						<ul class="custom-list">
-							<li><strong>Matching Unificazionale:</strong> Supporto a costanti, variabili libere, termini composti e liste Prolog <code style="color: var(--accent-green);">[Head|Tail]</code>.</li>
-							<li><strong>Standardize Apart:</strong> Ridenominazione univoca delle variabili ad ogni passo inferenziale per evitare collisioni.</li>
-							<li><strong>Regole & Fatti:</strong> Valutazione integrata dei fatti in memoria e deduzione tramite regole logiche di Horn.</li>
-						</ul>
-					</div>
+					<p style="font-size: 0.72em; color: #cbd5e1; line-height: 1.35;">
+						Il transpiler traduce automaticamente questo piano in una classe C++ derivata da <code style="color: var(--accent-blue);">Plan</code> per garantire prestazioni native.
+					</p>
 				</div>
 			</section>
 
-			<!-- SLIDE 6: INTEGRAZIONE GODOT ENGINE -->
+			<!-- SLIDE 29: SINTASSI AGENTSPEAK - MOTORE DI UNIFICAZIONE & SLD -->
 			<section>
-				<h2>Integrazione in Godot Engine via GDExtension</h2>
+				<h2>Sintassi AgentSpeak - Risoluzione Logica</h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
-					Ponte diretto tra la logica BDI ad alto livello e il motore grafico 2D/3D di Godot.
+					Valutazione del contesto e matching unificazionale.
 				</p>
 
-				<div class="grid-3">
-					<div class="card">
-						<span class="badge badge-blue" style="margin-bottom: 6px;">GDExtension</span>
-						<h4 style="font-size: 0.9em; color: #fff; margin-bottom: 4px;">Binding Nativo</h4>
-						<p style="font-size: 0.72em; color: #cbd5e1; line-height: 1.3;">
-							Integrazione zero-overhead. Il nodo BDI è un cittadino di prima classe nell'albero delle scene.
-						</p>
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-green);">
+						Motore di Unificazione & Risoluzione SLD
 					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						Supporto completo al paradigma della programmazione logica:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Matching Unificazionale:</strong> Supporto a costanti, variabili libere, termini composti e liste Prolog <code style="color: var(--accent-green);">[Head|Tail]</code>.</li>
+						<li><strong>Standardize Apart:</strong> Ridenominazione univoca delle variabili ad ogni passo inferenziale per evitare collisioni.</li>
+						<li><strong>Regole & Fatti:</strong> Valutazione integrata dei fatti in memoria e deduzione tramite regole logiche di Horn.</li>
+					</ul>
+				</div>
+			</section>
 
-					<div class="card">
-						<span class="badge badge-purple" style="margin-bottom: 6px;">Callback</span>
-						<h4 style="font-size: 0.9em; color: #fff; margin-bottom: 4px;">Azioni Ambientali</h4>
-						<p style="font-size: 0.72em; color: #cbd5e1; line-height: 1.3;">
-							Le azioni AgentSpeak scatenano callback C++/GDScript per muovere nodi e riprodurre animazioni.
-						</p>
-					</div>
+			<!-- SLIDE 30: GODOT ENGINE - BINDING NATIVO GDEXTENSION -->
+			<section>
+				<h2>Integrazione Godot Engine - GDExtension</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Ponte nativo C++20 ad alte prestazioni con Godot Engine.
+				</p>
 
-					<div class="card">
-						<span class="badge badge-green" style="margin-bottom: 6px;">Thread-Safety</span>
-						<h4 style="font-size: 0.9em; color: #fff; margin-bottom: 4px;">Comunicazione Agenti</h4>
-						<p style="font-size: 0.72em; color: #cbd5e1; line-height: 1.3;">
-							Registro globale con `std::shared_mutex` per messaggistica broadcast e diretta multi-agente.
-						</p>
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-blue);">
+						Architettura GDExtension & ClassDB
 					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						La tecnologia GDExtension permette di interfacciare direttamente la libreria C++ con Godot:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Compilazione Nativa:</strong> Il motore BDI C++20 viene compilato in una libreria dinamica condivisa senza modificare il sorgente del motore grafico.</li>
+						<li><strong>Registrazione in ClassDB:</strong> Il metodo statico <code style="color: var(--accent-blue);">_bind_methods()</code> espone classi, metodi, proprietà e segnali all'editor di Godot.</li>
+						<li><strong>Nodi di Prima Classe:</strong> Il nodo dell'agente appare nell'Inspector dell'editor come un nodo nativo del gioco.</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 31: COMUNICAZIONE GODOT -> C++ -->
+			<section>
+				<h2>Comunicazione Godot &rarr; C++</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Invocazione diretta dei metodi del motore di ragionamento da GDScript.
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-green);">
+						API di Percezione e Gestione Eventi
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						I nodi di gioco in GDScript aggiornano la conoscenza dell'agente invocando le API C++ esposte:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Aggiunta & Rimozione Credenze:</strong> Chiamate trasparenti a <code style="color: var(--accent-purple);">add_belief(functor, args)</code> e <code style="color: var(--accent-purple);">remove_belief(...)</code> per registrare le percezioni del mondo.</li>
+						<li><strong>Verifica Stato:</strong> Metodo <code style="color: var(--accent-blue);">check_belief(...)</code> per interrogare la BeliefBase direttamente dal codice del gioco.</li>
+						<li><strong>Invio Obiettivi:</strong> Metodo <code style="color: var(--accent-pink);">post_event(trigger, functor, args)</code> per scatenare nuovi goal nel Reasoning Cycle.</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 32: CONVERSIONE TIPI DI DATO -->
+			<section>
+				<h2>Conversione Tipi - Variant &harr; bdi::Term</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Mappatura trasparente delle strutture dati tra Godot e C++.
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-purple);">
+						Traduttore Bidirezionale dei Tipi
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						Il plugin implementa funzioni di conversione bidirezionale tra i tipi <code style="color: var(--accent-purple);">godot::Variant</code> e i termini BDI:
+					</p>
+					<ul class="custom-list">
+						<li><strong><code style="color: var(--accent-blue);">variant_to_bdi_term()</code>:</strong> Converte valori numerici, stringhe, <code style="color: var(--accent-green);">Array</code> e <code style="color: var(--accent-green);">Dictionary</code> in costanti, variabili libere, liste ed espressioni composte.</li>
+						<li><strong><code style="color: var(--accent-green);">bdi_term_to_variant()</code>:</strong> Trasforma i risultati logici interni del C++ in oggetti <code style="color: var(--accent-purple);">Variant</code> facilmente manipolabili in GDScript.</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 33: COMUNICAZIONE C++ -> GODOT VIA SEGNALI -->
+			<section>
+				<h2>Comunicazione C++ &rarr; Godot</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Notifica asincrona di azioni ambientali tramite segnali nativi.
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-pink);">
+						Emissione di Segnali verso GDScript
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						Quando un piano BDI richiede l'esecuzione di un'azione nel mondo fisico:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Emissione del Segnale:</strong> Il motore C++ invoca <code style="color: var(--accent-pink);">emit_signal("env_action_requested", action_name, args, handle)</code>.</li>
+						<li><strong>Ricezione in GDScript:</strong> Gli script di gioco intercettano il segnale ed avviano il comportamento richiesto (es. animazioni 2D/3D, suoni o navigazione navmesh).</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 34: FUNZIONAMENTO PLUGIN - BDIACTIONHANDLE -->
+			<section>
+				<h2>Plugin Godot - BDIActionHandle</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Sincronizzazione e gestione dell'attesa per azioni asincrone.
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-green);">
+						Gestore di Completamento dell'Azione
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						La classe <code style="color: var(--accent-green);">BDIActionHandle</code> (derivata da <code style="color: var(--accent-blue);">RefCounted</code>) garantisce la sincronizzazione:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Sospensione dell'Intenzione:</strong> L'intenzione BDI C++ si mette in attesa senza bloccare il thread del gioco.</li>
+						<li><strong>Notifica di Completamento:</strong> Al termine del movimento o dell'animazione in Godot, GDScript invoca <code style="color: var(--accent-green);">handle.complete()</code> o <code style="color: var(--accent-pink);">handle.fail()</code>.</li>
+						<li><strong>Ripresa del Ciclo:</strong> Il ciclo di ragionamento sblocca l'intenzione al frame successivo permettendo al piano di avanzare.</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 35: FUNZIONAMENTO PLUGIN - BDIAGENTNATIVE NEL GAME LOOP -->
+			<section>
+				<h2>Plugin Godot - Nodo BDIAgentNative</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Integrazione nel ciclo di aggiornamento dei frame (<code style="color: var(--accent-blue);">_process</code>).
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-blue);">
+						Ciclo di Vita & Esecuzione nei Frame
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						La classe <code style="color: var(--accent-blue);">BDIAgentNative</code> incapsula l'agente C++ all'interno del SceneTree di Godot:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Callback <code style="color: var(--accent-blue);">_ready()</code>:</strong> Inizializza l'istanza dell'agente C++ e registra i listener degli eventi.</li>
+						<li><strong>Callback <code style="color: var(--accent-green);">_process(delta)</code>:</strong> Esegue ad ogni frame di gioco il numero di passi impostato in <code style="color: var(--accent-purple);">cycles_per_frame</code>.</li>
+						<li><strong>Configurazione da Editor:</strong> Consente di personalizzare proprietà come <code style="color: var(--accent-blue);">agent_name</code> e stato <code style="color: var(--accent-pink);">active</code> direttamente dall'Inspector.</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- SLIDE 36: GODOT ENGINE - MESSAGGISTICA MULTI-AGENTE -->
+			<section>
+				<h2>Integrazione Godot - Messaggistica Multi-Agente</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Comunicazione concorrente sicura in ambienti di simulazione complessi.
+				</p>
+
+				<div class="card">
+					<div class="card-header" style="color: var(--accent-green);">
+						Thread-Safety & Sincronizzazione
+					</div>
+					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
+						Gestione di simulazioni con decine o centinaia di agenti BDI concorrenti:
+					</p>
+					<ul class="custom-list">
+						<li><strong>Registro Globale Protetto:</strong> Registro condiviso con <code style="color: var(--accent-purple);">std::shared_mutex</code> per prevenire race conditions.</li>
+						<li><strong>Scambio Messaggi Asincrono:</strong> Invio di comunicazioni punto-a-punto e broadcast multi-agente in tempo reale.</li>
+					</ul>
 				</div>
 			</section>
 

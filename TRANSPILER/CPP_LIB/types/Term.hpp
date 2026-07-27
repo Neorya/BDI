@@ -48,8 +48,16 @@ struct Term {
         std::shared_ptr<Literal>
     >;
 
-    // STRING, NUMBER, VARIABLE, LIST, LIST_CONS, COMPOUND 
+    /** 
+     * @var type 
+     * @brief Il tipo concreto del termine (STRING, NUMBER, VARIABLE, LIST, LIST_CONS, COMPOUND)
+    */
     Type  type;
+
+    /** 
+     * @var value 
+     * @brief Il valore effettivo del termine contenuto in una std::variant
+    */
     Value value;
 
     /**

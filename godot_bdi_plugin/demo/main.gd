@@ -79,12 +79,12 @@ func _update_battery_ui():
 		smart_battery_bar.value = smart_battery_val
 		
 	if cleaner_battery_label:
-		var status = "🔋 OK" if cleaner_battery_val > 30 else "⚠️ LOW"
-		cleaner_battery_label.text = "🤖 Cleaner: %d%% (%s)" % [int(cleaner_battery_val), status]
+		var status = " OK" if cleaner_battery_val > 30 else " LOW"
+		cleaner_battery_label.text = "Cleaner: %d%% (%s)" % [int(cleaner_battery_val), status]
 		
 	if smart_battery_label:
-		var status = "🔋 OK" if smart_battery_val > 20 else "⚠️ LOW"
-		smart_battery_label.text = "🧠 Smart: %d%% (%s)" % [int(smart_battery_val), status]
+		var status = " OK" if smart_battery_val > 20 else " LOW"
+		smart_battery_label.text = "Smart: %d%% (%s)" % [int(smart_battery_val), status]
 
 
 # ------------------------------------------------------------------------------

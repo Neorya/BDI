@@ -89,8 +89,6 @@ public:
         
         // Se c'è un ResolutionEngine collegato e la query non ha trovato fatti,
         // o se vogliamo supportare anche le regole logiche, tentiamo la deduzione.
-        // NOTA: Attualmente ResolutionEngine restituisce la prima soluzione utile (DFS) 
-        // per ottimizzare le prestazioni.
         if (results.empty() && resolution_engine_ptr) {
             Substitution s = initial_subst;
             if (resolution_engine_ptr->query(q, s)) {

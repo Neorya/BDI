@@ -232,13 +232,13 @@ BDIAgentNative::~BDIAgentNative() {
  * 
  * Istanzia il motore dell'agente C++, applica la configurazione dei piani 
  * generati automaticamente dal traspilatore ed invia il goal iniziale +!start.
+ * Questo metodo viene chiamato nel momento in cui viene creato il nuovo nodo all'
+ * intero dell'ambiente di godot 
 */
 void BDIAgentNative::_ready() {
     
     // Se siamo all'interno dell'Editor di Godot non avviamo la logica BDI
-    if (Engine::get_singleton()->is_editor_hint()) {
-        return;
-    }
+    if (Engine::get_singleton()->is_editor_hint()) { return; }
 
     // Istanzia il nuovo agente BDI passando il nome configurato
     std::string name_std = agent_name.utf8().get_data();

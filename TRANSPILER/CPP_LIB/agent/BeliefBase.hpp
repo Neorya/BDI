@@ -29,10 +29,16 @@ namespace bdi {
  */
 class BeliefBase {
 private:
-    /** @var facts Contenitore indicizzato dei fatti (functor -> Literal). */
+    /** 
+     * @var facts 
+     * @brief Contenitore indicizzato dei fatti (functor -> Literal)
+    */
     std::multimap<std::string, Literal> facts;
 
-    /** @var resolution_engine_ptr Puntatore opzionale al motore di risoluzione per le regole logiche. */
+    /** 
+     * @var resolution_engine_ptr 
+     * @brief Puntatore opzionale al motore di risoluzione per le regole logiche
+    */
     ResolutionEngine* resolution_engine_ptr = nullptr;
 
 public:
@@ -56,7 +62,6 @@ public:
 
     /**
      * @brief Interroga esclusivamente i fatti (ignorando le regole).
-     * Utile per evitare ricorsione infinita quando il ResolutionEngine ha bisogno dei fatti.
      */
     std::vector<Substitution> query_facts(const Literal& q, const Substitution& initial_subst = {}) const {
         std::vector<Substitution> results;

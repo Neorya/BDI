@@ -23,12 +23,18 @@ namespace bdi {
  */
 struct Clause {
     
-    // La testa della clausola logica (es. "sporco(cucina)" oppure "pulisci(X)")
-    // È composta da un letterale avente funtore, argomenti ed eventuali annotazioni
+    /** 
+     * @var head
+     * @brief La testa della clausola logica (es. "sporco(cucina)" oppure "pulisci(X)")
+     * È composta da un letterale avente funtore, argomenti ed eventuali annotazioni
+     */
     Literal head;   
 
-    // Il corpo della clausola, ovvero la lista di letterali messi in congiunzione (AND) 
-    // che devono essere tutti verificati affinché la testa sia considerata valida
+    /** 
+     * @var body
+     * @brief Il corpo della clausola, ovvero la lista di letterali messi in congiunzione (AND) 
+     * che devono essere tutti verificati affinché la testa sia considerata valida
+     */
     std::vector<Literal> body;    
 
     /**
@@ -60,13 +66,22 @@ public:
      * la ricerca nel caso in cui il ramo corrente dovesse fallire.
      */
     struct ChoicePoint {
-        // L'indice della prossima clausola del database da esaminare se si fa backtracking
+        /** 
+         * @var next_clause_idx
+         * @brief L'indice della prossima clausola del database da esaminare se si fa backtracking
+        */
         size_t next_clause_idx;    
         
-        // La lista degli obiettivi rimasti da dimostrare a questo punto di scelta
+        /** 
+         * @var goals
+         * @brief La lista degli obiettivi rimasti da dimostrare a questo punto di scelta
+        */
         std::vector<Literal> goals; 
         
-        // Lo stato delle sostituzioni e dei legami delle variabili in questo momento
+        /** 
+         * @var subst
+         * @brief Lo stato delle sostituzioni e dei legami delle variabili in questo momento
+        */
         Substitution subst;        
     };
 
@@ -83,7 +98,10 @@ private:
      */
     Clause standardize_apart(const Clause& clause);
 
-    // Vettore contenente il database di tutte le clausole (regole e fatti) caricate nel motore
+    /** 
+     * @var database
+     * @brief Vettore contenente il database di tutte le clausole (regole e fatti) caricate nel motore
+    */
     std::vector<Clause> database;
     
     /**
@@ -98,10 +116,16 @@ private:
      */
     bool resolve_dfs(std::vector<Literal> goals, Substitution& uf);
 
-    // Contatore progressivo utilizzato per generare suffissi univoci per le variabili
+    /** 
+     * @var variable_suffix_counter
+     * @brief Contatore progressivo utilizzato per generare suffissi univoci per le variabili
+    */
     int variable_suffix_counter;
 
-    // Callback opzionale usata per interrogare direttamente i fatti memorizzati nella BeliefBase dell'agente
+    /** 
+     * @var fact_query_cb
+     * @brief Callback opzionale usata per interrogare direttamente i fatti memorizzati nella BeliefBase dell'agente
+    */
     std::function<std::vector<Substitution>(const Literal&, const Substitution&)> fact_query_cb;
 
 public:
@@ -310,7 +334,7 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> initial_goals, Su
     while (true) {
         
         // Se la lista degli obiettivi da dimostrare è diventata vuota, 
-        // significa che tutti i subgoal sono stati verificati con successo
+        // significa che tutti i subgoal sono stati verificati con successo!
         // Vengono salvate le sostituzioni finali delle variabili e si ritorna true
         if (current_goals.empty()) {
             uf = std::move(current_subst);
@@ -360,7 +384,7 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> initial_goals, Su
         // Variabile di stato per tracciare se l'obiettivo corrente ha trovato una regola unificabile
         bool matched = false;
 
-        //  Tenta prima di risolvere l'obiettivo interrogando i fatti della memoria (BeliefBase) tramite la callback
+        // Tenta prima di risolvere l'obiettivo interrogando i fatti della memoria (BeliefBase) tramite la callback
         if (clause_start_idx == 0 && fact_query_cb) {
             std::vector<Substitution> fact_solutions = fact_query_cb(current_goal, current_subst);
             if (!fact_solutions.empty()) {
@@ -404,15 +428,13 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> initial_goals, Su
                     choice_stack.push_back(std::move(cp));
                 }
 
-                // Costruisce la nuova lista di obiettivi inserendo il 
-                // corpo della regola prima degli obiettivi rimanenti
+                // Costruisce la nuova lista di obiettivi inserendo il corpo della regola prima degli obiettivi rimanenti
                 std::vector<Literal> next_goals;
                 next_goals.reserve(fresh_clause.body.size() + remaining_goals.size());
                 next_goals.insert(next_goals.end(), fresh_clause.body.begin(), fresh_clause.body.end());
                 next_goals.insert(next_goals.end(), remaining_goals.begin(), remaining_goals.end());
 
-                // Aggiorna gli obiettivi correnti, la sostituzione ed azzera 
-                // l'indice di partenza delle clausole
+                // Aggiorna gli obiettivi correnti, la sostituzione ed azzera l'indice di partenza delle clausole
                 current_goals = std::move(next_goals);
                 current_subst = std::move(uf_copy);
                 clause_start_idx = 0;
@@ -421,13 +443,14 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> initial_goals, Su
             }
         }
 
-        //  Se l'obiettivo corrente non ha trovato alcuna corrispondenza
-        //  e non è unificabile, si attiva il BACKTRACKING
+        // Se l'obiettivo corrente non ha trovato alcuna corrispondenza e non è unificabile, si attiva il BACKTRACKING
         if (!matched) {
             
             // Se lo stack dei punti di scelta è vuoto, significa che sono state provate tutte le strade 
             // e l'obiettivo non è dimostrabile, quindi la query fallisce ritornando false
-            if (choice_stack.empty()) { return false; }
+            if (choice_stack.empty()) {
+                return false; 
+            }
             
             // Ripristina l'ultimo punto di scelta salvato nello stack per provare una strada alternativa
             ChoicePoint cp = std::move(choice_stack.back());
