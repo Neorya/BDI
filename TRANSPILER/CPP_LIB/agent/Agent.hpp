@@ -274,7 +274,10 @@ public:
                 Plan* p = pair.first;
                 Substitution subst = pair.second;
                 if (p->check_context(subst, belief_base)) {
-                    std::cout << "[" << name << "] Triggered plan for: " << e.literal.functor << std::endl;
+                    {
+                        std::lock_guard<std::mutex> lock(global_io_mutex);
+                        std::cout << "[" << name << "] Triggered plan for: " << e.literal.functor << std::endl;
+                    }
                     intentions.push_back(std::make_unique<Intention>(name, p->clone(), std::move(subst), this, e));
                     break;
                 }
@@ -319,6 +322,25 @@ public:
             }
         }
     }
+
+    /** @brief Rimuove gli eventi associati a un determinato funtore dalla coda degli eventi. */
+    void dropEvent(const std::string& functor) {
+        std::lock_guard<std::mutex> lock(event_queue_mutex);
+        auto it = std::remove_if(event_queue.begin(), event_queue.end(), [&](const Event& e) {
+            return e.literal.functor == functor;
+        });
+        event_queue.erase(it, event_queue.end());
+    }
+
+    /** @brief Rimuove un obiettivo/desiderio specifico, cancellando credenze, eventi ed intenzioni attive. */
+    void dropDesire(const std::string& functor) {
+        dropEvent(functor);
+        belief_base.remove(Literal(functor, {}));
+        auto it = std::remove_if(intentions.begin(), intentions.end(), [&](const std::unique_ptr<Intention>& inst) {
+            return inst->triggering_event.literal.functor == functor;
+        });
+        intentions.erase(it, intentions.end());
+    }
 };
 
 // Siccome la classe "Intention" ha bisogno di chiamare metodi dell'Agente, e l'Agente 
@@ -331,6 +353,8 @@ inline std::vector<Substitution> Intention::query_beliefs(const Literal& query) 
 inline void Intention::add_belief(const std::string& functor, const std::vector<Term>& args) { owner->getBeliefBase().add(functor, args); }
 inline void Intention::remove_belief(const std::string& functor, const std::vector<Term>& args) { owner->getBeliefBase().remove(Literal(functor, args)); }
 inline bool Intention::execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) { return owner->executeCustomAction(name, *this, args, subst); }
+inline bool Intention::drop_event(const std::string& functor) { if (owner) { owner->dropEvent(functor); return true; } return false; }
+inline bool Intention::drop_desire(const std::string& functor) { if (owner) { owner->dropDesire(functor); return true; } return false; }
 
 /**
  * @brief Esegue un'azione ambientale o esterna.
@@ -353,7 +377,10 @@ inline void Intention::act_on_environment(const std::string& action, const std::
         action_failed = false;
         owner->env_action_callback(action, args, this);
     } else {
-        std::cout << "[" << agent_name << "] ENV Action: " << action << std::endl;
+        {
+            std::lock_guard<std::mutex> lock(global_io_mutex);
+            std::cout << "[" << agent_name << "] Executing external action: " << action << std::endl;
+        }
         action_started = true;
         action_completed = true;
         action_failed = false;
@@ -383,8 +410,11 @@ inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substi
     Term content = find_root(args[2], subst);
 
     // Log a console dell'operazione di invio
-    std::cout << "[SEND] Da: " << ctx.get_agent_name() << " A: " << receiver 
-              << " Perf: " << performative << " Contenuto: " << content.to_string() << std::endl;
+    {
+        std::lock_guard<std::mutex> lock(global_io_mutex);
+        std::cout << "[SEND] Da: " << ctx.get_agent_name() << " A: " << receiver 
+                  << " Perf: " << performative << " Contenuto: " << content.to_string() << std::endl;
+    }
 
     // Ricerca del destinatario nel registro globale thread-safe degli agenti
     Agent* target = Agent::get_agent(receiver);
@@ -427,8 +457,11 @@ inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, S
     Term content = find_root(args[1], subst);
 
     // Log a console del messaggio in broadcast
-    std::cout << "[BROADCAST] Da: " << ctx.get_agent_name() << " Perf: " << performative 
-              << " Contenuto: " << content.to_string() << std::endl;
+    {
+        std::lock_guard<std::mutex> lock(global_io_mutex);
+        std::cout << "[BROADCAST] Da: " << ctx.get_agent_name() << " Perf: " << performative 
+                  << " Contenuto: " << content.to_string() << std::endl;
+    }
 
     // Mappatura della performativa nel simbolo trigger BDI
     std::string trigger_type = "+!";

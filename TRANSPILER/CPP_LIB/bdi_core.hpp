@@ -24,13 +24,13 @@
 #define BDI_CORE_HPP
 
 #include "types/Types.hpp"
-#include "stdlib/Stdlib.hpp"
-#include "resolution/Resolution.hpp"
 #include "agent/AgentContext.hpp"
 #include "agent/BeliefBase.hpp"
 #include "agent/Plan.hpp"
-#include "agent/Agent.hpp"
 #include "agent/Event.hpp"
+#include "agent/Agent.hpp"
 #include "agent/Intention.hpp"
+#include "resolution/Resolution.hpp"
+#include "stdlib/Stdlib.hpp"
 
 #endif

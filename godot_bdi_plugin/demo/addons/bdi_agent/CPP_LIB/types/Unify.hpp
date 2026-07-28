@@ -18,10 +18,18 @@ namespace bdi {
  * @return Puntatore alla radice del termine
  */
 inline const Term* find_root_ptr(const Term* t, Substitution& uf) {
+    // finche il termine è una variabile
     while (t->is_variable()) {
+        // se la variabile non è associata, fermati
         if (!uf.has_var(t->get_name())) break;
+        
+        // ottieni l'id della variabile
         int id = uf.get_id(t->get_name());
+        
+        // recupera il termine associato alla variabile
         const auto& val = uf.get_bound_value(id);
+        
+        // se non c'è un valore associato, fermati
         if (!val) break;
         t = val.get();
     }
@@ -29,7 +37,8 @@ inline const Term* find_root_ptr(const Term* t, Substitution& uf) {
 }
 
 /**
- * @brief Trova la radice libera di un termine passando una copia del termine invece di un puntatore.
+ * @brief Trova la radice libera di un termine passando 
+       una copia del termine invece di un puntatore.
  * @param t Termine da analizzare
  * @param uf Riferimento alla Substitution
  * @return Termine radice
@@ -49,15 +58,26 @@ bool unify(const Term& t1, const Term& t2, Substitution& uf);
  * @return true se l'unificazione ha successo, false altrimenti
  */
 inline bool unify_list_cons(const Term& pattern, const Term& other, Substitution& uf) {
+
+    // Se other è una lista normale
     if (other.is_list()) {
         const auto& lst = other.get_list();
+        
+        // se la lista è vuota, l'unificazione fallisce
         if (lst.empty()) return false;
+        
+        // Unifica la testa della lista (Head) con il primo elemento
         if (!unify(pattern.list_head(), lst[0], uf)) return false;
 
+        // Costruisce la coda come lista normale per l'unificazione ricorsiva
         std::vector<Term> rest(lst.begin() + 1, lst.end());
         return unify(pattern.list_tail(), Term(rest), uf);
     }
+
+    // Se other è una lista-cons, cioè una 
+    // lista costruita con la notazione [head | tail]
     if (other.is_list_cons()) {
+        // unifica la testa e la coda delle due liste passate in input
         return unify(pattern.list_head(), other.list_head(), uf) &&
                unify(pattern.list_tail(), other.list_tail(), uf);
     }
@@ -118,13 +138,31 @@ inline bool unify(const Term& t1, const Term& t2, Substitution& uf) {
  * @return true se l'unificazione ha successo, false altrimenti
  */
 inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
-    if (functor != other.functor || args.size() != other.args.size() || annotations.size() != other.annotations.size()) return false;
+    // 1. Controllo del funtore ed arità degli argomenti posizionali (args)
+    if (functor != other.functor || args.size() != other.args.size()) return false;
     for (size_t i = 0; i < args.size(); ++i) {
         if (!unify(args[i], other.args[i], uf)) return false;
     }
+
+    /*
+    if (annotations.size() != other.annotations.size()) return false;
     for (size_t i = 0; i < annotations.size(); ++i) {
         if (!unify(annotations[i], other.annotations[i], uf)) return false;
     }
+    */
+    for (const auto& req_ann : annotations) {
+        bool matched = false;
+        for (const auto& evt_ann : other.annotations) {
+            Substitution temp_uf = uf;
+            if (unify(req_ann, evt_ann, temp_uf)) {
+                uf = temp_uf; // Applica i vincoli unificati
+                matched = true;
+                break;
+            }
+        }
+        if (!matched) return false; // L'annotazione richiesta dal piano non è presente nell'evento
+    }
+
     return true;
 }
 

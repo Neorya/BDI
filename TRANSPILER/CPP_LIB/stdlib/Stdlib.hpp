@@ -103,6 +103,7 @@ inline Term make_list_term(const std::vector<Term>& elements) {
  * @return true Se l'azione è stata eseguita con successo
  */
 inline bool action_print(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    std::lock_guard<std::mutex> lock(global_io_mutex);
     for (size_t i = 0; i < args.size(); ++i) {
         Term r = find_root(args[i], subst);
         std::cout << r.to_string() << (i + 1 == args.size() ? "" : " ");
@@ -118,6 +119,7 @@ inline bool action_print(AgentContext& ctx, const std::vector<Term>& args, Subst
  */
 inline bool action_printf(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
+    std::lock_guard<std::mutex> lock(global_io_mutex);
     std::string fmt = find_root(args[0], subst).as_string();
     size_t arg_idx = 1;
     
@@ -235,83 +237,7 @@ inline bool action_wait_legacy(const std::vector<Term>& args, Substitution& subs
     if (args.empty()) return false;
     double seconds = resolve_num(args[0], subst);
     usleep(static_cast<useconds_t>(seconds * 1000000.0));
-    return true;
-}
-
-/**
- * @brief Spedisce un messaggio ad un altro agente specifico registrato nella simulazione.
- * @param ctx Contesto dell'agente
- * @param args Argomenti attesi: [AgenteRicevente, Performativa, Contenuto]
- * @param subst Sostituzione corrente per risolvere le variabili
- * @return true Se l'azione è stata eseguita con successo
- */
-inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    if (args.size() < 3) return false;
-
-    // estrae i vari argomenti da args 
-    // e li mette nelle apposite variabili
-    std::string receiver = find_root(args[0], subst).as_string();
-    std::string performative = find_root(args[1], subst).as_string();
-    Term content = find_root(args[2], subst);
-
-    std::cout << "[SEND] Da: " << ctx.get_agent_name() << " A: " << receiver 
-              << " Perf: " << performative << " Contenuto: " << content.to_string() << std::endl;
-
-    Agent* target = Agent::get_agent(receiver);
-
-    // come per broadcast qui non viene fatto il 
-    // vero e proprio invio del messaggio ma viene 
-    // solamente utilizzato per generare il giusto 
-    // evento all'agente di destinazione
-    if (target) {
-        std::string trigger_type = "+!";
-        if (performative == "tell") trigger_type = "+";
-        else if (performative == "untell") trigger_type = "-";
-        else if (performative == "askOne" || performative == "askHow") trigger_type = "+?";
-
-        if (content.is_literal()) {
-            Literal lit = content.as_literal();
-            target->postEvent(Event(trigger_type, lit.functor, lit.args));
-        } else if (content.is_string()) {
-            target->postEvent(Event(trigger_type, content.as_string(), {}));
-        }
-    }
-    return true;
-}
-
-/*
- * @brief Effettua un broadcast a tutti gli agenti registrati nella simulazione.
- * @param ctx Contesto dell'agente
- * @param args Argomenti attesi: [Performativa, Contenuto]
- * @param subst Sostituzione corrente per risolvere le variabili
- * @return true Se l'azione è stata eseguita con successo
- */
-inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // A differenza della funzione broadcast 
-    // che è presente nell'agente questa funzione non 
-    // fa il broadcast vero e proprio ma configura il tutto
-    // in base ai parametri passati così da fare il broadcast più
-    // corretto
-    if (args.size() < 2) return false;
-    std::string performative = find_root(args[0], subst).as_string();
-    Term content = find_root(args[1], subst);
-
-    std::cout << "[BROADCAST] Da: " << ctx.get_agent_name() << " Perf: " << performative 
-              << " Contenuto: " << content.to_string() << std::endl;
-
-    // Definisce che tipo di evento verrà 
-    // scatenato in base al tipo di broadcast 
-    // mandato
-    std::string trigger_type = "+!";
-    if (performative == "tell") trigger_type = "+";
-    else if (performative == "untell") trigger_type = "-";
-
-    if (content.is_literal()) {
-        Literal lit = content.as_literal();
-        Agent::broadcast_event(Event(trigger_type, lit.functor, lit.args), ctx.get_agent_name());
-    } else if (content.is_string()) {
-        Agent::broadcast_event(Event(trigger_type, content.as_string(), {}), ctx.get_agent_name());
-    }
+    // action_send and action_broadcast are defined in Agent.hpp
     return true;
 }
 
@@ -632,6 +558,106 @@ inline bool arith_max(const std::vector<Term>& args, Substitution& subst) {
     return unify_result(args, 2, Term::create_number(std::max(n1, n2)), subst);
 }
 
+// Controlla se un termine è vincolato e non contiene variabili libere (.ground)
+inline bool action_ground(const std::vector<Term>& args, Substitution& subst) {
+    if (args.empty()) return false;
+    Term r = find_root(args[0], subst);
+    return !r.is_variable();
+}
+
+// Converte un termine in una stringa di testo (.term2string)
+inline bool action_term2string(const std::vector<Term>& args, Substitution& subst) {
+    if (args.size() < 2) return false;
+    Term t = find_root(args[0], subst);
+    return unify_result(args, 1, Term::create_string(t.to_string()), subst);
+}
+
+// Converte una stringa di testo in un termine logico o numero (.string2term)
+inline bool action_string2term(const std::vector<Term>& args, Substitution& subst) {
+    if (args.size() < 2) return false;
+    std::string s = find_root(args[0], subst).as_string();
+    char* end_ptr = nullptr;
+    double num = std::strtod(s.c_str(), &end_ptr);
+    if (end_ptr != s.c_str() && *end_ptr == '\0') {
+        return unify_result(args, 1, Term::create_number(num), subst);
+    }
+    return unify_result(args, 1, Term::create_string(s), subst);
+}
+
+// Controlla se una sottostringa fa parte di una stringa ed opzionalmente ne unifica la posizione (.substring)
+inline bool action_substring(const std::vector<Term>& args, Substitution& subst) {
+    if (args.size() < 2) return false;
+    std::string sub_str = find_root(args[0], subst).as_string();
+    std::string full_str = find_root(args[1], subst).as_string();
+    size_t pos = full_str.find(sub_str);
+    if (pos == std::string::npos) return false;
+    if (args.size() >= 3) {
+        return unify_result(args, 2, Term::create_number(static_cast<double>(pos)), subst);
+    }
+    return true;
+}
+
+// Aggiunge un'annotazione ad un letterale (.add_annot)
+inline bool action_add_annot(const std::vector<Term>& args, Substitution& subst) {
+    if (args.size() < 3) return false;
+    Term lit_term = find_root(args[0], subst);
+    Term annot_term = find_root(args[1], subst);
+    if (lit_term.is_literal()) {
+        Literal lit = lit_term.as_literal();
+        lit.annotations.push_back(annot_term);
+        return unify_result(args, 2, Term(lit), subst);
+    }
+    return false;
+}
+
+// Rimuove un'annotazione da un letterale (.remove_annot)
+inline bool action_remove_annot(const std::vector<Term>& args, Substitution& subst) {
+    if (args.size() < 3) return false;
+    Term lit_term = find_root(args[0], subst);
+    Term annot_term = find_root(args[1], subst);
+    if (lit_term.is_literal()) {
+        Literal lit = lit_term.as_literal();
+        auto& annots = lit.annotations;
+        annots.erase(std::remove(annots.begin(), annots.end(), annot_term), annots.end());
+        return unify_result(args, 2, Term(lit), subst);
+    }
+    return false;
+}
+
+// Rimuove un evento specifico dalla coda (.drop_event)
+inline bool action_drop_event(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    if (args.empty()) return false;
+    Term target = find_root(args[0], subst);
+    std::string functor = target.is_literal() ? target.as_literal().functor : target.to_string();
+    return ctx.drop_event(functor);
+}
+
+// Rimuove un obiettivo/desiderio specifico dalla memoria e cancella i piani in corso (.drop_desire)
+inline bool action_drop_desire(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    if (args.empty()) return false;
+    Term target = find_root(args[0], subst);
+    std::string functor = target.is_literal() ? target.as_literal().functor : target.to_string();
+    return ctx.drop_desire(functor);
+}
+
+// Mette in pausa temporanea un obiettivo/intenzione (.suspend)
+inline bool action_suspend(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    ctx.suspend_for(999999999);
+    return true;
+}
+
+// Riprende l'esecuzione di un'intenzione sospesa (.resume)
+inline bool action_resume(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    ctx.suspend_for(0);
+    return true;
+}
+
+// Unifica lo stato/spec dell'intenzione corrente (.current_intention)
+inline bool action_current_intention(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    if (args.empty()) return false;
+    return unify_result(args, 0, Term::create_string(ctx.get_agent_name()), subst);
+}
+
 /**
  * @brief Router centrale deputato a reindirizzare la chiamata verso l'azione interna corretta.
  * @param name Nome dell'operazione passata dall'AST (es: ".print" o "print").
@@ -658,13 +684,26 @@ inline bool execute_internal_action(
     if (op == "date")              return action_date(args, subst);
     if (op == "my_name")           return action_my_name(ctx, args, subst);
 
-    // Comunicazione, Mente e BDI Core
+    // Comunicazione, Mente e BDI Control
     if (op == "send")              return action_send(ctx, args, subst);
     if (op == "broadcast")         return action_broadcast(ctx, args, subst);
     if (op == "drop_intention")    return action_drop_intention(ctx, args, subst);
+    if (op == "drop_desire")       return action_drop_desire(ctx, args, subst);
+    if (op == "drop_event")        return action_drop_event(ctx, args, subst);
+    if (op == "suspend")           return action_suspend(ctx, args, subst);
+    if (op == "resume")            return action_resume(ctx, args, subst);
+    if (op == "current_intention") return action_current_intention(ctx, args, subst);
     if (op == "findall")           return action_findall(ctx, args, subst);
     if (op == "abolish")           return action_abolish(ctx, args, subst);
     if (op == "count")             return action_count(ctx, args, subst);
+
+    // Riflessione, Tipi ed Annotazioni
+    if (op == "ground")            return action_ground(args, subst);
+    if (op == "term2string")       return action_term2string(args, subst);
+    if (op == "string2term")       return action_string2term(args, subst);
+    if (op == "substring")         return action_substring(args, subst);
+    if (op == "add_annot")         return action_add_annot(args, subst);
+    if (op == "remove_annot")      return action_remove_annot(args, subst);
 
     // Operazioni sulle Liste
     if (op == "length")            return list_length(args, subst);
@@ -696,4 +735,4 @@ inline bool execute_internal_action(
 
 } 
 
-#endif 
+#endif

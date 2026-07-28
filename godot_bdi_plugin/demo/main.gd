@@ -1,19 +1,15 @@
-# ==============================================================================
-# @file main.gd
-# @brief Script principale di controllo della Simulazione 2D Multi-Agente BDI.
-#
-# Questo script gestisce la scena 2D interattiva principale in Godot 4.
-# Si occupa di:
-# 1. Coordinare la rappresentazione grafica 2D di due figure di robot (Cleaner Robot & Smart Robot).
-# 2. Ricevere ed eseguire i segnali di azione emessi dal motore BDI C++ via GDExtension.
-# 3. Animare lo spostamento dei robot 2D nello spazio di gioco usando i Tween di Godot.
-# 4. Invocare 'action_handle.complete()' per sbloccare l'esecuzione dei piani BDI al termine dell'animazione.
-# 5. Gestire l'interfaccia utente (UI) per inserire dinamicamente nuovo sporco o simulare la batteria bassa.
-# ==============================================================================
-
+# Questo script eredita tutte le funzionalità di un 
+# nodo bidimensionale di Godot
 extends Node2D
 
-## Mappa delle posizioni 2D (coordinate Vector2) delle stanze e delle stazioni nel mondo di gioco
+# Mappa delle posizioni delle stanze nel mondo 2D
+# in sintesi è un metodo per dire all'agente quando si 
+# trova in una certa stanza, dove deve andare in base al nome della stanza
+# Struttura che contiene le coordinate (x,y) delle stanze 
+# caricabatterie: coordinate (200,220)
+# cucina: coordinate (550,220)
+# soggiorno: coordinate (900,220)
+# salotto: coordinate (900,220)
 var room_positions = {
 	"caricabatterie": Vector2(200, 220),
 	"cucina": Vector2(550, 220),
@@ -21,49 +17,54 @@ var room_positions = {
 	"salotto": Vector2(900, 220)
 }
 
-## Riferimenti onready ai nodi wrapper GDScript per gli agenti BDI
+# Prendo i riferimenti ai nodi C++ degli agenti BDI nella scena
+# con onready si dice a godot di prendere i nodi quando la scena è pronta
+# $CleanerAgentNode = get_node("CleanerAgentNode")
 @onready var cleaner_agent_node = $CleanerAgentNode
 @onready var smart_agent_node = $SmartAgentNode
 
-## Riferimenti onready ai nodi 2D che rappresentano le figure visive dei robot sullo schermo
+# Prendo i nodi visivi 2D che rappresentano i robot a schermo
 @onready var cleaner_robot_visual: Node2D = $Environment2D/CleanerRobotVisual
 @onready var smart_robot_visual: Node2D = $Environment2D/SmartRobotVisual
 
-## Riferimenti onready agli elementi visivi dello sporco nelle rispettive stanze
+# Riferimenti visivi per lo sporco nelle stanze
 @onready var dirt_cucina_visual: ColorRect = $Environment2D/Rooms/Cucina/DirtVisual
 @onready var dirt_soggiorno_visual: ColorRect = $Environment2D/Rooms/Soggiorno/DirtVisual
 
-## Riferimento al pannello di console testo dell'UI per la registrazione dei log di simulazione
-@onready var log_text_edit: TextEdit = $UI/LogPanel/VBoxContainer/LogTextEdit
+# Riferimento opzionale al pannello del log se presente
+@onready var log_text_edit: TextEdit = get_node_or_null("UI/LogPanel/VBoxContainer/LogTextEdit")
 
-## Riferimenti onready alle barre della batteria visive ed etichette HUD
+# Barre della batteria ed etichette nell'interfaccia
 @onready var cleaner_battery_bar: ProgressBar = $Environment2D/CleanerRobotVisual/BatteryBar
 @onready var smart_battery_bar: ProgressBar = $Environment2D/SmartRobotVisual/BatteryBar
 @onready var cleaner_battery_label: Label = $UI/HeaderPanel/VBoxContainer/BatteryInfoContainer/CleanerBatteryLabel
 @onready var smart_battery_label: Label = $UI/HeaderPanel/VBoxContainer/BatteryInfoContainer/SmartBatteryLabel
 
-## Valori correnti della batteria
+# Valori correnti delle batterie dei due robot
 var cleaner_battery_val: float = 100.0
 var smart_battery_val: float = 80.0
 
-## Oggetti Tween per la gestione delle animazioni di movimento dei due robot in parallelo
+# Tween per gestire le animazioni di movimento dei due robot
+# in sintesi senza di esso l'oggetto si teletrasporterebbe 
+# da una parte all'altra in modo immediato, invece con questo 
+# lo spostamento avviene fotogramma per fotogramma
 var cleaner_tween: Tween
 var smart_tween: Tween
 
 
-## Inizializzazione della scena di simulazione 2D
+# Metodo di inizializzazione della scena principale
 func _ready():
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	_setup_dynamic_layout()
+	get_viewport().size_changed.connect(_setup_dynamic_layout)
+	
 	log_message("=== Avvio Simulazione 2D Multi-Agente BDI ===")
 	
-	# Posizionamento iniziale delle due figure 2D alla base di ricarica con un piccolo offset laterale
-	cleaner_robot_visual.position = room_positions["caricabatterie"] + Vector2(-30, 0)
-	smart_robot_visual.position = room_positions["caricabatterie"] + Vector2(30, 0)
-	
-	# Connessione dei segnali 'environment_action' emessi dai nodi BDI alle rispettive funzioni callback
+	# Qui collego i segnali emessi dai nodi C++ dell'agente alle funzioni che muovono i robot
 	cleaner_agent_node.environment_action.connect(_on_cleaner_agent_action)
 	smart_agent_node.environment_action.connect(_on_smart_agent_action)
 	
-	# Rendiamo visibile lo sporco iniziale nelle stanze per la dimostrazione
+	# Rendiamo visibile lo sporco iniziale nelle stanze per la simulazione
 	dirt_cucina_visual.visible = true
 	dirt_soggiorno_visual.visible = true
 	
@@ -71,7 +72,42 @@ func _ready():
 	log_message("[SISTEMA] Agenti collegati e pronti all'esecuzione.")
 
 
-## Aggiorna gli indici ed i segnalini visivi di carica della batteria
+# Ridimensiona e centra le stanze ed il fondo in base alla risoluzione dello schermo
+func _setup_dynamic_layout():
+	var viewport_size = get_viewport_rect().size
+	
+	# Ridimensiona il fondo per coprire l'intero schermo
+	var bg = get_node_or_null("Environment2D/Background")
+	if bg:
+		bg.size = viewport_size
+		
+	# Calcolo le posizioni delle stanze per distanziarle in percentuale sullo schermo
+	var center_y = viewport_size.y * 0.45
+	var margin_x = viewport_size.x * 0.20
+	var center_x = viewport_size.x * 0.50
+	var right_x = viewport_size.x * 0.80
+	
+	room_positions["caricabatterie"] = Vector2(margin_x, center_y)
+	room_positions["cucina"] = Vector2(center_x, center_y)
+	room_positions["soggiorno"] = Vector2(right_x, center_y)
+	room_positions["salotto"] = room_positions["soggiorno"]
+	
+	# Sposto i rettangoli delle stanze nelle nuove posizioni
+	if has_node("Environment2D/Rooms/Caricabatterie"):
+		get_node("Environment2D/Rooms/Caricabatterie").position = room_positions["caricabatterie"]
+	if has_node("Environment2D/Rooms/Cucina"):
+		get_node("Environment2D/Rooms/Cucina").position = room_positions["cucina"]
+	if has_node("Environment2D/Rooms/Soggiorno"):
+		get_node("Environment2D/Rooms/Soggiorno").position = room_positions["soggiorno"]
+		
+	# Posiziono inizialmente i due robot alla base di ricarica
+	if cleaner_robot_visual and (cleaner_tween == null or not cleaner_tween.is_running()):
+		cleaner_robot_visual.position = room_positions["caricabatterie"] + Vector2(-30, 0)
+	if smart_robot_visual and (smart_tween == null or not smart_tween.is_running()):
+		smart_robot_visual.position = room_positions["caricabatterie"] + Vector2(30, 0)
+
+
+# Aggiorna i valori di testo ed i livelli delle barre della batteria
 func _update_battery_ui():
 	if cleaner_battery_bar:
 		cleaner_battery_bar.value = cleaner_battery_val
@@ -87,25 +123,21 @@ func _update_battery_ui():
 		smart_battery_label.text = "Smart: %d%% (%s)" % [int(smart_battery_val), status]
 
 
-# ------------------------------------------------------------------------------
-# GESTIONE AZIONI BDI - CLEANER ROBOT (Agente 1)
-# ------------------------------------------------------------------------------
-
-## Callback invocata quando l'agente Cleaner Robot (C++) emette un'azione sull'ambiente
-## @param action_name Nome dell'azione BDI da eseguire (es. "muoviti", "pulisci", "ricarica")
-## @param args Argomenti dell'azione passati da AgentSpeak (es. ["soggiorno"])
-## @param action_handle Oggetto BDIActionHandle usato per chiamare .complete() o .fail()
+# Gestione delle azioni richieste dall'agente Cleaner Robot (C++)
+# Il RefCounted serve per tener traccia di quante volte viene richiesto di fare qualcosa
+# in modo tale che l'agente possa eseguire più azioni contemporaneamente
+# in pratica serve per sincronizzare l'agente C++ con il gioco
 func _on_cleaner_agent_action(action_name: String, args: Array, action_handle: RefCounted):
 	log_message("[CLEANER ROBOT BDI] Azione richiesta: " + action_name + "(" + str(args) + ")")
 	
 	match action_name:
 		"muoviti":
-			# Estrae la stanza di destinazione dagli argomenti dell'azione
+			# Prendo la stanza di destinazione dagli argomenti dell'azione
 			var target_room = str(args[0]) if args.size() > 0 else "caricabatterie"
 			if cleaner_battery_val > 30.0 and target_room != "caricabatterie":
 				cleaner_battery_val = max(35.0, cleaner_battery_val - 10.0)
 				_update_battery_ui()
-			# Avvia il movimento 2D del robot. Al termine, invoca action_handle.complete() per proseguire il piano BDI.
+			# Avvio l'animazione di movimento del robot 2D. Quando finisce, chiamo complete() per sbloccare l'agente C++
 			_move_robot(cleaner_robot_visual, target_room, Vector2(-30, 0), func():
 				log_message("[CLEANER ROBOT] Raggiunta destinazione: " + target_room)
 				action_handle.call("complete")
@@ -113,14 +145,14 @@ func _on_cleaner_agent_action(action_name: String, args: Array, action_handle: R
 			
 		"pulisci":
 			var room = str(args[0]) if args.size() > 0 else ""
-			# Esegue l'effetto grafico di pulizia ed il completamento dell'azione BDI
+			# Faccio l'effetto di pulizia e completo l'azione BDI
 			_clean_room_effect(cleaner_robot_visual, room, func():
 				log_message("[CLEANER ROBOT] Pulizia completata in: " + room)
 				action_handle.call("complete")
 			)
 			
 		"ricarica":
-			# Esegue l'effetto di ricarica batteria graduale ed il completamento dell'azione BDI
+			# Eseguo l'animazione di ricarica batteria e sblocco il piano BDI
 			_recharge_effect(cleaner_robot_visual, true, func():
 				log_message("[CLEANER ROBOT] Ricarica completata (100%).")
 				action_handle.call("complete")
@@ -131,14 +163,7 @@ func _on_cleaner_agent_action(action_name: String, args: Array, action_handle: R
 			action_handle.call("complete")
 
 
-# ------------------------------------------------------------------------------
-# GESTIONE AZIONI BDI - SMART ROBOT (Agente 2)
-# ------------------------------------------------------------------------------
-
-## Callback invocata quando l'agente Smart Robot (C++) emette un'azione sull'ambiente
-## @param action_name Nome dell'azione BDI da eseguire
-## @param args Argomenti dell'azione passati da AgentSpeak
-## @param action_handle Oggetto BDIActionHandle per il controllo dello stato dell'azione
+# Gestione delle azioni richieste dall'agente Smart Robot (C++)
 func _on_smart_agent_action(action_name: String, args: Array, action_handle: RefCounted):
 	log_message("[SMART ROBOT BDI] Azione richiesta: " + action_name + "(" + str(args) + ")")
 	
@@ -171,31 +196,20 @@ func _on_smart_agent_action(action_name: String, args: Array, action_handle: Ref
 			action_handle.call("complete")
 
 
-# ------------------------------------------------------------------------------
-# HELPER ANIMAZIONI E MOVIMENTO 2D
-# ------------------------------------------------------------------------------
-
-## Muove in modo fluido una figura 2D di un robot verso le coordinate di una stanza usando un Tween di Godot
-## @param robot_visual Il nodo 2D del robot da muovere
-## @param room_name Il nome della stanza di destinazione
-## @param offset Lo spostamento laterale per evitare che i due robot si sovrappongano perfettamente
-## @param on_complete La funzione callback da eseguire al raggiungimento della destinazione
+# Muove in modo fluido la figura 2D del robot usando un Tween di Godot
 func _move_robot(robot_visual: Node2D, room_name: String, offset: Vector2, on_complete: Callable):
 	var target_pos = room_positions.get(room_name, room_positions["caricabatterie"]) + offset
 	
-	# Crea ed esegue l'animazione Tween con interpolazione cubica smooth (1.2 secondi)
+	# Creo l'animazione di movimento smooth di 1.2 secondi
 	var tween = create_tween()
 	tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(robot_visual, "position", target_pos, 1.2)
 	tween.tween_callback(on_complete)
 
 
-## Effettua l'animazione di pulizia della stanza (nasconde lo sporco e fa pulsing sul robot)
-## @param robot_visual Il nodo 2D del robot che esegue la pulizia
-## @param room_name Il nome della stanza pulita
-## @param on_complete La funzione callback da eseguire al termine dell'effetto
+# Esegue l'effetto di pulizia nascondendo lo sporco nella stanza
 func _clean_room_effect(robot_visual: Node2D, room_name: String, on_complete: Callable):
-	# Nasconde l'elemento visivo dello sporco nella stanza corrispondente
+	# Nasconde lo sporco e aggiorna le credenze degli agenti
 	if room_name == "cucina":
 		dirt_cucina_visual.visible = false
 		cleaner_agent_node.remove_belief("sporco", ["cucina"])
@@ -205,27 +219,24 @@ func _clean_room_effect(robot_visual: Node2D, room_name: String, on_complete: Ca
 		cleaner_agent_node.remove_belief("sporco", ["soggiorno"])
 		smart_agent_node.remove_belief("dirt_detected", ["soggiorno"])
 		
-	# Effetto visivo di ingrandimento/pulsazione della figura 2D del robot
+	# Effetto visivo di ingrandimento e pulsazione del robot
 	var tween = create_tween()
 	tween.tween_property(robot_visual, "scale", Vector2(1.3, 1.3), 0.2)
 	tween.tween_property(robot_visual, "scale", Vector2(1.0, 1.0), 0.2)
 	tween.tween_callback(on_complete)
 
 
-## Effettua l'animazione visiva ed incrementale di ricarica della batteria alla stazione (3 secondi)
-## @param robot_visual Il nodo 2D del robot che si sta ricaricando
-## @param is_cleaner True se è Cleaner Robot, False se è Smart Robot
-## @param on_complete La funzione callback da eseguire al termine della ricarica
+# Fa l'animazione di ricarica della batteria alla stazione
 func _recharge_effect(robot_visual: Node2D, is_cleaner: bool, on_complete: Callable):
 	var start_val = cleaner_battery_val if is_cleaner else smart_battery_val
-	var duration = 3.0 # Durata della ricarica graduale in secondi
+	var duration = 3.0
 	
-	# Fa lampeggiare/pulsare visivamente il robot durante la carica (loop di 0.5s x 6 = 3.0s)
+	# Fa pulsare il robot durante la carica
 	var visual_tween = create_tween().set_loops(6)
 	visual_tween.tween_property(robot_visual, "modulate", Color(1.5, 1.5, 0.5), 0.25)
 	visual_tween.tween_property(robot_visual, "modulate", Color(1.0, 1.0, 1.0), 0.25)
 	
-	# Tween per incrementare gradualmente la percentuale di carica sulla barra visiva e sull'HUD
+	# Aumenta gradualmente la barra della batteria
 	var battery_tween = create_tween()
 	battery_tween.set_trans(Tween.TRANS_LINEAR)
 	
@@ -247,22 +258,17 @@ func _recharge_effect(robot_visual: Node2D, is_cleaner: bool, on_complete: Calla
 	)
 
 
-# ------------------------------------------------------------------------------
-# INTERFACCIA UTENTE E CONTROLLI INTERATTIVI
-# ------------------------------------------------------------------------------
-
-## Callback del pulsante UI per aggiungere nuovo sporco in Cucina
+# Pulsante per aggiungere sporco in Cucina
 func _on_btn_dirty_cucina_pressed():
 	log_message("[UTENTE] Inserito sporco in Cucina.")
 	dirt_cucina_visual.visible = true
-	# Aggiorna la memoria (Belief Base) di entrambi i robot ed invia l'evento di ispezione
 	cleaner_agent_node.add_belief("sporco", ["cucina"])
 	smart_agent_node.add_belief("dirt_detected", ["cucina"])
 	cleaner_agent_node.post_event("+!", "ispeziona", [])
 	smart_agent_node.post_event("+!", "clean_rooms", [])
 
 
-## Callback del pulsante UI per aggiungere nuovo sporco in Soggiorno
+# Pulsante per aggiungere sporco in Soggiorno
 func _on_btn_dirty_soggiorno_pressed():
 	log_message("[UTENTE] Inserito sporco in Soggiorno.")
 	dirt_soggiorno_visual.visible = true
@@ -272,7 +278,7 @@ func _on_btn_dirty_soggiorno_pressed():
 	smart_agent_node.post_event("+!", "clean_rooms", [])
 
 
-## Callback del pulsante UI per simulare la batteria bassa sul Cleaner Robot (15%)
+# Pulsante per simulare la batteria bassa sul Cleaner Robot
 func _on_btn_low_battery_cleaner_pressed():
 	log_message("[UTENTE] Simulata Batteria Bassa (15%) su Cleaner Robot.")
 	cleaner_battery_val = 15.0
@@ -282,7 +288,7 @@ func _on_btn_low_battery_cleaner_pressed():
 	cleaner_agent_node.post_event("+!", "ispeziona", [])
 
 
-## Callback del pulsante UI per simulare la batteria bassa sullo Smart Robot (15%)
+# Pulsante per simulare la batteria bassa sullo Smart Robot
 func _on_btn_low_battery_smart_pressed():
 	log_message("[UTENTE] Simulata Batteria Bassa (15%) su Smart Robot.")
 	smart_battery_val = 15.0
@@ -293,8 +299,7 @@ func _on_btn_low_battery_smart_pressed():
 	smart_agent_node.post_event("+!", "clean_rooms", [])
 
 
-## Aggiunge una riga di testo sia alla console di output di sistema (print) sia al pannello di log visivo dell'UI
-## @param text Il messaggio di testo da registrare
+# Stampa il messaggio di log in console
 func log_message(text: String):
 	print(text)
 	if log_text_edit:

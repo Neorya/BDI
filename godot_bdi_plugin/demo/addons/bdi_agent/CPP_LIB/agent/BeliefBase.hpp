@@ -44,10 +44,12 @@ private:
 public:
     /**
      * @brief Collega il motore di risoluzione alla BeliefBase.
+     * @param re Puntatore al motore di risoluzione.
      */
     void setResolutionEngine(ResolutionEngine* re) {
         resolution_engine_ptr = re;
     }
+
     /**
      * @brief Aggiunge una nuova credenza alla base di conoscenza.
      * @param functor Il nome del fatto.
@@ -61,11 +63,16 @@ public:
     }
 
     /**
-     * @brief Interroga esclusivamente i fatti (ignorando le regole).
+     * @brief Interroga esclusivamente i fatti
+     * @param q Query da eseguire.
+     * @param initial_subst Eventuali legami di variabili già esistenti.
+     * @return Vettore di mappe di sostituzione (una per ogni fatto che unifica).
      */
     std::vector<Substitution> query_facts(const Literal& q, const Substitution& initial_subst = {}) const {
         std::vector<Substitution> results;
         auto range = facts.equal_range(q.functor);
+
+        // Si itera su tutti i fatti che condividono lo stesso funtore 
         for (auto it = range.first; it != range.second; ++it) {
             Substitution s = initial_subst;
             if (q.unify_with(it->second, s)) results.push_back(s);
@@ -79,6 +86,11 @@ public:
      * Implementa il cuore del ragionamento logico. Prima cerca tra i fatti espliciti.
      * Se non trova nulla (o per cercare ulteriori vie logiche), prova a risolvere
      * la query tramite le regole nel ResolutionEngine (se collegato).
+     * Il fatto che i fatti e le regole vengano affrontate in BeliefBase, 
+     * che in realtà è stata formulata solo per i fatti, serve principalmente 
+     * per non dover richiamare più volte una funzione simile e semplificarne il 
+     * processo, i fatti sono comunque e solo dentro BeliefBase mentre le regole 
+     * sono presenti dentro il ResolutionEngine collegato
      * 
      * @param q Il letterale da cercare (può contenere variabili).
      * @param initial_subst Eventuali legami di variabili già esistenti.

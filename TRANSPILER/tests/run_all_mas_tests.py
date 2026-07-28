@@ -93,7 +93,7 @@ def main():
     if os.path.exists(BUILD_DIR):
         shutil.rmtree(BUILD_DIR)
     os.makedirs(BUILD_DIR, exist_ok=True)
-    os.symlink(os.path.join(BASE_DIR, "CPP_LIB"), os.path.join(BUILD_DIR, "CPP_LIB"))
+    shutil.copytree(os.path.join(BASE_DIR, "CPP_LIB"), os.path.join(BUILD_DIR, "CPP_LIB"))
 
     if not run_python_unit_tests():
         sys.exit(1)

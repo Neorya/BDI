@@ -204,6 +204,9 @@ public:
      * @return True se la funzione è stata eseguita con successo, false altrimenti.
     */
     bool execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) override;
+
+    bool drop_event(const std::string& functor) override;
+    bool drop_desire(const std::string& functor) override;
 };
 
 } 

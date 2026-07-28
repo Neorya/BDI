@@ -50,7 +50,7 @@ offset_left = -65.0
 offset_top = -50.0
 offset_right = 65.0
 offset_bottom = -25.0
-text = "⚡ BASE RICARICA"
+text = "BASE RICARICA"
 horizontal_alignment = 1
 
 [node name="Cucina" type="Node2D" parent="Environment2D/Rooms"]
@@ -68,7 +68,7 @@ offset_left = -75.0
 offset_top = -50.0
 offset_right = 75.0
 offset_bottom = -25.0
-text = "🍳 CUCINA"
+text = "CUCINA"
 horizontal_alignment = 1
 
 [node name="DirtVisual" type="ColorRect" parent="Environment2D/Rooms/Cucina"]
@@ -82,7 +82,7 @@ color = Color(0.6, 0.4, 0.2, 0.85)
 layout_mode = 0
 offset_right = 60.0
 offset_bottom = 40.0
-text = "🧹 SPORCO"
+text = "SPORCO"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -101,7 +101,7 @@ offset_left = -75.0
 offset_top = -50.0
 offset_right = 75.0
 offset_bottom = -25.0
-text = "🛋️ SOGGIORNO"
+text = "SOGGIORNO"
 horizontal_alignment = 1
 
 [node name="DirtVisual" type="ColorRect" parent="Environment2D/Rooms/Soggiorno"]
@@ -115,7 +115,7 @@ color = Color(0.6, 0.4, 0.2, 0.85)
 layout_mode = 0
 offset_right = 60.0
 offset_bottom = 40.0
-text = "🧹 SPORCO"
+text = "SPORCO"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -134,7 +134,7 @@ offset_left = -60.0
 offset_top = -45.0
 offset_right = 60.0
 offset_bottom = -20.0
-text = "🤖 Cleaner Robot"
+text = "Cleaner Robot"
 horizontal_alignment = 1
 
 [node name="BatteryBar" type="ProgressBar" parent="Environment2D/CleanerRobotVisual"]
@@ -159,7 +159,7 @@ offset_left = -60.0
 offset_top = -45.0
 offset_right = 60.0
 offset_bottom = -20.0
-text = "🧠 Smart Robot"
+text = "Smart Robot"
 horizontal_alignment = 1
 
 [node name="BatteryBar" type="ProgressBar" parent="Environment2D/SmartRobotVisual"]
@@ -172,10 +172,13 @@ value = 80.0
 [node name="UI" type="CanvasLayer" parent="."]
 
 [node name="HeaderPanel" type="Panel" parent="UI"]
-offset_left = 20.0
-offset_top = 10.0
-offset_right = 1132.0
-offset_bottom = 75.0
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 30.0
+offset_top = 20.0
+offset_right = -30.0
+offset_bottom = 90.0
+grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="UI/HeaderPanel"]
@@ -189,7 +192,7 @@ alignment = 1
 
 [node name="Title" type="Label" parent="UI/HeaderPanel/VBoxContainer"]
 layout_mode = 2
-text = "🤖 SIMULAZIONE 2D MULTI-AGENTE BDI (GODOT 4 + GDEXTENSION C++)"
+text = "SIMULAZIONE 2D MULTI-AGENTE BDI (GODOT 4 + GDEXTENSION C++)"
 horizontal_alignment = 1
 
 [node name="BatteryInfoContainer" type="HBoxContainer" parent="UI/HeaderPanel/VBoxContainer"]
@@ -198,7 +201,7 @@ alignment = 1
 
 [node name="CleanerBatteryLabel" type="Label" parent="UI/HeaderPanel/VBoxContainer/BatteryInfoContainer"]
 layout_mode = 2
-text = "🤖 Cleaner: 100% 🔋"
+text = "Cleaner: 100%"
 horizontal_alignment = 1
 
 [node name="VSeparator" type="VSeparator" parent="UI/HeaderPanel/VBoxContainer/BatteryInfoContainer"]
@@ -206,55 +209,41 @@ layout_mode = 2
 
 [node name="SmartBatteryLabel" type="Label" parent="UI/HeaderPanel/VBoxContainer/BatteryInfoContainer"]
 layout_mode = 2
-text = "🧠 Smart: 80% 🔋"
+text = "Smart: 80%"
 horizontal_alignment = 1
 
 [node name="ControlsContainer" type="HBoxContainer" parent="UI"]
-offset_left = 20.0
-offset_top = 310.0
-offset_right = 1132.0
-offset_bottom = 350.0
-theme_override_constants/separation = 15
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -90.0
+offset_right = -40.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 20
 
 [node name="BtnDirtyCucina" type="Button" parent="UI/ControlsContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "🧹 + Sporco Cucina"
+text = "+ Sporco Cucina"
 
 [node name="BtnDirtySoggiorno" type="Button" parent="UI/ControlsContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "🧹 + Sporco Soggiorno"
+text = "+ Sporco Soggiorno"
 
 [node name="BtnLowBatteryCleaner" type="Button" parent="UI/ControlsContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "🔋 Batteria Bassa Cleaner (15%)"
+text = "Batteria Bassa Cleaner (15%)"
 
 [node name="BtnLowBatterySmart" type="Button" parent="UI/ControlsContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "🔋 Batteria Bassa Smart (15%)"
-
-[node name="LogPanel" type="PanelContainer" parent="UI"]
-offset_left = 20.0
-offset_top = 365.0
-offset_right = 1132.0
-offset_bottom = 630.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="UI/LogPanel"]
-layout_mode = 2
-
-[node name="LogTitle" type="Label" parent="UI/LogPanel/VBoxContainer"]
-layout_mode = 2
-text = " 📋 Log Console delle Azioni BDI:"
-
-[node name="LogTextEdit" type="TextEdit" parent="UI/LogPanel/VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 3
-editable = false
-wrap_mode = 1
+text = "Batteria Bassa Smart (15%)"
 
 [connection signal="pressed" from="UI/ControlsContainer/BtnDirtyCucina" to="." method="_on_btn_dirty_cucina_pressed"]
 [connection signal="pressed" from="UI/ControlsContainer/BtnDirtySoggiorno" to="." method="_on_btn_dirty_soggiorno_pressed"]

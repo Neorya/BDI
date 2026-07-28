@@ -12,8 +12,11 @@
 #include "../types/Types.hpp"
 #include "Event.hpp"
 #include <functional>
+#include <mutex>
 
 namespace bdi {
+
+inline static std::mutex global_io_mutex;
 
 /** @enum ExecutionStatus Rappresenta lo stato di avanzamento di un'intenzione. */
 enum class ExecutionStatus {
@@ -63,8 +66,23 @@ public:
     virtual void remove_belief(const std::string& functor, const std::vector<Term>& args) = 0;
     /** @brief Esegue una funzione custom registrata dal programmatore. */
     virtual bool execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) = 0;
-    /** @brief Sospende l'intenzione corrente per un certo numero di millisecondi. */
+    /** 
+     * @brief Sospende l'intenzione corrente per un certo numero di millisecondi.
+     * @param ms Numero di millisecondi per la sospensione.
+    */
     virtual void suspend_for(long long ms) = 0;
+
+    /** 
+     * @brief Rimuove un evento specifico dalla coda degli eventi.
+     * @param functor Il nome del funtore dell'evento da rimuovere.
+    */
+    virtual bool drop_event(const std::string& functor) = 0;
+
+    /** 
+     * @brief Rimuove un desiderio/obiettivo dalla coda e cancella i relativi piani.
+     * @param functor Il nome dell'obiettivo da cancellare.
+    */
+    virtual bool drop_desire(const std::string& functor) = 0;
 };
 
 } 

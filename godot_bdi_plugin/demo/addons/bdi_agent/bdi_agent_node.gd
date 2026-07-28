@@ -2,59 +2,53 @@
 class_name BDIAgentNode
 extends Node
 
-## Nome identificativo dell'agente BDI 
-## (deve corrispondere al nome nel file .asl, es. "cleaner_robot" o "smart_robot")
+# Nome identificativo dell'agente BDI (deve essere uguale a quello scritto nel file .asl)
 @export var agent_name: String = "bdi agent"
 
-## Numero di cicli di ragionamento BDI da eseguire ad ogni frame di gioco (_process)
+# Numero di cicli di ragionamento che l'agente C++ deve eseguire in ciascun frame (_process)
 @export var cycles_per_frame: int = 1
 
-## Determina se il ragionamento dell'agente è attualmente attivo o in pausa
+# Permette di attivare o mettere in pausa l'agente dall'Inspector
 @export var active: bool = true
 
-## Segnale emesso quando il motore BDI C++ richiede l'esecuzione di un'azione nel mondo di gioco.
-## @param action_name Nome dell'azione da compiere 
-## @param args Argomenti passati all'azione dall'agente 
-## @param handle Oggetto BDIActionHandle usato da GDScript per sbloccare l'intenzione tramite .complete() o .fail()
+# Segnale emesso quando il motore C++ richiede di eseguire un'azione nel gioco
 signal environment_action(action_name: String, args: Array, handle: Object)
 
-## Riferimento interno all'istanza della classe C++ nativa 'BDIAgentNative' registrata in ClassDB
+# Riferimento interno al nodo nativo C++ registrato in ClassDB
 var _cpp_node: Node = null
 
 
-## @brief Inizializzazione del nodo al suo inserimento nell'albero della scena
+# Inizializzazione del nodo quando entra nella scena
 func _ready():
-	# Non eseguire la logica di runtime se il nodo 
-	# viene aperto/ispezionato all'interno dell'Editor di Godot
+	# Se siamo nell'Editor di Godot non eseguiamo la logica dell'agente
 	if Engine.is_editor_hint():
 		return
 		
-	# Verifica se la classe C++ GDExtension nativa 
-	# 'BDIAgentNative' è registrata ed istanziabile da ClassDB
+	# Controlla se la classe C++ nativa BDIAgentNative è registrata in ClassDB
 	if ClassDB.class_exists("BDIAgentNative") and ClassDB.can_instantiate("BDIAgentNative"):
 		print("[BDI Plugin GDScript] Initializing BDIAgentNode for agent: ", agent_name)
 		var cpp_instance = ClassDB.instantiate("BDIAgentNative")
 		
-		# Se l'istanza C++ è stata creata correttamente
+		# Se l'istanza C++ viene creata con successo
 		if cpp_instance:
 			_cpp_node = cpp_instance
 			
-			# Configura le proprietà dell'agente C++ con i valori impostati nell'Inspector di Godot
+			# Imposta le proprietà dell'agente C++ prendendole dall'Inspector
 			_cpp_node.set("agent_name", agent_name)
 			_cpp_node.set("cycles_per_frame", cycles_per_frame)
 			_cpp_node.set("active", active)
 			
-			# Collega il segnale 'environment_action' emesso dal C++ alla callback interna di questo wrapper
+			# Collega il segnale del C++ alla nostra funzione interna di inoltro
 			if _cpp_node.has_signal("environment_action"):
 				_cpp_node.connect("environment_action", Callable(self, "_on_cpp_env_action"))
 			
-			# Aggiunge il nodo C++ come figlio per permettergli di ricevere le chiamate _process dal game loop
+			# Aggiunge il nodo C++ come figlio per farlo entrare nel ciclo dei frame (_process)
 			add_child(_cpp_node)
 	else:
 		printerr("[BDI Plugin ERROR] Classe C++ BDIAgentNative NON trovata in ClassDB! Assicurarsi che la libreria GDExtension sia compilata.")
 
 
-## Eseguito ad ogni frame del gioco per sincronizzare lo stato dell'Inspector con l'agente C++
+# Ad ogni frame sincronizza le modifiche fatte dall'Inspector verso l'agente C++
 func _process(_delta: float):
 	if Engine.is_editor_hint():
 		return
@@ -63,42 +57,31 @@ func _process(_delta: float):
 		_cpp_node.set("cycles_per_frame", cycles_per_frame)
 
 
-## Callback interna per l'inoltro del segnale 'environment_action' dal C++ a GDScript
+# Riceve il segnale dal C++ e lo reinvia agli script della scena principale (es. main.gd)
 func _on_cpp_env_action(action_name: String, args: Array, handle: Object):
-	# Emette il segnale verso gli script della scena principale (es. main.gd)
 	environment_action.emit(action_name, args, handle)
 
 
-## Aggiunge una nuova credenza (Belief) alla memoria (Belief Base) dell'agente BDI C++
-## @param functor Il nome del predicato/credenza (es. "sporco", "batteria")
-## @param args Lista degli argomenti associati al fatto (es. ["cucina"])
+# Aggiunge una credenza nella memoria dell'agente C++
 func add_belief(functor: String, args: Array):
 	if _cpp_node and _cpp_node.has_method("add_belief"):
 		_cpp_node.call("add_belief", functor, args)
 
 
-## Rimuove una credenza (Belief) dalla memoria (Belief Base) dell'agente BDI C++
-## @param functor Il nome del predicato da rimuovere
-## @param args Gli argomenti del predicato da rimuovere
+# Rimuove una credenza dalla memoria dell'agente C++
 func remove_belief(functor: String, args: Array):
 	if _cpp_node and _cpp_node.has_method("remove_belief"):
 		_cpp_node.call("remove_belief", functor, args)
 
 
-## Verifica se una specifica credenza è attualmente presente nella memoria dell'agente C++
-## @param functor Il nome del predicato da verificare
-## @param args Gli argomenti da verificare
-## @return true se la credenza è presente nella Belief Base, altrimenti false
+# Verifica se una credenza è presente nella memoria dell'agente C++
 func check_belief(functor: String, args: Array) -> bool:
 	if _cpp_node and _cpp_node.has_method("check_belief"):
 		return _cpp_node.call("check_belief", functor, args)
 	return false
 
 
-## Invia un nuovo evento o obiettivo alla coda degli eventi dell'agente BDI C++
-## @param trigger_type Il tipo di trigger (es. "+!" per un nuovo obiettivo, "+" per l'aggiunta di una credenza)
-## @param functor Il funtore dell'evento (es. "ispeziona", "clean_rooms")
-## @param args Gli argomenti associati all'evento
+# Invia un nuovo evento o obiettivo alla coda eventi dell'agente C++
 func post_event(trigger_type: String, functor: String, args: Array):
 	if _cpp_node and _cpp_node.has_method("post_event"):
 		_cpp_node.call("post_event", trigger_type, functor, args)

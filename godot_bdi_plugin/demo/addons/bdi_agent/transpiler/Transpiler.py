@@ -31,7 +31,7 @@ def normalize_logic_expr(expr):
     @param expr L'espressione logica da normalizzare.
     @return L'espressione logica normalizzata.
     """
-    # Se l'espressione non è un dizionario (es. booleano primario), la restituisce così com'è
+    # Se l'espressione non è un dizionario, la restituisce così com'è
     if not isinstance(expr, dict):
         return expr
 

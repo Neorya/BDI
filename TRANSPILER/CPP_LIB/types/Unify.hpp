@@ -118,13 +118,36 @@ inline bool unify(const Term& t1, const Term& t2, Substitution& uf) {
  * @return true se l'unificazione ha successo, false altrimenti
  */
 inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
-    if (functor != other.functor || args.size() != other.args.size() || annotations.size() != other.annotations.size()) return false;
+    // 1. Controllo del funtore ed arità degli argomenti posizionali (args)
+    if (functor != other.functor || args.size() != other.args.size()) return false;
     for (size_t i = 0; i < args.size(); ++i) {
         if (!unify(args[i], other.args[i], uf)) return false;
     }
+
+    /*
+    Inizialmente per il confronto tra annotazioni ho pensato che forse sarebbe 
+    più economico, a livello proprio di confronto tra vettori, fare in modo che 
+    si unificassero come gli argomenti, ovviamente ciò non avrebbe rappresentato 
+    il corretto funzionamento delle annotazioni in agentspeak ma comunque mi piaceva 
+    l'idea di lasciarlo come possibile spunto per ottimizzazione 
+    if (annotations.size() != other.annotations.size()) return false;
     for (size_t i = 0; i < annotations.size(); ++i) {
         if (!unify(annotations[i], other.annotations[i], uf)) return false;
     }
+    */
+    for (const auto& req_ann : annotations) {
+        bool matched = false;
+        for (const auto& evt_ann : other.annotations) {
+            Substitution temp_uf = uf;
+            if (unify(req_ann, evt_ann, temp_uf)) {
+                uf = temp_uf;
+                matched = true;
+                break;
+            }
+        }
+        if (!matched) return false;
+    }
+
     return true;
 }
 

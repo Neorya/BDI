@@ -219,24 +219,10 @@ is defined by the following deterministic steps:
     \item Execute the first action of the plan currently at the top of the Intention Stack.
 \end{itemize}
 
-\section{AgentSpeak}
-\label{sec:bg:agentspeak}
-Before analyzing the specific syntax of the language, 
-it is important to focus on its logic programming foundations. 
-Therefore, this section is structured as follows:
-\begin{itemize}
-    \item First, we introduce the basics of logic programming, focusing on 
-	Horn clauses and the two main mechanisms that make this paradigm 
-	possible: SLD Resolution and Unification.
-    \item Second, we detail the specific syntax of the AgentSpeak language.
-    \item Finally, we analyze its operational semantics to explain exactly 
-	how an AgentSpeak agent works and processes its reasoning cycle at runtime.
-\end{itemize}
-
-\subsection{Logic Programming Foundations}
+\section{Logic Programming Foundations}
 \label{sec:bg:agentspeak:foundations}
 
-\subsubsection{Horn Clauses}
+\subsection{Horn Clauses}
 \label{sec:bg:agentspeak:foundations:horn}
 
 In mathematical logic, a Horn clause is a logical disjunction 
@@ -263,7 +249,7 @@ AgentSpeak directly inherits this procedural interpretation for its Plans,
 where the triggering event acts as the procedure head, and the plan's actions 
 act as the procedure body.
 
-\subsubsection{SLD Resolution}
+\subsection{SLD Resolution}
 \label{sec:bg:agentspeak:foundations:sld}
 SLD resolution (Selective Linear Definite clause resolution) is the primary inference engine mechanism used in logic programming to prove queries against a set of Horn clauses \autocite{robinson1965resolution}. 
 The algorithm operates by taking a list of goal literals, matching the leading goal against the heads of available clauses, and replacing it with the body literals of the unifiable clause. \\
@@ -272,12 +258,26 @@ In traditional logic programming interpreters, backtracking is implemented via r
 However, in high-performance native game engine contexts, recursive call stacks introduce significant stack overhead and risk stack overflow. 
 To address this, modern execution engines adopt explicit choice-point stack architectures inspired by the Warren Abstract Machine (WAM) \autocite{warren1983abstract}, allowing iterative resolution execution within an explicit loop.
 
-\subsubsection{Unification}
+\subsection{Unification}
 \label{sec:bg:agentspeak:foundations:procedural}
 Unification is the algorithmic process of solving symbolic equations between terms by computing their Most General Unifier (MGU) \autocite{martelli1982unification}. 
 Given two logical terms, the unification algorithm attempts to find a substitution of variables that makes the two terms syntactically identical. \\
 In logical agent architectures, unification is continuously evaluated during plan selection to match triggering events and context guards against the belief base. 
 To ensure optimal runtime performance, variable bindings can be managed using a Disjoint-Set (Union-Find) data structure \autocite{tarjan1975unionfind}, enabling efficient variable resolution and near-constant time equivalence operations.
+
+\section{AgentSpeak}
+\label{sec:bg:agentspeak}
+Before analyzing the specific syntax of the language, 
+it is important to focus on its logic programming foundations. 
+Therefore, this section is structured as follows:
+\begin{itemize}
+    \item First, we introduce the basics of logic programming, focusing on 
+	Horn clauses and the two main mechanisms that make this paradigm 
+	possible: SLD Resolution and Unification.
+    \item Second, we detail the specific syntax of the AgentSpeak language.
+    \item Finally, we analyze its operational semantics to explain exactly 
+	how an AgentSpeak agent works and processes its reasoning cycle at runtime.
+\end{itemize}
 
 \subsection{The AgentSpeak Language}
 \label{sec:bg:agentspeak:language}
@@ -285,3 +285,11 @@ AgentSpeak is a formal agent programming language introduced by Anand Rao \autoc
 It provides an elegant syntax for defining beliefs, goals, and reactive plans. 
 The language was later extended and popularized by the Jason platform \autocite{bordini2007jason}, becoming the de facto standard for BDI agent development.
 
+\section{JASON Architecture}
+\label{sec:bg:jason:architecture}
+
+\section{Compiler Theory && Transpiler Pipeline}
+\label{sec:bg:compiler:pipeline}
+
+\section{Game Engine Architecture}
+\label{sec:bg:game:engine}
