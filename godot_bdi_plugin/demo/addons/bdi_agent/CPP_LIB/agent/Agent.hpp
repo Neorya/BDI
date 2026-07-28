@@ -17,6 +17,7 @@
 #include "Intention.hpp"
 #include "Plan.hpp"
 #include "../resolution/Resolution.hpp"
+#include <algorithm>
 #include <deque>
 #include <vector>
 #include <mutex>
@@ -322,19 +323,30 @@ public:
         }
     }
 
-    /** @brief Rimuove gli eventi associati a un determinato funtore dalla coda degli eventi. */
+    /** 
+     * @brief Rimuove gli eventi associati a un determinato funtore dalla coda degli eventi.
+     * @param functor Nome del funtore degli eventi da rimuovere.
+     */
     void dropEvent(const std::string& functor) {
+        // Blocca la coda eventi per evitare corse critiche con altri thread
         std::lock_guard<std::mutex> lock(event_queue_mutex);
+        // Filtra ed elimina tutti gli eventi corrispondenti al funtore specificato
         auto it = std::remove_if(event_queue.begin(), event_queue.end(), [&](const Event& e) {
             return e.literal.functor == functor;
         });
         event_queue.erase(it, event_queue.end());
     }
 
-    /** @brief Rimuove un obiettivo/desiderio specifico, cancellando credenze, eventi ed intenzioni attive. */
+    /** 
+     * @brief Rimuove un obiettivo/desiderio specifico, cancellando credenze, eventi ed intenzioni attive.
+     * @param functor Nome dell'obiettivo da cancellare.
+     */
     void dropDesire(const std::string& functor) {
+        // 1. Rimuove l'evento dalla coda degli eventi pendenti
         dropEvent(functor);
+        // 2. Elimina la credenza associata dalla Belief Base dell'agente
         belief_base.remove(Literal(functor, {}));
+        // 3. Cancella tutte le intenzioni attive scatenate da quell'obiettivo
         auto it = std::remove_if(intentions.begin(), intentions.end(), [&](const std::unique_ptr<Intention>& inst) {
             return inst->triggering_event.literal.functor == functor;
         });

@@ -113,12 +113,16 @@ inline bool unify(const Term& t1, const Term& t2, Substitution& uf) {
         return true;
     }
 
+    // Se r2 è una variabile allora collega 
+    // r2 a r1
     if (r2->is_variable()) {
         uf.bind(uf.get_or_create(r2->as_variable()), *r1);
         return true;
     }
 
+    // se i due termini sono liste normali
     if (r1->is_list_cons() || r2->is_list_cons()) {
+        // prendi il termine pattern e il termine da confrontare
         const Term& pattern = r1->is_list_cons() ? *r1 : *r2;
         const Term& other   = r1->is_list_cons() ? *r2 : *r1;
         return unify_list_cons(pattern, other, uf);
@@ -138,7 +142,7 @@ inline bool unify(const Term& t1, const Term& t2, Substitution& uf) {
  * @return true se l'unificazione ha successo, false altrimenti
  */
 inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
-    // 1. Controllo del funtore ed arità degli argomenti posizionali (args)
+    // Controllo del funtore ed arità degli argomenti posizionali (args)
     if (functor != other.functor || args.size() != other.args.size()) return false;
     for (size_t i = 0; i < args.size(); ++i) {
         if (!unify(args[i], other.args[i], uf)) return false;
@@ -155,7 +159,7 @@ inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
         for (const auto& evt_ann : other.annotations) {
             Substitution temp_uf = uf;
             if (unify(req_ann, evt_ann, temp_uf)) {
-                uf = temp_uf; // Applica i vincoli unificati
+                uf = temp_uf; 
                 matched = true;
                 break;
             }

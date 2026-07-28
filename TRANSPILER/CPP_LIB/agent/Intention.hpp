@@ -205,7 +205,18 @@ public:
     */
     bool execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) override;
 
+    /** 
+     * @brief Rimuove un evento dalla coda dell'agente proprietario.
+     * @param functor Nome del funtore dell'evento da rimuovere.
+     * @return True se l'evento è stato rimosso.
+    */
     bool drop_event(const std::string& functor) override;
+
+    /** 
+     * @brief Rimuove un obiettivo/desiderio e ne cancella le intenzioni attive.
+     * @param functor Nome dell'obiettivo da cancellare.
+     * @return True se l'obiettivo è stato rimosso.
+    */
     bool drop_desire(const std::string& functor) override;
 };
 

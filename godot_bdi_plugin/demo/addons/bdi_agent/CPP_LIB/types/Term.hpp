@@ -61,6 +61,11 @@ struct Term {
     Value value;
 
     /**
+     * @brief Costruttore di default usato solo quando serve creare un termine vuoto
+     */
+    explicit Term();
+
+    /**
      * @brief Costruttore esplicito per le variabili
      * @param var_name Nome della variabile.
      * @param is_var True se il termine è una variabile.
