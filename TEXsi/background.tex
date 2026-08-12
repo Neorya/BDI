@@ -2,41 +2,40 @@
 \label{ch:background}
 This section introduces the BDI (Belief-Desire-Intention) model, which is the
 primary cognitive model used for agent development in this thesis. \\
-First, we will define and analyze the philosophical concepts of the BDI model;
-then we will present the mathematical and logical formalization of the model; and subsequently,
-we will analyze all other agent models used in the industry, highlighting
+First, we define and analyze the philosophical concepts of the BDI model;
+then we present the mathematical and logical formalization of the model; and subsequently,
+we analyze all other agent models used in the industry, highlighting
 their pros and cons compared to the use of the BDI model. \\
-Finally, we will present and analyze the Jason architecture, which is, in fact, the most important and widely used architectural standard for BDI models.
-
+Finally, we present and analyze the Jason architecture, which is, 
+in fact, the most important and widely used architectural standard for BDI models.
 
 \section{Multi-Agent Systems}
 \label{sec:bg:mas}
-
-Before starting talk about BDI model we should introduce the multi agent 
-systems \autocite{wooldridge2009introduction}.
-A Multi Agent System is a system composed by more independent agents that operate in a 
-shared environment with the goal of solve problems that are difficult or impossible 
-to solve for a single agent.
-
+Before discussing the BDI model, we introduce multi-agent 
+systems \autocite{wooldridge2009introduction}. \\
+A Multi-Agent System is a system composed of multiple independent agents that operate in a 
+shared environment with the goal of solving problems that are difficult or impossible 
+to solve for a single agent. \\
 An agent, in this context, is an entity that is able to perceive its environment and 
-to act on it autonomously without the need of a direct intervention from a user or from 
-another system \autocite{wooldridge1995intelligent}. 
+to act on it autonomously without the need for direct intervention from a user or from 
+another system \autocite{wooldridge1995intelligent}. \\
 The properties typically associated with an agent are:
-
 \begin{itemize}
     \item \textbf{Autonomy}: the agent operates without direct control from anyone or anything else
-    \item \textbf{Responsiveness}: the agent perceives all changes within its environment and responds to them immediately
-    \item \textbf{Proactivity}: the agent does not merely react to external stimuli but is capable of taking the initiative to pursue its own goals
-    \item \textbf{Social Capability}: the agent is capable of interacting with other agents through a language or communication protocol
+    \item \textbf{Responsiveness}: the agent perceives all changes within its environment and responds 
+    to them immediately
+    \item \textbf{Proactivity}: the agent does not merely react to external stimuli but is capable of 
+    taking the initiative to pursue its own goals
+    \item \textbf{Social Capability}: the agent is capable of interacting with other agents through a 
+    language or communication protocol
 \end{itemize}
-
-
+\noindent
 Within a multi-agent system (MAS), each agent consists of the three main components mentioned
 and also possesses its own knowledge, goals, and capabilities. \\
-The advantage of using or developing a multi agent system lies in the fact that
+The advantage of using or developing a multi-agent system lies in the fact that
 such a system connects all the agents and enables them to
 cooperate in planning actions aimed at achieving either the final global
-goals or their individual goals \autocite{sycara1998multiagent}. 
+goals or their individual goals \autocite{sycara1998multiagent}. \\
 Agents can cooperate using various methods: direct communication,
 modifying the environment (indirect communication or stigmergy), 
 or through a hierarchical structure that divides agents
@@ -50,8 +49,8 @@ For this reason, FIPA-ACL is based on Speech Act Theory \autocite{searle1969spee
 where sending a message is treated as an action (a speech act) 
 that expresses the communicative intent of the sender without violating the autonomy of the receiver. \\
 In FIPA-ACL, every message uses a specific type, called a performative, to specify the intent of the message. \\
-The main performatives used in BDI systems are (all the AgentSpeak grammar things that are presents in this list will 
-be examine and reintroduced in the AgentSpeak chapter):
+The main performatives used in BDI systems are (the AgentSpeak syntax corresponding to these performatives will 
+be reintroduced in Section~\ref{sec:bg:agentspeak}):
 \begin{itemize}
     \item \textbf{tell}: the agent informs another agent about a fact or a belief (for example, "+belief")
     \item \textbf{untell}: the agent informs another agent that a previous belief is no longer true (for example, "-belief")
@@ -59,72 +58,65 @@ be examine and reintroduced in the AgentSpeak chapter):
     \item \textbf{askOne / askHow}: the agent queries another agent to check if a belief is true or how to achieve a goal
     \item \textbf{cfp (Call for Proposal)}: the agent starts a bidding or auction protocol among multiple agents
 \end{itemize}
-
+\noindent
 Through these performatives, agents can communicate and cooperate directly while preserving their autonomy. \\
-
-In this thesis, each NPC (not player character) can be described and modeled
+In this thesis, each NPC (Non-Player Character) can be described and modeled
 using a single agent and can be part of a larger NPC system, capable of forming
 a very extensive multi-agent system. \\
-Chapter \Cref{sec:bg:bdi} will present the Belief Desire Intention
-(BDI) architecture.
+Section~\ref{sec:bg:bdi} presents the Belief-Desire-Intention (BDI) architecture.
 
 \section{The Belief-Desire-Intention Paradigm}
 \label{sec:bg:bdi}
-This section will introduce the BDI model. \\
-We will analyze its philosophical origins, its mathematical and logical formalization,
+This section introduces the BDI model. \\
+We analyze its philosophical origins, its mathematical and logical formalization,
 a comparison with other agent models (and how they are used in the video game industry),
-and its most famous implementation, JASON.
+and its most famous implementation, Jason.
 
 \subsection{Philosophical Origins}
 \label{sec:bg:bdi:origins}
-
 The BDI model is based on Michael E. Bratman's article 
 “Intention, Plans, and Practical Reasoning” \autocite{bratman1987intention}. \\
 Before Bratman’s work, all philosophers of action (that is, 
 those working in the field of the philosophy of action and studying what an
 action is) and scholars of decision theory regarded rational behavior as the interaction 
 between beliefs (what the agent holds to be true or false) and desires (what the agent wants). \\
-
 Bratman identifies the main problem with this structure as follows: since an agent
 does not have unlimited time and resources, if it were to evaluate the best
 course of action each time and reformulate it with every single change
 in the environment, it would end up stuck in deliberative paralysis.\\
 Therefore, he introduces the concept of Intention. \\
-An Intention is a plan of action that the agent adopt with a strong commitment,
-acting more like a very agent state like a simple desire. \\
-All the intentions serves three different roles during the agent reasoning cycle:
+An Intention is a plan of action that the agent adopts with a strong commitment,
+acting more like a firm agent state than a simple desire. \\
+All intentions serve three different roles during the agent reasoning cycle:
 \begin{itemize}
     \item \textbf{Screen of Admissibility}: existing intentions act as a filter.
     Whenever an agent adopts a new intention, it acts as a filter and
     excludes incompatible ones.
     This role helps avoid wasted computations and time.
-    \item \textbf{Means End Driving}: since an intention is often a high level or incomplete plan 
+    \item \textbf{Means-End Driving}: since an intention is often a high-level or incomplete plan 
 	(requiring the achievement of other subgoals), adopting it prompts the agent to figure out how to carry it out.
     The agent must reflect further to identify the subgoals and concrete actions (the means)
     necessary to achieve the final goal (the end).
-    \item \textbf{Non Reconsideration by Default}: once an agent has committed to pursuing an intention, it does not
-    remove it or constantly reevaluate it at every single execution cycle.
+    \item \textbf{Non-Reconsideration by Default}: once an agent has committed to pursuing an intention, it does not
+    remove it or constantly re-evaluate it at every single execution cycle.
     The agent will reconsider its choice only in a few specific cases, usually triggered
     by significant external events in the environment.
 \end{itemize}
-
+\noindent
 Bratman's philosophical intuition provided exactly what computer 
 scientists needed to build intelligent agents: a cognitive 
 justification to limit the computational search space. \\
-
 Building on Bratman's philosophical intuition, researchers eventually 
 found a way to formalize this concept into a strict mathematical and logical framework.\\
 
 \subsection{Logical and Mathematical Formalization of the BDI Model}
 \label{sec:bg:bdi:formal}
-
 Following Bratman's theory, researchers Anand Rao and Michael Georgeff 
 proposed a logical and mathematical formalization of the BDI model \autocite{rao1995bdi}. \\
 Their approach starts from the Branching Time paradigm. \\ 
 Instead of thinking about time as a single linear path, they define it as a time tree. \\
 Every node is a state of the world, and every edge starting from a node represents a 
 possible agent action or an environmental event. \\ 
-
 Since the agent is not omniscient, it does not exactly know which node it 
 is currently in, nor what the exact future will be. \\
 To evaluate its possible options, the agent filters these infinite futures 
@@ -137,17 +129,16 @@ through three different mathematical lenses, called accessibility relations:
     \item \textbf{Intention Accessibility ($\mathcal{R}_I$)}: all the possible futures 
 	that the agent has actively committed to realize.
 \end{itemize}
-
+\noindent
 To formalize Bratman's Screen of Admissibility, the relationship between these 
 three lenses is defined by strict set inclusions (a property known as Strong Realism): 
 \begin{equation}
     \label{eq:bdi:relation}
     \mathcal{R}_I \subseteq \mathcal{R}_D \subseteq \mathcal{R}_B
 \end{equation}
-
+\noindent
 This equation simply means that an agent cannot commit to something it does not desire, 
 and it cannot desire something it does not believe to be possible. \\
-
 To fully represent the BDI agent behavior, Rao and Georgeff extended the Computation Tree Logic (CTL*). \\
 CTL* models time as a tree extending to infinity and relies on these structural components:
 \begin{itemize}
@@ -156,14 +147,14 @@ CTL* models time as a tree extending to infinity and relies on these structural 
     \item \textbf{Decision Nodes}: branching caused by the agent's own actions.
     \item \textbf{Chance Nodes}: branching caused by environmental events or another agent's actions.
 \end{itemize}
-
+\noindent
 In this logical model, there are two different types of operators: path quantifiers and temporal operators. \\
 Path quantifiers are used to describe the possible paths starting from a specific node:
 \begin{itemize}
     \item \textbf{A (All)}: the property is true for all the paths starting from the node.
     \item \textbf{E (Exists)}: there exists at least one path starting from the node where the property is true.
 \end{itemize}
-
+\noindent
 Meanwhile, temporal operators are used to evaluate conditions along a single specific path:
 \begin{itemize}
     \item \textbf{X (Next)}: true if the condition is true in the immediate next state.
@@ -172,44 +163,39 @@ Meanwhile, temporal operators are used to evaluate conditions along a single spe
     \item \textbf{U (Until)}: written as $\phi \, \mathcal{U} \, \psi$, it means that 
 	the condition $\phi$ remains true until $\psi$ becomes true.
 \end{itemize}
-
+\noindent
 Finally, they integrated three modal operators into this logic to represent the agent's mental states:
 \begin{itemize}
     \item \textbf{B($\phi$)}: the agent believes that $\phi$ is true.
     \item \textbf{D($\phi$)}: the agent desires to make $\phi$ true.
     \item \textbf{I($\phi$)}: the agent intends (is committed) to make $\phi$ true in a possible future.
 \end{itemize}
-
+\noindent
 By combining path quantifiers, temporal operators, and BDI modalities, 
 Rao and Georgeff were able to mathematically express complex commitment strategies. \\
 For instance, using the Until ($\mathcal{U}$) operator, they defined the Single-Minded commitment: 
 an agent will maintain its intention $I(\phi)$ until it believes the goal is achieved ($B(\phi)$) or 
 until it believes the goal is no longer possible. \\
-
 However, this theoretical approach presents a significant practical problem. \\
 While it works perfectly in an abstract way, trying to translate 
 it into a running algorithm reveals a major bottleneck: evaluating all possible 
 futures at every single frame is a computationally prohibitive and heavy operation. \\ 
-
 To solve this, Rao and Georgeff dedicated the second half of their paper to defining an 
 Abstract Architecture \autocite{rao1995bdi}, which transforms the mathematical abstractions into concrete and 
 executable data structures: 
-
 \begin{itemize}
     \item \textbf{Beliefs $\rightarrow$ Belief Base (Database)}: the beliefs of the agent 
 	become a local database. 
 	The agent does not calculate all possible futures anymore; instead, 
 	it simply reads its internal memory. This memory is an archive of current facts 
 	(for example, in\_charge = true).
-    
     \item \textbf{Desires $\rightarrow$ Event/Goal Queue}: the desires stop being ideal 
 	future states of the universe and become a simple queue of tasks and events 
 	that are waiting to be processed.
-    
     \item \textbf{Intentions $\rightarrow$ Intention Stack}: the commitment becomes a LIFO (Last-In, First-Out)
 	stack structure that takes the most recently adopted plan and keeps it in memory for execution.
 \end{itemize}
-
+\noindent
 Instead of complex logical evaluations, the Reasoning Cycle (which acts as the agent's game loop) 
 is defined by the following deterministic steps: 
 \begin{itemize}
@@ -218,13 +204,19 @@ is defined by the following deterministic steps:
     \item If a plan is found, push it to the top of the Intention Stack.
     \item Execute the first action of the plan currently at the top of the Intention Stack.
 \end{itemize}
+\noindent
 
 \section{Logic Programming Foundations}
 \label{sec:bg:agentspeak:foundations}
+This section presents the layer connecting the abstract BDI architecture with the executable code of the agent. \\
+Under the hood of AgentSpeak (the language used to describe agent behavior), 
+the system relies on logic programming operating as a Prolog-like cognitive engine. \\
+Here, we discuss the core concepts of logic programming, focusing on the main unification 
+and resolution mechanisms. \\
+These formalisms constitute the theoretical foundations of logic programming and are implemented within Prolog.
 
 \subsection{Horn Clauses}
 \label{sec:bg:agentspeak:foundations:horn}
-
 In mathematical logic, a Horn clause is a logical disjunction 
 (a sequence of literals joined by logical ORs) with at most one positive literal \autocite{vanemden1976semantics}. \\ 
 This specific restriction makes these clauses extremely efficient for expressing 
@@ -251,11 +243,10 @@ There are three types of Horn clauses:
 \subsection{The AgentSpeak Language}
 \label{sec:bg:agentspeak:language}
 
-
 \section{JASON Architecture}
 \label{sec:bg:jason:architecture}
 
-\section{Compiler Theory && Transpiler Pipeline}
+\section{Compiler Theory \& Transpiler Pipeline}
 \label{sec:bg:compiler:pipeline}
 
 \section{Game Engine Architecture}
