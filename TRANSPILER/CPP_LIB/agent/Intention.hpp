@@ -1,6 +1,6 @@
 /**
  * @file Intention.hpp
- * @brief Gestione delle intenzioni (piani in esecuzione).
+ * @brief Gestione delle intenzioni.
  */
 
 #ifndef BDI_INTENTION_HPP
@@ -218,6 +218,20 @@ public:
      * @return True se l'obiettivo è stato rimosso.
     */
     bool drop_desire(const std::string& functor) override;
+
+    /**
+     * @brief Controlla se c'è un obiettivo attivo con il dato funtore.
+     * @param functor Il funtore da cercare.
+     * @return True se c'è almeno un obiettivo attivo con il dato funtore.
+    */
+    bool has_active_goal(const std::string& functor, const void* self = nullptr) const override;
+
+    /**
+     * @brief Controlla se c'è un obiettivo fallito con il dato funtore.
+     * @param functor Il funtore da cercare.
+     * @return True se c'è almeno un obiettivo fallito con il dato funtore.
+    */
+    bool has_failed_goal(const std::string& functor) const override;
 };
 
 } 

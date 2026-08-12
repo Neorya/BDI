@@ -41,6 +41,8 @@
         bdi::Term("{{ arg.value }}")
     {%- elif arg.type == 'number' -%}
         bdi::Term({{ arg.value }})
+    {%- elif arg.type == 'list' and arg.elements|length == 1 and arg.elements[0].type == 'list_head_tail' -%}
+        {{ render_belief_arg(arg.elements[0]) }}
     {%- elif arg.type == 'list' -%}
         bdi::Term(std::vector<bdi::Term>{ {% for e in arg.elements %}{{ render_belief_arg(e) }}{{ "," if not loop.last }}{% endfor %} })
     {%- elif arg.type == 'list_head_tail' -%}
@@ -121,9 +123,9 @@ int main() {
 
     for (auto* agent : agents) {
         agent_threads.emplace_back([agent]() {
-            for (int cycle = 1; cycle <= 50; ++cycle) {
+            for (int cycle = 1; cycle <= 150; ++cycle) {
                 agent->reasoningCycle();
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
             }
         });
     }

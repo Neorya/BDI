@@ -9,14 +9,12 @@
 using namespace godot;
 
 void initialize_bdi_module(ModuleInitializationLevel p_level) {
-    printf("[BDI Plugin DEBUG] initialize_bdi_module called with level: %d\n", (int)p_level);
     if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
         return;
     }
 
     ClassDB::register_class<BDIActionHandle>();
     ClassDB::register_class<BDIAgentNode>();
-    printf("[BDI Plugin DEBUG] Registered BDIActionHandle and BDIAgentNode in ClassDB!\n");
 }
 
 void uninitialize_bdi_module(ModuleInitializationLevel p_level) {

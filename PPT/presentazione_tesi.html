@@ -465,7 +465,7 @@
 			</section>
 
 			<section>
-				<h2>Plan Class - Metodi Virtuali</h2>
+				<h2>Plan Class</h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
 					Interfaccia astratta per la rappresentazione e l'esecuzione dei piani BDI (<code style="color: var(--accent-blue);">CPP_LIB/agent/Plan.hpp</code>).
 				</p>
@@ -487,7 +487,7 @@
 			</section>
 
 			<section>
-				<h2>Plan Class - Generazione dal Transpiler</h2>
+				<h2>Plan Class</h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
 					Traduzione automatica dal codice AgentSpeak a C++ nativo.
 				</p>
@@ -521,7 +521,7 @@
 			</section>
 
 			<section>
-				<h2>AgentContext Class - Ambiente & Credenze</h2>
+				<h2>AgentContext Class</h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
 					Punto di accesso disaccoppiato alle risorse dell'agente.
 				</p>
@@ -542,20 +542,21 @@
 			</section>
 
 			<section>
-				<h2>AgentContext Class - Sospensione & Callback</h2>
+				<h2>AgentContext Class </h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
-					Gestione delle pause e delle interazioni personalizzate.
+					Gestione delle pause, della thread-safety e delle interazioni personalizzate.
 				</p>
 
 				<div class="card">
 					<div class="card-header" style="color: var(--accent-green);">
-						Sospensione Asincrona & Azioni Custom
+						Sospensione Asincrona, Concorrenza & Azioni Custom
 					</div>
 					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
 						Fornisce meccanismi avanzati di controllo per non bloccare il ciclo principale dell'applicazione:
 					</p>
 					<ul class="custom-list">
-						<li><strong>Sospensione Temporizzata:</strong> Il metodo <code style="color: var(--accent-green);">suspend_for(ms)</code> sospende la singola intenzione per il tempo richiesto senza bloccare il thread dell'agente.</li>
+						<li><strong>Sospensione Temporizzata & Indeterminata:</strong> Il metodo <code style="color: var(--accent-green);">suspend_for(ms)</code> permette la pausa a tempo (<code style="color: var(--accent-green);">.suspend(ms)</code>) o indefinita fino a <code style="color: var(--accent-green);">.resume</code>.</li>
+						<li><strong>Thread-Safety I/O Globale:</strong> Utilizzo di <code style="color: var(--accent-purple);">global_io_mutex</code> per garantire la sincronizzazione di stampe e comunicazioni tra agenti concorrenti.</li>
 						<li><strong>Azioni Personalizzate:</strong> Esecuzione di callback GDScript/C++ collegate all'albero delle scene di Godot via <code style="color: var(--accent-blue);">execute_custom_action()</code>.</li>
 					</ul>
 				</div>
@@ -575,28 +576,28 @@
 			</section>
 
 			<section>
-				<h2>Intention Class - Stato ed Esecuzione</h2>
+				<h2>Intention Class </h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
-					Incapsulamento e avanzamento incrementale di un piano attivo.
+					Incapsulamento, ciclo di vita e avanzamento incrementale di un piano attivo.
 				</p>
 
 				<div class="card">
 					<div class="card-header" style="color: var(--accent-purple);">
-						Esecuzione Incrementale delle Intenzioni
+						Esecuzione Incrementale & Interruzione Intenzioni
 					</div>
 					<p style="font-size: 0.75em; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px;">
 						La classe incapsula l'istanza del piano garantendo l'isolamento dell'ambiente di esecuzione:
 					</p>
 					<ul class="custom-list">
 						<li><strong>Esecuzione Incrementale:</strong> Il metodo <code style="color: var(--accent-blue);">run_step()</code> avanza l'intenzione di un singolo passo ritornando lo stato di progresso.</li>
+						<li><strong>Rimozione & Drop:</strong> Se il passo fallisce o invoca <code style="color: var(--accent-pink); me-1">.drop_intention</code>, l'intenzione viene cancellata da <code style="color: var(--accent-blue);">intentions</code> e scatta l'evento <code style="color: var(--accent-pink);">-!goal</code>.</li>
 						<li><strong>Ambito Variabili Locale:</strong> Mantiene una propria istanza <code style="color: var(--accent-green);">Substitution subst</code> (Union-Find) con i valori vincolati.</li>
-						<li><strong>Evento Scatenante:</strong> Traccia l'evento originario <code style="color: var(--accent-pink);">triggering_event</code> che ne ha causato la creazione.</li>
 					</ul>
 				</div>
 			</section>
 
 			<section>
-				<h2>Intention Class - Ereditarietà da AgentContext</h2>
+				<h2>Intention Class </h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
 					Inoltro trasparente delle richieste verso l'agente proprietario.
 				</p>
@@ -629,7 +630,7 @@
 			</section>
 
 			<section>
-				<h2>Agent Class - Algoritmo del Reasoning Cycle</h2>
+				<h2>Agent Class </h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
 					Ciclo di elaborazione asincrono degli eventi e schedulazione intenzioni.
 				</p>
@@ -650,7 +651,7 @@
 			</section>
 
 			<section>
-				<h2>Agent Class - Registro Agenti & Concorrenza</h2>
+				<h2>Agent Class </h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
 					Comunicazione tra agenti e thread-safety per scenari multi-agente.
 				</p>
@@ -683,7 +684,7 @@
 			</section>
 
 			<section>
-				<h2>BeliefBase Class - Gestione Fatti Indicizzati</h2>
+				<h2>BeliefBase Class </h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
 					La conoscenza del mondo percepita dall'agente BDI (<code style="color: var(--accent-blue);">CPP_LIB/agent/BeliefBase.hpp</code>).
 				</p>
@@ -717,7 +718,7 @@
 			</section>
 
 			<section>
-				<h2>ResolutionEngine Class - Algoritmo SLD</h2>
+				<h2>ResolutionEngine Class </h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
 					Motore di inferenza logica per la deduzione di regole di Horn (<code style="color: var(--accent-purple);">Head :- Body</code>).
 				</p>
@@ -738,7 +739,7 @@
 			</section>
 
 			<section>
-				<h2>Risoluzione SLD - Avanzamento Obiettivi</h2>
+				<h2>Risoluzione SLD </h2>
 				<p style="font-size: 0.72em; color: #94a3b8; margin-bottom: 12px;">
 					Esempio dinamico: Dimostrazione dell'obiettivo <code style="color: var(--accent-blue);">puo_pulire(cucina)</code>.
 				</p>
@@ -782,7 +783,7 @@
 			</section>
 
 			<section>
-				<h2>Risoluzione SLD - Negazione & Backtracking</h2>
+				<h2>Risoluzione SLD </h2>
 				<p style="font-size: 0.72em; color: #94a3b8; margin-bottom: 16px;">
 					Gestione di <code style="color: var(--accent-pink);">Negation as Failure</code> e dello stack di riserva <code style="color: var(--accent-purple);">ChoicePoint</code>.
 				</p>
@@ -793,7 +794,7 @@
 							3. Negation as Failure (<code style="color: #fff;">~not~</code>)
 						</div>
 						<div style="font-size: 0.72em; color: #cbd5e1; margin-top: 2px;">
-							Incontra <code style="color: var(--accent-pink);">not occupato(cucina)</code>. Lancia una sotto-query isolata per <code style="color: #fff;">occupato(cucina)</code>. Poiché il test fallisce, il NOT ha **successo**!
+							Incontra <code style="color: var(--accent-pink);">not occupato(cucina)</code>. Lancia una sotto-query isolata per <code style="color: #fff;">occupato(cucina)</code>. Poiché il test fallisce, il NOT ha successo!
 						</div>
 					</div>
 
@@ -822,7 +823,7 @@
 			</section>
 
 			<section>
-				<h2>Substitution Class - Algoritmo Union-Find</h2>
+				<h2>Substitution Class </h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
 					Gestione dell'equivalenza e binding delle variabili durante l'unificazione logica.
 				</p>
@@ -843,35 +844,7 @@
 			</section>
 
 			<section>
-				<h2>Substitution Class - Struttura C++</h2>
-				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 14px;">
-					Definizione della classe <code style="color: var(--accent-blue);">UnionFind</code> (<code style="color: var(--accent-blue);">CPP_LIB/types/UnionFind.hpp</code>).
-				</p>
-
-				<pre style="max-width: 800px; margin: 0 auto; font-size: 0.44em;"><code class="language-cpp">// Da CPP_LIB/types/UnionFind.hpp
-class UnionFind {
-private:
-    struct Node {
-        std::string           name;        // Nome variabile (es: "X")
-        int                   parent;      // Padre nell'albero UF
-        std::shared_ptr<Term> bound_value; // Valore vincolato
-    };
-    std::vector<Node> nodes;
-    std::unordered_map<std::string, int> name_to_id;
-
-public:
-    int  get_or_create(const std::string& name);
-    int  find_set(int i);
-    void unite(int i, int j);
-    void bind(int i, const Term& val);
-    std::vector<std::pair<std::string, Term>> get_bindings();
-};
-
-using Substitution = UnionFind;</code></pre>
-			</section>
-
-			<section>
-				<h2>Union-Find - Unificazione delle Variabili</h2>
+				<h2>Union-Find </h2>
 				<p style="font-size: 0.72em; color: #94a3b8; margin-bottom: 12px;">
 					Passo 1: Unificazione tra variabili logiche (<code style="color: var(--accent-blue);">unite(X, Y)</code>).
 				</p>
@@ -912,7 +885,7 @@ using Substitution = UnionFind;</code></pre>
 			</section>
 
 			<section>
-				<h2>Union-Find - Vincolo e Path Compression</h2>
+				<h2>Union-Find </h2>
 				<p style="font-size: 0.72em; color: #94a3b8; margin-bottom: 16px;">
 					Passi 2 & 3: Assegnamento del valore e ottimizzazione dell'albero.
 				</p>
@@ -1009,7 +982,7 @@ using Substitution = UnionFind;</code></pre>
 			</section>
 
 			<section>
-				<h2>Sintassi AgentSpeak - Struttura dei Piani</h2>
+				<h2>Sintassi AgentSpeak </h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
 					Dichiarazione e sintassi nativa dei piani di reazione BDI.
 				</p>
@@ -1031,7 +1004,7 @@ using Substitution = UnionFind;</code></pre>
 			</section>
 
 			<section>
-				<h2>Sintassi AgentSpeak - Risoluzione Logica</h2>
+				<h2>Sintassi AgentSpeak </h2>
 				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
 					Valutazione del contesto e matching unificazionale.
 				</p>
@@ -1051,52 +1024,6 @@ using Substitution = UnionFind;</code></pre>
 				</div>
 			</section>
 
-			<section>
-				<h2>Libreria Standard - Azioni Interne (<code class="gradient-text">Stdlib.hpp</code>)</h2>
-				<p style="font-size: 0.76em; color: #94a3b8; margin-bottom: 12px;">
-					Azioni interne di sistema per la riflessione BDI, la gestione delle intenzioni ed il parsing dei dati.
-				</p>
-
-				<div class="grid-3" style="grid-template-columns: repeat(3, 1fr); gap: 10px;">
-					<div class="card" style="padding: 10px; text-align: left;">
-						<div class="card-header" style="color: var(--accent-purple); font-size: 0.78em; margin-bottom: 6px;">
-							Riflessione & Controllo BDI
-						</div>
-						<ul class="custom-list" style="font-size: 0.62em; line-height: 1.3;">
-							<li><code style="color: var(--accent-purple); font-weight: bold;">.drop_desire(G)</code><br>Cancella l'obiettivo da credenze, eventi ed intenzioni attive.</li>
-							<li><code style="color: var(--accent-purple); font-weight: bold;">.drop_event(E)</code><br>Rimuove un evento specifico dalla coda eventi dell'agente.</li>
-							<li><code style="color: var(--accent-purple); font-weight: bold;">.suspend(G) / .resume(G)</code><br>Mette in pausa o riprende l'intenzione corrente.</li>
-							<li><code style="color: var(--accent-purple); font-weight: bold;">.current_intention(S)</code><br>Ispeziona la pila di esecuzione (riflessione BDI).</li>
-						</ul>
-					</div>
-
-					<div class="card" style="padding: 10px; text-align: left;">
-						<div class="card-header" style="color: var(--accent-green); font-size: 0.78em; margin-bottom: 6px;">
-							Parsing & Conversione Tipi
-						</div>
-						<ul class="custom-list" style="font-size: 0.62em; line-height: 1.3;">
-							<li><code style="color: var(--accent-green); font-weight: bold;">.ground(Term)</code><br>Verifica se un termine è vincolato (senza var libere).</li>
-							<li><code style="color: var(--accent-green); font-weight: bold;">.term2string(T, S)</code><br>Converte dinamicamente un termine C++ in stringa.</li>
-							<li><code style="color: var(--accent-green); font-weight: bold;">.string2term(S, T)</code><br>Effettua il parsing da stringa a termine/numero.</li>
-							<li><code style="color: var(--accent-green); font-weight: bold;">.substring(Sub, Str, P)</code><br>Verifica e calcola l'indice di una sottostringa.</li>
-						</ul>
-					</div>
-
-					<div class="card" style="padding: 10px; text-align: left;">
-						<div class="card-header" style="color: var(--accent-pink); font-size: 0.78em; margin-bottom: 6px;">
-							Annotazioni & Comunicazione
-						</div>
-						<ul class="custom-list" style="font-size: 0.62em; line-height: 1.3;">
-							<li><code style="color: var(--accent-pink); font-weight: bold;">.add_annot(L, A, Res)</code><br>Aggiunge un'annotazione (es: <code style="color: #cbd5e1;">source(percept)</code>).</li>
-							<li><code style="color: var(--accent-pink); font-weight: bold;">.remove_annot(L, A, R)</code><br>Rimuove un'annotazione da un letterale.</li>
-							<li><code style="color: var(--accent-blue); font-weight: bold;">.send(Dest, Perf, Msg)</code><br>Comunicazione FIPA-ACL punto-a-punto thread-safe.</li>
-							<li><code style="color: var(--accent-blue); font-weight: bold;">.broadcast(Perf, Msg)</code><br>Invio in broadcast verso tutti gli agenti attivi.</li>
-						</ul>
-					</div>
-				</div>
-			</section>
-
-			<!-- 1. CATEGORIA VIOLA: CONTROLLO BDI & INTENZIONI -->
 			<section>
 				<h2 style="color: var(--accent-purple);">Azioni Interne - Controllo BDI & Intenzioni</h2>
 				<p style="font-size: 0.74em; color: #94a3b8; margin-bottom: 10px;">
@@ -1139,7 +1066,6 @@ using Substitution = UnionFind;</code></pre>
 				</table>
 			</section>
 
-			<!-- 2. CATEGORIA VERDE: LOGICA, FATTI & MEMORIA -->
 			<section>
 				<h2 style="color: var(--accent-green);">Azioni Interne - Logica & Memoria</h2>
 				<p style="font-size: 0.74em; color: #94a3b8; margin-bottom: 10px;">
@@ -1170,7 +1096,6 @@ using Substitution = UnionFind;</code></pre>
 				</table>
 			</section>
 
-			<!-- 3. CATEGORIA CELESTE: PARSING, TIPI & STRINGHE -->
 			<section>
 				<h2 style="color: var(--accent-blue);">Azioni Interne - Conversione Tipi & Stringhe</h2>
 				<p style="font-size: 0.74em; color: #94a3b8; margin-bottom: 10px;">
@@ -1205,7 +1130,6 @@ using Substitution = UnionFind;</code></pre>
 				</table>
 			</section>
 
-			<!-- 4. CATEGORIA ROSA: ANNOTAZIONI & COMUNICAZIONE -->
 			<section>
 				<h2 style="color: var(--accent-pink);">Azioni Interne - Annotazioni & Comunicazione</h2>
 				<p style="font-size: 0.74em; color: #94a3b8; margin-bottom: 10px;">
@@ -1478,6 +1402,65 @@ using Substitution = UnionFind;</code></pre>
 					<ul class="custom-list">
 						<li><strong>Registro Globale Protetto:</strong> Registro condiviso con <code style="color: var(--accent-purple);">std::shared_mutex</code> per prevenire race conditions.</li>
 						<li><strong>Scambio Messaggi Asincrono:</strong> Invio di comunicazioni punto-a-punto e broadcast multi-agente in tempo reale.</li>
+					</ul>
+				</div>
+			</section>
+
+			<section>
+				<h2>Struttura del Capitolo - Background</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Elenco delle sezioni e sotto sezioni del Capitolo di Background.
+				</p>
+
+				<div class="card">
+					<ul class="custom-list" style="font-size: 0.72em; text-align: left; margin-left: 20px;">
+						<li><strong>Multi-Agent Systems</strong></li>
+						<li><strong>The Belief-Desire-Intention Paradigm</strong>
+							<ul style="list-style-type: circle; margin-left: 24px; color: #cbd5e1; font-weight: normal;">
+								<li>Philosophical Origins</li>
+								<li>Logical and Mathematical Formalization of the BDI Model</li>
+							</ul>
+						</li>
+						<li><strong>Logic Programming Foundations</strong>
+							<ul style="list-style-type: circle; margin-left: 24px; color: #cbd5e1; font-weight: normal;">
+								<li>Horn Clauses</li>
+								<li>SLD Resolution</li>
+								<li>Unification</li>
+							</ul>
+						</li>
+						<li><strong>AgentSpeak</strong>
+							<ul style="list-style-type: circle; margin-left: 24px; color: #cbd5e1; font-weight: normal;">
+								<li>The AgentSpeak Language</li>
+							</ul>
+						</li>
+						<li><strong>JASON Architecture</strong></li>
+						<li><strong>Compiler Theory & Transpiler Pipeline</strong></li>
+						<li><strong>Game Engine Architecture</strong></li>
+					</ul>
+				</div>
+			</section>
+
+			<section>
+				<h2>Struttura del Capitolo - Related Work</h2>
+				<p style="font-size: 0.78em; color: #94a3b8; margin-bottom: 16px;">
+					Elenco delle sezioni e sotto sezioni nei Related Work.
+				</p>
+
+				<div class="card">
+					<ul class="custom-list" style="font-size: 0.75em; text-align: left; margin-left: 20px;">
+						<li><strong>Complementary Work: Industry Standard Architectures</strong>
+							<ul style="list-style-type: circle; margin-left: 24px; color: #cbd5e1; font-weight: normal;">
+								<li>Behavior Trees</li>
+								<li>Finite State Machines</li>
+								<li>Goal-Oriented Action Planning (GOAP)</li>
+							</ul>
+						</li>
+						<li style="margin-top: 12px;"><strong>Similar Work: BDI in Virtual Environments</strong>
+							<ul style="list-style-type: circle; margin-left: 24px; color: #cbd5e1; font-weight: normal;">
+								<li>Networked BDI Architectures</li>
+								<li>Compiled Agent Languages</li>
+							</ul>
+						</li>
 					</ul>
 				</div>
 			</section>

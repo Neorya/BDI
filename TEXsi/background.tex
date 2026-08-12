@@ -6,17 +6,17 @@ First, we will define and analyze the philosophical concepts of the BDI model;
 then we will present the mathematical and logical formalization of the model; and subsequently,
 we will analyze all other agent models used in the industry, highlighting
 their pros and cons compared to the use of the BDI model. \\
-Finally, we will present and analyze the Jason architecture, which is, in fact, the most important and widely used architectural standard for BDI models
+Finally, we will present and analyze the Jason architecture, which is, in fact, the most important and widely used architectural standard for BDI models.
 
 
 \section{Multi-Agent Systems}
 \label{sec:bg:mas}
 
 Before starting talk about BDI model we should introduce the multi agent 
-systems.
+systems \autocite{wooldridge2009introduction}.
 A Multi Agent System is a system composed by more independent agents that operate in a 
 shared environment with the goal of solve problems that are difficult or impossible 
-to solve for a single agent \autocite{wooldridge2009introduction}.
+to solve for a single agent.
 
 An agent, in this context, is an entity that is able to perceive its environment and 
 to act on it autonomously without the need of a direct intervention from a user or from 
@@ -118,8 +118,8 @@ found a way to formalize this concept into a strict mathematical and logical fra
 \subsection{Logical and Mathematical Formalization of the BDI Model}
 \label{sec:bg:bdi:formal}
 
-Following Bratman's theory, researchers Anand Rao and Michael Georgeff \autocite{rao1995bdi} 
-proposed a logical and mathematical formalization of the BDI model. \\
+Following Bratman's theory, researchers Anand Rao and Michael Georgeff 
+proposed a logical and mathematical formalization of the BDI model \autocite{rao1995bdi}. \\
 Their approach starts from the Branching Time paradigm. \\ 
 Instead of thinking about time as a single linear path, they define it as a time tree. \\
 Every node is a state of the world, and every edge starting from a node represents a 
@@ -192,7 +192,7 @@ it into a running algorithm reveals a major bottleneck: evaluating all possible
 futures at every single frame is a computationally prohibitive and heavy operation. \\ 
 
 To solve this, Rao and Georgeff dedicated the second half of their paper to defining an 
-Abstract Architecture, which transforms the mathematical abstractions into concrete and 
+Abstract Architecture \autocite{rao1995bdi}, which transforms the mathematical abstractions into concrete and 
 executable data structures: 
 
 \begin{itemize}
@@ -226,7 +226,7 @@ is defined by the following deterministic steps:
 \label{sec:bg:agentspeak:foundations:horn}
 
 In mathematical logic, a Horn clause is a logical disjunction 
-(a sequence of literals joined by logical ORs) with at most one positive literal. \\ 
+(a sequence of literals joined by logical ORs) with at most one positive literal \autocite{vanemden1976semantics}. \\ 
 This specific restriction makes these clauses extremely efficient for expressing 
 rules and facts in logic programming (such as in Prolog or AgentSpeak). \\
 
@@ -239,51 +239,18 @@ There are three types of Horn clauses:
     for example: ?- A, B.
 \end{itemize}
 
-The fundamental breakthrough that made logic programming possible was 
-provided by van Emden and Kowalski \autocite{vanemden1976semantics}, 
-who demonstrated that Horn clauses can be interpreted procedurally. \\
-Instead of treating A :- B, C purely as a declarative truth, it can 
-be viewed as a procedure declaration: to execute procedure A (the head), 
-the system must execute sub-procedures B and C (the body). \\
-AgentSpeak directly inherits this procedural interpretation for its Plans, 
-where the triggering event acts as the procedure head, and the plan's actions 
-act as the procedure body.
+\subsection{Unification}
+\label{sec:bg:agentspeak:foundations:procedural}
 
 \subsection{SLD Resolution}
 \label{sec:bg:agentspeak:foundations:sld}
-SLD resolution (Selective Linear Definite clause resolution) is the primary inference engine mechanism used in logic programming to prove queries against a set of Horn clauses \autocite{robinson1965resolution}. 
-The algorithm operates by taking a list of goal literals, matching the leading goal against the heads of available clauses, and replacing it with the body literals of the unifiable clause. \\
-To manage non-deterministic choices when multiple clauses match a goal, SLD resolution relies on backtracking. 
-In traditional logic programming interpreters, backtracking is implemented via recursive function calls. 
-However, in high-performance native game engine contexts, recursive call stacks introduce significant stack overhead and risk stack overflow. 
-To address this, modern execution engines adopt explicit choice-point stack architectures inspired by the Warren Abstract Machine (WAM) \autocite{warren1983abstract}, allowing iterative resolution execution within an explicit loop.
-
-\subsection{Unification}
-\label{sec:bg:agentspeak:foundations:procedural}
-Unification is the algorithmic process of solving symbolic equations between terms by computing their Most General Unifier (MGU) \autocite{martelli1982unification}. 
-Given two logical terms, the unification algorithm attempts to find a substitution of variables that makes the two terms syntactically identical. \\
-In logical agent architectures, unification is continuously evaluated during plan selection to match triggering events and context guards against the belief base. 
-To ensure optimal runtime performance, variable bindings can be managed using a Disjoint-Set (Union-Find) data structure \autocite{tarjan1975unionfind}, enabling efficient variable resolution and near-constant time equivalence operations.
 
 \section{AgentSpeak}
 \label{sec:bg:agentspeak}
-Before analyzing the specific syntax of the language, 
-it is important to focus on its logic programming foundations. 
-Therefore, this section is structured as follows:
-\begin{itemize}
-    \item First, we introduce the basics of logic programming, focusing on 
-	Horn clauses and the two main mechanisms that make this paradigm 
-	possible: SLD Resolution and Unification.
-    \item Second, we detail the specific syntax of the AgentSpeak language.
-    \item Finally, we analyze its operational semantics to explain exactly 
-	how an AgentSpeak agent works and processes its reasoning cycle at runtime.
-\end{itemize}
 
 \subsection{The AgentSpeak Language}
 \label{sec:bg:agentspeak:language}
-AgentSpeak is a formal agent programming language introduced by Anand Rao \autocite{rao1996agentspeak} to bridge the gap between theoretical BDI architectures and practical multi-agent systems. 
-It provides an elegant syntax for defining beliefs, goals, and reactive plans. 
-The language was later extended and popularized by the Jason platform \autocite{bordini2007jason}, becoming the de facto standard for BDI agent development.
+
 
 \section{JASON Architecture}
 \label{sec:bg:jason:architecture}

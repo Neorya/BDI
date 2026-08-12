@@ -142,6 +142,20 @@ public:
      * @param functor Il nome dell'obiettivo da cancellare.
     */
     virtual bool drop_desire(const std::string& functor) = 0;
+
+    /**
+     * @brief Verifica se esiste un obiettivo attivo con il funtore specificato.
+     * @param functor Nome del funtore del goal.
+     * @return True se l'obiettivo è attualmente in esecuzione o in coda.
+     */
+    virtual bool has_active_goal(const std::string& functor, const void* self = nullptr) const = 0;
+
+    /**
+     * @brief Verifica se l'ultimo tentativo per l'obiettivo specificato è fallito.
+     * @param functor Nome del funtore del goal.
+     * @return True se l'obiettivo è fallito.
+     */
+    virtual bool has_failed_goal(const std::string& functor) const = 0;
 };
 
 } 

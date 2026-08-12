@@ -164,6 +164,20 @@ def main():
                 "RobotAlpha: Preso in carico Pacco_B per Zona_South . Batteria iniziale: 65",
                 "RobotAlpha: Consegna di Pacco_B effettuata in Zona_South . Batteria residua: 30"
             ]
+        },
+        {
+            "name": "scenario_g_complex_mas",
+            "files": ["coordinator.asl", "worker_alpha.asl", "worker_beta.asl"],
+            "expected": [
+                "Coordinator: Avvio sistema complesso MAS...",
+                "Coordinator: Calcolata lunghezza lista input:",
+                "Coordinator: Lista invertita tramite internal action:",
+                "Coordinator: Supervisione in background attivata (parallel goal)!",
+                "Coordinator: Assegno task da testa lista cons:",
+                "WorkerAlpha: Ricevuto task cons:",
+                "WorkerAlpha: Applicata annotazione al task:",
+                "Coordinator: Tutti i task della lista cons sono stati distribuiti!"
+            ]
         }
     ]
 

@@ -20,6 +20,7 @@ namespace bdi {
  * Se il corpo è vuoto (nessun antecedente), la clausola rappresenta un **fatto** sempre vero. 
  * Se il corpo contiene dei letterali, rappresenta una **regola**: la Testa è considerata 
  * vera solo se tutti i letterali contenuti nel Corpo vengono dimostrati con successo.
+ * head :- body
  */
 struct Clause {
     
@@ -88,7 +89,6 @@ public:
 private:
     /**
      * @brief Applica la trasformazione Standardize Apart ad una clausola logica.
-     * 
      * Per evitare collisioni di nome tra variabili con lo stesso nome presenti in regole 
      * diverse (es. la variabile 'X' nella Regola 1 e la variabile 'X' nella Regola 2), 
      * questa funzione crea una copia della clausola rinominando tutte le variabili 
@@ -187,12 +187,17 @@ Literal rename_literal_vars(const Literal& lit, int suffix);
 
 /**
  * @brief Implementazione inline del costruttore della struttura Clause.
+ * @param h Head della clausola.
+ * @param b Body della clausola.
  */
 inline Clause::Clause(Literal h, std::vector<Literal> b) 
     : head(std::move(h)), body(std::move(b)) {}
 
 /**
  * @brief Implementazione inline della funzione ricorsiva rename_term_vars.
+ * @param t Termine da rinominare.
+ * @param suffix Suffisso da aggiungere al nome delle variabili.
+ * @return Termine rinominato.
  */
 inline Term rename_term_vars(const Term& t, int suffix) {
     
@@ -257,6 +262,9 @@ inline Term rename_term_vars(const Term& t, int suffix) {
 
 /**
  * @brief Implementazione inline della funzione rename_literal_vars per i letterali.
+ * @param lit Letterale da rinominare.
+ * @param suffix Suffisso da aggiungere al nome delle variabili.
+ * @return Literal rinominato.
  */
 inline Literal rename_literal_vars(const Literal& lit, int suffix) {
     
@@ -289,6 +297,8 @@ inline ResolutionEngine::ResolutionEngine() : variable_suffix_counter(0) {}
 
 /**
  * @brief Implementazione inline di standardize_apart per l'isolamento dello scope delle variabili.
+ * @param clause Clausola da standardizzare.
+ * @return Clausola standardizzata.
  */
 inline Clause ResolutionEngine::standardize_apart(const Clause& clause) {
     
@@ -365,7 +375,12 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> initial_goals, Su
             // Se il sotto-obiettivo annidato ha avuto successo, allora il NOT logico FALLISCE 
             // Si esegue il backtracking ripristinando l'ultimo ChoicePoint dallo stack
             if (inner_success) {
+
+                // se lo stack è vuoto, non c'è nulla da ripristinare e quindi il NOT logico fallisce
+                // dato che non ci sono più opzioni da esplorare
                 if (choice_stack.empty()) return false;
+
+                // Ripristina l'ultimo punto di scelta salvato e continua la dimostrazione dei rimanenti obiettivi
                 ChoicePoint cp = std::move(choice_stack.back());
                 choice_stack.pop_back();
                 current_goals = std::move(cp.goals);
@@ -385,6 +400,7 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> initial_goals, Su
         bool matched = false;
 
         // Tenta prima di risolvere l'obiettivo interrogando i fatti della memoria (BeliefBase) tramite la callback
+        // che serve principalmente per quando si hanno dei goal che dipendono da fatti che l'agente ha appreso
         if (clause_start_idx == 0 && fact_query_cb) {
             std::vector<Substitution> fact_solutions = fact_query_cb(current_goal, current_subst);
             if (!fact_solutions.empty()) {
@@ -456,6 +472,8 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> initial_goals, Su
             ChoicePoint cp = std::move(choice_stack.back());
             choice_stack.pop_back();
 
+            // Aggiorna gli obiettivi correnti, la sostituzione ed azzera l'indice di partenza delle clausole
+            // in modo da riprovare ad unificare con le clausole successive del database
             current_goals = std::move(cp.goals);
             current_subst = std::move(cp.subst);
             clause_start_idx = cp.next_clause_idx;

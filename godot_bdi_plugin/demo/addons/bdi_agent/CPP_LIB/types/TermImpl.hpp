@@ -20,6 +20,7 @@ inline bool ListCons::operator==(const ListCons& other) const {
     return head == other.head && tail == other.tail;
 }
 
+inline Term::Term() : type(STRING), value(std::string("")) {}
 inline Term::Term(std::string var_name, bool is_var) : type(VARIABLE), value(std::move(var_name)) {}
 inline Term::Term(std::string str)  : type(STRING), value(std::move(str)) {}
 inline Term::Term(double num)       : type(NUMBER), value(num) {}

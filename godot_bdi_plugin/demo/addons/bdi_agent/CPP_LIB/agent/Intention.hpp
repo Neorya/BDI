@@ -11,6 +11,7 @@
 #include <memory>
 #include <iostream>
 #include <chrono>
+#include <vector>
 
 namespace bdi {
 
@@ -40,7 +41,7 @@ private:
      * @var plan 
      * @brief Puntatore all'istanza del piano in fase di esecuzione
     */
-    std::unique_ptr<Plan> plan;    
+    std::vector<std::unique_ptr<Plan>> plan_stack;    
 
     /** 
      * @var owner 
@@ -94,7 +95,16 @@ public:
      * @param trig L'evento trigger originale (usato per -!goal).
      */
     Intention(std::string name, std::unique_ptr<Plan> p, Substitution s, Agent* a, Event trig) 
-        : agent_name(std::move(name)), plan(std::move(p)), owner(a), subst(std::move(s)), triggering_event(std::move(trig)) {}
+        : agent_name(std::move(name)), owner(a), subst(std::move(s)), triggering_event(std::move(trig)) {
+            plan_stack.push_back(p);
+        }
+
+    
+    /*
+    * @brief Aggiunge un piano allo stack dei piani da eseguire.
+    * @param sub_plan Il piano da aggiungere allo stack.
+    */
+    void push_subgoal(std::unique_ptr<Plan> sub_plan) { plan_stack.push_back(sub_plan); }
 
     /** @brief Esegue il passo corrente del piano. */
     ExecutionStatus run_step() {
@@ -107,7 +117,27 @@ public:
             if (now < wake_up_time) return ExecutionStatus::SUSPENDED;
             wake_up_time = 0;
         }
-        return plan->execute_step(subst, *this);
+        
+        // Se lo stack dei piani è vuoto termina
+        if (plan_stack.empty()) return ExecutionStatus::SUCCESS;
+        
+        // Se lo stack dei piani non è vuoto, esegue il piano corrente
+        ExecutionStatus status = plan_stack.back()->execute_step(subst, *this);
+        
+        // Se il piano corrente è terminato, rimuove lo stack dei piani
+        if (status == ExecutionStatus::SUCCESS || status == ExecutionStatus::FAILED) {
+            plan_stack.pop_back();
+            
+            // Se il plan degli stack è vuoto allora l'intenzione padre è di nuovo in cima
+            if(plan_stack.empty()) return ExecutionStatus::SUCCESS;
+            else return ExecutionStatus::RUNNING;
+
+        } else if(status == ExecutionStatus::FAILED) {
+            plan_stack.pop_back();
+            return ExecutionStatus::FAILED;
+        }
+
+        return status;
     }
 
     /*
@@ -218,6 +248,20 @@ public:
      * @return True se l'obiettivo è stato rimosso.
     */
     bool drop_desire(const std::string& functor) override;
+
+    /**
+     * @brief Controlla se c'è un obiettivo attivo con il dato funtore.
+     * @param functor Il funtore da cercare.
+     * @return True se c'è almeno un obiettivo attivo con il dato funtore.
+    */
+    bool has_active_goal(const std::string& functor, const void* self = nullptr) const override;
+
+    /**
+     * @brief Controlla se c'è un obiettivo fallito con il dato funtore.
+     * @param functor Il funtore da cercare.
+     * @return True se c'è almeno un obiettivo fallito con il dato funtore.
+    */
+    bool has_failed_goal(const std::string& functor) const override;
 };
 
 } 

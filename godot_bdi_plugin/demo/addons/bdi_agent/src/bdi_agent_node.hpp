@@ -22,6 +22,7 @@ class BDIAgentNode;
  * @brief Handle passato a GDScript per completare o fallire azioni ambientali asincrone.
  */
 class BDIActionHandle : public RefCounted {
+    // GDCLASS: definisce le proprietà e i metodi che saranno esposti a GDScript.
     GDCLASS(BDIActionHandle, RefCounted)
 
 private:
@@ -34,8 +35,8 @@ protected:
 
 public:
     BDIActionHandle() = default;
+
     void init(bdi::Intention* p_intention, BDIAgentNode* p_node);
-    
     void complete();
     void fail();
     bool is_resolved() const { return resolved; }
@@ -46,6 +47,7 @@ public:
  * @brief Nodo Godot che incapsula un agente BDI.
  */
 class BDIAgentNode : public Node {
+    // GDCLASS: definisce le proprietà e i metodi che saranno esposti a GDScript.
     GDCLASS(BDIAgentNode, Node)
 
 private:
@@ -64,27 +66,19 @@ public:
 
     void _ready() override;
     void _process(double delta) override;
-
-    // Getters / Setters
     void set_agent_name(const String& p_name);
     String get_agent_name() const;
-
     void set_cycles_per_frame(int p_cycles);
     int get_cycles_per_frame() const;
-
     void set_active(bool p_active);
     bool is_active() const;
-
-    // API per GDScript
     void add_belief(const String& functor, const Array& args);
     void remove_belief(const String& functor, const Array& args);
     bool check_belief(const String& functor, const Array& args);
     void post_event(const String& trigger_type, const String& functor, const Array& args);
-
-    // Gestione interna delle azioni esterne
     void handle_env_action(const std::string& action, const std::vector<bdi::Term>& args, bdi::Intention* intention);
 };
 
-} // namespace godot
+} 
 
-#endif // BDI_AGENT_NODE_HPP
+#endif 

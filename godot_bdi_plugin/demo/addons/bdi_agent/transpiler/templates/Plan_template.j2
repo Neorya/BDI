@@ -46,6 +46,8 @@
         bdi::Term("{{ arg.value }}")
     {%- elif arg.type == 'number' -%}
         bdi::Term({{ arg.value }})
+    {%- elif arg.type == 'list' and arg.elements|length == 1 and arg.elements[0].type == 'list_head_tail' -%}
+        {{ render_term_inline(arg.elements[0]) }}
     {%- elif arg.type == 'list' -%}
         bdi::Term(std::vector<bdi::Term>{ {% for e in arg.elements %}{{ render_term_inline(e) }}{{ "," if not loop.last }}{% endfor %} })
     {%- elif arg.type == 'list_head_tail' -%}
@@ -266,6 +268,7 @@ class Plan_Static_{{ plan_id }} : public bdi::Plan {
 private:
     /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
     int current_step = 0;
+    bool subgoal_posted = false;
 
 public:
     /**
@@ -328,7 +331,12 @@ public:
                 current_step = {{ loop.index }};
                 return bdi::ExecutionStatus::RUNNING;
 
-                {%- elif step.type == 'achievement_goal' or step.type == 'parallel_goal' %}
+                {%- elif step.type == 'achievement_goal' %}
+                ctx.post_event(bdi::Event("+!", "{{ step.functor }}", args));
+                current_step = {{ loop.index }};
+                return bdi::ExecutionStatus::RUNNING;
+
+                {%- elif step.type == 'parallel_goal' %}
                 ctx.post_event(bdi::Event("+!", "{{ step.functor }}", args));
                 current_step = {{ loop.index }};
                 return bdi::ExecutionStatus::RUNNING;

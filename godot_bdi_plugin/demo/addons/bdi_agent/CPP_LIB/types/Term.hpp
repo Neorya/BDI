@@ -63,7 +63,7 @@ struct Term {
     /**
      * @brief Costruttore di default usato solo quando serve creare un termine vuoto
      */
-    explicit Term();
+    Term();
 
     /**
      * @brief Costruttore esplicito per le variabili

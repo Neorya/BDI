@@ -375,7 +375,12 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> initial_goals, Su
             // Se il sotto-obiettivo annidato ha avuto successo, allora il NOT logico FALLISCE 
             // Si esegue il backtracking ripristinando l'ultimo ChoicePoint dallo stack
             if (inner_success) {
+
+                // se lo stack è vuoto, non c'è nulla da ripristinare e quindi il NOT logico fallisce
+                // dato che non ci sono più opzioni da esplorare
                 if (choice_stack.empty()) return false;
+
+                // Ripristina l'ultimo punto di scelta salvato e continua la dimostrazione dei rimanenti obiettivi
                 ChoicePoint cp = std::move(choice_stack.back());
                 choice_stack.pop_back();
                 current_goals = std::move(cp.goals);
@@ -395,6 +400,7 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> initial_goals, Su
         bool matched = false;
 
         // Tenta prima di risolvere l'obiettivo interrogando i fatti della memoria (BeliefBase) tramite la callback
+        // che serve principalmente per quando si hanno dei goal che dipendono da fatti che l'agente ha appreso
         if (clause_start_idx == 0 && fact_query_cb) {
             std::vector<Substitution> fact_solutions = fact_query_cb(current_goal, current_subst);
             if (!fact_solutions.empty()) {

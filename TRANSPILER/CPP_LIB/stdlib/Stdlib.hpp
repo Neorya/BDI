@@ -1,3 +1,7 @@
+/*
+*@file Stdlib.hpp
+*@brief File contiene le funzioni per le librerie std
+*/
 #ifndef BDI_STDLIB_HPP
 #define BDI_STDLIB_HPP
 
@@ -703,9 +707,12 @@ inline bool action_add_annot(const std::vector<Term>& args, Substitution& subst)
     if (args.size() < 3) return false;
     Term lit_term = find_root(args[0], subst);
     Term annot_term = find_root(args[1], subst);
-    // Se il termine sorgente è un letterale, aggiunge l'annotazione alla lista
     if (lit_term.is_literal()) {
         Literal lit = lit_term.as_literal();
+        lit.annotations.push_back(annot_term);
+        return unify_result(args, 2, Term(lit), subst);
+    } else if (lit_term.is_string()) {
+        Literal lit(lit_term.as_string(), {});
         lit.annotations.push_back(annot_term);
         return unify_result(args, 2, Term(lit), subst);
     }
@@ -718,14 +725,18 @@ inline bool action_add_annot(const std::vector<Term>& args, Substitution& subst)
  * @param args Argomenti attesi: [Letterale originale, Annotazione da rimuovere, Letterale risultante]
  * @param subst Sostituzione corrente per risolvere le variabili
  * @return true Se il termine è un letterale ed il risultato viene unificato
- */
+*/
 inline bool action_remove_annot(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 3) return false;
     Term lit_term = find_root(args[0], subst);
     Term annot_term = find_root(args[1], subst);
-    // Se il termine è un letterale, elimina tutte le occorrenze di quell'annotazione
     if (lit_term.is_literal()) {
         Literal lit = lit_term.as_literal();
+        auto& annots = lit.annotations;
+        annots.erase(std::remove(annots.begin(), annots.end(), annot_term), annots.end());
+        return unify_result(args, 2, Term(lit), subst);
+    } else if (lit_term.is_string()) {
+        Literal lit(lit_term.as_string(), {});
         auto& annots = lit.annotations;
         annots.erase(std::remove(annots.begin(), annots.end(), annot_term), annots.end());
         return unify_result(args, 2, Term(lit), subst);
@@ -871,7 +882,7 @@ inline bool execute_internal_action(
     if (op == "append")            return list_append(args, subst);
     if (op == "member")            return list_member(args, subst);
     if (op == "delete")            return list_delete(args, subst);
-    if (op == "reverse")           return list_reverse(args, subst);
+    if (op == "reverse" || op == "list_reverse") return list_reverse(args, subst);
     if (op == "empty")             return list_empty(args, subst);
     if (op == "sort")              return list_sort(args, subst);
     if (op == "union")             return list_union(args, subst);
