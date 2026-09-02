@@ -217,22 +217,102 @@ These formalisms constitute the theoretical foundations of logic programming and
 
 \subsection{Horn Clauses}
 \label{sec:bg:agentspeak:foundations:horn}
+Horn clauses constitute the fundamental theoretical building blocks of logic programming. \\
 In mathematical logic, a Horn clause is a logical disjunction 
-(a sequence of literals joined by logical ORs) with at most one positive literal \autocite{vanemden1976semantics}. \\ 
-This specific restriction makes these clauses extremely efficient for expressing 
-rules and facts in logic programming (such as in Prolog or AgentSpeak). \\
-
-There are three types of Horn clauses:
+(a sequence of literals joined by logical ORs) containing at most one positive literal \autocite{vanemden1976semantics}. \\ 
+This specific syntactic restriction makes these clauses exceptionally efficient for expressing 
+knowledge, rules, and facts in logic programming paradigms such as Prolog and AgentSpeak. \\
+There are three main categories of Horn clauses:
 \begin{itemize}
-    \item \textbf{Facts (Definite clauses with empty body)}: a clause with exactly one positive literal and no negative literals. For example: A.
-    \item \textbf{Rules (Definite clauses)}: a clause with exactly one positive literal and one or more negative literals. 
-    They are usually written as implications, for example: A :- B, C (which means $A \leftarrow B \land C$).
-    \item \textbf{Goals (Negative clauses)}: a clause with only negative literals. It is used to query the system, 
-    for example: ?- A, B.
+    \item \textbf{Facts (Definite clauses with an empty body)}: clauses with exactly one positive literal and no negative literals (e.g., $A$).
+    \item \textbf{Rules (Definite clauses)}: clauses with exactly one positive literal and one or more negative literals, 
+    typically written as implications (e.g., $A \text{ :- } B, C$, which represents $A \leftarrow B \land C$).
+    \item \textbf{Goals (Negative clauses)}: clauses containing only negative literals, used to query the state of the system (e.g., $?- A, B$).
 \end{itemize}
+\noindent
+The primary advantage of restricting clauses to at most one positive literal lies in computational efficiency \autocite{vanemden1976semantics}. \\ 
+In general first-order logic, automated theorem proving is undecidable or exponential in complexity. \\
+By enforcing the Horn clause restriction, inference complexity drops to polynomial time, 
+enabling efficient, deterministic goal-directed reasoning via SLD resolution. \\ 
+Now we can start to go from the logical programming theory foundation a something that is 
+more practical: the unification algorithm.  
 
 \subsection{Unification}
 \label{sec:bg:agentspeak:foundations:procedural}
+The unfication algorithm is the procedural backbone of logic programming. \ 
+It is used to match two logical terms and find a substitution of variables 
+that makes them equal. \\
+Two terms are equal when they are identical or when they can be made identical by 
+variables substitution. \\
+For example: A(X) is equals to A(12). \\ 
+In the history were created and developed a tone of Unification algorithms, but we will 
+discuss about the three most important ones: the Robinson's unifcation algoritm, the 
+Martelli-Montanari one and the Union Find Algorithm. \\
+
+\subsubsection{Robinson's Algorithm}
+\label{sec:bg:agentspeak:foundations:unification:robinson}
+Robinson's algorithm is the foundational unification algorithm used in logic programming. \\
+Introduced in 1965 by J. A. Robinson \autocite{robinson1965resolution}, it is a recursive syntactic algorithm 
+designed to match two logical terms and compute their Most General Unifier (MGU). \\
+The algorithm traverses two terms $s$ and $t$ from left to right, applying the following theoretical steps: 
+\begin{itemize}
+    \item \textbf{Identity Check}: If the two terms are syntactically identical ($s = t$), the algorithm 
+    terminates successfully, returning the accumulated substitution.
+    \item \textbf{Disagreement Set Location}: If the terms differ, the algorithm scans from left to 
+    right to locate the first point of divergence, known as the \textit{Disagreement Set} $\{d_1, d_2\}$.
+    \item \textbf{Functor and Arity Validation}: Compound terms can only be unified if they share the 
+    exact same functor name and arity. If the functor names or argument counts differ, the unification fails.
+    \item \textbf{Variable Binding and Occur Check}: If the disagreement set consists of a variable $X$ 
+    and a term $t$, an \textit{Occur Check} is performed to verify that $X$ does not occur inside $t$. 
+    If valid, the substitution $\{X \mapsto t\}$ is recorded, applied to the remaining terms, and composed with previous bindings.
+\end{itemize}
+
+\paragraph{Step-by-Step Execution Example}
+To illustrate the algorithm, consider unifying two terms $s = A(X, b)$ and $t = A(a, Y)$:
+\begin{enumerate}
+    \item \textbf{Initial State}: $s_0 = A(X, b)$, $t_0 = A(a, Y)$, $\theta_0 = \{\}$.
+    \item \textbf{Functor Check}: Both terms share the functor name $A$ and arity 2.
+    \item \textbf{First Disagreement Set}: The left-to-right scan identifies the first disagreement set $\{X, a\}$. \\
+    Since $X$ is a variable and $a$ does not contain $X$ (\textit{Occur Check} passed), the algorithm records $\sigma_1 = \{X \mapsto a\}$. \\
+    Applying $\sigma_1$ yields $s_1 = A(a, b)$ and $t_1 = A(a, Y)$.
+    \item \textbf{Second Disagreement Set}: Continuing the scan reveals the next disagreement set $\{b, Y\}$. \\
+    Since $Y$ is a variable and $b$ does not contain $Y$ (\textit{Occur Check} passed), the algorithm records $\sigma_2 = \{Y \mapsto b\}$. \\
+    Applying $\sigma_2$ yields $s_2 = A(a, b)$ and $t_2 = A(a, b)$.
+    \item \textbf{Termination}: Terms $s_2$ and $t_2$ are now syntactically identical. 
+    The algorithm terminates successfully, returning the composite MGU $\theta = \{X \mapsto a, Y \mapsto b\}$.
+\end{enumerate}
+\noindent
+Despite its theoretical elegance, Robinson's algorithm exhibits worst-case exponential time complexity ($O(2^n)$) 
+due to explicit term copying during substitution composition and repeated occur checks.
+
+
+\subsubsection{Martelli-Montanari Algorithm}
+\label{sec:bg:agentspeak:foundations:unification:martelli_montanari}
+This algorithm is a more optimized version of Robinson's algorithm, that reduce in a 
+significant way the unification algorithm complexity. \\
+The innovation that Martelli Montanari Algorithm brings in is the different way 
+to handle the unification process. \\ 
+Instead of think things in a recursive way like Robinson's algorithm, Martelli 
+Montanari Algorithm think, and threat the unification process as a equation 
+resolution. 
+It is composed in four steps: 
+\begin{itemize}
+    \item Delete (it's done only at the start): remove every equation that not bring any 
+    new information, all the equation that are equal, like X=X
+    \item Decompose: if the right and left side of the equation have the same name and the 
+    same number of arguments breaks the equation in more small pieces.
+    \item Orient: if the left side is a variable, swap the equation
+    \item Eliminate: if the left side is a variable, substitute the variable with the right side in all the other equations
+\end{itemize}
+This algorithm is more efficient than Robinson's algorithm because it avoids explicit term copying 
+and reduce the algorithm complexity from the $O(2^n)$ to $O(n \log n)$.  \\
+But in any case is not the most efficient algorithm for unification. \\ 
+In fact the algorithm that will be show in the next section have a complexity near to linear. \\
+I'm talking about Union Find Algorithm.
+
+\subsubsection{Union Find Algorithm}
+\label{sec:bg:agentspeak:foundations:unification:union_find}
+
 
 \subsection{SLD Resolution}
 \label{sec:bg:agentspeak:foundations:sld}
