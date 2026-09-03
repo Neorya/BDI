@@ -177,7 +177,8 @@ Tuttavia, questo approccio teorico presenta un limite pratico. \\
 Sebbene funzioni in modo astratto, il tentativo di tradurlo 
 in un algoritmo eseguibile rivela un collo di bottiglia: valutare tutti i futuri 
 possibili a ogni singolo frame è un'operazione computazionalmente proibitiva. \\ 
-Per risolvere questo problema, Rao e Georgeff hanno dedicato la seconda parte del loro lavoro alla definizione di un'Architettura Astratta \autocite{rao1995bdi}, che trasforma le astrazioni matematiche in strutture dati concrete ed eseguibili: 
+Per risolvere questo problema, Rao e Georgeff hanno dedicato la seconda parte del loro lavoro alla definizione di un'Architettura Astratta \autocite{rao1995bdi}, 
+che trasforma le astrazioni matematiche in strutture dati concrete ed eseguibili: 
 \begin{itemize}
     \item \textbf{Credenze $\rightarrow$ Belief Base (Database)}: le credenze dell'agente 
     diventano un database locale. 
@@ -298,9 +299,11 @@ Esso si compone di quattro regole principali di trasformazione:
     $t$, sostituisce $X$ con $t$ in tutte le altre equazioni del sistema.
 \end{itemize}
 Questo algoritmo risulta più efficiente dell'algoritmo di Robinson poiché evita visite ricorsive ridondanti e copie di termini, 
-riducendo la complessità dell'algoritmo da esponenziale $O(2^n)$ a $O(n \log n)$ (o $O(n^2)$ a seconda della rappresentazione a grafo e della strategia di occur check) \autocite{martelli1982unification}.  \\
+riducendo la complessità dell'algoritmo da esponenziale $O(2^n)$ a $O(n \log n)$ (o $O(n^2)$ a seconda della rappresentazione a grafo e della strategia di 
+occur check) \autocite{martelli1982unification}.  \\
 Tuttavia, non rappresenta ancora l'algoritmo più efficiente in assoluto. \\ 
-Infatti, l'algoritmo presentato nella sezione successiva raggiunge una complessità quasi-lineare $O(n \cdot \alpha(n))$ o persino strettamente lineare $O(n)$ impiegando Grafi Aclici Diretti (DAG) e la struttura dati Union-Find (Disjoint-Set) \autocite{tarjan1975unionfind,paterson1978linear,huet1976resolution}.
+Infatti, l'algoritmo presentato nella sezione successiva raggiunge una complessità quasi-lineare $O(n \cdot \alpha(n))$ o persino strettamente lineare $O(n)$ 
+impiegando Grafi Aclici Diretti (DAG) e la struttura dati Union-Find (Disjoint-Set) \autocite{tarjan1975unionfind,paterson1978linear,huet1976resolution}.
 
 \subsubsection{Algoritmo Union-Find}
 \label{sec:bg:agentspeak:foundations:unification:union_find}
@@ -336,12 +339,14 @@ la duplicazione dei termini e rendendosi ottimale per motori di agenti ad alte p
 
 \subsection{Risoluzione SLD}
 \label{sec:bg:agentspeak:foundations:sld}
-La risoluzione SLD (*Selective Linear Definite clause resolution*) è l'algoritmo di inferenza fondamentale utilizzato nei motori di programmazione logica per dimostrare gli obiettivi rispetto a una base di conoscenza \autocite{vanemden1976semantics}. \\
+La risoluzione SLD (*Selective Linear Definite clause resolution*) è l'algoritmo di inferenza fondamentale utilizzato nei motori di programmazione 
+logica per dimostrare gli obiettivi rispetto a una base di conoscenza \autocite{vanemden1976semantics}. \\
 Il processo di risoluzione opera a partire da una query obiettivo $G_0$ applicando un concatenamento all'indietro (*backward chaining*): 
 \begin{enumerate}
     \item \textbf{Selezione dell'Obiettivo}: Selezionare un letterale $L$ dalla query obiettivo corrente $G_i$.
     \item \textbf{Unificazione della Clausola}: Cercare nella Belief Base una clausola di Horn $H \leftarrow B_1, \dots, B_n$ la cui testa $H$ si unifichi con $L$ tramite MGU $\theta$.
-    \item \textbf{Riduzione dell'Obiettivo}: Sostituire $L$ nella query obiettivo con il corpo della clausola $B_1, \dots, B_n$ e applicare $\theta$ per formare l'obiettivo successivo $G_{i+1}$.
+    \item \textbf{Riduzione dell'Obiettivo}: Sostituire $L$ nella query obiettivo con il corpo della clausola $B_1, \dots, B_n$ e applicare $\theta$ per formare 
+    l'obiettivo successivo $G_{i+1}$.
 \end{enumerate}
 \noindent
 Se viene derivato l'obiettivo vuoto $\square$, la query ha successo e restituisce la sostituzione composita $\theta$. \\ 
@@ -363,18 +368,21 @@ Un agente AgentSpeak si compone di tre elementi principali:
     $$\text{+trigger} : \text{context} \leftarrow \text{body.}$$
 \end{itemize}
 \noindent
-Il \texttt{trigger} specifica l'evento che attiva il piano; il \texttt{context} è una guardia logica verificata rispetto alla Belief Base tramite risoluzione SLD; e il \texttt{body} contiene una sequenza di azioni, aggiornamenti di credenze o sotto-obiettivi.
+Il \texttt{trigger} specifica l'evento che attiva il piano; il \texttt{context} è una guardia logica verificata rispetto alla Belief Base tramite risoluzione SLD; 
+e il \texttt{body} contiene una sequenza di azioni, aggiornamenti di credenze o sotto-obiettivi.
 
 \section{Architettura JASON}
 \label{sec:bg:jason:architecture}
 Jason \autocite{bordini2007jason} è la piattaforma e l'interprete standard in Java per AgentSpeak. \\
 Implementa l'intero ciclo di ragionamento BDI, gestendo la percezione, l'aggiornamento delle credenze, la selezione dei piani e la gestione delle intenzioni. \\
-Tuttavia, l'esecuzione di Jason come motore Java interpretato introduce overhead prestazionale dovuto alla JVM, pause legate al garbage collector e latenza nell'allocazione dinamica della memoria. \\
+Tuttavia, l'esecuzione di Jason come motore Java interpretato introduce overhead prestazionale dovuto alla JVM, pause legate al garbage collector e 
+latenza nell'allocazione dinamica della memoria. \\
 Questi colli di bottiglia rendono difficile integrare direttamente Jason in Java all'interno di game loop C++ in tempo reale e ad elevato frame-rate (come Godot, Unity o Unreal Engine).
 
 \section{Teoria dei Compilatori e Pipeline del Transpiler}
 \label{sec:bg:compiler:pipeline}
-Per superare i limiti prestazionali della JVM nei motori interpretati, questa tesi propone un approccio di transpilazione: compilare il codice sorgente AgentSpeak direttamente in C++ nativo. \\
+Per superare i limiti prestazionali della JVM nei motori interpretati, questa tesi propone un approccio di transpilazione: 
+compilare il codice sorgente AgentSpeak direttamente in C++ nativo. \\
 La pipeline del transpiler segue i principi di progettazione dei compilatori standard: 
 \begin{itemize}
     \item \textbf{Analisi Lessicale (Lexer)}: converte il codice sorgente AgentSpeak in uno stream di token.
@@ -385,6 +393,8 @@ La pipeline del transpiler segue i principi di progettazione dei compilatori sta
 
 \section{Architettura dei Motori di Gioco}
 \label{sec:bg:game:engine}
-L'integrazione di agenti cognitivi BDI all'interno dei moderni motori di gioco (come Godot Engine) richiede di connettere il ciclo di ragionamento dell'agente con il ciclo di tick del frame-rate dell'engine (es. 60 FPS). \\
+L'integrazione di agenti cognitivi BDI all'interno dei moderni motori di gioco (come Godot Engine) richiede di connettere il ciclo di ragionamento
+dell'agente con il ciclo di tick del frame-rate dell'engine (es. 60 FPS). \\
 I motori di gioco richiedono un'esecuzione prevedibile e non bloccante all'interno di budget di tempo di frame ristretti ($\approx 16.6$ ms per frame). \\
-Incorporando agenti BDI compilati in C++ nativo come plugin GDExtension per Godot, il ciclo di ragionamento dell'agente viene eseguito direttamente nella memoria C++ nativa senza overhead di comunicazione inter-processo o latenze della JVM Java.
+Incorporando agenti BDI compilati in C++ nativo come plugin GDExtension per Godot, il ciclo di ragionamento dell'agente viene eseguito direttamente nella
+memoria C++ nativa senza overhead di comunicazione inter-processo o latenze della JVM Java.
