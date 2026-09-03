@@ -233,7 +233,7 @@ There are three main categories of Horn clauses:
 The primary advantage of restricting clauses to at most one positive literal lies in computational efficiency \autocite{vanemden1976semantics}. \\ 
 In general first-order logic, automated theorem proving is undecidable or exponential in complexity. \\
 By enforcing the Horn clause restriction, inference complexity drops to polynomial time, 
-enabling efficient, deterministic goal-directed reasoning via SLD resolution. \\ 
+enabling efficient, deterministic goal-directed reasoning via SLD resolution \autocite{kowalski1974predicate,apt1982contributions}. \\ 
 Now we can start to go from the logical programming theory foundation a something that is 
 more practical: the unification algorithm.  
 
@@ -245,9 +245,9 @@ that makes them equal. \\
 Two terms are equal when they are identical or when they can be made identical by 
 variables substitution. \\
 For example: A(X) is equals to A(12). \\ 
-In the history were created and developed a tone of Unification algorithms, but we will 
-discuss about the three most important ones: the Robinson's unifcation algoritm, the 
-Martelli-Montanari one and the Union Find Algorithm. \\
+A wide variety of unification algorithms have been developed in the literature \autocite{knight1989unification,baader2001unification}, but we will 
+discuss the three most prominent ones: Robinson's unification algorithm, the 
+Martelli-Montanari algorithm, and the Union-Find algorithm. \\
 
 \subsubsection{Robinson's Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:robinson}
@@ -288,46 +288,111 @@ due to explicit term copying during substitution composition and repeated occur 
 
 \subsubsection{Martelli-Montanari Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:martelli_montanari}
-This algorithm is a more optimized version of Robinson's algorithm, that reduce in a 
+Introduced in 1982 by Alberto Martelli and Ugo Montanari \autocite{martelli1982unification}, 
+this algorithm is a more optimized version of Robinson's algorithm, that reduces in a 
 significant way the unification algorithm complexity. \\
 The innovation that Martelli Montanari Algorithm brings in is the different way 
 to handle the unification process. \\ 
-Instead of think things in a recursive way like Robinson's algorithm, Martelli 
-Montanari Algorithm think, and threat the unification process as a equation 
-resolution. 
-It is composed in four steps: 
+Instead of thinking about unification in a purely recursive syntactic manner like Robinson's 
+algorithm, the Martelli-Montanari algorithm formulates the unification process as a set of equation transformations. 
+It is composed of four main transformation rules: 
 \begin{itemize}
-    \item Delete (it's done only at the start): remove every equation that not bring any 
-    new information, all the equation that are equal, like X=X
-    \item Decompose: if the right and left side of the equation have the same name and the 
-    same number of arguments breaks the equation in more small pieces.
-    \item Orient: if the left side is a variable, swap the equation
-    \item Eliminate: if the left side is a variable, substitute the variable with the right side in all the other equations
+    \item Delete: remove trivial equations that do not provide any new information, where both sides are identical (e.g., $X = X$).
+    \item Decompose: if the left and right sides of the equation share the same function symbol 
+    and arity, decompose the equation into sub-equations for each corresponding argument pair.
+    \item Orient: if the right side is a variable and the left side is not, swap the equation (e.g., $t = X \implies X = t$).
+    \item Eliminate: if the left side is a variable $X$ that does not occur in the right-hand 
+    term $t$, substitute $X$ with $t$ across all other equations.
 \end{itemize}
-This algorithm is more efficient than Robinson's algorithm because it avoids explicit term copying 
-and reduce the algorithm complexity from the $O(2^n)$ to $O(n \log n)$.  \\
-But in any case is not the most efficient algorithm for unification. \\ 
-In fact the algorithm that will be show in the next section have a complexity near to linear. \\
-I'm talking about Union Find Algorithm.
+This algorithm is more efficient than Robinson's algorithm because it avoids redundant recursive traversals and term copying, 
+zreducing the algorithm complexity from exponential $O(2^n)$ to $O(n \log n)$ (or $O(n^2)$ depending on the graph representation and occur check strategy) \autocite{martelli1982unification}.  \\
+However, it is still not the most efficient algorithm for unification. \\ 
+In fact, the algorithm presented in the next section achieves almost-linear time complexity $O(n \cdot \alpha(n))$ or even strictly linear time $O(n)$ by employing Directed Acyclic Graphs (DAGs) and the Union-Find (Disjoint-Set) data structure \autocite{tarjan1975unionfind,paterson1978linear,huet1976resolution}.
 
 \subsubsection{Union Find Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:union_find}
+This algorithm is based on the Union-Find (Disjoint-Set) data structure \autocite{tarjan1975unionfind,huet1976resolution}. \\
+The main idea is to represent the unification process as a Disjoint-Set Forest, where each variable and term is a node in the forest. \\ 
+All the algorithm is based on this structure, and the unification process is modeled 
+as a sequence of two main operations: 
+\begin{itemize}
+    \item \textbf{Find}: used to find the representative of a set (and apply path compression to make future lookups faster).
+    \item \textbf{Union}: used to merge two sets together when two terms need to be unified.
+\end{itemize}
+\noindent
+The \texttt{Find} operation performs a search starting from a variable node until it finds a term $t$ that is a constant or 
+reaches the root representative. \\ 
+The \texttt{Union} operation merges the two sets, and if the unification is successful, it updates the parent pointers to store 
+the variable substitution without copying any terms in memory. \\
+
+\paragraph{Step-by-Step Execution Example}
+For example, suppose we want to unify $f(X, Y, X)$ with $f(Y, Z, a)$, which generates the equations $X \doteq Y$, $Y \doteq Z$, and $X \doteq a$:
+\begin{enumerate}
+    \item \textbf{Initial state}: Each variable and constant starts in a separate set: $\{X\}$, $\{Y\}$, $\{Z\}$, $\{a\}$.
+    \item \textbf{Unifying $X$ and $Y$}: The algorithm calls \texttt{Find(X)} and \texttt{Find(Y)} and then 
+    \texttt{Union(X, Y)}, creating the link $X \to Y$.
+    \item \textbf{Unifying $Y$ and $Z$}: The algorithm calls \texttt{Union(Y, Z)}, extending the chain to $X \to Y \to Z$.
+    \item \textbf{Unifying $X$ and $a$}: Calling \texttt{Find(X)} follows the chain to $Z$ and applies path compression so $X 
+    \to Z$ directly. Then \texttt{Union(Z, a)} binds the set to the constant $a$.
+    \item \textbf{Final result}: Now both \texttt{Find(X)} and \texttt{Find(Y)} return $a$, giving the substitution 
+    $\{X \mapsto a, Y \mapsto a, Z \mapsto a\}$ without copying any terms in memory.
+\end{enumerate}
+\noindent
+By using the Union-Find structure, this approach reaches a near-linear complexity $O(n \cdot \alpha(n))$, avoiding 
+term duplication and making it optimal for high-performance C++ agent engines. 
 
 
 \subsection{SLD Resolution}
 \label{sec:bg:agentspeak:foundations:sld}
+SLD resolution (Selective Linear Definite clause resolution) is the core inference algorithm used in logic programming engines to prove goals against a knowledge base \autocite{vanemden1976semantics}. \\
+The resolution process operates by starting from a goal query $G_0$ and applying backward chaining: 
+\begin{enumerate}
+    \item \textbf{Goal Selection}: Select a literal $L$ from the current goal query $G_i$.
+    \item \textbf{Clause Unification}: Search the Belief Base for a Horn clause $H \leftarrow B_1, \dots, B_n$ whose head $H$ unifies with $L$ using MGU $\theta$.
+    \item \textbf{Goal Reduction}: Replace $L$ in the goal query with the clause body $B_1, \dots, B_n$ and apply $\theta$ to form the next goal $G_{i+1}$.
+\end{enumerate}
+\noindent
+If the empty goal $\square$ is derived, the query succeeds and returns the composite substitution $\theta$. \\ 
+If a branch fails to unify, SLD resolution performs backtracking to explore alternative clauses in the knowledge base. \\
+In AgentSpeak, SLD resolution is executed during the reasoning cycle to evaluate plan contexts (\texttt{: context}) against the agent's Belief Base.
 
 \section{AgentSpeak}
 \label{sec:bg:agentspeak}
+AgentSpeak is a formal logic programming language designed for programming reactive and goal-driven BDI agents.
 
 \subsection{The AgentSpeak Language}
 \label{sec:bg:agentspeak:language}
+Originally introduced by Rao \autocite{rao1996agentspeak}, AgentSpeak(L) provides a clean syntax that connects logical beliefs with procedural execution. \\
+An AgentSpeak agent consists of three main components: 
+\begin{itemize}
+    \item \textbf{Belief Base}: a collection of ground facts and logical inference rules representing the agent's current knowledge.
+    \item \textbf{Event Queue}: a queue storing external perceptions (addition $+b$ or removal $-b$ of beliefs) and internal goal events ($+!g$).
+    \item \textbf{Plan Library}: a set of predefined procedural plans written in the following standard syntax:
+    $$\text{+trigger} : \text{context} \leftarrow \text{body.}$$
+\end{itemize}
+\noindent
+The \texttt{trigger} specifies the event that activates the plan; the \texttt{context} is a logical guard checked against the Belief Base via SLD resolution; and the \texttt{body} contains a sequence of actions, belief updates, or sub-goals.
 
 \section{JASON Architecture}
 \label{sec:bg:jason:architecture}
+Jason \autocite{bordini2007jason} is the standard Java-based platform and interpreter for AgentSpeak. \\
+It implements the full BDI reasoning cycle, handling perception, belief updating, plan selection, and intention management. \\
+However, running Jason as an interpreted Java engine introduces JVM performance overhead, garbage collection pauses, and dynamic memory allocation latency. \\
+These performance bottlenecks make it difficult to integrate Java-based Jason directly into real-time, high-frame-rate C++ game loops (such as Godot, Unity, or Unreal Engine).
 
 \section{Compiler Theory \& Transpiler Pipeline}
 \label{sec:bg:compiler:pipeline}
+To overcome the JVM performance limitations of interpreted engines, this thesis proposes a transpilation approach: compiling AgentSpeak source code directly into native C++. \\
+The transpiler pipeline follows standard compiler design principles: 
+\begin{itemize}
+    \item \textbf{Lexical Analysis (Lexer)}: converts raw AgentSpeak source code into a stream of tokens.
+    \item \textbf{Syntactic Analysis (Parser)}: parses tokens into an Abstract Syntax Tree (AST) representing beliefs, rules, and plans.
+    \item \textbf{Semantic Analysis}: verifies variable scopes, functor arities, and valid plan triggers.
+    \item \textbf{Code Generation}: translates the AST into optimized native C++ classes that execute beliefs using Union-Find unification and fast intention stacks.
+\end{itemize}
 
 \section{Game Engine Architecture}
 \label{sec:bg:game:engine}
+Integrating BDI cognitive agents into modern game engines (such as Godot Engine) requires connecting the agent reasoning cycle with the engine's frame-rate tick loop (e.g., 60 FPS). \\
+Game engines require predictable, non-blocking execution within tight frame time budgets ($\approx 16.6$ ms per frame). \\
+By embedding native C++ compiled BDI agents as Godot GDExtension plugins, the agent reasoning loop runs directly in native C++ memory without inter-process communication overhead or Java JVM latency.
