@@ -13,7 +13,7 @@ platforms in academia; however, it is implemented in Java. \\
 This introduces architectural limitations that are hard to accept in modern game engines: 
 the JVM garbage collector introduces non-deterministic pauses in the execution cycle, 
 and the virtual machine abstraction prevents fine-grained control over memory allocation and 
-execution timing---both of which are critical requirements in a game loop that must maintain a 
+execution timing both of which are critical requirements in a game loop that must maintain a 
 steady frame rate, even with hundreds of active agents operating simultaneously. \\
 The most popular alternatives currently used in the video game industry for NPC behavior, 
 such as Behavior Trees and Goal-Oriented Action Planning (GOAP), offer strong performance but fail to capture 
@@ -24,20 +24,18 @@ performance constraints of modern game engines, which this thesis aims to bridge
 
 \section{Content of the Thesis}
 
-L'obiettivo di questa tesi è la progettazione e lo sviluppo di un transpiler
-in grado di tradurre file sorgenti AgentSpeak direttamente in codice sorgente
-C++, pensato per interfacciarsi con un framework \ac{BDI} nativo in C++ che
-replica le funzionalità e la semantica core di Jason. Il risultato finale è
-uno strumento di compilazione standalone, integrato in un plugin utilizzabile
-nei principali motori di gioco (Unity, Unreal Engine, Godot).
+The main goal of this thesis is the design and development of a custom transpiler 
+capable of translating AgentSpeak source files directly into native C++ source code, 
+specifically designed to interface with a custom C++ \ac{BDI} framework that 
+replicates the core functionality and semantics of Jason. The final result is 
+a standalone compilation tool integrated into a plugin that can be used 
+across major game engines (Unity, Unreal Engine, and Godot). \\
 
-Nel \Cref{ch:background} vengono introdotti i concetti necessari a comprendere
-il resto del lavoro: il paradigma \ac{BDI}, il linguaggio AgentSpeak e il
-funzionamento della piattaforma Jason. Nel \Cref{ch:related} vengono discussi
-lavori esistenti che affrontano problemi simili -- in particolare framework
-\ac{BDI} nativi in C++ pensati per sistemi embedded -- ed evidenziate le
-differenze rispetto all'approccio qui proposto. Il \Cref{ch:method} descrive
-la progettazione del transpiler e del framework C++ di supporto, mentre nel
-\Cref{ch:...} vengono presentati i risultati sperimentali in termini di
-[metriche di performance/compatibilità/casi di studio, da definire in base a
-cosa hai effettivamente misurato].
+In \Cref{ch:background}, the fundamental concepts necessary to understand the remainder of this work are introduced: 
+the \ac{BDI} paradigm, the AgentSpeak language, and the operational mechanisms of the Jason platform. \\
+In \Cref{ch:related}, related work addressing similar challenges is discussed, particularly 
+native C++ \ac{BDI} frameworks designed for embedded systems, highlighting the key differences 
+compared to the approach proposed here. \\
+Chapter~\ref{ch:implementation} describes the design of the transpiler and the supporting C++ framework, 
+while Chapter~\ref{ch:howtouse} provides practical guidelines on how to integrate and use the generated C++ code within game engines. \\
+Finally, \Cref{ch:conclusion} presents concluding remarks and directions for future work.
