@@ -339,19 +339,93 @@ la duplicazione dei termini e rendendosi ottimale per motori di agenti ad alte p
 
 \subsection{Risoluzione SLD}
 \label{sec:bg:agentspeak:foundations:sld}
-La risoluzione SLD (*Selective Linear Definite clause resolution*) è l'algoritmo di inferenza fondamentale utilizzato nei motori di programmazione 
-logica per dimostrare gli obiettivi rispetto a una base di conoscenza \autocite{vanemden1976semantics}. \\
-Il processo di risoluzione opera a partire da una query obiettivo $G_0$ applicando un concatenamento all'indietro (*backward chaining*): 
+Se l'unificazione rappresenta l'operazione atomica di confronto (*pattern matching*) della programmazione logica, la 
+risoluzione SLD (Selective Linear Definite clause resolution) ne costituisce il motore di inferenza e
+ragionamento ad alto livello \autocite{vanemden1976semantics}. \\
+La differenza fondamentale tra i due processi risiede nel loro ambito di applicazione:
+\begin{itemize}
+    \item \textbf{Unificazione}: è un'operazione locale a basso livello che confronta due singoli letterali per trovare la
+    sostituzione minimale di variabili ($\theta$) che li rende sintatticamente identici.
+    \item \textbf{Risoluzione SLD}: è l'algoritmo di controllo globale che guida serve per dimostrare se un determinato 
+    obiettivo all'interno di una determinata base di conoscenza sia risolvibile. \\ 
+    Parte da una query obiettivo $G_0$, seleziona i sotto-obiettivi da verificare e invoca l'unificazione ad ogni passo per
+    concatenare le regole del database, gestendo il *backtracking* in caso di fallimento.
+\end{itemize}
+
+\subsubsection{Evoluzione Storica: Dalla Risoluzione Generale a SLD}
+\label{sec:bg:agentspeak:foundations:sld:history}
+L'idea di utilizzare la risoluzione per la dimostrazione automatica di teoremi fu introdotta nel 1965 da J. A. Robinson 
+\autocite{robinson1965resolution}. \\
+Il principio di risoluzione generale di Robinson opera su clausole arbitrarie in forma normale congiuntiva (CNF):
+dati due letterali complementari $A$ e $\neg B$ unificabili tramite MGU $\theta$, la regola elimina i due letterali e
+fonde il resto della clausola producendo un *risolvente*. Sebbene questo principio sia corretto e completo per
+confutazione, genera un'esplosione combinatoria enorme, in quanto tenta di unificare indistintamente ogni coppia di
+clausole presenti nella base di conoscenza. \\
+Per trasformare la dimostrazione di teoremi in un paradigma di programmazione pratico ed eseguibile, negli anni '70
+Robert Kowalski e Maarten van Emden ristrinsero il campo d'azione alle sole Clausole di Horn Definite 
+\autocite{vanemden1976semantics}. Tale formalizzazione ha dato vita alla risoluzione SLD, un algoritmo di ricerca
+guidato dagli obiettivi che garantisce un'esecuzione deterministica, lineare ed efficiente.
+
+\subsubsection{Il Meccanismo dell'Algoritmo SLD}
+\label{sec:bg:agentspeak:foundations:sld:mechanism}
+L'acronimo \textbf{SLD} definisce le tre proprietà operative fondamentali dell'algoritmo:
+\begin{itemize}
+    \item \textbf{S (Selective)}: ad ogni passo viene applicata una regola di selezione per scegliere
+    un specifico letterale obiettivo $L_k$ da risolvere.
+    \item \textbf{L (Linear)}: la derivazione è lineare, ovvero ogni passo combina l'obiettivo corrente $G_i$ con una
+    singola clausola della base di conoscenza per generare il nuovo obiettivo $G_{i+1}$.
+    \item \textbf{D (Definite clauses)}: opera esclusivamente su clausole di Horn definite (con esattamente un letterale
+    positivo di testa).
+\end{itemize}
+\noindent
+Dato un obiettivo iniziale $G_0 = \leftarrow L_1, L_2, \dots, L_m$, l'algoritmo esegue un ciclo di riduzione
+composto da tre fasi:
 \begin{enumerate}
-    \item \textbf{Selezione dell'Obiettivo}: Selezionare un letterale $L$ dalla query obiettivo corrente $G_i$.
-    \item \textbf{Unificazione della Clausola}: Cercare nella Belief Base una clausola di Horn $H \leftarrow B_1, \dots, B_n$ la cui testa $H$ si unifichi con $L$ tramite MGU $\theta$.
-    \item \textbf{Riduzione dell'Obiettivo}: Sostituire $L$ nella query obiettivo con il corpo della clausola $B_1, \dots, B_n$ e applicare $\theta$ per formare 
-    l'obiettivo successivo $G_{i+1}$.
+    \item \textbf{Selezione dell'Obiettivo}: La regola di selezione sceglie un letterale $L_k$ dalla query corrente
+    $G_i$.
+    \item \textbf{Unificazione della Clausola}: Il motore cerca nella base di conoscenza una clausola $H \leftarrow B_1,\dots, 
+    B_n$ la cui testa $H$ unifichi con $L_k$ tramite MGU $\theta = \text{mgu}(L_k, H)$.
+    \item \textbf{Riduzione dell'Obiettivo}: Il letterale $L_k$ viene sostituito dal corpo della regola $B_1, \dots, B_n$,
+    applicando la sostituzione $\theta$ per formare l'obiettivo successivo:
+    \[
+    G_{i+1} = \theta(L_1, \dots, L_{k-1}, B_1, \dots, B_n, L_{k+1}, \dots, L_m)
+    \]
 \end{enumerate}
 \noindent
-Se viene derivato l'obiettivo vuoto $\square$, la query ha successo e restituisce la sostituzione composita $\theta$. \\ 
-Se un ramo non riesce a unificare, la risoluzione SLD esegue il backtracking per esplorare clausole alternative nella base di conoscenza. \\
-In AgentSpeak, la risoluzione SLD viene eseguita durante il ciclo di ragionamento per valutare i contesti dei piani (\texttt{: context}) rispetto alla Belief Base dell'agente.
+Se viene derivato l'obiettivo vuoto $\square$, la query ha successo e la composizione delle sostituzioni $\theta$ fornisce
+la risposta. Se in un passo nessuna clausola unifica con $L_k$, l'algoritmo esegue il *backtracking*, ripristinando lo
+stato precedente e tentando clausole alternative.
+
+\subsubsection{Esempio di Esecuzione Passo-Passo}
+\label{sec:bg:agentspeak:foundations:sld:example}
+Si consideri una base di conoscenza contenente il fatto \texttt{sporco(cucina).} e la regola
+\texttt{pulisci(X) :- sporco(X).}, e si voglia dimostrare la query $G_0 = \text{\texttt{?- pulisci(cucina)}}.$:
+\begin{enumerate}
+    \item \textbf{Passo 1 (Selezione e Unificazione)}: L'obiettivo selezionato è $L_1 = \text{\texttt{pulisci(cucina)}}$.
+    Il motore trova la regola \texttt{pulisci(X) :- sporco(X)}. L'unificazione tra $\text{\texttt{pulisci(cucina)}}$ e
+    $\text{\texttt{pulisci(X)}}$ ha successo con MGU $\theta_1 = \{X \mapsto \text{\texttt{cucina}}\}$.
+    \item \textbf{Passo 2 (Riduzione)}: L'obiettivo iniziale viene sostituito dal corpo della regola applicando
+    $\theta_1$, generando il nuovo obiettivo $G_1 = \text{\texttt{?- sporco(cucina)}}.$
+    \item \textbf{Passo 3 (Match con Fatto)}: L'obiettivo $L_1' = \text{\texttt{sporco(cucina)}}$ unifica direttamente
+    con il fatto presente nel database tramite MGU $\theta_2 = \{\}$.
+    \item \textbf{Esito}: Tutti gli obiettivi sono stati ridotti e si ottiene l'obiettivo vuoto $\square$. La
+    dimostrazione ha successo.
+\end{enumerate}
+
+\subsubsection{Risoluzione SLD negli Agenti BDI e in AgentSpeak}
+\label{sec:bg:agentspeak:foundations:sld:bdi}
+Negli agenti BDI scritti in AgentSpeak, la risoluzione SLD costituisce l'organo di valutazione cognitiva del
+ciclo di ragionamento. \\
+Quando si verifica un evento (ad esempio l'aggiunta di una nuova percezione o l'insorgere di un obiettivo),
+l'agente deve selezionare un piano applicabile tra quelli presenti nella libreria dei piani. Ciascun piano ha la forma:
+\[
+\text{\texttt{+!event : context <- body.}}
+\]
+Per stabilire se un piano sia applicabile nello stato corrente, l'agente esegue una risoluzione SLD trattando il
+\texttt{context} del piano come una query da dimostrare rispetto alla propria Belief Base. Soltanto se la risoluzione
+SLD restituisce successo (fornendo i legami per le variabili del contesto), il piano viene adottato e inserito nello
+stack delle intenzioni.
+
 
 \section{AgentSpeak}
 \label{sec:bg:agentspeak}
