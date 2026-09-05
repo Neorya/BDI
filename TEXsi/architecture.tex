@@ -1,0 +1,80 @@
+\chapter{System Architecture and Design Rationale}
+\label{ch:architecture}
+
+This chapter illustrates the overall architectural design of the proposed BDI framework and transpilation pipeline. 
+Specifically, it defines the functional and non-functional requirements that drove the system design, followed by a detailed discussion of the core design decisions, trade-offs, and technical motivations that guided the engineering of both the AgentSpeak transpiler and the native C++ runtime environment.
+
+\section{System Requirements}
+\label{sec:requirements}
+
+The primary goal of this project is to enable high-performance BDI agent execution within modern game engines without introducing runtime interpretation overhead or virtual machine dependencies. To achieve this, the system was designed against a set of strict functional and non-functional requirements.
+
+\subsection{Functional Requirements}
+\begin{enumerate}
+    \item \textbf{AgentSpeak Source Transpilation:} The system must parse standard AgentSpeak declarative source code and automatically transpile it into strongly typed, native C++ code.
+    \item \textbf{BDI Reasoning Loop in C++:} The generated C++ code must interface with a native BDI runtime framework capable of managing beliefs, plans, intentions, and executing the full AgentSpeak operational semantics.
+    \item \textbf{Game Engine Interoperability:} The C++ framework must expose clear interfaces for perception (sensory input from the game environment) and action execution (manipulating game entities), specifically supporting seamless integration into game engines such as Godot via GDExtension.
+    \item \textbf{Multi-Agent Support:} The runtime must support the simultaneous execution of multiple distinct agent instances within the same game scene.
+\end{enumerate}
+
+\subsection{Non-Functional Requirements}
+\begin{enumerate}
+    \item \textbf{Real-Time Performance (60 FPS Frame Budget):} BDI reasoning cycles must execute within tight frame time budgets (typically under 16.6 ms per frame) without introducing micro-stutters or frame drops.
+    \item \textbf{Zero JVM Overhead:} The execution environment must be entirely native C++, eliminating the Java Virtual Machine (JVM) dependency and Garbage Collection (GC) latency inherent to traditional platforms like Jason.
+    \item \textbf{Memory Efficiency:} The runtime data structures (belief bases, intention stacks) must minimize dynamic memory allocations during the game loop to avoid memory fragmentation and CPU cache misses.
+\end{enumerate}
+
+\section{Architectural Overview}
+\label{sec:arch_overview}
+
+The proposed architecture is structured into two main decoupled layers: the \textbf{Compile-Time Transpilation Pipeline} and the \textbf{Native Runtime Layer}.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{High-level architectural overview of the BDI Transpiler and C++ Game Engine Runtime.}
+    \label{fig:architectural_overview}
+\end{figure}
+
+The compile-time layer processes AgentSpeak declarative files, performs lexical and syntactic analysis, generates an Abstract Syntax Tree (AST), and transpiles the agent logic into C++ classes. The runtime layer consists of a lightweight C++ engine that embeds these transpiled classes and interfaces directly with the game loop via Godot's GDExtension API.
+
+\section{Design Decisions and Rationale}
+\label{sec:design_decisions}
+
+Every major technical choice in the system was made to address specific performance bottleneck or architectural friction encountered when using existing BDI tools in game development.
+
+\subsection{Transpilation vs. Dynamic Interpretation}
+\label{subsec:transpilation_vs_interpretation}
+Traditional BDI platforms (e.g., Jason, AgentSpeak(L) interpreters) parse and interpret agent code dynamically at runtime. While this approach offers high flexibility, it introduces continuous string parsing, dynamic lookup overhead, and interpretation latency during every reasoning cycle.
+\\[1em]
+In this work, a \textbf{transpilation approach} was chosen. Translating AgentSpeak directly into native C++ code provides several key advantages:
+\begin{itemize}
+    \item \textbf{Compile-Time Optimization:} The C++ compiler (GCC, Clang, MSVC) can perform aggressive inline expansion, dead code elimination, and instruction-level optimizations on the agent logic.
+    \item \textbf{Static Type Safety:} Plan contexts and term comparisons are validated at compile time, eliminating runtime type errors during game execution.
+    \item \textbf{Direct Code Execution:} Plan bodies translate directly into C++ function calls, bypassing dynamic plan dispatchers.
+\end{itemize}
+
+\subsection{Union-Find Unification vs. Explicit Substitution}
+\label{subsec:union_find_rationale}
+Logic unification is the most computationally expensive operation in the BDI reasoning loop, as it is evaluated during belief updates, context checking, and plan trigger matching.
+\\[1em]
+Standard substitution-based unification algorithms construct explicit variable substitution environments (mappings of variables to terms) and apply them iteratively. This creates a significant number of transient heap allocations.
+\\[1em]
+To optimize this, our architecture adopts the \textbf{Martelli-Montanari Unification Algorithm powered by Union-Find data structures}. Representing variable equivalence classes using trees with path compression yields near-linear $O(N \alpha(N))$ time complexity and allows term bindings to be maintained and rolled back efficiently without allocating new data structures on every context check.
+
+\subsection{GDExtension Binding vs. Inter-Process Communication (IPC)}
+\label{subsec:gdextension_vs_ipc}
+Many existing attempts to connect BDI platforms (like Jason) to game engines rely on network sockets (TCP/UDP) or Inter-Process Communication (IPC) protocols (e.g., JSON-RPC, ROS). 
+\\[1em]
+While IPC decouples the agent platform from the engine, it introduces substantial serialization/deserialization overhead and network latency, making it unsuitable for fast-paced 60 FPS games.
+\\[1em]
+By packaging our C++ BDI runtime as a native \textbf{Godot GDExtension plugin}, the agent logic runs in the exact same memory space as the game engine. Perception updates and action dispatches are reduced to direct C++ method calls, achieving near-zero latency.
+
+\subsection{Deterministic Memory Allocation and Frame Budget Management}
+\label{subsec:memory_management}
+Game engines require deterministic execution times. Garbage collection pauses (such as those in Java or C\#) can cause perceptible frame drops.
+\\[1em]
+Our C++ BDI framework enforces strict memory management policies:
+\begin{itemize}
+    \item \textbf{Object Pooling:} Frequently instantiated structures (such as intention frames and perception events) are allocated from pre-allocated memory pools.
+    \item \textbf{Time-Sliced Reasoning:} If an agent's reasoning cycle exceeds a pre-configured time quota within a single frame, its execution state is preserved, allowing the remainder of the cycle to resume in the subsequent frame.
+\end{itemize}

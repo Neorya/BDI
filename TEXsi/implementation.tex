@@ -1,0 +1,85 @@
+\chapter{Implementation and Engineering Details}
+\label{ch:implementation}
+
+This chapter details the software implementation of the proposed system. It presents the technical construction of the AgentSpeak transpiler frontend and backend, the internal components of the C++ BDI engine (including the Union-Find unification module and reasoning cycle), and the native binding layer developed for the Godot Game Engine via GDExtension.
+
+\section{Transpiler Implementation}
+\label{sec:transpiler_impl}
+
+The transpiler is implemented as a standalone compilation tool responsible for transforming declarative AgentSpeak source files into structured C++ header and implementation files.
+
+\subsection{Lexical and Syntactic Analysis}
+\label{subsec:lexer_parser}
+The parser processes AgentSpeak syntax, recognizing key language constructs:
+\begin{itemize}
+    \item \textbf{Initial Beliefs:} Literals representing the agent's preliminary knowledge base (e.g., \texttt{health(100).}).
+    \item \textbf{Initial Goals:} Achievement goals posted at agent startup (e.g., \texttt{!patrol.}).
+    \item \textbf{Plans:} Rule constructs consisting of a trigger event, a logical context, and a body of sequential actions/goals:
+    \[
+    \text{\texttt{+!patrol : ammo(X) \& X > 0 <- move\_to(waypoint1); search.}}
+    \]
+\end{itemize}
+
+\subsection{Abstract Syntax Tree (AST) Construction}
+\label{subsec:ast_nodes}
+The parser constructs a strongly typed Abstract Syntax Tree. The main AST node hierarchies include:
+\begin{itemize}
+    \item \texttt{TermNode}: Represents constants, variables, numbers, and compound terms.
+    \item \texttt{LiteralNode}: Represents predicates with functor names and argument lists, supporting positive and negated atoms.
+    \item \texttt{PlanNode}: Encapsulates the trigger event (add/delete belief or goal), context expression tree, and body instructions.
+\end{itemize}
+
+\subsection{C++ Code Generation}
+\label{subsec:code_generation}
+The backend code generator traverses the AST using the Visitor design pattern. For each AgentSpeak plan, the generator emits optimized C++ methods:
+\begin{itemize}
+    \item Context expressions are translated into C++ boolean functions that query the Belief Base and invoke the Unification Engine.
+    \item Plan bodies are compiled into state-machine structures or lambda-based execution chains that can yield control back to the game loop when non-instantaneous actions are executed.
+\end{itemize}
+
+\section{C++ BDI Engine Runtime}
+\label{sec:cpp_engine_impl}
+
+The C++ runtime engine executes the transpiled agent code and maintains the agent's cognitive state.
+
+\subsection{Belief Base and Union-Find Unification}
+\label{subsec:belief_base_unification}
+The Belief Base maintains a dynamic collection of ground and non-ground literals. Unification between goal parameters and belief terms is driven by an efficient C++ implementation of the Union-Find algorithm.
+\\[1em]
+Each variable and term is mapped to a node in a disjoint-set data structure. Path compression and union-by-rank ensure near-instantaneous variable binding resolutions during context checking.
+
+\subsection{Intention Stack and Plan Execution}
+\label{subsec:intention_execution}
+Intentions represent plans that have been selected for execution. An intention is modeled as a stack of plan frames:
+\begin{itemize}
+    \item When a sub-goal is triggered, a new plan frame is pushed onto the intention stack.
+    \item As actions in the plan body complete, the instruction pointer advances.
+    \item Upon plan completion, the frame is popped, and execution resumes in the parent plan frame.
+\end{itemize}
+
+\subsection{The BDI Reasoning Cycle}
+\label{subsec:reasoning_cycle}
+The core engine continuously executes the standard BDI reasoning loop:
+\begin{enumerate}
+    \item \textbf{Sense:} Collect perceptions from the game engine environment and update the Belief Base.
+    \item \textbf{Select Event:} Dequeue an event (belief change or new goal) from the event queue.
+    \item \textbf{Select Option:} Query the Plan Library for applicable plans whose context unifies with the current beliefs.
+    \item \textbf{Select Intention:} Select an intention stack for execution (or create a new stack for an applicable plan).
+    \item \textbf{Execute Step:} Advance the top plan frame of the active intention by executing one atomic action or posting a sub-goal.
+\end{enumerate}
+
+\section{Godot Game Engine Integration (GDExtension)}
+\label{sec:godot_integration}
+
+To integrate the C++ BDI engine into Godot 4.x, the framework uses \textbf{GDExtension}, Godot's C++ plugin architecture.
+
+\subsection{Agent Node Class (\texttt{BDIAgentNode})}
+\label{subsec:bdi_agent_node}
+A custom Godot node class, \texttt{BDIAgentNode}, inherits from Godot's \texttt{Node} (or \texttt{Node3D} / \texttt{CharacterBody3D}). This class embeds the C++ BDI agent instance and exposes properties to the Godot Inspector editor.
+
+\subsection{Perception-Action Interface}
+\label{subsec:perception_action_interface}
+\begin{itemize}
+    \item \textbf{Perceptions:} Godot signals and area collision events automatically inject new beliefs into the agent's Belief Base via C++ bindings (e.g., \texttt{agent->add\_perception("enemy\_spotted(player)")}).
+    \item \textbf{Actions:} When the BDI plan executes an environment action (e.g., \texttt{move\_to(target)}), the C++ engine invokes Godot engine methods directly (e.g., setting velocity on a \texttt{CharacterBody3D} or triggering a Godot AnimationPlayer).
+\end{itemize}
