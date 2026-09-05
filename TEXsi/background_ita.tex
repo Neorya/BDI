@@ -429,24 +429,74 @@ stack delle intenzioni.
 
 \section{AgentSpeak}
 \label{sec:bg:agentspeak}
-AgentSpeak è un linguaggio formale di programmazione logica progettato per la programmazione di agenti BDI reattivi e guidati da obiettivi.
+AgentSpeak è un linguaggio di programmazione logica formale progettato specificamente per la modellazione e 
+la programmazione di agenti BDI reattivi e guidati da obiettivi \autocite{rao1996agentspeak}. 
+Introdotto originariamente da Anand S. Rao come sintesi tra i linguaggi orientati agli oggetti e i formalismi di 
+ragionamento pratico, AgentSpeak(L) definisce un'architettura rigorosa in cui le credenze logiche orientano l'adozione 
+e l'esecuzione di piani procedurali.
 
-\subsection{Il Linguaggio AgentSpeak}
-
-\subsubsection{Introduzione}
-\label{sec:bg:agentspeak:base}
-Introdotto originariamente da Rao \autocite{rao1996agentspeak}, AgentSpeak(L) fornisce una sintassi pulita 
-che collega le credenze logiche con l'esecuzione procedurale. \\
-Un agente AgentSpeak si compone di tre elementi principali: 
+\subsection{Struttura e Componenti dello Stato Cognitivo}
+\label{sec:bg:agentspeak:components}
+Lo stato cognitivo di un agente AgentSpeak è definito da tre strutture dati principali:
 \begin{itemize}
-    \item \textbf{Belief Base}: una collezione di fatti ground e regole di inferenza logica che rappresentano la conoscenza attuale dell'agente.
-    \item \textbf{Coda degli Eventi}: una coda che memorizza le percezioni esterne (aggiunta $+b$ o rimozione $-b$ di credenze) e gli eventi goal interni ($+!g$).
-    \item \textbf{Libreria dei Piani}: un insieme di piani procedurali predefiniti scritti secondo la seguente sintassi standard:
-    $$\text{+trigger} : \text{context} \leftarrow \text{body.}$$
+    \item \textbf{Belief Base (Base di Credenze)}: una collezione dinamica di fatti atomici (es. \texttt{salute(100).}) 
+    e regole di inferenza logica della forma $H \leftarrow B_1, \dots, B_n$. Rappresenta la conoscenza attuale dell'agente 
+    sull'ambiente e su se stesso.
+    \item \textbf{Coda degli Eventi (Event Queue)}: una coda che raccoglie sia le variazioni dello stato di credenza 
+    generate da percezioni esterne (aggiunta $+b$ o rimozione $-b$ di credenze), sia gli eventi generati internamente 
+    dalla nascita o dal fallimento di obiettivi (come l'insorgere di un *achievement goal* $+!g$).
+    \item \textbf{Libreria dei Piani (Plan Library)}: un insieme statico di piani procedurali scritti dal programmatore per 
+    guidare il comportamento dell'agente in risposta agli eventi.
 \end{itemize}
-\noindent
-Il \texttt{trigger} specifica l'evento che attiva il piano; il \texttt{context} è una guardia logica verificata rispetto alla Belief Base tramite risoluzione SLD; 
-e il \texttt{body} contiene una sequenza di azioni, aggiornamenti di credenze o sotto-obiettivi.
+
+\subsection{Sintassi e Anatomia dei Piani}
+\label{sec:bg:agentspeak:plans}
+Un piano AgentSpeak rappresenta la risposta procedurale dell'agente a una specifica situazione o evento. 
+La sintassi formale di un piano ha la seguente struttura standard:
+\[
+\text{\texttt{+trigger : context <- body.}}
+\]
+Ciascun piano si articola in tre componenti sintattiche distinte:
+\begin{enumerate}
+    \item \textbf{Trigger Event (Evento Attivatore)}: specifica l'evento che rende il piano rilevante. Può essere scatenato da:
+    \begin{itemize}
+        \item Modifiche alla Belief Base: incremento ($+b$) o decremento ($-b$) di una credenza.
+        \item Obiettivi di Realizzazione (*Achievement Goals*): richiesta di raggiungere uno stato ($+!g$) 
+        o gestione del relativo fallimento ($-!g$).
+        \item Obiettivi di Test (*Test Goals*): interrogazione sincrona della base di conoscenza ($+?g$).
+    \end{itemize}
+    \item \textbf{Context (Contesto Logico)}: costituisce una guardia logica espressa come congiunzione di letterali. 
+    Un piano viene considerato *applicabile* soltanto se il suo contesto viene dimostrato con successo rispetto alla 
+    Belief Base corrente tramite la risoluzione SLD. Se il contesto unifica, le variabili del contesto vengono legate 
+    nell'ambiente di esecuzione del piano.
+    \item \textbf{Body (Corpo del Piano)}: una sequenza finita di istruzioni ed elementi operativi che l'agente esegue 
+    in ordine sequenziale:
+    \begin{itemize}
+        \item \textbf{Azioni nell'Ambiente}: azioni fisiche o di gioco (es. \texttt{muovi\_a(X)}).
+        \item \textbf{Aggiornamenti di Credenza}: aggiunta o rimozione di credenze interne ($+b$, $-b$).
+        \item \textbf{Creazione di Sotto-Obiettivi}: insorgere di sub-goal da risolvere mediante ulteriori piani ($!g$).
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Semantica Operazionale e Ciclo di Ragionamento BDI}
+\label{sec:bg:agentspeak:cycle}
+La semantica operazionale di AgentSpeak formalizza come l'agente evolve nel tempo attraverso un ciclo di ragionamento 
+continuo (*Reasoning Cycle*), articolato nei seguenti passaggi:
+\begin{enumerate}
+    \item \textbf{Percezione e Aggiornamento Credenze}: l'agente riceve gli input dal mondo esterno, aggiorna la 
+    propria Belief Base e genera i corrispondenti eventi di modifica credenza ($+b$, $-b$).
+    \item \textbf{Selezione dell'Evento}: una funzione di selezione degli eventi ($S_E$) estrae un evento dalla 
+    coda degli eventi da elaborare nel ciclo corrente.
+    \item \textbf{Ricerca Piani Rilevanti ed Applicabili}: l'agente confronta l'evento selezionato con i trigger 
+    dei piani nella libreria per identificare i *piani rilevanti*. Successivamente, esegue la risoluzione SLD per verificare 
+    quali tra essi abbiano un *contesto applicabile* nello stato corrente.
+    \item \textbf{Selezione delle Opzioni e Intenzioni}: una funzione di selezione delle opzioni ($S_O$) sceglie uno tra 
+    i piani applicabili. Se il piano risponde a un nuovo obiettivo, viene creata una nuova *intenzione* 
+    (struttura a stack LIFO); se risponde a un sub-goal, il piano viene inserito in cima allo stack dell'intenzione esistente.
+    \item \textbf{Esecuzione del Passo d'Azione}: l'agente seleziona un'intenzione attiva tramite la funzione $S_I$ 
+    ed esegue il primo elemento del corpo del piano in cima allo stack. Se l'istruzione è un'azione fisica, viene inviata 
+    all'ambiente; se è un sotto-obiettivo $!g$, viene generato un nuovo evento di trigger e il processo prosegue ricorsivamente.
+\end{enumerate}
 
 \section{Architettura JASON}
 \label{sec:bg:jason:architecture}
