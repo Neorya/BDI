@@ -45,7 +45,7 @@ la Foundation for Intelligent Physical Agents ha definito
 lo standard FIPA-ACL (Agent Communication Language) \autocite{fipa2002spec}. \\
 A differenza dei paradigmi di programmazione tradizionali (come le API REST o le chiamate dirette di funzione), 
 la comunicazione tra agenti non può forzare un agente ad eseguire una funzione contro la sua volontà. \\
-Per questo motivo, FIPA-ACL si basa sulla Teoria degli Atti Linguistici (*Speech Act Theory*) \autocite{searle1969speech}, 
+Per questo motivo, FIPA-ACL si basa sulla Teoria degli Atti Linguistici (Speech Act Theory) \autocite{searle1969speech}, 
 in cui l'invio di un messaggio viene trattato come un'azione (un atto linguistico) 
 che esprime l'intenzione comunicativa del mittente senza violare l'autonomia del ricevente. \\
 In FIPA-ACL, ogni messaggio utilizza una specifica tipologia, detta performativa, per specificare l'intenzione del messaggio. \\
@@ -83,19 +83,19 @@ Bratman individua il limite di questo approccio: un agente
 non dispone di tempo e risorse computazionali illimitate; pertanto, se dovesse valutare ogni volta 
 la rotta di azione ottimale ricalcolandola a ogni singolo cambiamento 
 dell'ambiente, cadrebbe in una paralisi deliberativa. \\
-Di conseguenza, Bratman introduce il concetto di Intenzione. \\
-Un'Intenzione è un piano d'azione che l'agente adotta con un forte impegno (*commitment*), 
+Di conseguenza, Bratman introduce il concetto di \textbf{Intenzione}. \\
+Un'Intenzione è un piano d'azione che l'agente adotta con un forte impegno (commitment), 
 agendo come uno stato mentale solido piuttosto che come un semplice desiderio. \\
 Le intenzioni svolgono tre ruoli fondamentali durante il ciclo di ragionamento dell'agente:
 \begin{itemize}
-    \item \textbf{Filtro di Ammissibilità (*Screen of Admissibility*)}: le intenzioni adottate agiscono come un filtro. 
+    \item \textbf{Filtro di Ammissibilità (Screen of Admissibility)}: le intenzioni adottate agiscono come un filtro. 
     Quando l'agente adotta una nuova intenzione, essa esclude i piani ad essa incompatibili, 
     evitando calcoli ridondanti e sprechi di tempo.
-    \item \textbf{Guida Mezzi-Fini (*Means-End Driving*)}: poiché un'intenzione è spesso un piano ad alto livello o incompleto 
+    \item \textbf{Guida Mezzi-Fini (Means-End Driving)}: poiché un'intenzione è spesso un piano ad alto livello o incompleto 
     (che richiede il raggiungimento di sotto-obiettivi), la sua adozione spinge l'agente a determinarne l'esecuzione. 
     L'agente deve individuare i sotto-obiettivi e le azioni concrete (i mezzi) 
     necessari per raggiungere l'obiettivo finale (il fine).
-    \item \textbf{Mancata Riconsiderazione di Default (*Non-Reconsideration by Default*)}: una volta che l'agente si è impegnato a perseguire un'intenzione, non la 
+    \item \textbf{Mancata Riconsiderazione di Default (Non-Reconsideration by Default)}: una volta che l'agente si è impegnato a perseguire un'intenzione, non la 
     rimuove né la riconsidera continuamente a ogni ciclo di esecuzione. 
     L'agente riconsidererà la propria scelta solo in casi specifici, solitamente innescati 
     da eventi esterni rilevanti nell'ambiente.
@@ -110,7 +110,7 @@ formalizzato il modello all'interno di un quadro matematico e logico rigoroso.
 \label{sec:bg:bdi:formal}
 Sviluppando la teoria di Bratman, Anand Rao e Michael Georgeff 
 hanno proposto una formalizzazione logico-matematica del modello BDI \autocite{rao1995bdi}. \\
-Il loro approccio parte dal paradigma del Tempo Ramificato (*Branching Time*). \\ 
+Il loro approccio parte dal paradigma del Tempo Ramificato (Branching Time). \\ 
 Invece di concepire il tempo come una singola linea retta, esso viene modellato come un albero temporale. \\
 Ogni nodo rappresenta uno stato del mondo, e ogni arco uscente rappresenta una 
 possibile azione dell'agente o un evento ambientale. \\ 
@@ -136,8 +136,8 @@ tre componenti è definita da inclusioni insiemistiche (proprietà nota come Rea
 \noindent
 Questa equazione indica che un agente non può impegnarsi in qualcosa che non desidera, 
 e non può desiderare qualcosa che non ritiene possibile. \\
-Per rappresentare appieno il comportamento dell'agente BDI, Rao e Georgeff hanno esteso la Computation Tree Logic (CTL*). \\
-CTL* modella il tempo come un albero che si estende all'infinito e si basa sui seguenti elementi:
+Per rappresentare appieno il comportamento dell'agente BDI, Rao e Georgeff hanno esteso la Computation Tree Logic (CTL). \\
+CTL modella il tempo come un albero che si estende all'infinito e si basa sui seguenti elementi:
 \begin{itemize}
     \item \textbf{Nodi (Stati)}: rappresentano una specifica situazione del mondo nell'albero.
     \item \textbf{Archi (Transizioni)}: rappresentano le possibili evoluzioni di stato a partire dal nodo corrente.
@@ -169,7 +169,7 @@ Infine, sono stati integrati tre operatori modali per rappresentare gli stati me
 \end{itemize}
 \noindent
 Combinando quantificatori di cammino, operatori temporali e modalità BDI, 
-Rao e Georgeff hanno espresso matematicamente diverse strategie di impegno (*commitment*). \\
+Rao e Georgeff hanno espresso matematicamente diverse strategie di impegno (commitment). \\
 Ad esempio, utilizzando l'operatore Until ($\mathcal{U}$), hanno definito l'impegno Single-Minded: 
 un agente mantiene la propria intenzione $I(\phi)$ finché non ritiene che l'obiettivo sia stato raggiunto ($B(\phi)$) oppure 
 che l'obiettivo non sia più realizzabile. \\
@@ -184,7 +184,7 @@ che trasforma le astrazioni matematiche in strutture dati concrete ed eseguibili
     diventano un database locale. 
     L'agente non calcola più tutti i futuri possibili; al contrario, 
     consulta la propria memoria interna, contenente l'archivio dei fatti attuali 
-    (ad esempio, `in_charge = true`).
+    (ad esempio, `in\_charge = true`).
     \item \textbf{Desideri $\rightarrow$ Coda degli Eventi/Goal}: i desideri cessano di essere stati ideali 
     del mondo e diventano una coda di task ed eventi 
     in attesa di elaborazione.
@@ -192,7 +192,7 @@ che trasforma le astrazioni matematiche in strutture dati concrete ed eseguibili
     che mantiene in memoria il piano adottato più di recente per la sua esecuzione.
 \end{itemize}
 \noindent
-Invece di complesse valutazioni logiche, il Ciclo di Ragionamento (*Reasoning Cycle*, che agisce come game loop dell'agente) 
+Invece di complesse valutazioni logiche, il Ciclo di Ragionamento (Reasoning Cycle, che agisce come game loop dell'agente) 
 è definito dai seguenti passaggi deterministici: 
 \begin{itemize}
     \item Leggere un evento o un obiettivo dalla Coda degli Eventi.
@@ -248,7 +248,7 @@ Martelli-Montanari e l'algoritmo Union-Find.
 \label{sec:bg:agentspeak:foundations:unification:robinson}
 L'algoritmo di Robinson è l'algoritmo di unificazione fondamentale utilizzato nella programmazione logica. \\
 Introdotto nel 1965 da J. A. Robinson \autocite{robinson1965resolution}, è un algoritmo sintattico ricorsivo 
-progettato per confrontare due termini logici e calcolare il loro Unificatore Più Generale (*Most General Unifier*, MGU). \\
+progettato per confrontare due termini logici e calcolare il loro Unificatore Più Generale (Most General Unifier, MGU). \\
 L'algoritmo attraversa i due termini $s$ e $t$ da sinistra a destra, applicando i seguenti passaggi teorici: 
 \begin{itemize}
     \item \textbf{Controllo di Identità}: se i due termini sono sintatticamente identici ($s = t$), l'algoritmo 
@@ -262,7 +262,7 @@ L'algoritmo attraversa i due termini $s$ e $t$ da sinistra a destra, applicando 
     Se valido, la sostituzione $\{X \mapsto t\}$ viene registrata, applicata ai termini rimanenti e composta con le sostituzioni precedenti.
 \end{itemize}
 
-\paragraph{Esempio di Esecuzione Passo-Passo}
+\paragraph{Esempio di Esecuzione Passo-Passo} 
 Per illustrare l'algoritmo, si consideri l'unificazione dei due termini $s = A(X, b)$ e $t = A(a, Y)$:
 \begin{enumerate}
     \item \textbf{Stato Iniziale}: $s_0 = A(X, b)$, $t_0 = A(a, Y)$, $\theta_0 = \{\}$.
@@ -277,7 +277,7 @@ Per illustrare l'algoritmo, si consideri l'unificazione dei due termini $s = A(X
     L'algoritmo termina con successo, restituendo l'MGU composito $\theta = \{X \mapsto a, Y \mapsto b\}$.
 \end{enumerate}
 \noindent
-Nonostante l'eleganza teorica, l'algoritmo di Robinson presenta una complessità temporale esponenziale nel caso peggiore ($O(2^n)$) 
+Il limite maggiore dell'algoritmo di Robinson è rappresentato dalla complessità temporale esponenziale nel caso peggiore $O(2^n)$ 
 a causa della copia esplicita dei termini durante la composizione delle sostituzioni e dei ripetuti occur check.
 
 \subsubsection{Algoritmo di Martelli-Montanari}
@@ -339,7 +339,7 @@ la duplicazione dei termini e rendendosi ottimale per motori di agenti ad alte p
 
 \subsection{Risoluzione SLD}
 \label{sec:bg:agentspeak:foundations:sld}
-Se l'unificazione rappresenta l'operazione atomica di confronto (*pattern matching*) della programmazione logica, la 
+Se l'unificazione rappresenta l'operazione atomica di confronto (pattern matching) della programmazione logica, la 
 risoluzione SLD (Selective Linear Definite clause resolution) ne costituisce il motore di inferenza e
 ragionamento ad alto livello \autocite{vanemden1976semantics}. \\
 La differenza fondamentale tra i due processi risiede nel loro ambito di applicazione:
@@ -349,7 +349,7 @@ La differenza fondamentale tra i due processi risiede nel loro ambito di applica
     \item \textbf{Risoluzione SLD}: è l'algoritmo di controllo globale che guida serve per dimostrare se un determinato 
     obiettivo all'interno di una determinata base di conoscenza sia risolvibile. \\ 
     Parte da una query obiettivo $G_0$, seleziona i sotto-obiettivi da verificare e invoca l'unificazione ad ogni passo per
-    concatenare le regole del database, gestendo il *backtracking* in caso di fallimento.
+    concatenare le regole del database, gestendo il backtracking in caso di fallimento.
 \end{itemize}
 
 \subsubsection{Evoluzione Storica: Dalla Risoluzione Generale a SLD}
@@ -358,7 +358,7 @@ L'idea di utilizzare la risoluzione per la dimostrazione automatica di teoremi f
 \autocite{robinson1965resolution}. \\
 Il principio di risoluzione generale di Robinson opera su clausole arbitrarie in forma normale congiuntiva (CNF):
 dati due letterali complementari $A$ e $\neg B$ unificabili tramite MGU $\theta$, la regola elimina i due letterali e
-fonde il resto della clausola producendo un *risolvente*. Sebbene questo principio sia corretto e completo per
+fonde il resto della clausola producendo un risolvente. Sebbene questo principio sia corretto e completo per
 confutazione, genera un'esplosione combinatoria enorme, in quanto tenta di unificare indistintamente ogni coppia di
 clausole presenti nella base di conoscenza. \\
 Per trasformare la dimostrazione di teoremi in un paradigma di programmazione pratico ed eseguibile, negli anni '70
@@ -393,7 +393,7 @@ composto da tre fasi:
 \end{enumerate}
 \noindent
 Se viene derivato l'obiettivo vuoto $\square$, la query ha successo e la composizione delle sostituzioni $\theta$ fornisce
-la risposta. Se in un passo nessuna clausola unifica con $L_k$, l'algoritmo esegue il *backtracking*, ripristinando lo
+la risposta. Se in un passo nessuna clausola unifica con $L_k$, l'algoritmo esegue il backtracking, ripristinando lo
 stato precedente e tentando clausole alternative.
 
 \subsubsection{Esempio di Esecuzione Passo-Passo}
@@ -444,7 +444,7 @@ Lo stato cognitivo di un agente AgentSpeak è definito da tre strutture dati pri
     sull'ambiente e su se stesso.
     \item \textbf{Coda degli Eventi (Event Queue)}: una coda che raccoglie sia le variazioni dello stato di credenza 
     generate da percezioni esterne (aggiunta $+b$ o rimozione $-b$ di credenze), sia gli eventi generati internamente 
-    dalla nascita o dal fallimento di obiettivi (come l'insorgere di un *achievement goal* $+!g$).
+    dalla nascita o dal fallimento di obiettivi (come l'insorgere di un achievement goal $+!g$).
     \item \textbf{Libreria dei Piani (Plan Library)}: un insieme statico di piani procedurali scritti dal programmatore per 
     guidare il comportamento dell'agente in risposta agli eventi.
 \end{itemize}
@@ -461,12 +461,12 @@ Ciascun piano si articola in tre componenti sintattiche distinte:
     \item \textbf{Trigger Event (Evento Attivatore)}: specifica l'evento che rende il piano rilevante. Può essere scatenato da:
     \begin{itemize}
         \item Modifiche alla Belief Base: incremento ($+b$) o decremento ($-b$) di una credenza.
-        \item Obiettivi di Realizzazione (*Achievement Goals*): richiesta di raggiungere uno stato ($+!g$) 
+        \item Obiettivi di Realizzazione (Achievement Goals): richiesta di raggiungere uno stato ($+!g$) 
         o gestione del relativo fallimento ($-!g$).
-        \item Obiettivi di Test (*Test Goals*): interrogazione sincrona della base di conoscenza ($+?g$).
+        \item Obiettivi di Test (Test Goals): interrogazione sincrona della base di conoscenza ($+?g$).
     \end{itemize}
     \item \textbf{Context (Contesto Logico)}: costituisce una guardia logica espressa come congiunzione di letterali. 
-    Un piano viene considerato *applicabile* soltanto se il suo contesto viene dimostrato con successo rispetto alla 
+    Un piano viene considerato applicabile soltanto se il suo contesto viene dimostrato con successo rispetto alla 
     Belief Base corrente tramite la risoluzione SLD. Se il contesto unifica, le variabili del contesto vengono legate 
     nell'ambiente di esecuzione del piano.
     \item \textbf{Body (Corpo del Piano)}: una sequenza finita di istruzioni ed elementi operativi che l'agente esegue 
@@ -481,17 +481,17 @@ Ciascun piano si articola in tre componenti sintattiche distinte:
 \subsection{Semantica Operazionale e Ciclo di Ragionamento BDI}
 \label{sec:bg:agentspeak:cycle}
 La semantica operazionale di AgentSpeak formalizza come l'agente evolve nel tempo attraverso un ciclo di ragionamento 
-continuo (*Reasoning Cycle*), articolato nei seguenti passaggi:
+continuo (Reasoning Cycle), articolato nei seguenti passaggi:
 \begin{enumerate}
     \item \textbf{Percezione e Aggiornamento Credenze}: l'agente riceve gli input dal mondo esterno, aggiorna la 
     propria Belief Base e genera i corrispondenti eventi di modifica credenza ($+b$, $-b$).
     \item \textbf{Selezione dell'Evento}: una funzione di selezione degli eventi ($S_E$) estrae un evento dalla 
     coda degli eventi da elaborare nel ciclo corrente.
     \item \textbf{Ricerca Piani Rilevanti ed Applicabili}: l'agente confronta l'evento selezionato con i trigger 
-    dei piani nella libreria per identificare i *piani rilevanti*. Successivamente, esegue la risoluzione SLD per verificare 
-    quali tra essi abbiano un *contesto applicabile* nello stato corrente.
+    dei piani nella libreria per identificare i piani rilevanti. Successivamente, esegue la risoluzione SLD per verificare 
+    quali tra essi abbiano un contesto applicabile nello stato corrente.
     \item \textbf{Selezione delle Opzioni e Intenzioni}: una funzione di selezione delle opzioni ($S_O$) sceglie uno tra 
-    i piani applicabili. Se il piano risponde a un nuovo obiettivo, viene creata una nuova *intenzione* 
+    i piani applicabili. Se il piano risponde a un nuovo obiettivo, viene creata una nuova intenzione 
     (struttura a stack LIFO); se risponde a un sub-goal, il piano viene inserito in cima allo stack dell'intenzione esistente.
     \item \textbf{Esecuzione del Passo d'Azione}: l'agente seleziona un'intenzione attiva tramite la funzione $S_I$ 
     ed esegue il primo elemento del corpo del piano in cima allo stack. Se l'istruzione è un'azione fisica, viene inviata 
@@ -500,11 +500,125 @@ continuo (*Reasoning Cycle*), articolato nei seguenti passaggi:
 
 \section{Architettura JASON}
 \label{sec:bg:jason:architecture}
-Jason \autocite{bordini2007jason} è la piattaforma e l'interprete standard in Java per AgentSpeak. \\
-Implementa l'intero ciclo di ragionamento BDI, gestendo la percezione, l'aggiornamento delle credenze, la selezione dei piani e la gestione delle intenzioni. \\
-Tuttavia, l'esecuzione di Jason come motore Java interpretato introduce overhead prestazionale dovuto alla JVM, pause legate al garbage collector e 
-latenza nell'allocazione dinamica della memoria. \\
-Questi colli di bottiglia rendono difficile integrare direttamente Jason in Java all'interno di game loop C++ in tempo reale e ad elevato frame-rate (come Godot, Unity o Unreal Engine).
+Jason \autocite{bordini2007jason} è la piattaforma open-source di riferimento per lo sviluppo e l'esecuzione di Sistemi Multi-Agente 
+(MAS) basati sul linguaggio AgentSpeak. \\
+Sviluppato in Java da Rafael H. Bordini e Jomi F. Hübner, Jason trasforma il modello teorico BDI in una piattaforma software completa. \\
+Fornisce una semantica operazionale formale e una struttura modulare per la gestione dello stato cognitivo degli agenti e della 
+comunicazione tra di essi. \\
+
+\subsection{Le Fondamenta dell'Architettura dell'Agente (\texttt{Ag})}
+\label{sec:bg:jason:agent_architecture}
+In Jason, la struttura di un agente è definita dalla classe principale \texttt{jason.asSemantics.Agent} (indicata formalmente 
+come $\mathit{Ag}$), la quale racchiude e coordina quattro componenti fondamentali: \\
+\begin{itemize}
+    \item \textbf{Belief Base (BB)}: il database delle credenze, che memorizza i fatti ground e le regole di inferenza logica. \\
+    Jason arricchisce ogni credenza con una lista di annotazioni tra parentesi quadre, tracciando automaticamente la fonte 
+    della conoscenza (es. \texttt{[source(percept)]} per le percezioni sensoriali o \texttt{[source(agente1)]} per i messaggi ricevuti).
+    \item \textbf{Plan Library (PL)}: l'insieme dei piani AgentSpeak predefiniti, caricati al momento dell'inizializzazione dell'agente.
+    \item \textbf{Circumstance ($\mathcal{C}$)}: la struttura dati dinamica che rappresenta lo stato di esecuzione dell'agente 
+    in un dato istante temporale. \\
+    Formalmente, $\mathcal{C}$ è modellata come una tupla di insiemi e code:
+    \[
+    \mathcal{C} = \langle E, I, A, M, I_A, I_M \rangle
+    \]
+    dove:
+    \begin{itemize}
+        \item $E$ è la \textbf{Coda degli Eventi} (\emph{Event Queue}), contenente le modifiche di credenza ($+b, -b$) e gli eventi 
+        goal ($+!g, +?g$).
+        \item $I$ è l'\textbf{Insieme delle Intenzioni} (\emph{Set of Intentions}), dove ciascuna intenzione è uno stack LIFO di 
+        piani adottati ed in fase di esecuzione.
+        \item $A$ è la \textbf{Coda delle Azioni} (\emph{Action Queue}), contenente le azioni fisiche che l'agente ha deciso di 
+        eseguire nell'ambiente.
+        \item $M$ è la \textbf{Casella di Posta} (\emph{Mailbox}), che raccoglie i messaggi in ingresso inviati da altri agenti 
+        (secondo lo standard FIPA-ACL).
+        \item $I_A$ ed $I_M$ rappresentano le intenzioni sospese in attesa, rispettivamente, che l'ambiente confermi il completamento 
+        di un'azione o che giunga un determinato messaggio.
+    \end{itemize}
+    \item \textbf{Transition System (TS)}: il motore inferenziale che implementa le regole formali di transizione di stato, 
+    guidando l'evoluzione dell'agente da una configurazione $\langle \mathit{Ag}, \mathcal{C} \rangle$ a quella successiva.
+\end{itemize}
+
+\subsection{Il Sistema di Transizione e il Ciclo di Ragionamento di Jason}
+\label{sec:bg:jason:transition_system}
+Il ciclo di ragionamento di Jason è formalizzato come un Transition System composto da una sequenza deterministica di fasi operative: \\
+\begin{enumerate}
+    \item \textbf{Percezione dell'Ambiente (\texttt{ProcAgPercepts})}: l'architettura dell'agente invoca il metodo di percezione, 
+    confronta lo stato del mondo con la Belief Base corrente e genera i corrispondenti eventi di aggiunta o rimozione di credenza 
+    ($+b, -b$) inserendoli in $E$.
+    \item \textbf{Elaborazione dei Messaggi (\texttt{RecMsg})}: i messaggi presenti nella Mailbox $M$ vengono analizzati ed eventualmente 
+    convertiti in eventi o credenze.
+    \item \textbf{Selezione dell'Evento (\texttt{SelEv})}: tramite la funzione di selezione degli eventi $S_E$, l'interprete estrae un evento 
+    $e \in E$ da elaborare.
+    \item \textbf{Identificazione dei Piani Rilevanti ed Applicabili (\texttt{RelPl} e \texttt{AppPl})}:
+    \begin{itemize}
+        \item Il motore ricerca nella Plan Library $PL$ tutti i piani il cui trigger unifica con l'evento $e$ (piani rilevanti).
+        \item Successivamente, esegue la risoluzione SLD sui contesti dei piani rilevanti rispetto alla Belief Base $BB$ 
+        per determinare l'insieme dei piani applicabili.
+    \end{itemize}
+    \item \textbf{Selezione dell'Opzione (\texttt{SelAppl})}: la funzione di selezione delle opzioni $S_O$ sceglie un piano 
+    applicabile tra quelli identificati.
+    \item \textbf{Gestione dell'Intenzione (\texttt{AddIM} / \texttt{NewInt})}: se il piano risponde a un nuovo obiettivo 
+    esterno, viene creata una nuova intenzione e aggiunta a $I$; se risponde a un sotto-obiettivo interno, il piano viene 
+    inserito in cima allo stack dell'intenzione esistente.
+    \item \textbf{Selezione dell'Intenzione Attiva (\texttt{SelInt})}: la funzione di selezione delle intenzioni $S_I$ 
+    sceglie un'intenzione $i \in I$ da far avanzare.
+    \item \textbf{Esecuzione del Passo (\texttt{ExecAct})}: l'interprete esegue la prima istruzione del piano in cima allo 
+    stack di $i$. Se l'istruzione è un'azione fisica, viene aggiunta ad $A$ per essere inviata all'ambiente; se è un'azione 
+    interna (\emph{internal action}, con prefisso punto come \texttt{.print}), viene eseguito il relativo codice Java; se è un 
+    sub-goal $!g$, viene generato un nuovo evento interno.
+\end{enumerate}
+
+\subsection{Gestione dei Messaggi e Comunicazione tra Agenti (FIPA-ACL)}
+\label{sec:bg:jason:communication}
+La comunicazione tra agenti in Jason è strutturata attorno allo standard internazionale FIPA-ACL 
+(Foundation for Intelligent Physical Agents - Agent Communication Language) \autocite{fipa2002spec}. \\
+Ciascun messaggio scambiato tra agenti è rappresentato internamente come una tupla formale:
+\[
+\langle \text{sender}, \text{receiver}, \text{performative}, \text{content} \rangle
+\]
+dove la \emph{performative} esprime l'intenzione comunicativa e determina come il messaggio verrà elaborato 
+dall'interprete del destinatario. \\
+
+\subsubsection{Atti Comunicativi Supportati}
+Le principali performative FIPA-ACL gestite nativamente da Jason includono:
+\begin{itemize}
+    \item \textbf{\texttt{tell}}: comunica che una proposizione è ritenuta vera dal mittente. \\
+    All'arrivo del messaggio, il destinatario aggiunge la credenza alla propria Belief Base annotandola con 
+    la fonte (es. \texttt{posizione(tesoro, x, y)[source(agente1)]}).
+    \item \textbf{\texttt{untell}}: comunica che una proposizione non è più ritenuta vera, inducendo il destinatario a rimuoverla 
+    dalla propria Belief Base.
+    \item \textbf{\texttt{achieve}}: richiede al destinatario di adottare un obiettivo di realizzazione (achievement goal). \\
+    Il destinatario trasforma la richiesta in un evento di obiettivo $+!g[source(mittente)]$, attivando la ricerca di un piano 
+    applicabile nella propria Plan Library.
+    \item \textbf{\texttt{unachieve}}: richiede al destinatario di cancellare un obiettivo precedentemente richiesto.
+    \item \textbf{\texttt{askOne} / \texttt{askAll}}: interroga la Belief Base del destinatario per richiedere una o tutte 
+    le unificazioni valide relative ad una query logica.
+\end{itemize}
+
+\subsubsection{Invio e Ricezione dei Messaggi}
+L'invio di un messaggio da parte di un agente avviene tramite l'azione interna nativa \texttt{.send}:
+\[
+\text{\texttt{.send(destinatario, performativa, contenuto)}}
+\]
+Quando l'interprete esegue \texttt{.send}, la chiamata viene inoltrata al layer \texttt{AgArch}, il quale consegna il messaggio \\
+all'infrastruttura MAS sottostante. \\
+Il messaggio giunge nella casella di posta (\emph{Mailbox} $M$) del destinatario. \\
+Durante la fase \texttt{RecMsg} del ciclo di ragionamento, l'interprete preleva i messaggi da $M$, ne verifica l'autenticità e \\
+applica le regole semantiche FIPA per generare i corrispondenti eventi di credenza o di obiettivo nella coda $E$.
+
+\subsection{Infrastruttura di Interfacciamento: \texttt{AgArch} ed \texttt{Environment}}
+\label{sec:bg:jason:infrastructure}
+Per disaccoppiare la logica cognitiva dal mondo fisico o simulato, Jason definisce un'architettura a due livelli: \\
+\begin{itemize}
+    \item \textbf{Agent Architecture Layer (\texttt{jason.architecture.AgArch})}: rappresenta il ponte tra la mente \\
+    dell'agente (\texttt{Ag}) e il mondo esterno. \\
+    Intercetta le chiamate a \texttt{perceive()}, \texttt{act()} e \texttt{sendMsg()}, consentendo di personalizzare l'hardware, \\
+    la rete o il protocollo di comunicazione dell'agente.
+    \item \textbf{Environment Class (\texttt{jason.environment.Environment})}: una classe Java astratta che lo sviluppatore \\
+    estende per modellare lo stato dell'ambiente. \\
+    Fornisce i metodi \texttt{getPercepts()} per restituire la lista delle percezioni agli agenti ed \texttt{executeAction()} \\
+    per applicare le modifiche allo stato del mondo quando un agente compie un'azione.
+\end{itemize}
 
 \section{Teoria dei Compilatori e Pipeline del Transpiler}
 \label{sec:bg:compiler:pipeline}
@@ -513,9 +627,11 @@ compilare il codice sorgente AgentSpeak direttamente in C++ nativo. \\
 La pipeline del transpiler segue i principi di progettazione dei compilatori standard: 
 \begin{itemize}
     \item \textbf{Analisi Lessicale (Lexer)}: converte il codice sorgente AgentSpeak in uno stream di token.
-    \item \textbf{Analisi Sintattica (Parser)}: analizza i token costruendo un Albero Sintattico Astratto (AST) che rappresenta credenze, regole e piani.
+    \item \textbf{Analisi Sintattica (Parser)}: analizza i token costruendo un Albero Sintattico Astratto (AST) che rappresenta credenze, 
+    regole e piani.
     \item \textbf{Analisi Semantica}: verifica gli scope delle variabili, le arità dei funtori e la validità dei trigger dei piani.
-    \item \textbf{Generazione del Codice}: traduce l'AST in classi C++ native ottimizzate che eseguono le credenze tramite unificazione Union-Find e stack delle intenzioni veloci.
+    \item \textbf{Generazione del Codice}: traduce l'AST in classi C++ native ottimizzate che eseguono le credenze tramite 
+    unificazione Union-Find e stack delle intenzioni veloci.
 \end{itemize}
 
 \section{Architettura dei Motori di Gioco}
