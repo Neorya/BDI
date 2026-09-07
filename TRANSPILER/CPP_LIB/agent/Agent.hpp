@@ -31,68 +31,84 @@ namespace bdi {
 
 /**
  * @class Agent
- * @brief Rappresenta un agente BDI completo.
+ * @brief Rapresent a BDI agent into the environment.
  * 
- * L'agente coordina tutti i sottosistemi principali dell'architettura BDI:
- * - **Credenze (Beliefs)**: Gestite dalla `BeliefBase`, memorizzano lo stato del mondo percepito.
- * - **Libreria dei Piani (Plan Library)**: Un catalogo di oggetti `Plan` (strategie per rispondere a eventi).
- * - **Coda degli Eventi (Event Queue)**: Gli stimoli interni o esterni, processati FIFO.
- * - **Intenzioni (Intentions)**: Lo stato di esecuzione attiva dei piani.
+ * The agent manages all the main subsystems of the BDI architecture:
+ * - **Belief Base**: Manages agent beliefs, which are facts about the world.
+ * - **Plan Library**: A catalog of `Plan` objects, which are strategies for responding to events.
+ * - **Event Queue**: A FIFO queue of internal or external events to be processed.
+ * - **Intentions**: The active state of execution of plans.
  * 
- * La responsabilità principale di `Agent` è eseguire il metodo `reasoningCycle()`.
+ * The main responsibility of `Agent` is to execute the `reasoningCycle()` method.
  */
 class Agent {
     friend class Intention;
 
 private:
-    std::string name;                                                   ///< Nome dell'agente
-    BeliefBase belief_base;                                             ///< Database delle credenze/fatti dell'agente
-    std::vector<std::unique_ptr<Plan>> plan_library;                    ///< Catalogo dei piani disponibili
-    std::deque<Event> event_queue;                                      ///< Coda FIFO degli eventi da gestire
-    mutable std::mutex event_queue_mutex;                               ///< Mutex per l'accesso thread-safe alla coda eventi
-    std::vector<std::unique_ptr<Intention>> intentions;                 ///< Piani attivi in corso di esecuzione
-    size_t next_intention_idx = 0;                                      ///< Indice per la selezione round-robin delle intenzioni
-    std::unordered_map<std::string, CustomAction> custom_actions;       ///< Registro delle funzioni custom
-    std::function<void(const std::string&, const std::vector<Term>&, Intention*)> env_action_callback; ///< Callback azioni ambientali
-    ResolutionEngine resolution_engine;                                 ///< Motore di risoluzione logica Prolog-style
-    std::set<std::string> failed_goals;                                 ///< Funtori dei goal falliti durante l'esecuzione
-    std::deque<Message> mailbox;                                         ///< Coda FIFO dei messaggi ricevuti
-    mutable std::mutex mailbox_mutex;                                   ///< Mutex per l'accesso thread-safe alla mailbox
+    std::string name;                                                   ///< Agent name
+    BeliefBase belief_base;                                             ///< Agent beliefs database
+    std::vector<std::unique_ptr<Plan>> plan_library;                    ///< Plan library
+    std::deque<Event> event_queue;                                      ///< Event queue
+    mutable std::mutex event_queue_mutex;                               ///< Event queue mutex
+    std::vector<std::unique_ptr<Intention>> intentions;                 ///< Active plan executions
+    size_t next_intention_idx = 0;                                      ///< Round-robin index for intention selection
+    std::unordered_map<std::string, CustomAction> custom_actions;       ///< Custom actions
+    std::function<void(const std::string&, const std::vector<Term>&, Intention*)> env_action_callback; ///< Environmental action callback
+    ResolutionEngine resolution_engine;                                 ///< Prolog-style logical resolution engine
+    std::set<std::string> failed_goals;                                 ///< Failed goals
+    std::deque<Message> mailbox;                                        ///< Message queue
+    mutable std::mutex mailbox_mutex;                                   ///< Mutex for thread-safe access to the message queue
 
-    static inline std::unordered_map<std::string, Agent*> directory;    ///< Registro globale statico degli agenti
-    static inline std::shared_mutex directory_mutex;                    ///< Mutex condiviso per la gestione del registro
+    static inline std::unordered_map<std::string, Agent*> directory;    ///< Global directory of agents
+    static inline std::shared_mutex directory_mutex;                    ///< Mutex for thread-safe access to the directory
 
 public:
-    // --- Lifecycle & Registry ---
 
     /**
-     * @brief Costruttore dell'agente.
-     * @param n Il nome dell'agente.
+     * @brief Constructor of the agent.
+     * @param n The name of the agent.
      */
     Agent(std::string n) : name(std::move(n)) { 
+        // Register the agent in the global directory of agents
         {
             std::unique_lock<std::shared_mutex> lock(directory_mutex);
             directory[name] = this; 
         }
+
+        // Associate the resolution engine to the belief base and define
+        // the callback for fact resolution
         belief_base.setResolutionEngine(&resolution_engine);
         resolution_engine.set_fact_query_cb([this](const Literal& lit, const Substitution& s) {
             return belief_base.query_facts(lit, s);
         });
     }
 
+    /**
+     * @brief Distruttore dell'agente.
+     */
     ~Agent() {
+        // Removes the agent from the global directory when it is destroyed
         std::unique_lock<std::shared_mutex> lock(directory_mutex);
         directory.erase(name);
     }
 
-    /** @brief Recupera un agente dal registro globale tramite nome. */
+    /** 
+     * @brief Retrieves an agent from the global directory by name. 
+     * 
+     * @param n The name of the agent to retrieve.
+     * @return A pointer to the agent if found, nullptr otherwise.
+     */
     static Agent* get_agent(const std::string& n) {
         std::shared_lock<std::shared_mutex> lock(directory_mutex);
         auto it = directory.find(n);
         return it != directory.end() ? it->second : nullptr;
     }
 
-    /** @brief Invia un evento in broadcast a tutti gli agenti fuorché il mittente. */
+    /** 
+     * @brief Sends an event in broadcast to all agents except the sender. 
+     * @param e The event to send.
+     * @param sender Il mittente dell'evento.
+     */
     static void broadcast_event(const Event& e, const std::string& sender) {
         std::shared_lock<std::shared_mutex> lock(directory_mutex);
         for (auto& pair : directory) {
@@ -100,15 +116,22 @@ public:
         }
     }
 
-    /** @brief Restituisce il nome dell'agente. */
+    /** 
+     * @brief Returns the name of the agent. 
+     * @return The name of the agent.
+     */
     std::string getName() const { return name; }
     
-    /** @brief Registra un nuovo piano nella libreria dei piani. */
+    /** 
+     * @brief Registers a new plan in the plan library. 
+     * @param p The plan to register.
+     */
     void registerPlan(Plan* p) { plan_library.emplace_back(p); }
-    
-    // --- Messaging & Event Management ---
 
-    /** @brief Inserisce un evento nella coda FIFO dell'agente. */
+    /** 
+     * @brief Inserts an event into the agent's FIFO queue. 
+     * @param e Event to insert. 
+     */
     void postEvent(const Event& e) {
         if (e.trigger_type == "+!" || e.trigger_type == "+?") {
             clearGoalFailed(e.literal.functor);
@@ -117,13 +140,19 @@ public:
         event_queue.push_back(e);
     }
 
-    /** @brief Inserisce un messaggio nella mailbox dell'agente. */
+    /** 
+     * @brief Inserts a message into the agent's mailbox. 
+     * @param msg Message to insert. 
+     */
     void postMessage(const Message& msg) {
         std::lock_guard<std::mutex> lock(mailbox_mutex);
         mailbox.push_back(msg);
     }
 
-    /** @brief Invia un messaggio in broadcast a tutti gli agenti. */
+    /** 
+     * @brief Sends a message in broadcast to all agents. 
+     * @param msg Message to send. 
+     */
     static void broadcastMessage(const Message& msg) {
         std::shared_lock<std::shared_mutex> lock(directory_mutex);
         for (auto& pair : directory) {
@@ -131,39 +160,87 @@ public:
         }
     }
 
-    /** @brief Verifica se l'agente ha un obiettivo attivo. */
+    /** 
+     * @brief Checks if the agent has an active goal. 
+     * @param functor The name of the goal to check.
+     * @param self Pointer to the current intention (to exclude oneself).
+     * @return True if the agent has an active goal, false otherwise.
+     */
     bool hasActiveGoal(const std::string& functor, const void* self = nullptr) const {
+        // Check if the event queue contains the goal
         {
             std::lock_guard<std::mutex> lock(const_cast<std::mutex&>(event_queue_mutex));
             for (const auto& e : event_queue) {
                 if (e.literal.functor == functor) return true;
             }
         }
+
+        // Check if there is an active intention that matches the goal
         for (const auto& intention : intentions) {
             if (intention.get() != self && intention->triggering_event.literal.functor == functor) return true;
         }
         return false;
     }
 
-    bool hasFailedGoal(const std::string& functor) const { return failed_goals.find(functor) != failed_goals.end(); }
+    /** 
+     * @brief Checks if the agent has a failed goal. 
+     * @param functor The name of the goal to check.
+     * @return True if the agent has a failed goal, false otherwise.
+     */
+    bool hasFailedGoal(const std::string& functor) const {
+        std::lock_guard<std::mutex> lock(const_cast<std::mutex&>(event_queue_mutex));
+        return failed_goals.find(functor) != failed_goals.end();
+    }
+    
+    /** 
+     * @brief Marks a goal as failed. 
+     * @param functor The name of the goal to mark as failed.
+     */
     void markGoalFailed(const std::string& functor) { failed_goals.insert(functor); }
+    
+    /** 
+     * @brief Clears a failed goal. 
+     * @param functor The name of the goal to clear.
+     */
     void clearGoalFailed(const std::string& functor) { failed_goals.erase(functor); }
 
-    // --- Core Accessors ---
-
+    /** 
+     * @brief Returns the agent's belief base. 
+     * @return The agent's belief base.
+     */
     BeliefBase& getBeliefBase() { return belief_base; }
+
+    /** 
+     * @brief Returns the agent's resolution engine. 
+     * @return The agent's resolution engine.
+     */
     ResolutionEngine& getResolutionEngine() { return resolution_engine; }
 
-    // --- Custom Actions & Callbacks ---
-
+    /** 
+     * @brief Registers a new custom action. 
+     * @param action_name The name of the custom action.
+     * @param action The custom action to register.
+     */
     void registerCustomAction(const std::string& action_name, CustomAction action) {
         custom_actions[action_name] = std::move(action);
     }
 
+    /** 
+     * @brief Sets the callback for environmental actions. 
+     * @param cb The callback function.
+     */
     void setEnvActionCallback(std::function<void(const std::string&, const std::vector<Term>&, Intention*)> cb) {
         env_action_callback = std::move(cb);
     }
 
+    /** 
+     * @brief Executes a custom action. 
+     * @param action_name The name of the custom action.
+     * @param ctx The agent context.
+     * @param args The arguments of the custom action.
+     * @param subst The substitution.
+     * @return True if the custom action was executed successfully, false otherwise.
+     */
     bool executeCustomAction(const std::string& action_name, AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
         auto it = custom_actions.find(action_name);
         if (it != custom_actions.end()) return it->second(ctx, args, subst); 
@@ -171,14 +248,17 @@ public:
         return false;
     }
 
-    // --- Reasoning Engine ---
-
-    /** @brief Esegue un singolo tick del ciclo di ragionamento BDI. */
+    /** 
+     * @brief Executes a single tick of the BDI reasoning cycle.
+     */
     void reasoningCycle() {
-        // 1. Processo Messaggi (Mailbox -> Belief Base & Event Queue)
         Message msg;
         bool has_msg = false;
         {
+            /*
+                Check if there are messages in the mailbox.
+                If it is so, pop the first message and set the has_msg flag to true.
+            */
             std::lock_guard<std::mutex> lock(mailbox_mutex);
             if (!mailbox.empty()) {
                 msg = std::move(mailbox.front());
@@ -187,27 +267,53 @@ public:
             }
         }
 
+        /*
+            If there are messages in the mailbox, handle them.
+            The trigger_type is determined by the performative of the message.
+        */
         if (has_msg) {
+
+            /*
+                Check and select the trigger that the message 
+                will activate.
+                The trigger_type is determined by the performative of the message 
+                and it are going to be exectued the next reasoning cycle.:w
+            */
             std::string trigger_type = "+!";
             if (msg.performative == "tell") trigger_type = "+";
             else if (msg.performative == "untell") trigger_type = "-";
             else if (msg.performative == "unachieve") trigger_type = "-!";
             else if (msg.performative == "askOne" || msg.performative == "askHow") trigger_type = "+?";
 
+            /*
+                If the message is a tell message, add the belief to the belief base.
+            */
             if (msg.performative == "tell") {
                 if (msg.content.is_literal()) {
                     Literal lit = msg.content.as_literal();
                     belief_base.add(lit.functor, lit.args);
                 }
-            } else if (msg.performative == "untell") {
+            } 
+            
+            // If the message is an untell message, remove the belief from the belief base.
+            else if (msg.performative == "untell") {
                 if (msg.content.is_literal()) {
                     Literal lit = msg.content.as_literal();
                     belief_base.remove(lit);
                 }
-            } else if (msg.performative == "askOne") {
+            } 
+            
+            //  Check and select the trigger that the message will activate
+            else if (msg.performative == "askOne") {
+                //  Check if the content of the message is a literal.
                 if (msg.content.is_literal()) {
+                    //  Convert the content of the message to a literal.
                     Literal query_lit = msg.content.as_literal();
+                    
+                    //  Query the belief base and return the first solution.
                     auto solutions = belief_base.query(query_lit);
+                    
+                    //  For each solution, create a new literal with the solution and send it to the sender.
                     for (auto sol : solutions) {
                         Literal result_lit = query_lit;
                         for (size_t i = 0; i < result_lit.args.size(); ++i) {
@@ -221,17 +327,27 @@ public:
                 }
             }
 
-            if (msg.content.is_literal()) {
+            //  Check and select the trigger that the message will activate
+            else if (msg.content.is_literal()) {
+
+                //  Convert the content of the message to a literal.
+                //  Post the event to the event queue.
                 Literal lit = msg.content.as_literal();
                 postEvent(Event(trigger_type, lit.functor, lit.args));
             } else if (msg.content.is_string()) {
-                postEvent(Event(trigger_type, msg.content.as_string(), {}));
+
+                //  Convert the content of the message to a string.
+                //  Post the event to the event queue.
+                std::string str = msg.content.as_string();
+                postEvent(Event(trigger_type, str, {}));
             }
         }
 
-        // 2. Processo Eventi e selezione Piani
         Event e;
         bool has_event = false;
+
+        //  Lock the event queue and check if there are any events.
+        //  If there are, pop the first event and set the has_event flag to true.
         {
             std::lock_guard<std::mutex> lock(event_queue_mutex);
             if (!event_queue.empty()) {
@@ -241,8 +357,14 @@ public:
             }
         }
  
+        //  Check and select the trigger that the event will activate
         if (has_event) {
+
+            //  Find the plans that match the event.
             std::vector<std::pair<Plan*, Substitution>> rel_plans;
+
+            //  For each plan, check if it matches the event.
+            //  If it does, add it to the list of relevant plans.
             for (const auto& p : plan_library) {
                 Substitution subst;
                 if (p->match(e, subst)) {
@@ -250,6 +372,8 @@ public:
                 }
             }
 
+            //  For each plan, check if it satisfies the context.
+            //  If it does, create a new intention and add it to the list of intentions.
             for (auto& pair : rel_plans) {
                 Plan* p = pair.first;
                 Substitution subst = pair.second;
@@ -264,13 +388,19 @@ public:
             }
         }
 
-        // 3. Esecuzione Intenzioni (Round-Robin)
+        //  Check and select the trigger that the event will activate
         if (!intentions.empty()) {
+
+            //  If there are no intentions, create a new one.
             if (next_intention_idx >= intentions.size()) next_intention_idx = 0;
             auto& intention = intentions[next_intention_idx];
             
+            //  Run the intention.
             ExecutionStatus status = intention->run_step();
 
+            //  Check if the intention has completed.
+            //  If it has, remove it from the list of intentions.
+            //  If it has failed, post a new event to the event queue.
             if (status == ExecutionStatus::SUCCESS || status == ExecutionStatus::FAILED) {
                 if (status == ExecutionStatus::FAILED) {
                     markGoalFailed(intention->triggering_event.literal.functor);
@@ -287,7 +417,10 @@ public:
         }
     }
 
-    /** @brief Elimina un evento dalla coda eventi tramite funtore. */
+    /** 
+     * @brief Delete the event with the given functor from the event queue.
+     * @param functor The functor of the event to delete.
+     */
     void dropEvent(const std::string& functor) {
         std::lock_guard<std::mutex> lock(event_queue_mutex);
         auto it = std::remove_if(event_queue.begin(), event_queue.end(), [&](const Event& e) {
@@ -296,7 +429,10 @@ public:
         event_queue.erase(it, event_queue.end());
     }
 
-    /** @brief Elimina un desiderio (obiettivo) ed elimina le relative intenzioni attive. */
+    /** 
+     * @brief Delete the desire (goal) and the relative active intentions.
+     * @param functor The functor of the desire to delete.
+     */
     void dropDesire(const std::string& functor) {
         dropEvent(functor);
         belief_base.remove(Literal(functor, {}));
@@ -306,10 +442,6 @@ public:
         intentions.erase(it, intentions.end());
     }
 };
-
-// ============================================================================
-// Implementazioni Inline dei metodi di Intention
-// ============================================================================
 
 inline void Intention::post_event(const Event& e) { owner->postEvent(e); }
 inline bool Intention::check_belief(const Literal& query) const { return owner->getBeliefBase().contains(query); }
@@ -362,10 +494,6 @@ inline void Intention::act_on_environment(const std::string& action, const std::
     }
 }
 
-// ============================================================================
-// Azioni Interne Standard (.send, .broadcast)
-// ============================================================================
-
 inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 3) return false;
 
@@ -405,6 +533,6 @@ inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, S
     return true;
 }
 
-} // namespace bdi
+} 
 
 #endif

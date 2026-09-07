@@ -1,0 +1,321 @@
+\chapter{Related Work}
+\label{ch:related}
+In questo capitolo vengono analizzati i principali lavori correlati e lo stato 
+dell'arte relativo alla modellazione del comportamento degli agenti nei videogiochi, 
+nelle simulazioni interattive in tempo reale e nei sistemi multi-agente (MAS). \\
+L'indagine è strutturata in cinque parti:
+\begin{itemize}
+    \item \textbf{Architetture per l'IA nei Videogiochi:} analisi critica degli 
+    standard industriali (FSM, BT, GOAP, HTN e Utility AI) in termini di espressività, 
+    reattività e vincoli computazionali di frame rate;
+    \item \textbf{Piattaforme e Linguaggi Dichiarativi BDI:} rassegna delle soluzioni 
+    consolidate per agenti autonomi basate sulla logica simbolica e sul modello 
+    Belief-Desire-Intention (AgentSpeak, Jason, Jadex, 2APL, GOAL);
+    \item \textbf{Integrazione di Sistemi BDI in Ambienti Virtuali:} disamina dei 
+    tentativi accademici e industriali di interfacciare motori di ragionamento BDI 
+    con game engine grafici (Bridge IPC, socket di rete, middleware EIS e JNI);
+    \item \textbf{Implementazioni BDI Native e Compilazione AOT:} analisi dei framework 
+    BDI implementati direttamente in linguaggi di sistema (C++) e delle metodologie di 
+    compilazione anticipata (Ahead-Of-Time) per linguaggi logici;
+    \item \textbf{Posizionamento del Lavoro Proposto:} sintesi comparativa e 
+    collocazione scientifica della soluzione sviluppata in questa tesi (\emph{VESNAPRO C++}).
+\end{itemize}
+
+\section{Architetture per l'IA nei Videogiochi e Simulazioni Interattive}
+\label{sec:rw:game_ai}
+Nell'industria dei videogiochi e delle simulazioni virtuali in tempo reale, 
+la gestione della logica degli agenti non giocanti (NPC) è storicamente subordinata al 
+rispetto di vincoli prestazionali estremamente stringenti.\\ 
+L'intero ciclo di percezione, deliberazione ed esecuzione deve completarsi all'interno 
+del budget temporale del singolo frame (tipicamente compreso tra i 16.6\,ms a 60 FPS e gli 
+8.3\,ms a 120 FPS), lasciando gran parte delle risorse computazionali al rendering 
+grafico, alla simulazione fisica e all'elaborazione audio. \\ 
+Inoltre, l'esecuzione deve risultare strettamente deterministica, evitando pause 
+improvvise o picchi di latenza (\emph{hitch}). \\
+Per rispondere a tali requisiti, l'industria videoludica ha sviluppato e consolidato 
+diverse architetture decisionali.
+
+\subsection{Finite State Machines (FSM)}
+\label{sec:rw:game_ai:fsm}
+Le Macchine a Stati Finiti \autocite{millington2019game}, sia nella variante classica 
+che gerarchica (Hierarchical FSM), rappresentano il modello decisionale più tradizionale e 
+longevo nel settore videoludico. \\ 
+L'agente risiede in un singolo stato attivo alla volta ed esegue transizioni discrete
+verso altri stati al verificarsi di specifici eventi o condizioni logiche.
+
+\textbf{Vantaggi:}
+\begin{itemize}
+    \item \textbf{Efficienza Computazionale Massima:} Le transizioni tra stati hanno costo
+    computazionale pari a $\mathcal{O}(1)$ e richiedono una quantità irrisoria di memoria, senza
+    allocazioni dinamiche a runtime.
+    \item \textbf{Semplicità di Progettazione Iniziale:} Estremamente intuitive da progettare per
+    NPC caratterizzati da comportamenti basilari e lineari (es. guardia che alterna tra
+    pattugliamento e attacco).
+\end{itemize}
+
+\textbf{Limiti:}
+\begin{itemize}
+    \item \textbf{State Explosion Problem:} Al crescere della complessità dei comportamenti e
+    delle interazioni ambientali, il numero di stati e di archi di transizione cresce in maniera
+    quadratica o esponenziale, rendendo l'automa ingovernabile e fragile da mantenere.
+    \item \textbf{Assenza di Intenzionalità e Flessibilità:} Le FSM mancano di un modello
+    esplicito di credenze e desideri a lungo termine; la logica è puramente reattiva e
+    sequenziale, rendendo impossibile ripianificare autonomamente in caso di imprevisti.
+\end{itemize}
+
+\subsection{Behavior Trees (BT)}
+\label{sec:rw:game_ai:bt}
+I Behavior Trees \autocite{colledanchise2018behavior} si sono affermati come lo standard
+industriale primario per l'IA dei videogiochi, integrati nativamente nei principali motori
+commerciali (come Unreal Engine e Unity) e in librerie open source.  \\
+
+Un BT è un grafo aciclico diretto strutturato gerarchicamente come un albero, il cui flusso di
+controllo è regolato da un segnale periodico (\emph{tick}) propagato dalla radice verso i rami
+foglia. Ad ogni ciclo, ciascun nodo attraversato restituisce uno stato di esecuzione tra
+\texttt{SUCCESS}, \texttt{FAILURE} e \texttt{RUNNING}. \\
+I nodi si suddividono in due categorie operative:
+\begin{itemize}
+    \item \textbf{Nodi di controllo (Composite Nodes):}
+    \begin{itemize}
+        \item \emph{Selector:} Cerca tra i propri nodi figli ordinati da sinistra verso 
+        destra il primo che restituisce \texttt{SUCCESS}. 
+        In tal caso, si interrompe e restituisce immediatamente \texttt{SUCCESS}. 
+        Se incontra un figlio in stato \texttt{RUNNING}, restituisce \texttt{RUNNING} propagando 
+        la sospensione al nodo padre. Restituisce \texttt{FAILURE} solo qualora tutti i figli 
+        falliscano;
+        \item \emph{Sequence:} Esegue i figli in ordine rigoroso, cercando il primo che 
+        restituisce \texttt{FAILURE}. Se un figlio fallisce, la sequenza termina e restituisce 
+        \texttt{FAILURE}. Qualora un figlio si trovi in \texttt{RUNNING}, restituisce \texttt{RUNNING}. 
+        Restituisce \texttt{SUCCESS} solo se la totalità dei figli completa con esito positivo;
+        \item \emph{Parallel:} Invia il segnale di tick a tutti i nodi figli simultaneamente. 
+        La valutazione dello stato globale dipende da una policy prefissata (tipicamente restituisce 
+        \texttt{SUCCESS} se almeno un figlio ha successo, \texttt{FAILURE} se tutti falliscono, oppure 
+        \texttt{RUNNING} finché almeno un figlio è attivo).
+    \end{itemize}
+    \item \textbf{Nodi foglia (Execution Nodes):}
+    \begin{itemize}
+        \item \emph{Action:} Esegue un compito effettivo nel mondo di gioco. 
+        L'azione può protrarsi per molteplici frame temporali restituendo lo stato \texttt{RUNNING}, 
+        fino a concludersi con \texttt{SUCCESS} o \texttt{FAILURE};
+        \item \emph{Condition:} Nodo atomico a valutazione istantanea che verifica un 
+        predicato booleano sullo stato del mondo o dell'agente. Restituisce \texttt{SUCCESS} se la 
+        condizione è verificata, altrimenti \texttt{FAILURE} (non restituendo mai lo stato \texttt{RUNNING}).
+    \end{itemize}
+\end{itemize}
+
+\textbf{Vantaggi:}
+\begin{itemize}
+    \item \textbf{Modularità e Riutilizzabilità:} I sotto-alberi possono essere isolati, testati singolarmente e riutilizzati tra agenti differenti con ruoli diversi.
+    \item \textbf{Esecuzione Deterministica:} L'attraversamento dell'albero avviene con complessità proporzionale al numero di nodi attivi, integrandosi in modo pulito nel game loop.
+\end{itemize}
+
+\textbf{Limiti:}
+\begin{itemize}
+    \item \textbf{Assenza di Ragionamento Simbolico ed Inferenza:} I nodi valutano predicati booleani elementari associati a variabili globali (\emph{Blackboard}), senza supportare unificazione logica di termini, istanziazione di variabili libere o deduzione simbolica.
+    \item \textbf{Manutenibilità su Comportamenti Dinamici Complessi:} Per gestire risposte condizionali articolate o ripianificazioni reattive, l'albero deve essere arricchito con complessi rami di decoratori (\emph{Decorator Nodes}) e precondizioni duplicate, portando al fenomeno del \emph{tree bloat}.
+\end{itemize}
+
+\subsection{Goal-Oriented Action Planning (GOAP)}
+\label{sec:rw:game_ai:goap}
+Introdotto nell'industria videoludica da Jeff Orkin con il titolo \emph{F.E.A.R.} 
+\autocite{orkin2004three}, il Goal-Oriented Action Planning trasferisce la logica decisionale 
+dalla programmazione procedurale alla pianificazione automatica. \\
+Nel GOAP, l'agente non possiede sequenze rigide di comandi, bensì un catalogo di azioni atomiche, 
+ciscuuna descritta da precondizioni necessarie e da effetti sullo stato del mondo. \\
+Quando un obiettivo (\emph{Goal}) diventa prioritario, un algoritmo di ricerca (solitamente A*) 
+sintetizza a runtime il piano ottimale a costo minimo come catena di azioni che colma il divario 
+tra lo stato corrente e l'obiettivo desiderato.
+
+\textbf{Vantaggi:}
+\begin{itemize}
+    \item \textbf{Comportamenti Emergenti e Adattabilità:} L'agente è in grado di risolvere 
+    situazioni ambientali impreviste componendo azioni in ordini non esplicitamente previsti 
+    dallo sviluppatore.
+    \item \textbf{Disaccoppiamento dei Compiti:} L'aggiunta di nuove abilità richiede unicamente 
+    la definizione delle loro precondizioni ed effetti, senza dover riconfigurare l'intera 
+    macchina decisionale.
+\end{itemize}
+
+\textbf{Limiti:}
+\begin{itemize}
+    \item \textbf{Costo Computazionale della Ricerca:} La pianificazione A* nello spazio degli stati 
+    comporta una complessità temporale elevata, costringendo a limitare drasticamente il numero 
+    di agenti pianificatori simultanei per non superare il budget del frame.
+    \item \textbf{Stato Proposizionale Piatto:} A differenza dei sistemi BDI basati su logica 
+    del primo ordine, GOAP lavora tipicamente su vettori di bit o mappe chiave-valore booleane, 
+    non supportando unificazione di termini complessi né passaggio di argomenti generici.
+\end{itemize}
+
+\subsection{Hierarchical Task Networks (HTN)}
+\label{sec:rw:game_ai:htn}
+Le Hierarchical Task Networks (HTN) rappresentano l'evoluzione della pianificazione nei titoli 
+AAA ad alta complessità (ad esempio impiegate in titoli quali \emph{Killzone}, \emph{Transformers} 
+e \emph{Horizon Zero Dawn}) \autocite{millington2019game}. \\
+A differenza del GOAP, che pianifica partendo da zero mediante ricerca euristica di transizioni 
+elementari, un sistema HTN adotta una scomposizione gerarchica \emph{top-down}: un obiettivo 
+primario (\emph{Compound Task}) viene progressivamente decomposto in sotto-obiettivi e infine 
+in compiti atomici eseguibili (\emph{Primitive Tasks}) sulla base di metodi predefiniti con 
+precondizioni di validità.
+
+\textbf{Vantaggi:}
+\begin{itemize}
+    \item \textbf{Controllo Autoriale ed Efficienza di Ricerca:} La gerarchia dei metodi 
+    guida la decomposizione riducendo drasticamente lo spazio di ricerca rispetto a GOAP, 
+    garantendo al contempo che il comportamento rispetti i canoni stilistici del game design.
+    \item \textbf{Rappresentazione Scalabile di Piani Complessi:} Modella naturalmente sequenze 
+    prolungate composte da fasi strategiche e tattiche.
+\end{itemize}
+
+\textbf{Limiti:}
+\begin{itemize}
+    \item \textbf{Rigidità della Decomposizione:} I metodi di decomposizione devono essere interamente 
+    previsti e codificati a priori; in presenza di stati del mondo non categorizzati, la decomposizione fallisce.
+    \item \textbf{Assenza di Inferenza Logica e Unificazione Dinamica:} Sebbene concettualmente affine 
+    alla scomposizione piano-intenzione del modello BDI, l'HTN convenzionale nei giochi opera su 
+    strutture dati imperative o tabelle statiche, privo di meccanismi di deduzione formale basati 
+    su clausole di Horn.
+\end{itemize}
+
+\subsection{Utility-Based AI}
+\label{sec:rw:game_ai:utility}
+I sistemi decisionali basati su utilità (\emph{Utility AI}) \autocite{millington2019game} 
+modellano il processo decisionale attraverso la teoria dell'utilità economica.\\ 
+Ogni potenziale azione o comportamento dell'agente viene valutato mediante una funzione matematica 
+che assegna un punteggio numerico normalizzato $[0, 1]$ in funzione di una molteplicità di variabili 
+contestuali ponderate (es. fame, munizioni rimaste, distanza dai ripari).
+
+\textbf{Vantaggi:}
+\begin{itemize}
+    \item \textbf{Comportamenti Organici e Sfumati:} Elimina la rigidezza delle soglie binarie 
+    vero/falso tipiche di FSM e BT, producendo comportamenti che appaiono più realistici e naturali.
+    \item \textbf{Gestione Semplificata delle Priorità:} Consente di pesare e arbitrare in modo 
+    trasparente bisogni concorrenti e contrastanti.
+\end{itemize}
+
+\textbf{Limiti:}
+\begin{itemize}
+    \item \textbf{Taratura Difficoltosa (\emph{Tuning Curse}):} La definizione e il bilanciamento fine 
+    delle curve matematiche e dei pesi diventa estremamente complesso con l'aumentare delle variabili.
+    \item \textbf{Assenza di Memoria Dichiarativa e Sequenziamento:} Non modella piani strutturati 
+    nel tempo o relazioni causali logiche tra credenze e intenzioni.
+\end{itemize}
+
+\section{Il Paradigma BDI e Linguaggi Dichiarativi per Agenti}
+\label{sec:rw:bdi_languages}
+Il modello computazionale \emph{Belief-Desire-Intention} (BDI), formalizzato teoricamente da 
+Rao \autocite{rao1995bdi} a partire dagli studi filosofici di Michael Bratman \autocite{bratman1987intention}, 
+propone un'architettura deliberativa basata sulla razionalità pratica:
+\begin{itemize}
+    \item \textbf{Beliefs (Credenze):} la visione parziale, dinamica e possibilmente fallibile 
+    che l'agente possiede circa l'ambiente e il proprio stato interno;
+    \item \textbf{Desires (Desideri):} gli stati desiderabili del mondo che l'agente mira a raggiungere 
+    o preservare;
+    \item \textbf{Intentions (Intenzioni):} i desideri selezionati per l'esecuzione, ai quali l'agente si 
+    impegna dedicando risorse di calcolo attraverso l'adozione di un piano operativo.
+\end{itemize}
+
+\subsection{AgentSpeak(L) e la Piattaforma Jason}
+\label{sec:rw:bdi_languages:jason}
+Per tradurre la teoria BDI in un modello computazionale concreto e rigoroso, Rao ha formulato il 
+linguaggio logico \textbf{AgentSpeak(L)} \autocite{rao1996agentspeak}.\\ 
+L'agente descrive le proprie conoscenze sotto forma di formule logiche del primo ordine 
+(letterali e clausole) e il proprio comportamento tramite una \emph{Plan Library} predefinita. \\
+Ciascun piano possiede la seguente struttura dichiarativa:
+\begin{equation}
+    \texttt{trigger\_event : context <- body.}
+\end{equation}
+dove l'evento scatenante (\texttt{trigger\_event}) descrive l'acquisizione o la rimozione di una 
+credenza o di un obiettivo, il contesto (\texttt{context}) impone precondizioni logiche verificate 
+tramite \textbf{unificazione} sulla base di credenze, e il corpo (\texttt{body}) elenca la sequenza di 
+sotto-obiettivi e azioni fisiche da intraprendere. \\
+La formalizzazione ed estensione più autorevole di AgentSpeak(L) è rappresentata da \textbf{Jason} \autocite{bordini2007jason,bordini2007programming}. Jason introduce le annotazioni sulle credenze (es. tracciamento della sorgente di percezione \texttt{[source(self)]}), il supporto alla comunicazione inter-agente mediante atti linguistici FIPA-ACL \autocite{fipa2002spec}, e un ciclo di deliberazione (\emph{Reasoning Cycle}) formale e deterministico. \\
+Tuttavia, l'implementazione originale di Jason è concepita interamente su piattaforma Java (JVM). Se da un lato questo ne ha facilitato la diffusione nella ricerca accademica e la portabilità cross-platform, dall'altro vincola il tempo di esecuzione alle caratteristiche dell'interprete software e della gestione automatica della memoria.
+
+\subsection{Piattaforme BDI Dichiarative Alternative: Jadex, 2APL e GOAL}
+\label{sec:rw:bdi_languages:other_bdi}
+Parallelamente a Jason, la comunità scientifica dei sistemi multi-agente ha prodotto diverse piattaforme deliberative:
+\begin{itemize}
+    \item \textbf{Jadex} \autocite{braubach2004jadex}: implementa il modello BDI integrato all'interno di un'architettura ad oggetti orientata ai componenti (\emph{Active Components}) in Java, consentendo la definizione di credenze e piani sia in XML che tramite annotazioni Java pure;
+    \item \textbf{2APL (A Practical Agent Programming Language)} \autocite{dastani20082apl}: unifica concetti dichiarativi e imperativi, integrando meccanismi formali di riparazione dei piani e gestione esplicita dei fallimenti;
+    \item \textbf{GOAL (Goal-Oriented Agent Language)} \autocite{hindriks2009goal}: focalizza l'espressività computazionale sul perseguimento e sulla ritenzione dichiarativa degli obiettivi (\emph{blind commitment strategy}).
+\end{itemize}
+Sebbene tali piattaforme offrano formalizzazioni teoriche e capacità di astrazione di altissimo livello, condividono tutte il vincolo dell'esecuzione interpretata su macchine virtuali managed (JVM), presentandosi con una forte impronta accademica non compatibile con i paradigmi dei motori di simulazione grafica in tempo reale.
+
+\section{Integrazione di Sistemi BDI in Ambienti Virtuali e Game Engine}
+\label{sec:rw:bdi_in_games}
+La combinazione tra l'espressività dichiarativa BDI e il realismo visivo dei motori di gioco moderni ha motivato diversi studi nel corso degli ultimi quindici anni. Le soluzioni esplorate nella letteratura possono essere suddivise in due approcci architetturali principali.
+
+\subsection{Approcci Basati su Bridge IPC, Middleware EIS e Socket di Rete}
+\label{sec:rw:bdi_in_games:ipc_bridges}
+La strategia di gran lunga più comune consiste nel mantenere il motore di gioco (sviluppato tipicamente in C++ o C\#) e l'interprete BDI (eseguito sulla JVM) in due processi operativi separati, mettendoli in comunicazione mediante canali di \emph{Inter-Process Communication} (IPC), socket TCP/UDP, WebSockets o protocolli di middleware dedicati come l'\textbf{EIS} (\emph{Environment Interface Standard}) \autocite{behrens2011eis}. \\
+Esempi rilevanti includono i bridge accademici Jason-Unity, Jason-Unreal e le integrazioni basate su architettura CArtAgO per ambienti virtuali condivisi.
+
+\textbf{Limiti intrinseci:}
+\begin{itemize}
+    \item \textbf{Latenza di Rete e Serializzazione I/O:} Ogni scambio di informazioni (percezioni dal gioco verso l'agente, comandi di azione dall'agente verso il gioco) impone la serializzazione e deserializzazione di stringhe strutturate (spesso JSON o XML) e il transito attraverso socket di sistema operativo. Tale latenza (nell'ordine dei millisecondi per messaggio) crea un collo di bottiglia non sostenibile scalando a decine o centinaia di NPC.
+    \item \textbf{Pause di Garbage Collection (GC Pauses):} La JVM effettua deallocazioni automatiche mediante cicli di Garbage Collector non deterministici; durante le fasi di \emph{Stop-The-World}, l'intero processo dell'agente si arresta, causando desincronizzazioni e scatti evidenti nella simulazione grafica.
+    \item \textbf{Mancanza di Sincronizzazione al Tick del Frame:} Il loop deliberativo dell'interprete BDI gira in asincronia rispetto al framerate del game engine, rendendo difficoltosa una gestione deterministica del comportamento reattivo istante per istante.
+\end{itemize}
+
+\subsection{Integrazioni Native tramite JNI (Java Native Interface)}
+\label{sec:rw:bdi_in_games:jni}
+Per ovviare all'overhead dei socket di rete, alcuni lavori hanno tentato l'incorporamento (\emph{embedding}) della Java Virtual Machine all'interno del processo nativo del Game Engine tramite Java Native Interface (JNI).
+
+\textbf{Limiti intrinseci:}
+Sebbene JNI elimini la latenza dei socket TCP, il passaggio continuo di riferimenti a oggetti e il continuo \emph{marshaling} di tipi di dato tra la memoria nativa del C++ e la memoria gestita dell'heap Java comporta un costo di transizione CPU notevole. Inoltre, non elimina il problema fondamentale dell'imprevedibilità del Garbage Collector della JVM, introducendo ulteriore complessità nell'esportazione del codice su piattaforme con vincoli severi (es. console o dispositivi mobili).
+
+\section{Implementazioni BDI Native e Compilazione AOT}
+\label{sec:rw:native_bdi}
+Di fronte alle barriere prestazionali delle piattaforme basate su interpreti Java, la ricerca si è orientata verso due direttrici: la riscrittura nativa dei motori BDI in linguaggi a basso overhead (C++) e la compilazione anticipata (\emph{Ahead-Of-Time}, AOT) dei linguaggi logici.
+
+\subsection{Framework BDI Nativi in C++}
+\label{sec:rw:native_bdi:cpp_frameworks}
+Per soddisfare le esigenze di piattaforme con requisiti temporali stringenti (specialmente nel contesto della robotica real-time), sono stati proposti framework BDI nativi scritti in C++ (ad esempio \emph{LightBDI} e le integrazioni \emph{ROS-BDI} / \emph{BDI4ROS} per il Robot Operating System).
+
+\textbf{Limiti principali:}
+\begin{itemize}
+    \item \textbf{Assenza di un Transpiler AOT e Sintassi Verbosa:} Tali strumenti non mettono a disposizione un compilatore o un parser per linguaggi dichiarativi ad alto livello come AgentSpeak. Lo sviluppatore è costretto a codificare credenze, piani e contesti direttamente in C++ in maniera manuale e imperativa, mediante classi derivate, puntatori a funzione, espressioni lambda e tabelle hash. Ciò distrugge l'astrazione e la leggibilità tipiche della programmazione orientata agli agenti.
+    \item \textbf{Interpretazione Inefficiente a Runtime:} L'unificazione logica nei framework C++ esistenti viene effettuata interpretando grafi e strutture polimorfiche dinamiche a runtime con ricerca lineare o tabelle associative, risultando notevolmente meno performante rispetto a costrutti fortemente tipizzati e ottimizzati in fase di compilazione.
+    \item \textbf{Assenza di Astrazione per Game Engine:} Essendo pensati prevalentemente per l'ecosistema ROS o per la robotica industriale, questi framework mancano di legami architetturali con i loop grafici e con i sistemi di nodi gerarchici dei moderni Game Engine (quali Godot, Unreal Engine o Unity).
+\end{itemize}
+
+\subsection{Compilazione Ahead-Of-Time (AOT) di Linguaggi Logici e per Agenti}
+\label{sec:rw:native_bdi:aot_compilation}
+La compilazione AOT per la logica simbolica affonda le proprie radici nello sviluppo della \textbf{Warren Abstract Machine (WAM)} \autocite{warren1983abstract} per Prolog e nei tentativi storici di tradurre clausole logiche in codice C standard ottimizzato (ad esempio con strumenti quali \emph{wam2c}). \\
+Nell'ambito dei sistemi ad agenti, il linguaggio \textbf{Astra} \autocite{collier2015astra} ha introdotto la traduzione da un linguaggio per agenti verso un linguaggio general-purpose (Java), ma rimanendo ancora vincolato all'ecosistema JVM. Tentativi embrionali di portare AgentSpeak su microcontrollori e sistemi embedded (es. derivati C-BDI) hanno dimostrato la fattibilità teorica della conversione in C/C++, ma limitandosi a sottoinsiemi minimi del linguaggio, rinunciando spesso all'unificazione completa dei termini o appoggiandosi a strutture di allocazione dinamica frammentata inadatta al calcolo a 60 FPS costanti.
+
+\section{Posizionamento del Lavoro Proposto}
+\label{sec:rw:positioning}
+Il lavoro svolto in questa tesi (\textbf{VESNAPRO C++}) si colloca come una risposta diretta e innovativa a tutti i limiti evidenziati nei lavori correlati, colmando il divario strutturale tra la programmazione logica dichiarativa ad alto livello e i vincoli ad alte prestazioni dei moderni motori di gioco.
+
+A differenza delle architetture tradizionali per l'IA nei videogiochi (FSM, BT, GOAP, HTN), la soluzione proposta fornisce un modello rigoroso di ragionamento logico basato sul ciclo deliberativo BDI, consentendo la gestione di credenze parziali, credenze con annotazioni e ripianificazioni dinamiche guidate dall'intenzionalità. \\
+A differenza dei sistemi BDI accademici basati su JVM e bridge IPC (Jason, Jadex, EIS), la soluzione proposta adotta un approccio \textbf{interamente nativo a zero dipendenze esterne}:
+\begin{enumerate}
+    \item \textbf{Transpiler AOT Dedicato:} Un compilatore Ahead-Of-Time traduce sorgenti dichiarativi AgentSpeak (\texttt{.asl}) direttamente in codice C++ moderno, fortemente tipizzato e privo di overhead di interpretazione sintattica a runtime. L'utente conserva l'intera espressività dichiarativa senza dover scrivere a mano verbose strutture in C++.
+    \item \textbf{Unificazione ad Altissime Prestazioni basata su Union-Find:} Il motore di inferenza C++ integra un algoritmo di unificazione ottimizzato basato sulla struttura dati \textbf{Disjoint-Set (Union-Find)} \autocite{tarjan1975unionfind}, riducendo drasticamente la complessità computazionale del pattern matching di termini e variabili rispetto agli algoritmi ricorsivi tradizionali;
+    \item \textbf{Integrazione Trasparente nel Game Loop:} Il framework risultante è concepito per essere compilato come libreria nativa o estensione (es. GDExtension per Godot Engine, o plugin C++ per Unreal ed Unity), garantendo un avanzamento del ragionamento deterministico agganciato al frame rate (senza alcuna pausa da Garbage Collection né latenze IPC).
+\end{enumerate}
+
+La Tabella~\ref{tab:rw:comparison} riassume il confronto sinottico tra le metodologie discusse e la soluzione proposta in questo lavoro di tesi.
+
+\begin{table}[htbp]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Architettura / Approccio} & \textbf{Espressività Logica} & \textbf{Unificazione Termini} & \textbf{Determinismo / No GC} & \textbf{Overhead IPC/Rete} & \textbf{Compilazione AOT} \\
+\midrule
+\textbf{FSM / HFSM} & Nulla (stati discreti) & Assente & Eccellente & Nullo (nativo) & Non applicabile \\
+\textbf{Behavior Trees} & Bassa (booleana su BB) & Assente & Eccellente & Nullo (nativo) & Non applicabile \\
+\textbf{GOAP / HTN} & Media (precondizioni atomiche) & Assente & Discreto / Medio & Nullo (nativo) & Non applicabile \\
+\textbf{Jason via IPC / Socket} & Massima (AgentSpeak completo) & Presente (JVM) & Basso (soggetto a GC) & Molto Elevato & No (interpretato) \\
+\textbf{Framework BDI C++ (LightBDI)} & Media/Alta (manuale in C++) & Presente (a runtime) & Ottimo & Nullo (nativo) & No (scrittura manuale) \\
+\midrule
+\textbf{VESNAPRO C++ (Tesi)} & \textbf{Massima (AgentSpeak standard)} & \textbf{Presente (Union-Find C++)} & \textbf{Eccellente (Nativo C++)} & \textbf{Nullo (In-Engine)} & \textbf{Sì (AgentSpeak $\rightarrow$ C++)} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Confronto qualitativo tra le architetture per agenti nell'industria dei giochi, i sistemi BDI consolidati e la soluzione proposta in questa tesi.}
+\label{tab:rw:comparison}
+\end{table}

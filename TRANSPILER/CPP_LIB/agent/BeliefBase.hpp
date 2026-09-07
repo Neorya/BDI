@@ -1,9 +1,9 @@
 /**
  * @file BeliefBase.hpp
- * @brief Gestione della base di conoscenza (credenze) dell'agente.
+ * @brief Manage the agent belief base
  * 
- * Implementa una memoria indicizzata per permettere ricerche efficienti 
- * dei fatti tramite funtore e unificazione.
+ * Implementation of an indexed memory to allow efficient 
+ * fact retrieval through functor and unification.
  */
 
 #ifndef BDI_BELIEF_BASE_HPP
@@ -17,51 +17,57 @@ namespace bdi {
 
 /**
  * @class BeliefBase
- * @brief Database indicizzato delle credenze dell'agente.
+ * @brief Indexed database of the agent's beliefs.
  * 
- * Rappresenta la memoria o "conoscenza del mondo" dell'agente.
- * Utilizza una `std::multimap` indicizzata sul funtore per velocizzare le query 
- * ed evitare ricerche lineari sull'intera base di conoscenza.
+ * Represents the agent's memory or "knowledge of the world".
+ * It uses a `std::multimap` indexed by the functor to speed up queries 
+ * and avoid linear searches on the entire knowledge base.
  * 
- * Fondamentale per il ragionamento BDI, supporta query multiple: una singola 
- * interrogazione può restituire diverse `Substitution` (una per ogni possibile modo 
- * di far corrispondere la query ai fatti noti), permettendo così il backtracking logico.
+ * Fundamental for BDI reasoning, supports multiple queries: a single 
+ * query can return different `Substitution` (one for each possible way 
+ * to match the query to the known facts), thus allowing logical backtracking.
  */
 class BeliefBase {
 private:
     /** 
      * @var facts 
-     * @brief Contenitore indicizzato dei fatti (functor -> Literal)
+     * @brief Indexed container of facts (functor -> Literal)
     */
     std::multimap<std::string, Literal> facts;
 
     /** 
      * @var resolution_engine_ptr 
-     * @brief Puntatore opzionale al motore di risoluzione per le regole logiche
+     * @brief Optional pointer to the resolution engine for logical rules
     */
     ResolutionEngine* resolution_engine_ptr = nullptr;
 
 public:
     /**
-     * @brief Collega il motore di risoluzione alla BeliefBase.
+     * @brief Links the resolution engine to the BeliefBase.
+     * 
+     * @param re Pointer to the resolution engine to link.
      */
     void setResolutionEngine(ResolutionEngine* re) {
         resolution_engine_ptr = re;
     }
     /**
-     * @brief Aggiunge una nuova credenza alla base di conoscenza.
-     * @param functor Il nome del fatto.
-     * @param args Gli argomenti del fatto.
-     * @param annots Annotazioni opzionali (es: sorgente del dato).
+     * @brief Adds a new belief to the knowledge base.
+     * 
+     * @param functor The name of the fact.
+     * @param args The arguments of the fact.
+     * @param annots Optional annotations (e.g., source of the data).
      */
     void add(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots = {}) {
-        // Semplicemente aggiunge il fatto alla lista associata 
-        // al suo funtore usando emplace().
+        // Simply adds the fact to the list associated with its functor using emplace().
         facts.emplace(functor, Literal(functor, args, annots));
     }
 
     /**
-     * @brief Interroga esclusivamente i fatti (ignorando le regole).
+     * @brief Queries only the facts (ignoring the rules).
+     * 
+     * @param q The query to execute.
+     * @param initial_subst Initial substitution map.
+     * @return Vector of substitution maps.
      */
     std::vector<Substitution> query_facts(const Literal& q, const Substitution& initial_subst = {}) const {
         std::vector<Substitution> results;
@@ -74,23 +80,23 @@ public:
     }
 
     /**
-     * @brief Trova tutte le possibili sostituzioni che soddisfano una query (fatti + regole).
+     * @brief Finds all possible substitutions that satisfy a query (facts + rules).
      * 
-     * Implementa il cuore del ragionamento logico. Prima cerca tra i fatti espliciti.
-     * Se non trova nulla (o per cercare ulteriori vie logiche), prova a risolvere
-     * la query tramite le regole nel ResolutionEngine (se collegato).
+     * Implements the core of logical reasoning. First searches among explicit facts.
+     * If nothing is found (or to search for further logical paths), it tries to solve
+     * the query through the rules in the ResolutionEngine (if connected).
      * 
-     * @param q Il letterale da cercare (può contenere variabili).
-     * @param initial_subst Eventuali legami di variabili già esistenti.
-     * @return std::vector<Substitution> Lista di tutte le soluzioni trovate.
+     * @param q The literal to search for (can contain variables).
+     * @param initial_subst Any existing variable bindings.
+     * @return std::vector<Substitution> List of all solutions found.
      */
     std::vector<Substitution> query(const Literal& q, const Substitution& initial_subst = {}) const {
         std::vector<Substitution> results = query_facts(q, initial_subst);
         
-        // Se c'è un ResolutionEngine collegato e la query non ha trovato fatti,
-        // o se vogliamo supportare anche le regole logiche, tentiamo la deduzione.
-        // NOTA: Attualmente ResolutionEngine restituisce la prima soluzione utile (DFS) 
-        // per ottimizzare le prestazioni.
+        // If there is a ResolutionEngine connected and the query did not find any facts,
+        // or if we want to support logical rules as well, we attempt deduction.
+        // NOTE: Currently, the ResolutionEngine returns the first useful solution (DFS) 
+        // to optimize performance.
         if (results.empty() && resolution_engine_ptr) {
             Substitution s = initial_subst;
             if (resolution_engine_ptr->query(q, s)) {
@@ -102,24 +108,24 @@ public:
     }
 
     /**
-     * @brief Verifica l'esistenza di almeno un fatto che unifichi con la query.
-     * @param q La query logica.
-     * @return true Se esiste almeno una soluzione, false altrimenti.
+     * @brief Checks if at least one fact exists that unifies with the query.
+     * @param q The logical query.
+     * @return True if at least one solution exists, False otherwise.
      */
     bool contains(const Literal& q) const { return !query(q).empty(); }
 
     /**
-     * @brief Rimuove i fatti che corrispondono esattamente al letterale fornito.
-     * @param target_literal Il letterale da rimuovere (specifica nome e argomenti).
+     * @brief Removes facts that exactly match the provided literal.
+     * @param target_literal The literal to remove (specifies name and arguments).
      */
     void remove(const Literal& target_literal) {
         auto range = facts.equal_range(target_literal.functor);
         for (auto it = range.first; it != range.second; ) {
 
-            // Creo e uso un dizionario vuoto provvisorio 
-            // per far avvenire l'unificazione con il letterale dato 
-            // in input, in questo modo tengo separati i letterali 
-            // precedentemente unificati 
+            // Create and use a temporary empty dictionary 
+            // to allow unification with the given literal 
+            // as input, thus keeping separate the previously 
+            // unified literals 
             Substitution temp_subst;
             if (target_literal.unify_with(it->second, temp_subst)) it = facts.erase(it);
             else ++it;
