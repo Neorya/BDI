@@ -1,398 +1,544 @@
 \chapter{Background}
 \label{ch:background}
-This section introduces the BDI (Belief-Desire-Intention) model, which is the
-primary cognitive model used for agent development in this thesis. \\
-First, we define and analyze the philosophical concepts of the BDI model;
-then we present the mathematical and logical formalization of the model; and subsequently,
-we analyze all other agent models used in the industry, highlighting
-their pros and cons compared to the use of the BDI model. \\
-Finally, we present and analyze the Jason architecture, which is, 
-in fact, the most important and widely used architectural standard for BDI models.
+This chapter introduces the Belief-Desire-Intention (BDI) model, which constitutes the primary cognitive model used for agent development in this thesis.
+
+Initially, we define and analyze the philosophical concepts underpinning the BDI model; subsequently, we present the mathematical and logical formalization of the model. We then review alternative agent decision-making models commonly adopted in the video game industry, highlighting their advantages and disadvantages compared to the BDI architecture.
+
+Finally, we present and analyze the architecture of the Jason platform, which represents the most widely used and prominent architectural standard for BDI agent systems.
 
 \section{Multi-Agent Systems}
 \label{sec:bg:mas}
-Before discussing the BDI model, we introduce multi-agent 
-systems \autocite{wooldridge2009introduction}. \\
-A Multi-Agent System is a system composed of multiple independent agents that operate in a 
-shared environment with the goal of solving problems that are difficult or impossible 
-to solve for a single agent. \\
-An agent, in this context, is an entity that is able to perceive its environment and 
-to act on it autonomously without the need for direct intervention from a user or from 
-another system \autocite{wooldridge1995intelligent}. \\
-The properties typically associated with an agent are:
+Before discussing the BDI model, we introduce the fundamentals of multi-agent systems \autocite{wooldridge2009introduction}.
+
+A Multi-Agent System (MAS) is a distributed system composed of multiple autonomous, interacting agents operating within a shared environment to solve complex or distributed problems that are difficult or impossible for an individual agent to address alone.
+
+In this context, an agent is a physical or virtual computational entity situated in an environment, capable of perceiving its surroundings and acting upon them autonomously, without the need for direct human or external intervention \autocite{wooldridge1995intelligent}.
+
+The core properties conventionally associated with an intelligent agent are:
 \begin{itemize}
-    \item \textbf{Autonomy}: the agent operates without direct control from anyone or anything else
-    \item \textbf{Responsiveness}: the agent perceives all changes within its environment and responds 
-    to them immediately
-    \item \textbf{Proactivity}: the agent does not merely react to external stimuli but is capable of 
-    taking the initiative to pursue its own goals
-    \item \textbf{Social Capability}: the agent is capable of interacting with other agents through a 
-    language or communication protocol
+    \item \textbf{Autonomy}: the agent operates without the direct control of humans or other external processes, retaining full authority over its internal state and actions.
+    \item \textbf{Reactivity}: the agent perceives changes in its environment and responds to them in a timely and context-aware manner.
+    \item \textbf{Proactivity}: the agent does not merely react to external stimuli, but actively takes the initiative to pursue its own long-term goals.
+    \item \textbf{Social Ability}: the agent is capable of interacting and cooperating with other agents through a structured communication language or protocol.
 \end{itemize}
 \noindent
-Within a multi-agent system (MAS), each agent consists of the three main components mentioned
-and also possesses its own knowledge, goals, and capabilities. \\
-The advantage of using or developing a multi-agent system lies in the fact that
-such a system connects all the agents and enables them to
-cooperate in planning actions aimed at achieving either the final global
-goals or their individual goals \autocite{sycara1998multiagent}. \\
-Agents can cooperate using various methods: direct communication,
-modifying the environment (indirect communication or stigmergy), 
-or through a hierarchical structure that divides agents
-based on their roles, thereby assigning responsibilities within the system. \\
-To formalize direct communication between autonomous agents, 
-the Foundation for Intelligent Physical Agents defined 
-the FIPA-ACL (Agent Communication Language) standard \autocite{fipa2002spec}. \\
-Unlike traditional programming paradigms (such as REST APIs or direct function calls), 
-agent communication cannot force an agent to execute a function against its will. \\
-For this reason, FIPA-ACL is based on Speech Act Theory \autocite{searle1969speech}, 
-where sending a message is treated as an action (a speech act) 
-that expresses the communicative intent of the sender without violating the autonomy of the receiver. \\
-In FIPA-ACL, every message uses a specific type, called a performative, to specify the intent of the message. \\
-The main performatives used in BDI systems are (the AgentSpeak syntax corresponding to these performatives will 
-be reintroduced in Section~\ref{sec:bg:agentspeak}):
+Within a multi-agent system, each agent comprises these three main components and maintains its own private knowledge base, goals, and capabilities.
+
+The primary advantage of adopting a multi-agent architecture lies in its ability to connect independent entities, enabling them to cooperate, negotiate, and coordinate their plans to accomplish both global system goals and individual objectives \autocite{sycara1998multiagent}.
+
+Cooperation among agents can occur through several distinct mechanisms: direct message passing, environmental modification (indirect communication or stigmergy), or hierarchical structures that partition agents according to specific roles and organizational responsibilities.
+
+To formalize direct communication between autonomous agents, the Foundation for Intelligent Physical Agents established the international standard \textbf{FIPA-ACL} (Agent Communication Language) \autocite{fipa2002spec}.
+
+Unlike traditional imperative programming paradigms (such as REST APIs, RPC, or direct function invocations), communication between autonomous agents cannot force a receiver to execute an action against its internal goals or current beliefs.
+
+For this reason, FIPA-ACL is grounded in \textbf{Speech Act Theory} \autocite{searle1969speech}, where the transmission of a message is treated as an action (a speech act or illocutionary act) expressing the communicative intention of the sender without violating the autonomy of the recipient.
+
+In FIPA-ACL, every message specifies a communicative intent termed a \textbf{performative}.
+
+The principal performatives utilized in BDI systems (whose corresponding AgentSpeak syntax will be further elaborated in Section~\ref{sec:bg:agentspeak}) include:
 \begin{itemize}
-    \item \textbf{tell}: the agent informs another agent about a fact or a belief (for example, "+belief")
-    \item \textbf{untell}: the agent informs another agent that a previous belief is no longer true (for example, "-belief")
-    \item \textbf{achieve}: the agent asks another agent to adopt and execute a new goal (for example, "+!goal")
-    \item \textbf{askOne / askHow}: the agent queries another agent to check if a belief is true or how to achieve a goal
-    \item \textbf{cfp (Call for Proposal)}: the agent starts a bidding or auction protocol among multiple agents
+    \item \textbf{\texttt{tell}}: the agent informs another agent about a factual proposition or belief (for example, \texttt{+belief}).
+    \item \textbf{\texttt{untell}}: the agent informs another agent that a previously communicated belief is no longer considered true (for example, \texttt{-belief}).
+    \item \textbf{\texttt{achieve}}: the agent requests another agent to adopt and pursue a new achievement goal (for example, \texttt{+!goal}).
+    \item \textbf{\texttt{askOne} / \texttt{askHow}}: the agent queries another agent to determine whether a belief holds true or to request a plan on how to achieve an objective.
+    \item \textbf{\texttt{cfp} (Call for Proposal)}: the agent initiates a bidding, auction, or contract-net negotiation protocol among multiple candidate agents.
 \end{itemize}
 \noindent
-Through these performatives, agents can communicate and cooperate directly while preserving their autonomy. \\
-In this thesis, each NPC (Non-Player Character) can be described and modeled
-using a single agent and can be part of a larger NPC system, capable of forming
-a very extensive multi-agent system. \\
-Section~\ref{sec:bg:bdi} presents the Belief-Desire-Intention (BDI) architecture.
+Through these performatives, agents can communicate and collaborate effectively while preserving their individual operational autonomy.
+
+In this thesis, each Non-Player Character (NPC) can be modeled as an individual BDI agent and can participate in broader multi-agent ecosystems within the game engine.
+
+Section~\ref{sec:bg:bdi} presents the Belief-Desire-Intention (BDI) paradigm in detail.
 
 \section{The Belief-Desire-Intention Paradigm}
 \label{sec:bg:bdi}
-This section introduces the BDI model. \\
-We analyze its philosophical origins, its mathematical and logical formalization,
-a comparison with other agent models (and how they are used in the video game industry),
-and its most famous implementation, Jason.
+This section introduces the Belief-Desire-Intention (BDI) architecture.
 
-\subsection{Philosophical Origins}
+We examine its philosophical origins, its mathematical and logical formalization, its comparative standing relative to other agent architectures in game development, and its foremost implementation platform, Jason.
+
+\subsection{Philosophical Foundations}
 \label{sec:bg:bdi:origins}
-The BDI model is based on Michael E. Bratman's article 
-“Intention, Plans, and Practical Reasoning” \autocite{bratman1987intention}. \\
-Before Bratman’s work, all philosophers of action (that is, 
-those working in the field of the philosophy of action and studying what an
-action is) and scholars of decision theory regarded rational behavior as the interaction 
-between beliefs (what the agent holds to be true or false) and desires (what the agent wants). \\
-Bratman identifies the main problem with this structure as follows: since an agent
-does not have unlimited time and resources, if it were to evaluate the best
-course of action each time and reformulate it with every single change
-in the environment, it would end up stuck in deliberative paralysis.\\
-Therefore, he introduces the concept of Intention. \\
-An Intention is a plan of action that the agent adopts with a strong commitment,
-acting more like a firm agent state than a simple desire. \\
-All intentions serve three different roles during the agent reasoning cycle:
-\begin{itemize}
-    \item \textbf{Screen of Admissibility}: existing intentions act as a filter.
-    Whenever an agent adopts a new intention, it acts as a filter and
-    excludes incompatible ones.
-    This role helps avoid wasted computations and time.
-    \item \textbf{Means-End Driving}: since an intention is often a high-level or incomplete plan 
-	(requiring the achievement of other subgoals), adopting it prompts the agent to figure out how to carry it out.
-    The agent must reflect further to identify the subgoals and concrete actions (the means)
-    necessary to achieve the final goal (the end).
-    \item \textbf{Non-Reconsideration by Default}: once an agent has committed to pursuing an intention, it does not
-    remove it or constantly re-evaluate it at every single execution cycle.
-    The agent will reconsider its choice only in a few specific cases, usually triggered
-    by significant external events in the environment.
-\end{itemize}
-\noindent
-Bratman's philosophical intuition provided exactly what computer 
-scientists needed to build intelligent agents: a cognitive 
-justification to limit the computational search space. \\
-Building on Bratman's philosophical intuition, researchers eventually 
-found a way to formalize this concept into a strict mathematical and logical framework.\\
+The BDI model is philosophically rooted in the seminal work of Michael E. Bratman, \emph{"Intention, Plans, and Practical Reasoning"} \autocite{bratman1987intention}.
 
-\subsection{Logical and Mathematical Formalization of the BDI Model}
-\label{sec:bg:bdi:formal}
-Following Bratman's theory, researchers Anand Rao and Michael Georgeff 
-proposed a logical and mathematical formalization of the BDI model \autocite{rao1995bdi}. \\
-Their approach starts from the Branching Time paradigm. \\ 
-Instead of thinking about time as a single linear path, they define it as a time tree. \\
-Every node is a state of the world, and every edge starting from a node represents a 
-possible agent action or an environmental event. \\ 
-Since the agent is not omniscient, it does not exactly know which node it 
-is currently in, nor what the exact future will be. \\
-To evaluate its possible options, the agent filters these infinite futures 
-through three different mathematical lenses, called accessibility relations:
+Prior to Bratman's work, action theory and classical decision theory modeled rational behavior strictly through the dual interaction between \textbf{beliefs} (what the agent considers true or false regarding the world) and \textbf{desires} (the states of affairs the agent desires or finds beneficial).
+
+Bratman identified the critical flaw of this dual model when applied to \textbf{resource-bounded agents}: an agent in the real world possesses finite computational capacity, memory, and time. If an agent had to continuously recompute the optimal course of action from scratch across all desires whenever the environment undergoes minor changes, it would inevitably suffer from \textbf{deliberative deadlock}: the time spent deliberating would exceed the window of opportunity to act.
+
+To overcome this limitation, Bratman introduced the concept of \textbf{Intention} as an irreducible mental state.
+
+An intention is an action plan to which an agent has actively committed itself with substantial resolve, functioning as a stable mental state rather than a mere wishful desire.
+
+Intentions perform three vital functional roles in the agent's practical reasoning cycle:
 \begin{itemize}
-    \item \textbf{Belief Accessibility ($\mathcal{R}_B$)}: all the possible futures 
-	that the agent believes are logically possible based on its current knowledge.
-    \item \textbf{Desire Accessibility ($\mathcal{R}_D$)}: all the possible futures 
-	that the agent would like to realize.
-    \item \textbf{Intention Accessibility ($\mathcal{R}_I$)}: all the possible futures 
-	that the agent has actively committed to realize.
+    \item \textbf{Screen of Admissibility}: Adopted intentions act as a pruning filter. When the agent contemplates new options or desires, any candidate plan that is logically or practically inconsistent with its existing intentions is immediately ruled out, preventing wasteful re-deliberation.
+    \item \textbf{Means-End Driving}: Because human and artificial intentions are typically high-level or partial plans (requiring the fulfillment of several sub-goals), adopting an intention compels the agent to formulate concrete means to achieve the intended end. The agent is driven to select operational sub-goals and physical actions that advance the overarching plan.
+    \item \textbf{Non-Reconsideration by Default}: Once an agent commits to an intention, it does not reconsider or revoke it arbitrarily at every clock cycle. The intention exhibits rational inertia; it is reconsidered only when significant, unforeseen environmental events occur that either invalidate the plan's premises or indicate that the goal has succeeded or permanently failed.
 \end{itemize}
 \noindent
-To formalize Bratman's Screen of Admissibility, the relationship between these 
-three lenses is defined by strict set inclusions (a property known as Strong Realism): 
+Bratman's philosophical insight provided computer scientists with the cognitive justification for constraining the combinatorial search space of rational artificial agents.
+
+Following this foundation, researchers formalized the model within a rigorous mathematical and logical framework.
+
+\subsection{Mathematical and Logical Formalization of the BDI Model}
+\label{sec:bg:bdi:formal}
+Building upon Bratman's theory, Anand S. Rao and Michael P. Georgeff developed the canonical mathematical and logical formalization of the BDI model \autocite{rao1995bdi}.
+
+Their formalization is founded upon the \textbf{Branching-Time Paradigm}.
+
+Rather than conceptualizing time as a single linear sequence of events, time is modeled as an infinite tree structure.
+
+Each node represents a distinct state of the world, and each outgoing edge represents a possible transition resulting from an agent action or an environmental event.
+
+Because the agent is not omniscient, it cannot know with certainty which node corresponds to the exact current state, nor can it predict the precise future trajectory of the world.
+
+To evaluate viable courses of action, the agent filters these infinite futures through three epistemic accessibility relations:
+\begin{itemize}
+    \item \textbf{Belief Accessibility ($\mathcal{R}_B$)}: All possible futures that the agent considers logically possible given its current information.
+    \item \textbf{Desire Accessibility ($\mathcal{R}_D$)}: All possible futures that the agent would like to realize.
+    \item \textbf{Intention Accessibility ($\mathcal{R}_I$)}: All possible futures that the agent has actively committed itself to bring about.
+\end{itemize}
+\noindent
+To formalize Bratman's Screen of Admissibility, the relationship among these three mental components is defined through set inclusion (a property known as \textbf{Strong Realism}):
 \begin{equation}
     \label{eq:bdi:relation}
     \mathcal{R}_I \subseteq \mathcal{R}_D \subseteq \mathcal{R}_B
 \end{equation}
 \noindent
-This equation simply means that an agent cannot commit to something it does not desire, 
-and it cannot desire something it does not believe to be possible. \\
-To fully represent the BDI agent behavior, Rao and Georgeff extended the Computation Tree Logic (CTL). \\
-CTL models time as a tree extending to infinity and relies on these structural components:
+Equation~\ref{eq:bdi:relation} dictates that an agent cannot commit to an intention it does not desire, and cannot desire an outcome it considers impossible to achieve.
+
+To express properties over branching time, Rao and Georgeff extended \textbf{Computation Tree Logic} ($CTL^*$).
+
+$CTL^*$ models time as an infinite tree combining path quantifiers and linear temporal operators:
 \begin{itemize}
-    \item \textbf{Nodes (States)}: represent a specific situation of the world inside the tree.
-    \item \textbf{Edges (Transitions)}: represent the possible state evolutions from the current node.
-    \item \textbf{Decision Nodes}: branching caused by the agent's own actions.
-    \item \textbf{Chance Nodes}: branching caused by environmental events or another agent's actions.
+    \item \textbf{Nodes (States)}: Represent world situations within the tree.
+    \item \textbf{Edges (Transitions)}: Represent valid state transitions from the current node.
+    \item \textbf{Decision Nodes}: Branching points governed by the deliberate actions of the agent.
+    \item \textbf{Chance Nodes}: Branching points caused by environmental stochasticity or other agents.
 \end{itemize}
 \noindent
-In this logical model, there are two different types of operators: path quantifiers and temporal operators. \\
-Path quantifiers are used to describe the possible paths starting from a specific node:
+Two types of operators are defined in this temporal logic: path quantifiers and temporal operators.
+
+Path quantifiers quantify over execution paths emanating from a given state:
 \begin{itemize}
-    \item \textbf{A (All)}: the property is true for all the paths starting from the node.
-    \item \textbf{E (Exists)}: there exists at least one path starting from the node where the property is true.
+    \item \textbf{A (All)}: The temporal property holds on \emph{all} paths originating from the current state.
+    \item \textbf{E (Exists)}: There exists \emph{at least one} path originating from the current state along which the property holds.
 \end{itemize}
 \noindent
-Meanwhile, temporal operators are used to evaluate conditions along a single specific path:
+Linear temporal operators evaluate state properties along a single chosen path:
 \begin{itemize}
-    \item \textbf{X (Next)}: true if the condition is true in the immediate next state.
-    \item \textbf{F (Future / Eventually)}: true if the condition becomes true in at least one future state.
-    \item \textbf{G (Globally)}: true if the condition is true in all future states.
-    \item \textbf{U (Until)}: written as $\phi \, \mathcal{U} \, \psi$, it means that 
-	the condition $\phi$ remains true until $\psi$ becomes true.
+    \item \textbf{X (Next)}: True if the formula holds in the immediate next state of the path.
+    \item \textbf{F (Future / Eventually)}: True if the formula holds in at least one future state along the path.
+    \item \textbf{G (Globally / Always)}: True if the formula holds across all states along the path.
+    \item \textbf{U (Until)}: Denoted as $\phi \, \mathcal{U} \, \psi$, indicates that $\phi$ remains true continuously until $\psi$ becomes true.
 \end{itemize}
 \noindent
-Finally, they integrated three modal operators into this logic to represent the agent's mental states:
+Finally, three modal operators are introduced to represent the agent's mental attitudes:
 \begin{itemize}
-    \item \textbf{B($\phi$)}: the agent believes that $\phi$ is true.
-    \item \textbf{D($\phi$)}: the agent desires to make $\phi$ true.
-    \item \textbf{I($\phi$)}: the agent intends (is committed) to make $\phi$ true in a possible future.
+    \item \textbf{$\mathcal{B}(\phi)$}: The agent believes that $\phi$ is true.
+    \item \textbf{$\mathcal{D}(\phi)$}: The agent desires that $\phi$ be realized.
+    \item \textbf{$\mathcal{I}(\phi)$}: The agent intends (is committed to) bringing about $\phi$ in a possible future.
 \end{itemize}
 \noindent
-By combining path quantifiers, temporal operators, and BDI modalities, 
-Rao and Georgeff were able to mathematically express complex commitment strategies. \\
-For instance, using the Until ($\mathcal{U}$) operator, they defined the Single-Minded commitment: 
-an agent will maintain its intention $I(\phi)$ until it believes the goal is achieved ($B(\phi)$) or 
-until it believes the goal is no longer possible. \\
-However, this theoretical approach presents a significant practical problem. \\
-While it works perfectly in an abstract way, trying to translate 
-it into a running algorithm reveals a major bottleneck: evaluating all possible 
-futures at every single frame is a computationally prohibitive and heavy operation. \\ 
-To solve this, Rao and Georgeff dedicated the second half of their paper to defining an 
-Abstract Architecture \autocite{rao1995bdi}, which transforms the mathematical abstractions into concrete and 
-executable data structures: 
+By combining path quantifiers, linear temporal operators, and BDI modal operators, Rao and Georgeff mathematically expressed diverse rational commitment strategies.
+
+For instance, utilizing the Until operator ($\mathcal{U}$), they formulated \textbf{Single-Minded Commitment}: an agent maintains its intention $\mathcal{I}(\phi)$ until it believes that the goal has been achieved ($\mathcal{B}(\phi)$) or that the goal has become permanently unattainable ($\neg \mathcal{B}(\mathbf{E}\mathbf{F}\phi)$).
+
+Nevertheless, this purely logical formulation reveals practical computational limitations.
+
+Although mathematically elegant, evaluating modal formulas across infinite branching futures at every frame is computationally intractable for real-time systems.
+
+To bridge this gap, Rao and Georgeff dedicated the second part of their work to defining an \textbf{Abstract Architecture} \autocite{rao1995bdi}, mapping mathematical modalities directly into executable, efficient data structures:
 \begin{itemize}
-    \item \textbf{Beliefs $\rightarrow$ Belief Base (Database)}: the beliefs of the agent 
-	become a local database. 
-	The agent does not calculate all possible futures anymore; instead, 
-	it simply reads its internal memory. This memory is an archive of current facts 
-	(for example, in\_charge = true).
-    \item \textbf{Desires $\rightarrow$ Event/Goal Queue}: the desires stop being ideal 
-	future states of the universe and become a simple queue of tasks and events 
-	that are waiting to be processed.
-    \item \textbf{Intentions $\rightarrow$ Intention Stack}: the commitment becomes a LIFO (Last-In, First-Out)
-	stack structure that takes the most recently adopted plan and keeps it in memory for execution.
+    \item \textbf{Beliefs $\rightarrow$ Belief Base (Database)}: The agent's beliefs are stored as an indexed relational database of ground facts and Horn rules (e.g., \texttt{health(100)}).
+    \item \textbf{Desires $\rightarrow$ Event / Goal Queue}: Desires are transformed into an operational queue of trigger events and pending goals awaiting selection.
+    \item \textbf{Intentions $\rightarrow$ Intention Stack}: Commitment is realized through a Last-In, First-Out (LIFO) stack of partially executed procedural plan instances.
 \end{itemize}
 \noindent
-Instead of complex logical evaluations, the Reasoning Cycle (which acts as the agent's game loop) 
-is defined by the following deterministic steps: 
+Instead of intractable modal model-checking, the agent's deliberative loop—the \textbf{BDI Reasoning Cycle}—proceeds through deterministic steps:
 \begin{itemize}
-    \item Read an event or goal from the Event Queue.
-    \item Check the Belief Base to see if there is an applicable plan in the agent's library to handle that specific event.
-    \item If a plan is found, push it to the top of the Intention Stack.
-    \item Execute the first action of the plan currently at the top of the Intention Stack.
+    \item Dequeue an event or goal from the Event Queue.
+    \item Query the Belief Base to identify applicable plans within the agent's Plan Library.
+    \item Push the selected applicable plan onto the Intention Stack.
+    \item Execute the head instruction of the plan currently situated at the top of the Intention Stack.
 \end{itemize}
 \noindent
 
-\section{Logic Programming Foundations}
+\section{Foundations of Logic Programming}
 \label{sec:bg:agentspeak:foundations}
-This section presents the layer connecting the abstract BDI architecture with the executable code of the agent. \\
-Under the hood of AgentSpeak (the language used to describe agent behavior), 
-the system relies on logic programming operating as a Prolog-like cognitive engine. \\
-Here, we discuss the core concepts of logic programming, focusing on the main unification 
-and resolution mechanisms. \\
-These formalisms constitute the theoretical foundations of logic programming and are implemented within Prolog.
+This section introduces the logical layer connecting the abstract BDI architecture with executable agent code.
+
+Beneath the declarative syntax of AgentSpeak (the programming language used to define the agent's behavior), the engine relies upon logic programming, operating as a Prolog-like cognitive inference engine.
+
+Here we examine the formal foundations of logic programming, focusing on Horn clauses, term unification, and SLD resolution.
 
 \subsection{Horn Clauses}
 \label{sec:bg:agentspeak:foundations:horn}
-Horn clauses constitute the fundamental theoretical building blocks of logic programming. \\
-In mathematical logic, a Horn clause is a logical disjunction 
-(a sequence of literals joined by logical ORs) containing at most one positive literal \autocite{vanemden1976semantics}. \\ 
-This specific syntactic restriction makes these clauses exceptionally efficient for expressing 
-knowledge, rules, and facts in logic programming paradigms such as Prolog and AgentSpeak. \\
-There are three main categories of Horn clauses:
+Horn clauses represent the theoretical building blocks of logic programming.
+
+In mathematical logic, a Horn clause is a clause (a disjunction of literals) containing at most one positive literal \autocite{vanemden1976semantics}.
+
+This syntactic restriction renders Horn clauses computationally tractable for knowledge representation, deductive rules, and factual databases in languages such as Prolog and AgentSpeak.
+
+Horn clauses are partitioned into three fundamental categories:
 \begin{itemize}
-    \item \textbf{Facts (Definite clauses with an empty body)}: clauses with exactly one positive literal and no negative literals (e.g., $A$).
-    \item \textbf{Rules (Definite clauses)}: clauses with exactly one positive literal and one or more negative literals, 
-    typically written as implications (e.g., $A \text{ :- } B, C$, which represents $A \leftarrow B \land C$).
-    \item \textbf{Goals (Negative clauses)}: clauses containing only negative literals, used to query the state of the system (e.g., $?- A, B$).
+    \item \textbf{Facts (Unit Definite Clauses)}: Clauses containing exactly one positive literal and zero negative literals (e.g., $A \leftarrow \text{true}$).
+    \item \textbf{Rules (Definite Clauses with Antecedents)}: Clauses containing exactly one positive literal (the Head) and one or more negative literals (the Body), canonically written as implications: $A \leftarrow B_1 \land \dots \land B_n$ (in Prolog and AgentSpeak syntax: \texttt{A :- B1, ..., Bn.}).
+    \item \textbf{Goals (Negative Clauses / Queries)}: Clauses containing exclusively negative literals, used to interrogate the state of the database (e.g., $\leftarrow G_1 \land \dots \land G_m$ or \texttt{?- A, B.}).
 \end{itemize}
 \noindent
-The primary advantage of restricting clauses to at most one positive literal lies in computational efficiency \autocite{vanemden1976semantics}. \\ 
-In general first-order logic, automated theorem proving is undecidable or exponential in complexity. \\
-By enforcing the Horn clause restriction, inference complexity drops to polynomial time, 
-enabling efficient, deterministic goal-directed reasoning via SLD resolution \autocite{kowalski1974predicate,apt1982contributions}. \\ 
-Now we can start to go from the logical programming theory foundation a something that is 
-more practical: the unification algorithm.  
+The primary advantage of restricting clauses to at most one positive literal lies in computational efficiency \autocite{vanemden1976semantics}.
+
+In general first-order logic, automated theorem proving is undecidable or exponential.
+
+By enforcing the Horn clause restriction, deductive inference is reduced to polynomial time, enabling efficient and deterministic goal-directed reasoning via SLD resolution \autocite{kowalski1974predicate,apt1982contributions}.
+
+This leads from theoretical foundations to the practical atomic matching operation: unification.
 
 \subsection{Unification}
 \label{sec:bg:agentspeak:foundations:procedural}
-The unfication algorithm is the procedural backbone of logic programming. \ 
-It is used to match two logical terms and find a substitution of variables 
-that makes them equal. \\
-Two terms are equal when they are identical or when they can be made identical by 
-variables substitution. \\
-For example: A(X) is equals to A(12). \\ 
-A wide variety of unification algorithms have been developed in the literature \autocite{knight1989unification,baader2001unification}, but we will 
-discuss the three most prominent ones: Robinson's unification algorithm, the 
-Martelli-Montanari algorithm, and the Union-Find algorithm. \\
+Unification represents the foundational pattern matching mechanism of logic programming.
+
+It is used to compare two logical terms and compute a minimal variable substitution that makes them syntactically identical.
+
+Two terms are considered unifiable if there exists a variable assignment that renders them identical (for example, the term $A(X)$ unifies with $A(12)$ under the substitution $\{X \mapsto 12\}$).
+
+Numerous unification algorithms have been developed in the literature \autocite{knight1989unification,baader2001unification}. The three most significant algorithms are examined below: Robinson's algorithm, Martelli-Montanari's algorithm, and the Union-Find algorithm.
 
 \subsubsection{Robinson's Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:robinson}
-Robinson's algorithm is the foundational unification algorithm used in logic programming. \\
-Introduced in 1965 by J. A. Robinson \autocite{robinson1965resolution}, it is a recursive syntactic algorithm 
-designed to match two logical terms and compute their Most General Unifier (MGU). \\
-The algorithm traverses two terms $s$ and $t$ from left to right, applying the following theoretical steps: 
+Robinson's algorithm is the classical unification algorithm introduced in 1965 by J. Alan Robinson \autocite{robinson1965resolution}. It is a recursive syntactic procedure designed to compare two first-order terms $s$ and $t$ and compute their \textbf{Most General Unifier (MGU)}.
+
+The algorithm traverses terms $s$ and $t$ from left to right, executing the following conceptual steps:
 \begin{itemize}
-    \item \textbf{Identity Check}: If the two terms are syntactically identical ($s = t$), the algorithm 
-    terminates successfully, returning the accumulated substitution.
-    \item \textbf{Disagreement Set Location}: If the terms differ, the algorithm scans from left to 
-    right to locate the first point of divergence, known as the \textit{Disagreement Set} $\{d_1, d_2\}$.
-    \item \textbf{Functor and Arity Validation}: Compound terms can only be unified if they share the 
-    exact same functor name and arity. If the functor names or argument counts differ, the unification fails.
-    \item \textbf{Variable Binding and Occur Check}: If the disagreement set consists of a variable $X$ 
-    and a term $t$, an \textit{Occur Check} is performed to verify that $X$ does not occur inside $t$. 
-    If valid, the substitution $\{X \mapsto t\}$ is recorded, applied to the remaining terms, and composed with previous bindings.
+    \item \textbf{Identity Check}: If the two terms are syntactically identical ($s = t$), the algorithm terminates successfully, returning the accumulated substitution.
+    \item \textbf{Disagreement Set Identification}: If the terms differ, the algorithm scans from left to right to identify the first point of divergence, termed the \textit{Disagreement Set} $\{d_1, d_2\}$.
+    \item \textbf{Functor and Arity Validation}: Compound terms can unify only if they share identical functor names and arities. If their functors or number of arguments differ, unification fails.
+    \item \textbf{Variable Binding and Occurs Check}: If the disagreement set consists of a variable $X$ and a term $t$, an \textit{Occurs Check} is performed to verify that $X$ does not appear inside $t$. If valid, the substitution $\{X \mapsto t\}$ is recorded, applied to the remaining terms, and composed with earlier bindings.
 \end{itemize}
 
 \paragraph{Step-by-Step Execution Example}
-To illustrate the algorithm, consider unifying two terms $s = A(X, b)$ and $t = A(a, Y)$:
+To illustrate the algorithm, consider unifying the two terms $s = A(X, b)$ and $t = A(a, Y)$:
 \begin{enumerate}
     \item \textbf{Initial State}: $s_0 = A(X, b)$, $t_0 = A(a, Y)$, $\theta_0 = \{\}$.
-    \item \textbf{Functor Check}: Both terms share the functor name $A$ and arity 2.
-    \item \textbf{First Disagreement Set}: The left-to-right scan identifies the first disagreement set $\{X, a\}$. \\
-    Since $X$ is a variable and $a$ does not contain $X$ (\textit{Occur Check} passed), the algorithm records $\sigma_1 = \{X \mapsto a\}$. \\
+    \item \textbf{Functor Validation}: Both terms share the functor $A$ and arity 2.
+    \item \textbf{First Disagreement Set}: The left-to-right scan identifies the first disagreement set $\{X, a\}$.
+
+    Since $X$ is a variable and $a$ does not contain $X$ (\textit{Occurs Check} passed), the algorithm records $\sigma_1 = \{X \mapsto a\}$.
+
     Applying $\sigma_1$ yields $s_1 = A(a, b)$ and $t_1 = A(a, Y)$.
-    \item \textbf{Second Disagreement Set}: Continuing the scan reveals the next disagreement set $\{b, Y\}$. \\
-    Since $Y$ is a variable and $b$ does not contain $Y$ (\textit{Occur Check} passed), the algorithm records $\sigma_2 = \{Y \mapsto b\}$. \\
+    \item \textbf{Second Disagreement Set}: Continuing the scan identifies the subsequent disagreement set $\{b, Y\}$.
+
+    Since $Y$ is a variable and $b$ does not contain $Y$ (\textit{Occurs Check} passed), the algorithm records $\sigma_2 = \{Y \mapsto b\}$.
+
     Applying $\sigma_2$ yields $s_2 = A(a, b)$ and $t_2 = A(a, b)$.
-    \item \textbf{Termination}: Terms $s_2$ and $t_2$ are now syntactically identical. 
-    The algorithm terminates successfully, returning the composite MGU $\theta = \{X \mapsto a, Y \mapsto b\}$.
+    \item \textbf{Termination}: The terms $s_2$ and $t_2$ are now syntactically identical. The algorithm terminates successfully, returning the composite MGU $\theta = \{X \mapsto a, Y \mapsto b\}$.
 \end{enumerate}
 \noindent
-Despite its theoretical elegance, Robinson's algorithm exhibits worst-case exponential time complexity ($O(2^n)$) 
-due to explicit term copying during substitution composition and repeated occur checks.
-
+The major limitation of Robinson's algorithm is its worst-case exponential time complexity $\mathcal{O}(2^n)$, caused by repeated string duplication during substitution composition and cascading occurs checks.
 
 \subsubsection{Martelli-Montanari Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:martelli_montanari}
-Introduced in 1982 by Alberto Martelli and Ugo Montanari \autocite{martelli1982unification}, 
-this algorithm is a more optimized version of Robinson's algorithm, that reduces in a 
-significant way the unification algorithm complexity. \\
-The innovation that Martelli Montanari Algorithm brings in is the different way 
-to handle the unification process. \\ 
-Instead of thinking about unification in a purely recursive syntactic manner like Robinson's 
-algorithm, the Martelli-Montanari algorithm formulates the unification process as a set of equation transformations. 
-It is composed of four main transformation rules: 
-\begin{itemize}
-    \item Delete: remove trivial equations that do not provide any new information, where both sides are identical (e.g., $X = X$).
-    \item Decompose: if the left and right sides of the equation share the same function symbol 
-    and arity, decompose the equation into sub-equations for each corresponding argument pair.
-    \item Orient: if the right side is a variable and the left side is not, swap the equation (e.g., $t = X \implies X = t$).
-    \item Eliminate: if the left side is a variable $X$ that does not occur in the right-hand 
-    term $t$, substitute $X$ with $t$ across all other equations.
-\end{itemize}
-This algorithm is more efficient than Robinson's algorithm because it avoids redundant recursive traversals and term copying, 
-zreducing the algorithm complexity from exponential $O(2^n)$ to $O(n \log n)$ (or $O(n^2)$ depending on the graph representation and occur check strategy) \autocite{martelli1982unification}.  \\
-However, it is still not the most efficient algorithm for unification. \\ 
-In fact, the algorithm presented in the next section achieves almost-linear time complexity $O(n \cdot \alpha(n))$ or even strictly linear time $O(n)$ by employing Directed Acyclic Graphs (DAGs) and the Union-Find (Disjoint-Set) data structure \autocite{tarjan1975unionfind,paterson1978linear,huet1976resolution}.
+Introduced in 1982 by Alberto Martelli and Ugo Montanari \autocite{martelli1982unification}, this algorithm provides an optimized formulation of Robinson's unification.
 
-\subsubsection{Union Find Algorithm}
-\label{sec:bg:agentspeak:foundations:unification:union_find}
-This algorithm is based on the Union-Find (Disjoint-Set) data structure \autocite{tarjan1975unionfind,huet1976resolution}. \\
-The main idea is to represent the unification process as a Disjoint-Set Forest, where each variable and term is a node in the forest. \\ 
-All the algorithm is based on this structure, and the unification process is modeled 
-as a sequence of two main operations: 
+The innovation of Martelli-Montanari lies in reformulating unification not as a recursive syntactic scan of strings, but as the \textbf{solution of a system of multivariable equations over terms}.
+
+Starting from an initial set of equations $E_0 = \{s \doteq t\}$, the algorithm iteratively applies four transformation rules until a solved triangular form is achieved:
 \begin{itemize}
-    \item \textbf{Find}: used to find the representative of a set (and apply path compression to make future lookups faster).
-    \item \textbf{Union}: used to merge two sets together when two terms need to be unified.
+    \item \textbf{Delete}: Removes trivial identity equations that provide no new constraints (e.g., $X \doteq X$).
+    \item \textbf{Decompose}: If both sides share identical functor symbols and arity, decomposes the equation into sub-equations for each corresponding pair of arguments: $f(s_1, \dots, s_n) \doteq f(t_1, \dots, t_n) \implies s_1 \doteq t_1, \dots, s_n \doteq t_n$.
+    \item \textbf{Orient (Swap)}: If the right side is a variable and the left side is not, swaps the equation: $t \doteq X \implies X \doteq t$.
+    \item \textbf{Eliminate}: If the left side is a variable $X$ that does not occur in $t$ ($X \notin \text{vars}(t)$), substitutes $X$ with $t$ in all other equations in the system.
+\end{itemize}
+This algorithm avoids redundant recursive visits and term copies, reducing unification complexity from exponential $\mathcal{O}(2^n)$ to polynomial $\mathcal{O}(n \log n)$ or $\mathcal{O}(n^2)$ depending on graph representation and occurs check strategies \autocite{martelli1982unification}.
+
+However, it is not the most asymptotically efficient approach available.
+
+By employing Directed Acyclic Graphs (DAGs) combined with the \textbf{Union-Find (Disjoint-Set)} data structure, unification can achieve near-linear $\mathcal{O}(n \cdot \alpha(n))$ or strictly linear $\mathcal{O}(n)$ time complexity \autocite{tarjan1975unionfind,paterson1978linear,huet1976resolution}.
+
+\subsubsection{Union-Find Algorithm}
+\label{sec:bg:agentspeak:foundations:unification:union_find}
+This algorithm is grounded in the Disjoint-Set (Union-Find) data structure analyzed by Robert E. Tarjan \autocite{tarjan1975unionfind,huet1976resolution}.
+
+The central concept consists in representing the unification state as a \textbf{Forest of Disjoint Sets}, where each variable and term is represented as a node in the forest.
+
+The entire process is modeled through two primary operations:
+\begin{itemize}
+    \item \textbf{Find}: Finds the canonical root representative of a set (and applies path compression to accelerate future queries).
+    \item \textbf{Union}: Merges two equivalence classes when their respective terms must be unified.
 \end{itemize}
 \noindent
-The \texttt{Find} operation performs a search starting from a variable node until it finds a term $t$ that is a constant or 
-reaches the root representative. \\ 
-The \texttt{Union} operation merges the two sets, and if the unification is successful, it updates the parent pointers to store 
-the variable substitution without copying any terms in memory. \\
+The \texttt{Find} operation ascends parent pointers starting from a variable node until it reaches a constant or the root representative of that equivalence class.
+
+The \texttt{Union} operation merges the two sets and, upon validating functor compatibility, adjusts the parent pointer of the lower-ranked tree to point to the higher-ranked root, recording variable bindings in place without copying any sub-term in memory.
 
 \paragraph{Step-by-Step Execution Example}
-For example, suppose we want to unify $f(X, Y, X)$ with $f(Y, Z, a)$, which generates the equations $X \doteq Y$, $Y \doteq Z$, and $X \doteq a$:
+For instance, suppose we unify $f(X, Y, X)$ with $f(Y, Z, a)$, which generates the equations $X \doteq Y$, $Y \doteq Z$, and $X \doteq a$:
 \begin{enumerate}
-    \item \textbf{Initial state}: Each variable and constant starts in a separate set: $\{X\}$, $\{Y\}$, $\{Z\}$, $\{a\}$.
-    \item \textbf{Unifying $X$ and $Y$}: The algorithm calls \texttt{Find(X)} and \texttt{Find(Y)} and then 
-    \texttt{Union(X, Y)}, creating the link $X \to Y$.
-    \item \textbf{Unifying $Y$ and $Z$}: The algorithm calls \texttt{Union(Y, Z)}, extending the chain to $X \to Y \to Z$.
-    \item \textbf{Unifying $X$ and $a$}: Calling \texttt{Find(X)} follows the chain to $Z$ and applies path compression so $X 
-    \to Z$ directly. Then \texttt{Union(Z, a)} binds the set to the constant $a$.
-    \item \textbf{Final result}: Now both \texttt{Find(X)} and \texttt{Find(Y)} return $a$, giving the substitution 
-    $\{X \mapsto a, Y \mapsto a, Z \mapsto a\}$ without copying any terms in memory.
+    \item \textbf{Initial State}: Each variable and constant begins in an isolated set: $\{X\}$, $\{Y\}$, $\{Z\}$, $\{a\}$.
+    \item \textbf{Unification of $X$ and $Y$}: The algorithm executes \texttt{Find(X)} and \texttt{Find(Y)}, followed by \texttt{Union(X, Y)}, creating the link $X \to Y$.
+    \item \textbf{Unification of $Y$ and $Z$}: The algorithm executes \texttt{Union(Y, Z)}, extending the equivalence chain to $X \to Y \to Z$.
+    \item \textbf{Unification of $X$ and $a$}: The invocation of \texttt{Find(X)} traverses the chain to $Z$ and applies path compression so that $X \to Z$ directly. Then \texttt{Union(Z, a)} binds the root $Z$ to constant $a$.
+    \item \textbf{Final Result}: Both \texttt{Find(X)} and \texttt{Find(Y)} now resolve directly to $a$, yielding the substitution $\{X \mapsto a, Y \mapsto a, Z \mapsto a\}$ without allocating or duplicating terms.
 \end{enumerate}
 \noindent
-By using the Union-Find structure, this approach reaches a near-linear complexity $O(n \cdot \alpha(n))$, avoiding 
-term duplication and making it optimal for high-performance C++ agent engines. 
-
+Utilizing the Union-Find structure, this approach attains a near-linear complexity $\mathcal{O}(n \cdot \alpha(n))$, where $\alpha(n)$ is the inverse Ackermann function ($\alpha(n) \le 4$ for all practical input sizes), making it optimal for high-performance, real-time native BDI engines in C++.
 
 \subsection{SLD Resolution}
 \label{sec:bg:agentspeak:foundations:sld}
-SLD resolution (Selective Linear Definite clause resolution) is the core inference algorithm used in logic programming engines to prove goals against a knowledge base \autocite{vanemden1976semantics}. \\
-The resolution process operates by starting from a goal query $G_0$ and applying backward chaining: 
+While unification constitutes the atomic pattern-matching primitive of logic programming, \textbf{SLD Resolution} (Selective Linear Definite clause resolution) represents its high-level deductive inference engine \autocite{vanemden1976semantics}.
+
+The fundamental distinction between the two processes is their scope:
+\begin{itemize}
+    \item \textbf{Unification}: A local, low-level operation comparing two individual literals to determine the minimal substitution $\theta$ that makes them syntactically identical.
+    \item \textbf{SLD Resolution}: The global search and control algorithm that proves whether a given goal can be logically derived from a knowledge base. Starting from an initial goal query $G_0$, it selects sub-goals, invokes unification against clauses in the database at each step, and manages backtracking upon failure.
+\end{itemize}
+
+\subsubsection{Historical Evolution: From General Resolution to SLD}
+\label{sec:bg:agentspeak:foundations:sld:history}
+The principle of using resolution for automated theorem proving was introduced in 1965 by J. Alan Robinson \autocite{robinson1965resolution}.
+
+Robinson's general resolution principle operates over arbitrary clauses in Conjunctive Normal Form (CNF): given two complementary literals $A$ and $\neg B$ unifiable via MGU $\theta$, the rule eliminates both literals and merges the remaining disjuncts into a resolvent. While refutationally complete, general resolution produces severe combinatorial explosion because it attempts to resolve indiscriminately between any unifiable pair of clauses in the knowledge base.
+
+To transform theorem proving into a practical programming paradigm, Robert Kowalski and Maarten van Emden restricted the operational domain to Definite Horn Clauses \autocite{vanemden1976semantics}. This gave birth to SLD resolution, a goal-directed search algorithm that guarantees deterministic, linear, and efficient derivation.
+
+\subsubsection{The SLD Resolution Mechanism}
+\label{sec:bg:agentspeak:foundations:sld:mechanism}
+The acronym \textbf{SLD} characterizes the three operational properties of the algorithm:
+\begin{itemize}
+    \item \textbf{S (Selective)}: At each derivation step, a deterministic selection rule chooses a specific goal literal $L_k$ to resolve.
+    \item \textbf{L (Linear)}: The derivation sequence is linear; each step combines the current goal $G_i$ with a single clause from the program to generate the subsequent goal $G_{i+1}$.
+    \item \textbf{D (Definite clauses)}: It operates exclusively on definite Horn clauses (each possessing exactly one positive head literal).
+\end{itemize}
+\noindent
+Given an initial goal $G_0 = \leftarrow L_1, L_2, \dots, L_m$, the algorithm iteratively executes a three-phase reduction cycle:
 \begin{enumerate}
-    \item \textbf{Goal Selection}: Select a literal $L$ from the current goal query $G_i$.
-    \item \textbf{Clause Unification}: Search the Belief Base for a Horn clause $H \leftarrow B_1, \dots, B_n$ whose head $H$ unifies with $L$ using MGU $\theta$.
-    \item \textbf{Goal Reduction}: Replace $L$ in the goal query with the clause body $B_1, \dots, B_n$ and apply $\theta$ to form the next goal $G_{i+1}$.
+    \item \textbf{Goal Selection}: The selection rule extracts a literal $L_k$ from the current query $G_i$ (typically the leftmost literal).
+    \item \textbf{Clause Unification}: The engine searches the program database for a clause $H \leftarrow B_1, \dots, B_n$ whose head $H$ unifies with $L_k$ via MGU $\theta = \text{mgu}(L_k, H)$ after standardizing variables apart.
+    \item \textbf{Goal Reduction}: The selected literal $L_k$ is replaced by the rule body $B_1, \dots, B_n$, applying substitution $\theta$ across the entire resolvent:
+    \begin{equation}
+        G_{i+1} = \theta(L_1, \dots, L_{k-1}, B_1, \dots, B_n, L_{k+1}, \dots, L_m)
+    \end{equation}
 \end{enumerate}
 \noindent
-If the empty goal $\square$ is derived, the query succeeds and returns the composite substitution $\theta$. \\ 
-If a branch fails to unify, SLD resolution performs backtracking to explore alternative clauses in the knowledge base. \\
-In AgentSpeak, SLD resolution is executed during the reasoning cycle to evaluate plan contexts (\texttt{: context}) against the agent's Belief Base.
+If the empty clause $\square$ is successfully derived, the query succeeds, and the composition of unifiers $\Theta = \theta_1 \circ \dots \circ \theta_k$ restricted to the query's variables yields the computed answer substitution. If no clause unifies with $L_k$ at a given step, the algorithm backtracks to the most recent ChoicePoint, restoring variable states and exploring alternative candidate clauses.
+
+\subsubsection{Step-by-Step Execution Example}
+\label{sec:bg:agentspeak:foundations:sld:example}
+Consider a knowledge base containing the fact \texttt{dirty(kitchen).} and the rule \texttt{clean(X) :- dirty(X).}, and suppose we prove the query $G_0 = \text{\texttt{?- clean(kitchen)}}.$:
+\begin{enumerate}
+    \item \textbf{Step 1 (Selection and Unification)}: The selected goal is $L_1 = \text{\texttt{clean(kitchen)}}$. The engine matches the rule \texttt{clean(X) :- dirty(X)}. Unification between \texttt{clean(kitchen)} and \texttt{clean(X)} succeeds with MGU $\theta_1 = \{X \mapsto \text{\texttt{kitchen}}\}$.
+    \item \textbf{Step 2 (Reduction)}: The initial goal is replaced by the rule body under $\theta_1$, producing the new resolvent $G_1 = \text{\texttt{?- dirty(kitchen)}}.$
+    \item \textbf{Step 3 (Fact Match)}: The goal $L_1' = \text{\texttt{dirty(kitchen)}}$ unifies directly with the ground fact in the database with empty substitution $\theta_2 = \{\}$.
+    \item \textbf{Outcome}: All sub-goals have been resolved to the empty goal $\square$. The proof succeeds.
+\end{enumerate}
+
+\subsubsection{SLD Resolution in BDI Agents and AgentSpeak}
+\label{sec:bg:agentspeak:foundations:sld:bdi}
+In BDI agents programmed in AgentSpeak, SLD resolution serves as the cognitive evaluation engine of the reasoning loop.
+
+When an event occurs, the agent must select an applicable plan from its library. Each plan follows the form:
+\begin{equation}
+    \text{\texttt{+!event : context <- body.}}
+\end{equation}
+To determine whether a candidate plan is applicable in the current state, the agent executes SLD resolution, treating the plan's \texttt{context} as a logical query to be proven against its current Belief Base. Only if SLD resolution succeeds (providing valid bindings for context variables), the plan is deemed applicable, adopted, and pushed onto the intention stack.
 
 \section{AgentSpeak}
 \label{sec:bg:agentspeak}
-AgentSpeak is a formal logic programming language designed for programming reactive and goal-driven BDI agents.
+AgentSpeak is a formal logic programming language designed specifically for programming reactive and goal-driven BDI agents \autocite{rao1996agentspeak}.
 
-\subsection{The AgentSpeak Language}
-\label{sec:bg:agentspeak:language}
-Originally introduced by Rao \autocite{rao1996agentspeak}, AgentSpeak(L) provides a clean syntax that connects logical beliefs with procedural execution. \\
-An AgentSpeak agent consists of three main components: 
+Originally introduced by Anand S. Rao as a bridge between object-oriented languages and practical reasoning formalisms, AgentSpeak(L) defines an architecture where declarative beliefs govern the adoption and execution of procedural plans.
+
+\subsection{Structure and Cognitive State Components}
+\label{sec:bg:agentspeak:components}
+The cognitive state of an AgentSpeak agent is defined by three primary data structures:
 \begin{itemize}
-    \item \textbf{Belief Base}: a collection of ground facts and logical inference rules representing the agent's current knowledge.
-    \item \textbf{Event Queue}: a queue storing external perceptions (addition $+b$ or removal $-b$ of beliefs) and internal goal events ($+!g$).
-    \item \textbf{Plan Library}: a set of predefined procedural plans written in the following standard syntax:
-    $$\text{+trigger} : \text{context} \leftarrow \text{body.}$$
+    \item \textbf{Belief Base}: A dynamic collection of ground atomic facts (e.g., \texttt{health(100).}) and deductive inference rules of the form $H \leftarrow B_1, \dots, B_n$. It represents the agent's current knowledge regarding the environment and itself.
+    \item \textbf{Event Queue}: A queue storing belief updates resulting from sensory perceptions ($+b, -b$) as well as internal events generated by goal adoption or goal failure (such as achievement goals $+!g$ or test goals $+?g$).
+    \item \textbf{Plan Library}: A predefined collection of procedural plans programmed to govern the agent's behavior in response to specific trigger events.
 \end{itemize}
-\noindent
-The \texttt{trigger} specifies the event that activates the plan; the \texttt{context} is a logical guard checked against the Belief Base via SLD resolution; and the \texttt{body} contains a sequence of actions, belief updates, or sub-goals.
 
-\section{JASON Architecture}
+\subsection{Syntax and Anatomy of Plans}
+\label{sec:bg:agentspeak:plans}
+An AgentSpeak plan represents the agent's procedural response to a designated situation or trigger event.
+
+The formal syntax of a plan follows this standard structure:
+\begin{equation}
+    \text{\texttt{+trigger : context <- body.}}
+\end{equation}
+Each plan comprises three distinct syntactic components:
+\begin{enumerate}
+    \item \textbf{Trigger Event}: Specifies the event that makes the plan relevant. Triggers are categorized as:
+    \begin{itemize}
+        \item Belief updates: Addition ($+b$) or deletion ($-b$) of a belief.
+        \item Achievement Goals: Requests to achieve a target state ($+!g$) or handlers for goal failure ($-!g$).
+        \item Test Goals: Synchronous queries against the belief base ($+?g$).
+    \end{itemize}
+    \item \textbf{Context (Logical Guard)}: A logical guard expressed as a conjunction of literals. A plan is applicable only if its context can be proven against the current Belief Base via SLD resolution. If the context succeeds, its variable bindings are propagated to the plan's execution environment.
+    \item \textbf{Body}: A finite, ordered sequence of operational steps executed sequentially:
+    \begin{itemize}
+        \item \textbf{Environmental Actions}: Physical or game world actions (e.g., \texttt{move\_to(X, Y)}).
+        \item \textbf{Mental Updates}: Addition or removal of internal beliefs ($+b, -b$).
+        \item \textbf{Sub-Goals}: Invocation of subordinate achievement goals ($!g$) to be resolved by further plans.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Operational Semantics and BDI Reasoning Cycle}
+\label{sec:bg:agentspeak:cycle}
+The operational semantics of AgentSpeak formalizes the agent's temporal evolution through a continuous reasoning cycle:
+\begin{enumerate}
+    \item \textbf{Perception and Belief Update}: The agent receives sensory inputs from the environment, updates its Belief Base, and generates the corresponding belief addition or deletion events ($+b, -b$).
+    \item \textbf{Event Selection}: An event selection function ($S_E$) extracts an event from the Event Queue for processing in the current cycle.
+    \item \textbf{Relevant and Applicable Plan Retrieval}: The agent matches the selected event against plan triggers in its library to identify relevant plans. It then executes SLD resolution on their contexts against the Belief Base to filter applicable plans.
+    \item \textbf{Option and Intention Selection}: An option selection function ($S_O$) chooses an applicable plan. If the plan responds to an external goal, a new intention stack is created; if it addresses a sub-goal, it is pushed onto the top of the existing intention stack.
+    \item \textbf{Action Step Execution}: An intention selection function ($S_I$) selects an active intention and executes the first instruction in the body of the plan at the top of its stack. Environmental actions are dispatched externally; internal sub-goals generate new internal events processed recursively.
+\end{enumerate}
+
+\section{The JASON Architecture}
 \label{sec:bg:jason:architecture}
-Jason \autocite{bordini2007jason} is the standard Java-based platform and interpreter for AgentSpeak. \\
-It implements the full BDI reasoning cycle, handling perception, belief updating, plan selection, and intention management. \\
-However, running Jason as an interpreted Java engine introduces JVM performance overhead, garbage collection pauses, and dynamic memory allocation latency. \\
-These performance bottlenecks make it difficult to integrate Java-based Jason directly into real-time, high-frame-rate C++ game loops (such as Godot, Unity, or Unreal Engine).
+Jason \autocite{bordini2007jason} is the benchmark open-source platform for the development and execution of Multi-Agent Systems programmed in AgentSpeak.
 
-\section{Compiler Theory \& Transpiler Pipeline}
-\label{sec:bg:compiler:pipeline}
-To overcome the JVM performance limitations of interpreted engines, this thesis proposes a transpilation approach: compiling AgentSpeak source code directly into native C++. \\
-The transpiler pipeline follows standard compiler design principles: 
+Developed in Java by Rafael H. Bordini and Jomi F. Hübner, Jason operationalizes the theoretical BDI model into a comprehensive software platform, providing formal operational semantics and modular infrastructure for cognitive agent execution and inter-agent communication.
+
+\subsection{Agent Architecture Foundations (\texttt{Ag})}
+\label{sec:bg:jason:agent_architecture}
+In Jason, an agent's structure is encapsulated by the primary class \texttt{jason.asSemantics.Agent} (formally denoted as $\mathit{Ag}$), coordinating four core subsystems:
+
 \begin{itemize}
-    \item \textbf{Lexical Analysis (Lexer)}: converts raw AgentSpeak source code into a stream of tokens.
-    \item \textbf{Syntactic Analysis (Parser)}: parses tokens into an Abstract Syntax Tree (AST) representing beliefs, rules, and plans.
-    \item \textbf{Semantic Analysis}: verifies variable scopes, functor arities, and valid plan triggers.
-    \item \textbf{Code Generation}: translates the AST into optimized native C++ classes that execute beliefs using Union-Find unification and fast intention stacks.
+    \item \textbf{Belief Base (BB)}: The database storing ground facts and deductive inference rules. Jason enriches every belief with an explicit list of bracketed annotations, tracking the epistemological origin of knowledge (e.g., \texttt{[source(percept)]} for sensor inputs or \texttt{[source(ag1)]} for received messages).
+    \item \textbf{Plan Library (PL)}: The repository of predefined AgentSpeak plans loaded during agent initialization.
+    \item \textbf{Circumstance ($\mathcal{C}$)}: The dynamic data structure representing the operational runtime state of the agent:
+    \begin{equation}
+        \mathcal{C} = \langle E, I, A, M, I_A, I_M \rangle
+    \end{equation}
+    where:
+    \begin{itemize}
+        \item $E$ is the \textbf{Event Queue}, containing belief events ($+b, -b$) and goal events ($+!g, +?g$).
+        \item $I$ is the \textbf{Set of Intentions}, where each intention is a LIFO stack of partially executed plan frames.
+        \item $A$ is the \textbf{Action Queue}, holding physical actions queued for external environment execution.
+        \item $M$ is the \textbf{Mailbox}, storing incoming FIPA-ACL messages received from other agents.
+        \item $I_A$ and $I_M$ represent suspended intentions waiting, respectively, for environmental action completion or incoming messages.
+    \end{itemize}
+    \item \textbf{Transition System (TS)}: The execution engine implementing formal state transition rules that drive the agent from configuration $\langle \mathit{Ag}, \mathcal{C} \rangle$ to its successor state.
 \end{itemize}
 
-\section{Game Engine Architecture}
+\subsection{Jason's Transition System and Reasoning Loop}
+\label{sec:bg:jason:transition_system}
+Jason's reasoning loop is formalized as a Transition System composed of a deterministic sequence of stages:
+
+\begin{enumerate}
+    \item \textbf{Environment Perception (\texttt{ProcAgPercepts})}: The agent architecture retrieves perceptions, compares them against the current Belief Base, and enqueues corresponding belief addition/deletion events ($+b, -b$) into $E$.
+    \item \textbf{Message Processing (\texttt{RecMsg})}: Messages in Mailbox $M$ are inspected and converted into belief or goal events.
+    \item \textbf{Event Selection (\texttt{SelEv})}: Selection function $S_E$ extracts an event $e \in E$ for deliberation.
+    \item \textbf{Relevant and Applicable Plan Identification (\texttt{RelPl} and \texttt{AppPl})}:
+    \begin{itemize}
+        \item The engine queries $PL$ for plans whose trigger unifies with $e$ (relevant plans).
+        \item It executes SLD resolution on the contexts of relevant plans against $BB$ to identify applicable plans.
+    \end{itemize}
+    \item \textbf{Option Selection (\texttt{SelAppl})}: Selection function $S_O$ chooses an applicable plan.
+    \item \textbf{Intention Management (\texttt{AddIM} / \texttt{NewInt})}: A new intention is created in $I$ for external goals, or the plan is pushed onto an existing intention stack for internal sub-goals.
+    \item \textbf{Active Intention Selection (\texttt{SelInt})}: Selection function $S_I$ picks an intention $i \in I$ to advance.
+    \item \textbf{Step Execution (\texttt{ExecAct})}: The engine executes the first instruction of the plan atop $i$. Physical actions are sent to $A$; internal actions (e.g., \texttt{.print}) execute locally; sub-goals ($!g$) generate internal events.
+\end{enumerate}
+
+\subsection{Message Management and FIPA-ACL Communication}
+\label{sec:bg:jason:communication}
+Communication in Jason strictly implements the international standard FIPA-ACL \autocite{fipa2002spec}.
+
+Every message exchanged between agents is represented as a formal tuple:
+\begin{equation}
+    \langle \text{sender}, \text{receiver}, \text{performative}, \text{content} \rangle
+\end{equation}
+where the \emph{performative} characterizes the speech act and dictates how the recipient's interpreter processes the payload.
+
+\subsubsection{Supported Communicative Acts}
+The core FIPA-ACL performatives supported natively in Jason include:
+\begin{itemize}
+    \item \textbf{\texttt{tell}}: Communicates that a proposition is believed true by the sender. Upon receipt, the belief is added to the receiver's Belief Base annotated with the source (e.g., \texttt{treasure(x, y)[source(agent1)]}).
+    \item \textbf{\texttt{untell}}: Communicates that a proposition is no longer believed true, prompting the recipient to retract it from its Belief Base.
+    \item \textbf{\texttt{achieve}}: Requests the recipient to adopt an achievement goal. The recipient generates a $+!g[\text{source}(\text{sender})]$ event, triggering plan selection.
+    \item \textbf{\texttt{unachieve}}: Requests the cancellation of an achievement goal previously requested.
+    \item \textbf{\texttt{askOne} / \texttt{askAll}}: Queries the recipient's Belief Base for single or exhaustive unifications matching a query.
+\end{itemize}
+
+\subsubsection{Message Transmission and Reception}
+An agent sends a message via the built-in internal action \texttt{.send}:
+\begin{equation}
+    \text{\texttt{.send(recipient, performative, content)}}
+\end{equation}
+Executing \texttt{.send} delegates delivery to the underlying agent architecture layer (\texttt{AgArch}), which routes the message to the target's Mailbox $M$. During the \texttt{RecMsg} phase, the recipient inspects $M$ and generates the corresponding belief or goal events in $E$.
+
+\subsection{Architectural Decoupling: \texttt{AgArch} and \texttt{Environment}}
+\label{sec:bg:jason:infrastructure}
+To decouple cognitive logic from physical or simulated environments, Jason provides a two-tiered architectural boundary:
+
+\begin{itemize}
+    \item \textbf{Agent Architecture Layer (\texttt{jason.architecture.AgArch})}: The bridge between the cognitive agent core (\texttt{Ag}) and external systems. It intercepts \texttt{perceive()}, \texttt{act()}, and \texttt{sendMsg()} invocations, allowing customization of I/O, networking, and platform hardware.
+    \item \textbf{Environment Class (\texttt{jason.environment.Environment})}: An abstract Java class extended by developers to model simulated environments. It provides \texttt{getPercepts()} to return agent sensor data and \texttt{executeAction()} to apply physical state changes when an agent performs an action.
+\end{itemize}
+
+\section{Compiler Theory and Transpiler Pipeline}
+\label{sec:bg:compiler:pipeline}
+To overcome the runtime interpretation overhead and non-deterministic Garbage Collection pauses of the JVM in interactive environments, this thesis adopts a Source-to-Source transpilation approach: translating declarative AgentSpeak code Ahead-Of-Time (AOT) directly into native, strongly typed C++17 code.
+The transpilation pipeline is grounded in classical principles of formal language theory and compiler construction \autocite{aho2006compilers}:
+
+\begin{enumerate}
+    \item \textbf{Context-Free Grammar (CFG) Definition:}
+    The formal syntax of AgentSpeak is mathematically defined as a Context-Free Grammar formal quadruple $G = \langle V, \Sigma, R, S \rangle$, where $V$ represents the set of non-terminal variables (e.g., \texttt{plan}, \texttt{trigger}, \texttt{context}, \texttt{body}), $\Sigma$ denotes the alphabet of terminal tokens (logical operators, identifiers, literals), $R$ the set of production rules, and $S$ the start symbol.
+
+    \item \textbf{Lexical Analysis (Lexing):}
+    The raw character stream of the \texttt{.asl} source file is processed by a lexer based on Deterministic Finite Automata (DFA), converting characters into categorized atomic tokens (functors, uppercase logical variables, string constants, numeric values, and punctuation delimiters), discarding whitespace and comments.
+
+    \item \textbf{Syntactic Analysis (Parsing): LALR vs. Earley Algorithms:}
+    Parsing validates and structures the token stream according to the grammar rules. Two principal parsing paradigms are prominent in compiler theory:
+    \begin{itemize}
+        \item \emph{LALR(1) Parsers (Look-Ahead LR):} Deterministic bottom-up shift-reduce parsing with a single-token lookahead. It delivers strictly linear $\mathcal{O}(n)$ time complexity and minimal memory consumption, but requires an unambiguous grammar free of shift/reduce conflicts.
+        \item \emph{Earley Parser:} A dynamic programming algorithm capable of parsing all context-free grammars (including ambiguous grammars or those with left recursion) in $\mathcal{O}(n^3)$ worst-case time, yet executing in linear $\mathcal{O}(n)$ time for deterministic grammars.
+    \end{itemize}
+    In our transpiler, the AgentSpeak grammar is engineered to parse deterministically and efficiently into a concrete derivation tree.
+
+    \item \textbf{Abstract Syntax Tree (AST) Construction:}
+    The concrete parse tree contains redundant syntactic punctuation (delimiters, brackets, arrow symbols \texttt{<-}). The subsequent phase distills an Abstract Syntax Tree (AST): a pure hierarchical data structure where each node embodies a cognitive entity (the root Agent node, child nodes for initial Beliefs, Horn Rules, and Plan declarations with Trigger, Context expressions, and Body step sequences).
+
+    \item \textbf{Semantic Analysis and Type Checking:}
+    The AST is traversed to enforce logical consistency: validating functor arity uniformity, verifying arithmetic expression operators, and analyzing variable scopes (distinguishing variables bound in the trigger/context from uninstantiated variables introduced in sub-goals).
+
+    \item \textbf{Template-Driven Code Generation:}
+    The code generation phase employs structured templating engines (e.g., Jinja2). The validated AST is transformed into intermediate representations and injected into predefined C++ templates, generating an independent C++ class for each plan equipped with native \texttt{match()}, \texttt{check\_context()}, and \texttt{execute()} methods. The resulting code is modern C++17, fully optimizable by static system compilers (GCC, Clang, MSVC) with zero interpretation overhead.
+\end{enumerate}
+
+\section{Game Engine Architecture and Frame Budgeting}
 \label{sec:bg:game:engine}
-Integrating BDI cognitive agents into modern game engines (such as Godot Engine) requires connecting the agent reasoning cycle with the engine's frame-rate tick loop (e.g., 60 FPS). \\
-Game engines require predictable, non-blocking execution within tight frame time budgets ($\approx 16.6$ ms per frame). \\
-By embedding native C++ compiled BDI agents as Godot GDExtension plugins, the agent reasoning loop runs directly in native C++ memory without inter-process communication overhead or Java JVM latency.
+Integrating cognitive BDI agents into modern game engines (such as Godot Engine, Unreal Engine, or Unity) requires harmonizing the deliberative reasoning loop of the agent with the host engine's executive heartbeat: the \textbf{Game Loop}.
+
+\subsection{Game Loop Structure}
+A real-time game engine executes continuously within a frame-based cycle. In each iteration, the engine orchestrates four sequential macro-phases:
+\begin{enumerate}
+    \item \textbf{Input and System Event Processing}: Polls and dispatches peripheral inputs (keyboard, mouse, game controllers) and operating system events.
+    \item \textbf{Physics Simulation and Collision Handling}: Advances numerical integration steps for rigid bodies, computes broad-phase and narrow-phase collision detection, and evaluates kinematic constraints (frequently at a fixed timestep, e.g., 60 Hz).
+    \item \textbf{Gameplay Logic and Artificial Intelligence}: Executes gameplay scripts, updates NPC pathfinding on navigation meshes (NavMesh), advances decision-making state machines, and processes agent perception/action cycles.
+    \item \textbf{Rendering and Audio Synthesis}: Computes scene graph geometry, performs frustum and occlusion culling, dispatches draw calls to graphics APIs (Vulkan, DirectX, Metal, OpenGL), and mixes spatialized audio buffers.
+\end{enumerate}
+
+\subsection{Frame Budget Analysis and Real-Time Constraints}
+To maintain a smooth visual display free of micro-stutters, the Game Loop must complete all per-frame processing within a strict temporal threshold known as the \textbf{Frame Budget}:
+\begin{itemize}
+    \item At a standard display refresh rate of \textbf{60 FPS}, the total frame budget is:
+    \begin{equation}
+        \Delta t_{\text{frame}} = \frac{1000\,\text{ms}}{60} \approx 16.66\,\text{ms}
+    \end{equation}
+    \item On high-refresh gaming displays and Virtual Reality (VR) headsets operating at \textbf{120 FPS}, the budget shrinks to:
+    \begin{equation}
+        \Delta t_{\text{frame}} = \frac{1000\,\text{ms}}{120} \approx 8.33\,\text{ms}
+    \end{equation}
+\end{itemize}
+
+In real-world game software engineering, CPU time allocation is dominated by graphic rendering (approximately 8--10 ms) and physics/collision evaluation (approximately 2--4 ms). Consequently, the CPU time budget allocated to the entire Artificial Intelligence subsystem across all concurrently active NPCs is constrained to a window of \textbf{1.0 to 2.5 ms per frame}.
+
+\subsection{Architectural Implications for BDI Agents}
+This tight temporal budget imposes stringent non-functional requirements on native BDI execution:
+\begin{itemize}
+    \item \textbf{Determinism and Zero GC Pauses}: Execution must be strictly deterministic, eliminating stochastic latency spikes caused by automated Garbage Collectors (such as Java or C\# runtimes), which routinely exceed the 16.6 ms frame budget and induce visible frame drops.
+    \item \textbf{Non-Blocking Time-Sliced Deliberation}: Agent reasoning cannot run in blocking loops. If a physical action requires multiple frames to complete (e.g., path navigation), the intention must suspend its execution state and yield CPU control back to the frame loop, resuming only upon receiving an asynchronous action completion signal.
+    \item \textbf{In-Engine Shared Address Space}: By compiling as native extensions (such as GDExtension for Godot or native C++ plugins for Unreal), agents reside within the exact same process memory space as the game engine. Sensory perceptions and action commands execute as direct C++ function calls with zero serialization overhead or network latency.
+\end{itemize}
