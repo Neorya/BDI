@@ -1,15 +1,15 @@
 \chapter{Background}
 \label{ch:background}
 This chapter introduces the Belief-Desire-Intention (BDI) model, 
-which constitutes the primary cognitive model used for agent development in this thesis.\\
-Initially, we define and analyze the philosophical concepts of the BDI model and subsequently, we present its mathematical and logical formalization. \\
+which constitutes the primary cognitive model used for agent development in this thesis.\newline
+Initially, we define and analyze the philosophical concepts of the BDI model and subsequently, we present its mathematical and logical formalization. \newline
 Finally, we present and analyze the architecture of the Jason platform, which represents the most widely used and prominent architectural standard for BDI agent systems.
 
 \section{Multi-Agent Systems}
 \label{sec:bg:mas}
-Before discussing the BDI model, we introduce the fundamentals of multi-agent systems \autocite{wooldridge2009introduction}.\\
-A Multi-Agent System (MAS) is a distributed system composed of multiple autonomous, interacting agents operating within a shared environment to solve complex or distributed problems that are difficult or impossible for an individual agent to address alone.\\
-In this context, an agent is a physical or virtual computational entity situated in an environment, capable of perceiving its surroundings and acting upon them autonomously, without the need for direct human or external intervention \autocite{wooldridge1995intelligent}.\\
+Before discussing the BDI model, we introduce the fundamentals of multi-agent systems \autocite{wooldridge2009introduction}.\newline
+A Multi-Agent System (MAS) is a distributed system composed of multiple autonomous, interacting agents operating within a shared environment to solve complex or distributed problems that are difficult or impossible for an individual agent to address alone.\newline
+In this context, an agent is a physical or virtual computational entity situated in an environment, capable of perceiving its surroundings and acting upon them autonomously, without the need for direct human or external intervention \autocite{wooldridge1995intelligent}.\newline
 The core properties conventionally associated with an intelligent agent are:
 \begin{itemize}
     \item \textbf{Autonomy}: the agent operates without the direct control of humans or other external processes, retaining full authority over its internal state and actions.
@@ -18,25 +18,30 @@ The core properties conventionally associated with an intelligent agent are:
     \item \textbf{Social Ability}: the agent is capable of interacting and cooperating with other agents through a structured communication language or protocol.
 \end{itemize}
 \noindent
-Within a multi-agent system, each agent comprises these three main components and maintains its own private knowledge base, goals, and capabilities. \\
-The primary advantage of adopting a multi-agent architecture lies in its ability to connect independent entities, enabling them to cooperate, negotiate, and coordinate their plans to accomplish both global system goals and individual objectives \autocite{sycara1998multiagent}. \\
-Cooperation among agents can occur through several distinct mechanisms: direct message passing, environmental modification (indirect communication or stigmergy), or hierarchical structures that partition agents according to specific roles and organizational responsibilities.\\
-To formalize direct communication between autonomous agents, the Foundation for Intelligent Physical Agents established the international standard \textbf{FIPA-ACL} (Agent Communication Language) \autocite{fipa2002spec}. \\
-Unlike traditional imperative programming paradigms (such as REST APIs, RPC, or direct function invocations), communication between autonomous agents cannot force a receiver to execute an action against its internal goals or current beliefs.\\
-For this reason, FIPA-ACL is grounded in \textbf{Speech Act Theory} \autocite{searle1969speech}, where the transmission of a message is treated as an action (a speech act or illocutionary act) expressing the communicative intention of the sender without violating the autonomy of the recipient.\\
-In FIPA-ACL, every message specifies a communicative intent termed a \textbf{performative}. \\
-The principal performatives utilized in BDI systems (whose corresponding AgentSpeak syntax will be further elaborated in Section~\ref{sec:bg:agentspeak}) include:
+Within a multi-agent system, each agent comprises these three main components and maintains its own private knowledge base, goals, and capabilities. \newline
+The primary advantage of adopting a multi-agent architecture lies in its ability to connect independent entities, enabling them to cooperate, negotiate, and coordinate their plans to accomplish both global system goals and individual objectives \autocite{sycara1998multiagent}. \newline
+Cooperation among agents can occur through several distinct mechanisms: 
 \begin{itemize}
-    \item \textbf{\texttt{tell}}: the agent informs another agent about a factual proposition or belief (for example, \texttt{+belief}).
-    \item \textbf{\texttt{untell}}: the agent informs another agent that a previously communicated belief is no longer considered true (for example, \texttt{-belief}).
-    \item \textbf{\texttt{achieve}}: the agent requests another agent to adopt and pursue a new achievement goal (for example, \texttt{+!goal}).
-    \item \textbf{\texttt{askOne} / \texttt{askHow}}: the agent queries another agent to determine whether a belief holds true or to request a plan on how to achieve an objective.
-    \item \textbf{\texttt{cfp} (Call for Proposal)}: the agent initiates a bidding, auction, or contract-net negotiation protocol among multiple candidate agents.
+	\item \textbf{Direct Message Passing}: the message among the agent are directly transmit from one  to another
+	\item \textbf{Environmental Modification (Stigmergy)}: agents do not communicate directly but leave traces or modify the shared environment's state. For example, this involves agents dropping and detecting tracks in the terrain. These tracks modify the environment and can be perceived by other agents in their next reasoning cycle to update their belief bases
+	\item \textbf{Hierarchical Structures}: that partition agents according to specific roles and organizational responsibilities
 \end{itemize}
 \noindent
-Through these performatives, agents can communicate and collaborate effectively while preserving their individual operational autonomy. \\
-In this thesis, each Non-Player Character (NPC) can be modeled as an individual BDI agent and can participate in broader multi-agent ecosystems within the game engine. \\
-Section~\ref{sec:bg:bdi} presents the Belief-Desire-Intention (BDI) paradigm in detail.\\
+To formalize direct communication between autonomous agents, the Foundation for Intelligent Physical Agents established the international standard \textbf{FIPA-ACL} (Agent Communication Language) \autocite{fipa2002spec}. \newline
+Unlike traditional imperative programming paradigms (such as REST APIs, RPC, or direct function invocations), communication between autonomous agents cannot force a receiver to execute an action against its internal goals or current beliefs.\newline
+For this reason, FIPA-ACL is grounded in \textbf{Speech Act Theory} \autocite{searle1969speech}, where the transmission of a message is treated as an action (a speech act or illocutionary act) expressing the communicative intention of the sender without violating the autonomy of the recipient.\newline
+In FIPA-ACL, every message specifies a communicative intent termed a \textbf{performative}. \newline
+The principal performatives utilized in BDI systems (whose corresponding AgentSpeak syntax, such as \texttt{tell} or \texttt{achieve}, will be further elaborated in Section~\ref{sec:bg:agentspeak}) are fundamentally based on the two core FIPA primitives \autocite{fipa2002spec}:
+\begin{itemize}
+	\item \textbf{\texttt{inform}}: the sender agent informs another agent about a proposition, with the rational effect of making the receiver believe it.
+	\item \textbf{\texttt{request}}: the sender requests the receiver to perform an action or adopt a goal.
+	\item \textbf{\texttt{cfp} (Call for Proposal)}: the agent initiates a task-sharing negotiation.
+\end{itemize}
+\noindent
+Through these performatives, agents can communicate and collaborate effectively while preserving their individual operational autonomy. \newline
+In this thesis, each Non-Player Character (NPC) can be modeled as an individual BDI agent and can participate in broader multi-agent ecosystems within the game engine. \newline
+Section~\ref{sec:bg:bdi} presents the Belief-Desire-Intention (BDI) paradigm in detail.\newline
+
 \section{The Belief-Desire-Intention Paradigm}
 \label{sec:bg:bdi}
 This section introduces the Belief-Desire-Intention (BDI) architecture.\\
@@ -177,19 +182,18 @@ This leads from theoretical foundations to the practical atomic matching operati
 
 \subsection{Unification}
 \label{sec:bg:agentspeak:foundations:procedural}
-Unification represents the foundational pattern matching mechanism of logic programming.
-
-It is used to compare two logical terms and compute a minimal variable substitution that makes them syntactically identical.
-
-Two terms are considered unifiable if there exists a variable assignment that renders them identical (for example, the term $A(X)$ unifies with $A(12)$ under the substitution $\{X \mapsto 12\}$).
-
-Numerous unification algorithms have been developed in the literature \autocite{knight1989unification,baader2001unification}. The three most significant algorithms are examined below: Robinson's algorithm, Martelli-Montanari's algorithm, and the Union-Find algorithm.
+Unification represents the foundational pattern matching mechanism of logic programming. \newline
+It is used to compare two logical terms and compute a minimal variable substitution that makes them syntactically identical. \newline
+Two terms are considered unifiable if there exists a variable assignment that renders them identical (for example, the term $A(X)$ unifies with $A(12)$ under the substitution $\{X \mapsto 12\}$). \newline
+Numerous unification algorithms have been developed in the literature \autocite{knight1989unification,baader2001unification}. \newline 
+The three most significant algorithms are examined below: Robinson's algorithm, Martelli-Montanari's algorithm and the Union-Find algorithm.
 
 \subsubsection{Robinson's Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:robinson}
-Robinson's algorithm is the classical unification algorithm introduced in 1965 by J. Alan Robinson \autocite{robinson1965resolution}. It is a recursive syntactic procedure designed to compare two first-order terms $s$ and $t$ and compute their \textbf{Most General Unifier (MGU)}.
-
-The algorithm traverses terms $s$ and $t$ from left to right, executing the following conceptual steps:
+Robinson's algorithm is the classical unification algorithm introduced in 1965 by J. Alan Robinson \autocite{robinson1965resolution}.\newline 
+It is a recursive syntactic procedure designed to compare two first-order terms $s$ and $t$ and compute their \textbf{Most General Unifier (MGU)}. \newline
+Intuitively, the algorithm operates much like a human reader with a pen and an eraser: it scans both terms from left to right to determine whether they can be made identical, gradually substituting variables whenever a divergence is encountered.\newline
+The algorithm following these conceptual steps:
 \begin{itemize}
     \item \textbf{Identity Check}: If the two terms are syntactically identical ($s = t$), the algorithm terminates successfully, returning the accumulated substitution.
     \item \textbf{Disagreement Set Identification}: If the terms differ, the algorithm scans from left to right to identify the first point of divergence, termed the \textit{Disagreement Set} $\{d_1, d_2\}$.
@@ -203,14 +207,10 @@ To illustrate the algorithm, consider unifying the two terms $s = A(X, b)$ and $
     \item \textbf{Initial State}: $s_0 = A(X, b)$, $t_0 = A(a, Y)$, $\theta_0 = \{\}$.
     \item \textbf{Functor Validation}: Both terms share the functor $A$ and arity 2.
     \item \textbf{First Disagreement Set}: The left-to-right scan identifies the first disagreement set $\{X, a\}$.
-
     Since $X$ is a variable and $a$ does not contain $X$ (\textit{Occurs Check} passed), the algorithm records $\sigma_1 = \{X \mapsto a\}$.
-
     Applying $\sigma_1$ yields $s_1 = A(a, b)$ and $t_1 = A(a, Y)$.
     \item \textbf{Second Disagreement Set}: Continuing the scan identifies the subsequent disagreement set $\{b, Y\}$.
-
     Since $Y$ is a variable and $b$ does not contain $Y$ (\textit{Occurs Check} passed), the algorithm records $\sigma_2 = \{Y \mapsto b\}$.
-
     Applying $\sigma_2$ yields $s_2 = A(a, b)$ and $t_2 = A(a, b)$.
     \item \textbf{Termination}: The terms $s_2$ and $t_2$ are now syntactically identical. The algorithm terminates successfully, returning the composite MGU $\theta = \{X \mapsto a, Y \mapsto b\}$.
 \end{enumerate}
@@ -219,10 +219,8 @@ The major limitation of Robinson's algorithm is its worst-case exponential time 
 
 \subsubsection{Martelli-Montanari Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:martelli_montanari}
-Introduced in 1982 by Alberto Martelli and Ugo Montanari \autocite{martelli1982unification}, this algorithm provides an optimized formulation of Robinson's unification.
-
-The innovation of Martelli-Montanari lies in reformulating unification not as a recursive syntactic scan of strings, but as the \textbf{solution of a system of multivariable equations over terms}.
-
+Introduced in 1982 by Alberto Martelli and Ugo Montanari \autocite{martelli1982unification}, this algorithm provides an optimized formulation of Robinson's unification. \newline
+The innovation of Martelli-Montanari lies in reformulating unification not as a recursive syntactic scan of strings, but as the solution of a system of multivariable equations over terms.\newline
 Starting from an initial set of equations $E_0 = \{s \doteq t\}$, the algorithm iteratively applies four transformation rules until a solved triangular form is achieved:
 \begin{itemize}
     \item \textbf{Delete}: Removes trivial identity equations that provide no new constraints (e.g., $X \doteq X$).
@@ -230,28 +228,23 @@ Starting from an initial set of equations $E_0 = \{s \doteq t\}$, the algorithm 
     \item \textbf{Orient (Swap)}: If the right side is a variable and the left side is not, swaps the equation: $t \doteq X \implies X \doteq t$.
     \item \textbf{Eliminate}: If the left side is a variable $X$ that does not occur in $t$ ($X \notin \text{vars}(t)$), substitutes $X$ with $t$ in all other equations in the system.
 \end{itemize}
-This algorithm avoids redundant recursive visits and term copies, reducing unification complexity from exponential $\mathcal{O}(2^n)$ to polynomial $\mathcal{O}(n \log n)$ or $\mathcal{O}(n^2)$ depending on graph representation and occurs check strategies \autocite{martelli1982unification}.
-
-However, it is not the most asymptotically efficient approach available.
-
+\noindent
+This algorithm avoids redundant recursive visits and term copies, reducing unification complexity from exponential $\mathcal{O}(2^n)$ to polynomial $\mathcal{O}(n \log n)$ or $\mathcal{O}(n^2)$ depending on graph representation and occurs check strategies \autocite{martelli1982unification}.\newline
+However, it is not the most asymptotically efficient approach available.\newline
 By employing Directed Acyclic Graphs (DAGs) combined with the \textbf{Union-Find (Disjoint-Set)} data structure, unification can achieve near-linear $\mathcal{O}(n \cdot \alpha(n))$ or strictly linear $\mathcal{O}(n)$ time complexity \autocite{tarjan1975unionfind,paterson1978linear,huet1976resolution}.
 
 \subsubsection{Union-Find Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:union_find}
-This algorithm is grounded in the Disjoint-Set (Union-Find) data structure analyzed by Robert E. Tarjan \autocite{tarjan1975unionfind,huet1976resolution}.
-
-The central concept consists in representing the unification state as a \textbf{Forest of Disjoint Sets}, where each variable and term is represented as a node in the forest.
-
+This algorithm is grounded in the Disjoint-Set (Union-Find) data structure analyzed by Robert E. Tarjan \autocite{tarjan1975unionfind,huet1976resolution}. \newline
+The central concept consists in representing the unification state as a \textbf{Forest of Disjoint Sets}, where each variable and term is represented as a node in the forest.\newline
 The entire process is modeled through two primary operations:
 \begin{itemize}
     \item \textbf{Find}: Finds the canonical root representative of a set (and applies path compression to accelerate future queries).
     \item \textbf{Union}: Merges two equivalence classes when their respective terms must be unified.
 \end{itemize}
 \noindent
-The \texttt{Find} operation ascends parent pointers starting from a variable node until it reaches a constant or the root representative of that equivalence class.
-
-The \texttt{Union} operation merges the two sets and, upon validating functor compatibility, adjusts the parent pointer of the lower-ranked tree to point to the higher-ranked root, recording variable bindings in place without copying any sub-term in memory.
-
+The \texttt{Find} operation ascends parent pointers starting from a variable node until it reaches a constant or the root representative of that equivalence class.\newline
+The \texttt{Union} operation merges the two sets and, upon validating functor compatibility, adjusts the parent pointer of the lower-ranked tree to point to the higher-ranked root, recording variable bindings in place without copying any sub-term in memory. 
 \paragraph{Step-by-Step Execution Example}
 For instance, suppose we unify $f(X, Y, X)$ with $f(Y, Z, a)$, which generates the equations $X \doteq Y$, $Y \doteq Z$, and $X \doteq a$:
 \begin{enumerate}
@@ -266,8 +259,7 @@ Utilizing the Union-Find structure, this approach attains a near-linear complexi
 
 \subsection{SLD Resolution}
 \label{sec:bg:agentspeak:foundations:sld}
-While unification constitutes the atomic pattern-matching primitive of logic programming, \textbf{SLD Resolution} (Selective Linear Definite clause resolution) represents its high-level deductive inference engine \autocite{vanemden1976semantics}.
-
+While unification constitutes the atomic pattern-matching primitive of logic programming, \textbf{SLD Resolution} (Selective Linear Definite clause resolution) represents its high-level deductive inference engine \autocite{vanemden1976semantics}. \newline
 The fundamental distinction between the two processes is their scope:
 \begin{itemize}
     \item \textbf{Unification}: A local, low-level operation comparing two individual literals to determine the minimal substitution $\theta$ that makes them syntactically identical.
@@ -276,10 +268,9 @@ The fundamental distinction between the two processes is their scope:
 
 \subsubsection{Historical Evolution: From General Resolution to SLD}
 \label{sec:bg:agentspeak:foundations:sld:history}
-The principle of using resolution for automated theorem proving was introduced in 1965 by J. Alan Robinson \autocite{robinson1965resolution}.
-
-Robinson's general resolution principle operates over arbitrary clauses in Conjunctive Normal Form (CNF): given two complementary literals $A$ and $\neg B$ unifiable via MGU $\theta$, the rule eliminates both literals and merges the remaining disjuncts into a resolvent. While refutationally complete, general resolution produces severe combinatorial explosion because it attempts to resolve indiscriminately between any unifiable pair of clauses in the knowledge base.
-
+The principle of using resolution for automated theorem proving was introduced in 1965 by J. Alan Robinson \autocite{robinson1965resolution}. \newline
+Robinson's general resolution principle operates over arbitrary clauses in Conjunctive Normal Form (CNF): given two complementary literals $A$ and $\neg B$ unifiable via MGU $\theta$, the rule eliminates both literals and merges the remaining disjuncts into a resolvent.\newline 
+While refutationally complete, general resolution produces severe combinatorial explosion because it attempts to resolve indiscriminately between any unifiable pair of clauses in the knowledge base. \newline
 To transform theorem proving into a practical programming paradigm, Robert Kowalski and Maarten van Emden restricted the operational domain to Definite Horn Clauses \autocite{vanemden1976semantics}. This gave birth to SLD resolution, a goal-directed search algorithm that guarantees deterministic, linear, and efficient derivation.
 
 \subsubsection{The SLD Resolution Mechanism}
@@ -301,7 +292,7 @@ Given an initial goal $G_0 = \leftarrow L_1, L_2, \dots, L_m$, the algorithm ite
     \end{equation}
 \end{enumerate}
 \noindent
-If the empty clause $\square$ is successfully derived, the query succeeds, and the composition of unifiers $\Theta = \theta_1 \circ \dots \circ \theta_k$ restricted to the query's variables yields the computed answer substitution. If no clause unifies with $L_k$ at a given step, the algorithm backtracks to the most recent ChoicePoint, restoring variable states and exploring alternative candidate clauses.
+If the empty clause is successfully derived, the query succeeds, and the composition of unifiers $\Theta = \theta_1 \circ \dots \circ \theta_k$ restricted to the query's variables yields the computed answer substitution. If no clause unifies with $L_k$ at a given step, the algorithm backtracks to the most recent ChoicePoint, restoring variable states and exploring alternative candidate clauses.
 
 \subsubsection{Step-by-Step Execution Example}
 \label{sec:bg:agentspeak:foundations:sld:example}

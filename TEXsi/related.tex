@@ -45,33 +45,38 @@ The agent resides in a single active state at any given time and performs discre
 \label{sec:rw:game_ai:bt}
 Behavior Trees \autocite{colledanchise2018behavior} have established themselves as the primary industry standard for game AI, natively integrated into major commercial engines (such as Unreal Engine and Unity) and open-source libraries.
 
-A BT is a directed acyclic graph structured hierarchically as a tree, whose control flow is driven by a periodic signal (\emph{tick}) propagated from the root down to the leaf nodes. At each cycle, every visited node returns an execution status among \texttt{SUCCESS}, \texttt{FAILURE}, and \texttt{RUNNING}.
+A BT is a directed acyclic graph structured hierarchically as a tree, whose control flow is driven by a periodic signal (\emph{tick}) propagated from the root down to the leaf nodes. At each cycle, every visited node returns an execution status among: 
+\begin{itemize}
+	\item \texttt{SUCCESS}: if the leaf node action/operation succeeds. 
+	\item \texttt{FAILURE}: if the leaf node action/operation fails. 
+	\item \texttt{RUNNING}: if the leaf node action/operation is not yet complete.
+\end{itemize}
 
 Nodes are categorized into two operational classes:
 \begin{itemize}
-    \item \textbf{Control Nodes (Composite Nodes):}
-    \begin{itemize}
-        \item \emph{Selector:} Evaluates its child nodes ordered from left to right, searching for the first child that returns \texttt{SUCCESS}. In that case, it immediately halts and returns \texttt{SUCCESS}. If it encounters a child in the \texttt{RUNNING} state, it returns \texttt{RUNNING}, propagating the suspension to the parent node. It returns \texttt{FAILURE} only if all children fail;
-        \item \emph{Sequence:} Executes its children in strict order, searching for the first child that returns \texttt{FAILURE}. If a child fails, the sequence terminates and returns \texttt{FAILURE}. If a child is in the \texttt{RUNNING} state, it returns \texttt{RUNNING}. It returns \texttt{SUCCESS} only if all children complete successfully;
-        \item \emph{Parallel:} Dispatches the tick signal to all child nodes simultaneously. The evaluation of the aggregate state depends on a predefined policy (typically returning \texttt{SUCCESS} if at least one child succeeds, \texttt{FAILURE} if all fail, or \texttt{RUNNING} as long as at least one child remains active).
-    \end{itemize}
-    \item \textbf{Leaf Nodes (Execution Nodes):}
-    \begin{itemize}
-        \item \emph{Action:} Executes a concrete task in the game world. The action can span multiple frames, returning the \texttt{RUNNING} status until it concludes with \texttt{SUCCESS} or \texttt{FAILURE};
-        \item \emph{Condition:} An atomic node evaluated instantaneously that checks a boolean predicate over the state of the world or the agent. It returns \texttt{SUCCESS} if the condition is satisfied, and \texttt{FAILURE} otherwise (never returning the \texttt{RUNNING} status).
-    \end{itemize}
+	\item \textbf{Control Nodes (Composite Nodes):}
+	\begin{itemize}
+		\item \emph{Selector:} Evaluates its child nodes ordered from left to right, searching for the first child that returns \texttt{SUCCESS}. In that case, it immediately halts and returns \texttt{SUCCESS}. If it encounters a child in the \texttt{RUNNING} state, it returns \texttt{RUNNING}, propagating the suspension to the parent node. It returns \texttt{FAILURE} only if all children fail.
+		\item \emph{Sequence:} Executes its children in strict order, searching for the first child that returns \texttt{FAILURE}. If a child fails, the sequence terminates and returns \texttt{FAILURE}. If a child is in the \texttt{RUNNING} state, it returns \texttt{RUNNING}. It returns \texttt{SUCCESS} only if all children complete successfully.
+		\item \emph{Parallel:} Dispatches the tick signal to all child nodes simultaneously. The evaluation of the aggregate state depends on a predefined policy (typically returning \texttt{SUCCESS} if at least one child succeeds, \texttt{FAILURE} if all fail, or \texttt{RUNNING} as long as at least one child remains active).
+	\end{itemize}
+	\item \textbf{Leaf Nodes (Execution Nodes):}
+	\begin{itemize}
+		\item \emph{Action:} Executes a concrete task in the game world. The action can span multiple frames, returning the \texttt{RUNNING} status until it concludes with \texttt{SUCCESS} or \texttt{FAILURE}.
+		\item \emph{Condition:} An atomic node evaluated instantaneously that checks a boolean predicate over the state of the world or the agent. It returns \texttt{SUCCESS} if the condition is satisfied, and \texttt{FAILURE} otherwise (never returning the \texttt{RUNNING} status).
+	\end{itemize}
 \end{itemize}
 
 \textbf{Advantages:}
 \begin{itemize}
-    \item \textbf{Modularity and Reusability:} Sub-trees can be isolated, tested independently, and reused across different agents with varying roles.
-    \item \textbf{Deterministic Execution:} Tree traversal incurs a computational complexity proportional to the number of active nodes, cleanly integrating into the game loop.
+	\item \textbf{Modularity and Reusability:} Sub-trees can be isolated, tested independently, and reused across different agents with varying roles.
+	\item \textbf{Deterministic Execution:} Tree traversal incurs a computational complexity proportional to the number of active nodes, cleanly integrating into the game loop.
 \end{itemize}
 
 \textbf{Limitations:}
 \begin{itemize}
-    \item \textbf{Absence of Symbolic Reasoning and Inference:} Nodes evaluate elementary boolean predicates associated with global shared variables (\emph{Blackboard}), lacking support for logical term unification, free variable instantiation, or symbolic deduction.
-    \item \textbf{Maintainability on Complex Dynamic Behaviors:} To accommodate intricate conditional responses or reactive replanning, the tree must be augmented with complex decorator branches (\emph{Decorator Nodes}) and duplicated preconditions, leading to the phenomenon known as \emph{tree bloat}.
+	\item \textbf{Absence of Symbolic Reasoning and Inference:} Nodes evaluate elementary boolean predicates associated with global shared variables (\emph{Blackboard}), lacking support for logical term unification, free variable instantiation, or symbolic deduction.
+	\item \textbf{Maintainability on Complex Dynamic Behaviors:} To accommodate intricate conditional responses or reactive replanning, the tree must be augmented with complex decorator branches (\emph{Decorator Nodes}) and duplicated preconditions. Similar to older reactive architectures, forcing complex logic into strict structural branches can cause the system to become overly complex, bloated, and unmanageable[cite: 8]. This phenomenon is commonly known as \emph{tree bloat}.
 \end{itemize}
 
 \subsection{Goal-Oriented Action Planning (GOAP)}
@@ -155,13 +160,12 @@ The most authoritative formalization and extension of AgentSpeak(L) is represent
 
 However, the original implementation of Jason is designed entirely on the Java Virtual Machine (JVM) platform. While this facilitated its widespread adoption in academic research and ensured cross-platform portability, it binds runtime performance to the characteristics of the software interpreter and automatic garbage collection.
 
-\subsection{Alternative Declarative BDI Platforms: Jadex, 2APL, and GOAL}
+\subsection{Alternative Declarative BDI Platforms: Jadex and 2APL}
 \label{sec:rw:bdi_languages:other_bdi}
 In parallel with Jason, the multi-agent systems scientific community has developed several deliberative platforms:
 \begin{itemize}
     \item \textbf{Jadex} \autocite{braubach2004jadex}: implements the BDI model integrated into an object-oriented component architecture (\emph{Active Components}) in Java, allowing beliefs and plans to be defined both in XML and via pure Java annotations;
     \item \textbf{2APL (A Practical Agent Programming Language)} \autocite{dastani20082apl}: unifies declarative and imperative concepts, integrating formal plan repair mechanisms and explicit failure handling;
-    \item \textbf{GOAL (Goal-Oriented Agent Language)} \autocite{hindriks2009goal}: focuses computational expressiveness on declarative goal pursuit and retention (\emph{blind commitment strategy}).
 \end{itemize}
 Although these platforms offer high-level theoretical formalizations and powerful abstraction capabilities, they all share the constraint of interpreted execution on managed virtual machines (JVM), presenting a strong academic focus that is incompatible with the paradigms of real-time graphical simulation engines.
 
@@ -173,23 +177,24 @@ The combination of BDI declarative expressiveness and the visual realism of mode
 \label{sec:rw:bdi_in_games:ipc_bridges}
 By far the most common strategy in the scientific literature consists in maintaining the game engine (typically developed in C++ or C\#) and the BDI interpreter (running on the JVM) in two separate operating processes, communicating via \emph{Inter-Process Communication} (IPC) channels, TCP/UDP sockets, WebSockets, or dedicated middleware protocols such as the \textbf{EIS} (\emph{Environment Interface Standard}) \autocite{behrens2011eis}.
 
-Notable examples include academic Jason-Unity and Jason-Unreal bridges, as well as integrations based on the CArtAgO architecture for shared virtual environments.
+A foundational example of this networked architecture is the work of \textcite{davies2005towards}, who proposed interfacing established JVM-based BDI platforms (such as JACK) with 3D game engines (specifically Unreal Tournament and Irrlicht) utilizing a TCP/IP messaging protocol. 
 
 \paragraph{The Agents \& Artifacts (A\&A) Paradigm and CArtAgO}
-A prominent theoretical contribution to environment modeling in multi-agent systems is represented by the \textbf{Agents \& Artifacts (A\&A)} paradigm and the \textbf{CArtAgO} computational infrastructure \autocite{ricci2009cartago}.
-The A\&A paradigm introduces a sharp ontological and conceptual distinction between two fundamental categories of entities:
+Another prominent theoretical contribution to environment modeling in multi-agent systems is represented by the \textbf{Agents \& Artifacts (A\&A)} paradigm and the \textbf{CArtAgO} computational infrastructure \autocite{ricci2009cartago}. The A\&A paradigm introduces a sharp ontological and conceptual distinction between two fundamental categories of entities:
 \begin{itemize}
-    \item \textbf{Agents:} Autonomous, proactive, and goal-oriented entities that encapsulate cognitive state (beliefs, desires, intentions) and drive the decision-making process.
-    \item \textbf{Artifacts:} Functional, passive, non-autonomous computational entities situated in the environment. Each artifact models a tool or resource in the world and exposes an interface consisting of \emph{Observable Properties} (which generate dynamic perceptions in agents) and \emph{Operations} (atomic or asynchronous actions that agents can execute to alter the state of the environment).
+	\item \textbf{Agents:} Autonomous, proactive, and goal-oriented entities that encapsulate cognitive state (beliefs, desires, intentions) and drive the decision-making process.
+	\item \textbf{Artifacts:} Functional, passive, non-autonomous computational entities situated in the environment. Each artifact models a tool or resource in the world and exposes an interface consisting of \emph{Observable Properties} (which generate dynamic perceptions in agents) and \emph{Operations} (atomic or asynchronous actions that agents can execute to alter the state of the environment).
 \end{itemize}
-This conceptual model aligns naturally with modern game engine architectures: within a 2D/3D game world, NPCs act as rational agents, while interactive objects (doors, levers, vehicles, weapons, cover areas, or resource dispensers) are structurally configured as environmental artifacts equipped with state and physical controls.
-However, when integrated with graphical engines, CArtAgO suffers from the same architectural limitations as Jason: being developed natively on the Java/JVM platform, interfacing with graphical game engines written in C++ or C\# requires loopback network channels or IPC sockets, reintroducing the performance bottlenecks discussed below.
+
+This conceptual model aligns naturally with modern game engine architectures: within a 2D/3D game world, NPCs act as rational agents, while interactive objects (doors, levers, vehicles, weapons, cover areas, or resource dispensers) are structurally configured as environmental artifacts equipped with state and physical controls. 
+
+However, whether using early TCP/IP bridges or more advanced shared environments like CArtAgO, these decoupled approaches suffer from severe architectural limitations when applied to modern real-time game development:
 
 \textbf{Intrinsic Limitations of IPC Approaches:}
 \begin{itemize}
-    \item \textbf{Network Latency and I/O Serialization:} Every information exchange (perceptions from the game to the agent, action commands from the agent to the game) requires serializing and deserializing structured strings (often JSON or XML) and routing through operating system sockets. This latency (on the order of milliseconds per message) creates an unsustainable bottleneck when scaling to dozens or hundreds of NPCs.
-    \item \textbf{Garbage Collection Pauses (GC Pauses):} The JVM performs automatic memory deallocation through non-deterministic Garbage Collector cycles; during \emph{Stop-The-World} phases, the entire agent process halts, causing desynchronization and noticeable stutter in the graphical simulation.
-    \item \textbf{Lack of Synchronization with the Frame Tick:} The deliberative loop of the BDI interpreter runs asynchronously with respect to the game engine's frame rate, complicating the deterministic management of instant-by-instant reactive behavior.
+	\item \textbf{Network Latency and I/O Serialization:} Every information exchange (perceptions from the game to the agent, action commands from the agent to the game) requires serializing and deserializing structured strings (often JSON or XML) and routing them through operating system sockets. This network latency introduces delays that are fundamentally incompatible with the strict time budget required to maintain a consistent 60 FPS frame rate.
+	\item \textbf{Garbage Collection Pauses (GC Pauses):} Because the BDI framework runs on the JVM, it relies on automatic memory deallocation through non-deterministic Garbage Collector cycles. During \emph{Stop-The-World} phases, the agent's deliberative process halts entirely, causing desynchronization from the native C++ game loop and resulting in noticeable stuttering in the agent's reactivity.
+	\item \textbf{Lack of Synchronization with the Frame Tick:} The deliberative loop of the BDI interpreter runs asynchronously with respect to the game engine's deterministic frame rate, complicating the precise management of instant-by-instant reactive behavior.
 \end{itemize}
 
 \subsection{Native Integrations via JNI (Java Native Interface)}
