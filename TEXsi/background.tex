@@ -1,19 +1,15 @@
 \chapter{Background}
 \label{ch:background}
-This chapter introduces the Belief-Desire-Intention (BDI) model, which constitutes the primary cognitive model used for agent development in this thesis.
-
-Initially, we define and analyze the philosophical concepts underpinning the BDI model; subsequently, we present the mathematical and logical formalization of the model. We then review alternative agent decision-making models commonly adopted in the video game industry, highlighting their advantages and disadvantages compared to the BDI architecture.
-
+This chapter introduces the Belief-Desire-Intention (BDI) model, 
+which constitutes the primary cognitive model used for agent development in this thesis.\\
+Initially, we define and analyze the philosophical concepts of the BDI model and subsequently, we present its mathematical and logical formalization. \\
 Finally, we present and analyze the architecture of the Jason platform, which represents the most widely used and prominent architectural standard for BDI agent systems.
 
 \section{Multi-Agent Systems}
 \label{sec:bg:mas}
-Before discussing the BDI model, we introduce the fundamentals of multi-agent systems \autocite{wooldridge2009introduction}.
-
-A Multi-Agent System (MAS) is a distributed system composed of multiple autonomous, interacting agents operating within a shared environment to solve complex or distributed problems that are difficult or impossible for an individual agent to address alone.
-
-In this context, an agent is a physical or virtual computational entity situated in an environment, capable of perceiving its surroundings and acting upon them autonomously, without the need for direct human or external intervention \autocite{wooldridge1995intelligent}.
-
+Before discussing the BDI model, we introduce the fundamentals of multi-agent systems \autocite{wooldridge2009introduction}.\\
+A Multi-Agent System (MAS) is a distributed system composed of multiple autonomous, interacting agents operating within a shared environment to solve complex or distributed problems that are difficult or impossible for an individual agent to address alone.\\
+In this context, an agent is a physical or virtual computational entity situated in an environment, capable of perceiving its surroundings and acting upon them autonomously, without the need for direct human or external intervention \autocite{wooldridge1995intelligent}.\\
 The core properties conventionally associated with an intelligent agent are:
 \begin{itemize}
     \item \textbf{Autonomy}: the agent operates without the direct control of humans or other external processes, retaining full authority over its internal state and actions.
@@ -22,20 +18,13 @@ The core properties conventionally associated with an intelligent agent are:
     \item \textbf{Social Ability}: the agent is capable of interacting and cooperating with other agents through a structured communication language or protocol.
 \end{itemize}
 \noindent
-Within a multi-agent system, each agent comprises these three main components and maintains its own private knowledge base, goals, and capabilities.
-
-The primary advantage of adopting a multi-agent architecture lies in its ability to connect independent entities, enabling them to cooperate, negotiate, and coordinate their plans to accomplish both global system goals and individual objectives \autocite{sycara1998multiagent}.
-
-Cooperation among agents can occur through several distinct mechanisms: direct message passing, environmental modification (indirect communication or stigmergy), or hierarchical structures that partition agents according to specific roles and organizational responsibilities.
-
-To formalize direct communication between autonomous agents, the Foundation for Intelligent Physical Agents established the international standard \textbf{FIPA-ACL} (Agent Communication Language) \autocite{fipa2002spec}.
-
-Unlike traditional imperative programming paradigms (such as REST APIs, RPC, or direct function invocations), communication between autonomous agents cannot force a receiver to execute an action against its internal goals or current beliefs.
-
-For this reason, FIPA-ACL is grounded in \textbf{Speech Act Theory} \autocite{searle1969speech}, where the transmission of a message is treated as an action (a speech act or illocutionary act) expressing the communicative intention of the sender without violating the autonomy of the recipient.
-
-In FIPA-ACL, every message specifies a communicative intent termed a \textbf{performative}.
-
+Within a multi-agent system, each agent comprises these three main components and maintains its own private knowledge base, goals, and capabilities. \\
+The primary advantage of adopting a multi-agent architecture lies in its ability to connect independent entities, enabling them to cooperate, negotiate, and coordinate their plans to accomplish both global system goals and individual objectives \autocite{sycara1998multiagent}. \\
+Cooperation among agents can occur through several distinct mechanisms: direct message passing, environmental modification (indirect communication or stigmergy), or hierarchical structures that partition agents according to specific roles and organizational responsibilities.\\
+To formalize direct communication between autonomous agents, the Foundation for Intelligent Physical Agents established the international standard \textbf{FIPA-ACL} (Agent Communication Language) \autocite{fipa2002spec}. \\
+Unlike traditional imperative programming paradigms (such as REST APIs, RPC, or direct function invocations), communication between autonomous agents cannot force a receiver to execute an action against its internal goals or current beliefs.\\
+For this reason, FIPA-ACL is grounded in \textbf{Speech Act Theory} \autocite{searle1969speech}, where the transmission of a message is treated as an action (a speech act or illocutionary act) expressing the communicative intention of the sender without violating the autonomy of the recipient.\\
+In FIPA-ACL, every message specifies a communicative intent termed a \textbf{performative}. \\
 The principal performatives utilized in BDI systems (whose corresponding AgentSpeak syntax will be further elaborated in Section~\ref{sec:bg:agentspeak}) include:
 \begin{itemize}
     \item \textbf{\texttt{tell}}: the agent informs another agent about a factual proposition or belief (for example, \texttt{+belief}).
@@ -45,30 +34,22 @@ The principal performatives utilized in BDI systems (whose corresponding AgentSp
     \item \textbf{\texttt{cfp} (Call for Proposal)}: the agent initiates a bidding, auction, or contract-net negotiation protocol among multiple candidate agents.
 \end{itemize}
 \noindent
-Through these performatives, agents can communicate and collaborate effectively while preserving their individual operational autonomy.
-
-In this thesis, each Non-Player Character (NPC) can be modeled as an individual BDI agent and can participate in broader multi-agent ecosystems within the game engine.
-
-Section~\ref{sec:bg:bdi} presents the Belief-Desire-Intention (BDI) paradigm in detail.
-
+Through these performatives, agents can communicate and collaborate effectively while preserving their individual operational autonomy. \\
+In this thesis, each Non-Player Character (NPC) can be modeled as an individual BDI agent and can participate in broader multi-agent ecosystems within the game engine. \\
+Section~\ref{sec:bg:bdi} presents the Belief-Desire-Intention (BDI) paradigm in detail.\\
 \section{The Belief-Desire-Intention Paradigm}
 \label{sec:bg:bdi}
-This section introduces the Belief-Desire-Intention (BDI) architecture.
-
+This section introduces the Belief-Desire-Intention (BDI) architecture.\\
 We examine its philosophical origins, its mathematical and logical formalization, its comparative standing relative to other agent architectures in game development, and its foremost implementation platform, Jason.
 
 \subsection{Philosophical Foundations}
 \label{sec:bg:bdi:origins}
-The BDI model is philosophically rooted in the seminal work of Michael E. Bratman, \emph{"Intention, Plans, and Practical Reasoning"} \autocite{bratman1987intention}.
-
-Prior to Bratman's work, action theory and classical decision theory modeled rational behavior strictly through the dual interaction between \textbf{beliefs} (what the agent considers true or false regarding the world) and \textbf{desires} (the states of affairs the agent desires or finds beneficial).
-
-Bratman identified the critical flaw of this dual model when applied to \textbf{resource-bounded agents}: an agent in the real world possesses finite computational capacity, memory, and time. If an agent had to continuously recompute the optimal course of action from scratch across all desires whenever the environment undergoes minor changes, it would inevitably suffer from \textbf{deliberative deadlock}: the time spent deliberating would exceed the window of opportunity to act.
-
-To overcome this limitation, Bratman introduced the concept of \textbf{Intention} as an irreducible mental state.
-
-An intention is an action plan to which an agent has actively committed itself with substantial resolve, functioning as a stable mental state rather than a mere wishful desire.
-
+The BDI model is philosophically rooted in the seminal work of Michael E. Bratman, \emph{"Intention, Plans, and Practical Reasoning"} \autocite{bratman1987intention}. \\
+Prior to Bratman's work, action theory and classical decision theory modeled rational behavior strictly through the dual interaction between \textbf{beliefs} (what the agent considers true or false regarding the world) and \textbf{desires} (the states of affairs the agent desires or finds beneficial).\\
+Bratman identified the critical flaw of this dual model when applied to \textbf{resource-bounded agents}: an agent in the real world possesses finite computational capacity, memory, and time. \\ 
+If an agent had to continuously recompute the optimal course of action from scratch across all desires whenever the environment undergoes minor changes, it would inevitably suffer from \textbf{deliberative deadlock}: the time spent deliberating would exceed the window of opportunity to act. \\
+To overcome this limitation, Bratman introduced the concept of \textbf{Intention} as an irreducible mental state. \\
+An intention is an action plan to which an agent has actively committed itself with substantial resolve, functioning as a stable mental state rather than a mere wishful desire. \\
 Intentions perform three vital functional roles in the agent's practical reasoning cycle:
 \begin{itemize}
     \item \textbf{Screen of Admissibility}: Adopted intentions act as a pruning filter. When the agent contemplates new options or desires, any candidate plan that is logically or practically inconsistent with its existing intentions is immediately ruled out, preventing wasteful re-deliberation.
@@ -76,8 +57,7 @@ Intentions perform three vital functional roles in the agent's practical reasoni
     \item \textbf{Non-Reconsideration by Default}: Once an agent commits to an intention, it does not reconsider or revoke it arbitrarily at every clock cycle. The intention exhibits rational inertia; it is reconsidered only when significant, unforeseen environmental events occur that either invalidate the plan's premises or indicate that the goal has succeeded or permanently failed.
 \end{itemize}
 \noindent
-Bratman's philosophical insight provided computer scientists with the cognitive justification for constraining the combinatorial search space of rational artificial agents.
-
+Bratman's philosophical insight provided computer scientists with the cognitive justification for constraining the combinatorial search space of rational artificial agents. \\
 Following this foundation, researchers formalized the model within a rigorous mathematical and logical framework.
 
 \subsection{Mathematical and Logical Formalization of the BDI Model}
@@ -479,9 +459,71 @@ To decouple cognitive logic from physical or simulated environments, Jason provi
 
 \section{Compiler Theory and Transpiler Pipeline}
 \label{sec:bg:compiler:pipeline}
-To overcome the runtime interpretation overhead and non-deterministic Garbage Collection pauses of the JVM in interactive environments, this thesis adopts a Source-to-Source transpilation approach: translating declarative AgentSpeak code Ahead-Of-Time (AOT) directly into native, strongly typed C++17 code.
+To overcome the runtime interpretation overhead and non-deterministic Garbage Collection pauses of the JVM in interactive environments, all this work adopts a Source-to-Source transpilation approach: translating declarative AgentSpeak code Ahead-Of-Time (AOT) directly into native, strongly typed C++17 code. \newline
 The transpilation pipeline is grounded in classical principles of formal language theory and compiler construction \autocite{aho2006compilers}:
-
+\noindent
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[
+		node distance = 1.3cm and 0cm,
+		auto,
+		stage/.style = {
+			rectangle, 
+			draw=black!80, 
+			fill=blue!6, 
+			thick,
+			rounded corners=2pt,
+			text width=8.5cm, 
+			minimum height=1cm, 
+			align=center,
+			font=\small
+		},
+		artifact/.style = {
+			font=\scriptsize\ttfamily, 
+			text=black!70, 
+			fill=white, 
+			inner sep=2pt
+		},
+		arrow/.style = {
+			-{Stealth[scale=1.1]}, 
+			thick, 
+			draw=black!75
+		}
+		]
+		
+		\node (src) [stage, fill=gray!10, dashed] 
+		{\textbf{AgentSpeak Source Code} (\texttt{.asl})};
+		
+		\node (lex) [stage, below=of src] 
+		{\textbf{1. Lexical Analysis (Lexer / DFA)}};
+		
+		\node (parse) [stage, below=of lex] 
+		{\textbf{2. Syntactic Analysis (Parser / LALR or Earley)}};
+		
+		\node (ast) [stage, below=of parse] 
+		{\textbf{3. AST Construction}};
+		
+		\node (sem) [stage, below=of ast] 
+		{\textbf{4. Semantic Analysis \& Type Checking}};
+		
+		\node (codegen) [stage, below=of sem] 
+		{\textbf{5. Template-Driven Code Generation}};
+		
+		\node (target) [stage, below=of codegen, fill=green!8, draw=green!60!black] 
+		{\textbf{Target Native C++17 Code}};
+		
+		\draw [arrow] (src)     -- node[artifact] {Character Stream} (lex);
+		\draw [arrow] (lex)     -- node[artifact] {Categorized Token Stream} (parse);
+		\draw [arrow] (parse)   -- node[artifact] {Concrete Derivation Tree} (ast);
+		\draw [arrow] (ast)     -- node[artifact] {Abstract Syntax Tree (AST)} (sem);
+		\draw [arrow] (sem)     -- node[artifact] {Decorated / Validated AST} (codegen);
+		\draw [arrow] (codegen) -- node[artifact] {Class Emission} (target);
+		
+	\end{tikzpicture}
+	\caption{Source-to-Source Transpiler Pipeline: from AgentSpeak to native C++17}
+	\label{fig:transpiler:pipeline}
+\end{figure}
+\noindent
 \begin{enumerate}
     \item \textbf{Context-Free Grammar (CFG) Definition:}
     The formal syntax of AgentSpeak is mathematically defined as a Context-Free Grammar formal quadruple $G = \langle V, \Sigma, R, S \rangle$, where $V$ represents the set of non-terminal variables (e.g., \texttt{plan}, \texttt{trigger}, \texttt{context}, \texttt{body}), $\Sigma$ denotes the alphabet of terminal tokens (logical operators, identifiers, literals), $R$ the set of production rules, and $S$ the start symbol.
@@ -489,13 +531,18 @@ The transpilation pipeline is grounded in classical principles of formal languag
     \item \textbf{Lexical Analysis (Lexing):}
     The raw character stream of the \texttt{.asl} source file is processed by a lexer based on Deterministic Finite Automata (DFA), converting characters into categorized atomic tokens (functors, uppercase logical variables, string constants, numeric values, and punctuation delimiters), discarding whitespace and comments.
 
-    \item \textbf{Syntactic Analysis (Parsing): LALR vs. Earley Algorithms:}
-    Parsing validates and structures the token stream according to the grammar rules. Two principal parsing paradigms are prominent in compiler theory:
-    \begin{itemize}
-        \item \emph{LALR(1) Parsers (Look-Ahead LR):} Deterministic bottom-up shift-reduce parsing with a single-token lookahead. It delivers strictly linear $\mathcal{O}(n)$ time complexity and minimal memory consumption, but requires an unambiguous grammar free of shift/reduce conflicts.
-        \item \emph{Earley Parser:} A dynamic programming algorithm capable of parsing all context-free grammars (including ambiguous grammars or those with left recursion) in $\mathcal{O}(n^3)$ worst-case time, yet executing in linear $\mathcal{O}(n)$ time for deterministic grammars.
-    \end{itemize}
-    In our transpiler, the AgentSpeak grammar is engineered to parse deterministically and efficiently into a concrete derivation tree.
+	\item \textbf{Syntactic Analysis (Parsing): LALR vs. Earley Algorithms:}
+	Parsing validates and structures the token stream according to the grammar rules.
+	Two principal parsing paradigms are prominent in compiler theory:
+	\begin{itemize}
+		\item \emph{LALR(1) Parsers (Look-Ahead LR):} Deterministic bottom-up shift-reduce parsing with a single-token lookahead. 
+		It delivers strictly linear $\mathcal{O}(n)$ time complexity and minimal memory consumption, but requires an unambiguous grammar free of shift/reduce conflicts. \newline 
+		This is because the parser pushes incoming tokens onto a stack and reduces them as soon as they match a production rule and consequently, it cannot explore multiple parse paths simultaneously and will fail if syntactic ambiguities arise.
+		
+		\item \emph{Earley Parser:} A dynamic programming algorithm capable of parsing all context-free grammars (including ambiguous grammars or those with left recursion) in $\mathcal{O}(n^3)$ worst-case time, yet executing in linear $\mathcal{O}(n)$ time for deterministic grammars.  
+		Unlike stack-based deterministic parsers, it tracks all candidate derivation states concurrently across the input stream, gradually discarding invalid branches as tokens are consumed, making it universal but computationally slower. 
+	\end{itemize}
+    In our transpiler, the AgentSpeak grammar is engineered to parse deterministically and efficiently into a concrete derivation tree, therefore, the LALR(1) algorithm is used.
 
     \item \textbf{Abstract Syntax Tree (AST) Construction:}
     The concrete parse tree contains redundant syntactic punctuation (delimiters, brackets, arrow symbols \texttt{<-}). The subsequent phase distills an Abstract Syntax Tree (AST): a pure hierarchical data structure where each node embodies a cognitive entity (the root Agent node, child nodes for initial Beliefs, Horn Rules, and Plan declarations with Trigger, Context expressions, and Body step sequences).
@@ -504,24 +551,26 @@ The transpilation pipeline is grounded in classical principles of formal languag
     The AST is traversed to enforce logical consistency: validating functor arity uniformity, verifying arithmetic expression operators, and analyzing variable scopes (distinguishing variables bound in the trigger/context from uninstantiated variables introduced in sub-goals).
 
     \item \textbf{Template-Driven Code Generation:}
-    The code generation phase employs structured templating engines (e.g., Jinja2). The validated AST is transformed into intermediate representations and injected into predefined C++ templates, generating an independent C++ class for each plan equipped with native \texttt{match()}, \texttt{check\_context()}, and \texttt{execute()} methods. The resulting code is modern C++17, fully optimizable by static system compilers (GCC, Clang, MSVC) with zero interpretation overhead.
+    The code generation phase employs structured templating engines (Jinja2). \newline 
+    The validated AST is transformed into intermediate representations and injected into predefined C++ templates, generating an independent C++ class for each plan (all the class things like equipped method and other things will be cover inside another chapter). The resulting code is modern C++17, fully optimizable by static system compilers (GCC, Clang, MSVC) with zero interpretation overhead.
 \end{enumerate}
 
 \section{Game Engine Architecture and Frame Budgeting}
 \label{sec:bg:game:engine}
-Integrating cognitive BDI agents into modern game engines (such as Godot Engine, Unreal Engine, or Unity) requires harmonizing the deliberative reasoning loop of the agent with the host engine's executive heartbeat: the \textbf{Game Loop}.
+Integrating cognitive BDI agents into modern game engines (such as Godot Engine, Unreal Engine, or Unity) requires harmonizing the deliberative reasoning loop of the agent with the host engine's executive heartbeat: \textbf{The Game Loop}.
 
 \subsection{Game Loop Structure}
-A real-time game engine executes continuously within a frame-based cycle. In each iteration, the engine orchestrates four sequential macro-phases:
+A real-time game engine executes continuously within a frame-based cycle.\\ 
+In each iteration, the engine executes four sequential macro phases:
 \begin{enumerate}
     \item \textbf{Input and System Event Processing}: Polls and dispatches peripheral inputs (keyboard, mouse, game controllers) and operating system events.
     \item \textbf{Physics Simulation and Collision Handling}: Advances numerical integration steps for rigid bodies, computes broad-phase and narrow-phase collision detection, and evaluates kinematic constraints (frequently at a fixed timestep, e.g., 60 Hz).
-    \item \textbf{Gameplay Logic and Artificial Intelligence}: Executes gameplay scripts, updates NPC pathfinding on navigation meshes (NavMesh), advances decision-making state machines, and processes agent perception/action cycles.
-    \item \textbf{Rendering and Audio Synthesis}: Computes scene graph geometry, performs frustum and occlusion culling, dispatches draw calls to graphics APIs (Vulkan, DirectX, Metal, OpenGL), and mixes spatialized audio buffers.
+	\item \textbf{Gameplay Logic and Artificial Intelligence}: Executes gameplay scripts, updates NPCs, advances decision-making state machines, and processes agent perception and action cycles.
+	\item \textbf{Rendering and Audio Synthesis}: Computes scene graph geometry, performs frustum and occlusion culling (the first removes objects outside the camera view, while the second discards objects hidden behind opaque geometry), dispatches draw calls to graphics APIs (Vulkan, DirectX, Metal, OpenGL), and mixes spatialized audio buffers.
 \end{enumerate}
 
 \subsection{Frame Budget Analysis and Real-Time Constraints}
-To maintain a smooth visual display free of micro-stutters, the Game Loop must complete all per-frame processing within a strict temporal threshold known as the \textbf{Frame Budget}:
+To maintain a smooth visual display free of micro stutters, the Game Loop must complete all frame processing within a strict temporal threshold known as the \textbf{Frame Budget}:
 \begin{itemize}
     \item At a standard display refresh rate of \textbf{60 FPS}, the total frame budget is:
     \begin{equation}
@@ -532,7 +581,7 @@ To maintain a smooth visual display free of micro-stutters, the Game Loop must c
         \Delta t_{\text{frame}} = \frac{1000\,\text{ms}}{120} \approx 8.33\,\text{ms}
     \end{equation}
 \end{itemize}
-
+\noindent
 In real-world game software engineering, CPU time allocation is dominated by graphic rendering (approximately 8--10 ms) and physics/collision evaluation (approximately 2--4 ms). Consequently, the CPU time budget allocated to the entire Artificial Intelligence subsystem across all concurrently active NPCs is constrained to a window of \textbf{1.0 to 2.5 ms per frame}.
 
 \subsection{Architectural Implications for BDI Agents}
