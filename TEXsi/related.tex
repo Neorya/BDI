@@ -1,8 +1,8 @@
 \chapter{Related Work}
 \label{ch:related}
-This chapter analyzes the principal related work and the state of the art concerning agent behavior modeling in video games, real-time interactive simulations, and multi-agent systems (MAS).
+This chapter analyzes the principal related work and the state of the art concerning agent behavior modeling in video games, real-time interactive simulations, and multi-agent systems.
 
-The survey is structured into five main areas:
+The survey is structured as follows:
 \begin{itemize}
     \item \textbf{Game AI Architectures:} an analysis of industry standards (FSM, BT, GOAP, HTN, and Utility AI) in terms of expressiveness, reactivity, and frame-rate computational constraints;
     \item \textbf{BDI Declarative Languages and Platforms:} a review of established solutions for autonomous agents based on symbolic logic and the Belief-Desire-Intention model (AgentSpeak, Jason, Jadex, 2APL, GOAL);
@@ -23,7 +23,6 @@ To meet these requirements, the video game industry has developed and consolidat
 
 \subsection{Finite State Machines (FSM)}
 \label{sec:rw:game_ai:fsm}
-
 
 Finite State Machines \autocite{millington2019game}, both in their classical and hierarchical variants (Hierarchical FSM, or HFSM), represent the most traditional and long-standing decision-making model in the video game sector.
 
@@ -76,7 +75,7 @@ Nodes are categorized into two operational classes:
 \textbf{Limitations:}
 \begin{itemize}
 	\item \textbf{Absence of Symbolic Reasoning and Inference:} Nodes evaluate elementary boolean predicates associated with global shared variables (\emph{Blackboard}), lacking support for logical term unification, free variable instantiation, or symbolic deduction.
-	\item \textbf{Maintainability on Complex Dynamic Behaviors:} To accommodate intricate conditional responses or reactive replanning, the tree must be augmented with complex decorator branches (\emph{Decorator Nodes}) and duplicated preconditions. Similar to older reactive architectures, forcing complex logic into strict structural branches can cause the system to become overly complex, bloated, and unmanageable[cite: 8]. This phenomenon is commonly known as \emph{tree bloat}.
+	\item \textbf{Maintainability on Complex Dynamic Behaviors:} To accommodate intricate conditional responses or reactive replanning, the tree must be augmented with complex decorator branches (\emph{Decorator Nodes}) and duplicated preconditions. Similar to older reactive architectures, forcing complex deliberative logic and dynamic goal reassignment into strict structural branches can cause the tree to become excessively deep, bloated, and difficult to maintain \autocite{colledanchise2018behavior}. This phenomenon, commonly recognized in the video game industry as \emph{tree bloat}, severely impairs scalability whenever agents must manage dozens of concurrent, interruptible tasks and context-dependent fallbacks.
 \end{itemize}
 
 \subsection{Goal-Oriented Action Planning (GOAP)}
@@ -156,18 +155,19 @@ Each plan possesses the following declarative structure:
 \end{equation}
 where the triggering event (\texttt{trigger\_event}) describes the acquisition or removal of a belief or goal, the context (\texttt{context}) imposes logical preconditions verified through \textbf{unification} against the belief base, and the body (\texttt{body}) lists the sequence of sub-goals and physical actions to undertake.
 
-The most authoritative formalization and extension of AgentSpeak(L) is represented by \textbf{Jason} \autocite{bordini2007jason,bordini2007programming}. Jason introduces annotations on beliefs (e.g., perception source tracking \texttt{[source(self)]}), support for inter-agent communication via FIPA-ACL speech acts \autocite{fipa2002spec}, and a formal, deterministic deliberative cycle (\emph{Reasoning Cycle}).
+The most authoritative formalization and extension of AgentSpeak(L) is represented by \textbf{Jason} \autocite{bordini2007jason}. Jason introduces annotations on beliefs (e.g., perception source tracking \texttt{[source(self)]}), support for inter-agent communication via FIPA-ACL speech acts \autocite{fipa2002spec}, and a formal, deterministic deliberative cycle (\emph{Reasoning Cycle}).
 
 However, the original implementation of Jason is designed entirely on the Java Virtual Machine (JVM) platform. While this facilitated its widespread adoption in academic research and ensured cross-platform portability, it binds runtime performance to the characteristics of the software interpreter and automatic garbage collection.
 
-\subsection{Alternative Declarative BDI Platforms: Jadex and 2APL}
+\subsection{Alternative Declarative BDI Platforms: Jadex, 2APL, and GOAL}
 \label{sec:rw:bdi_languages:other_bdi}
 In parallel with Jason, the multi-agent systems scientific community has developed several deliberative platforms:
 \begin{itemize}
     \item \textbf{Jadex} \autocite{braubach2004jadex}: implements the BDI model integrated into an object-oriented component architecture (\emph{Active Components}) in Java, allowing beliefs and plans to be defined both in XML and via pure Java annotations;
     \item \textbf{2APL (A Practical Agent Programming Language)} \autocite{dastani20082apl}: unifies declarative and imperative concepts, integrating formal plan repair mechanisms and explicit failure handling;
+    \item \textbf{GOAL (Goal-Oriented Agent Language)} \autocite{hindriks2009goal}: structures agent decision-making around declarative goals and mental state transitions, providing strong logical guarantees regarding goal commitment and termination.
 \end{itemize}
-Although these platforms offer high-level theoretical formalizations and powerful abstraction capabilities, they all share the constraint of interpreted execution on managed virtual machines (JVM), presenting a strong academic focus that is incompatible with the paradigms of real-time graphical simulation engines.
+Although these platforms offer high-level theoretical formalizations and powerful abstraction capabilities, they all share the constraint of interpreted execution on managed virtual machines (JVM), presenting a strong academic focus that is fundamentally incompatible with the hard temporal constraints of real-time graphical simulation engines.
 
 \section{Integration of BDI Systems in Virtual Environments and Game Engines}
 \label{sec:rw:bdi_in_games}
@@ -178,6 +178,9 @@ The combination of BDI declarative expressiveness and the visual realism of mode
 By far the most common strategy in the scientific literature consists in maintaining the game engine (typically developed in C++ or C\#) and the BDI interpreter (running on the JVM) in two separate operating processes, communicating via \emph{Inter-Process Communication} (IPC) channels, TCP/UDP sockets, WebSockets, or dedicated middleware protocols such as the \textbf{EIS} (\emph{Environment Interface Standard}) \autocite{behrens2011eis}.
 
 A foundational example of this networked architecture is the work of \textcite{davies2005towards}, who proposed interfacing established JVM-based BDI platforms (such as JACK) with 3D game engines (specifically Unreal Tournament and Irrlicht) utilizing a TCP/IP messaging protocol. 
+More recent academic efforts have replicated this decoupled paradigm by connecting platforms like Jason or Jadex to modern commercial engines such as Unity and Unreal Engine through WebSockets, gRPC, or lightweight REST APIs transmitting JSON-encoded percepts and actions.
+
+While conceptually straightforward, this architecture was historically dictated by the closed nature of older game engines, which lacked flexible native extension interfaces. Consequently, research was constrained to remote inter-process communication. In modern engines---most notably in Godot 4 through its native \textbf{GDExtension} C++ ABI---it is now possible to load compiled shared libraries directly into the engine's address space. In contrast, persisting with decoupled socket bridges introduces severe bottlenecks that compromise real-time responsiveness:
 
 \paragraph{The Agents \& Artifacts (A\&A) Paradigm and CArtAgO}
 Another prominent theoretical contribution to environment modeling in multi-agent systems is represented by the \textbf{Agents \& Artifacts (A\&A)} paradigm and the \textbf{CArtAgO} computational infrastructure \autocite{ricci2009cartago}. The A\&A paradigm introduces a sharp ontological and conceptual distinction between two fundamental categories of entities:
@@ -210,20 +213,20 @@ Confronted with the performance barriers of Java-interpreter-based platforms, re
 
 \subsection{Native BDI Frameworks in C++}
 \label{sec:rw:native_bdi:cpp_frameworks}
-To meet the demands of platforms with strict temporal constraints (particularly in real-time robotics), native C++ BDI frameworks have been proposed (such as \emph{LightBDI} and the \emph{ROS-BDI} / \emph{BDI4ROS} integrations for the Robot Operating System).
+To meet the demands of platforms with strict temporal constraints (particularly in real-time robotics and embedded systems), native C++ BDI frameworks and prototypes have been investigated (such as \emph{LightBDI} and various \emph{ROS-BDI} nodes for the Robot Operating System).
 
 \textbf{Main Limitations:}
 \begin{itemize}
-    \item \textbf{Absence of an AOT Transpiler and Verbose Syntax:} Such tools do not provide a compiler or parser for high-level declarative languages such as AgentSpeak. The developer is forced to encode beliefs, plans, and contexts directly in C++ in a manual and imperative manner, using derived classes, function pointers, lambda expressions, and hash tables. This undermines the abstraction and readability characteristic of agent-oriented programming.
-    \item \textbf{Inefficient Runtime Interpretation:} Logic unification in existing C++ frameworks is performed by interpreting polymorphic dynamic structures and graphs at runtime through linear searches or associative tables, resulting in significantly lower performance compared to strongly typed constructs optimized at compile time.
-    \item \textbf{Absence of Abstraction for Game Engines:} Because they are designed primarily for the ROS ecosystem or industrial robotics, these frameworks lack architectural integration with the graphical tick loops and hierarchical node systems of modern game engines (such as Godot, Unreal Engine, or Unity).
+    \item \textbf{Absence of an AOT Transpiler and Verbose Boilerplate:} Such tools do not provide a dedicated compiler or front-end parser for high-level declarative languages such as AgentSpeak. Developers are forced to hand-craft agent mental models imperatively in C++: each plan requires defining concrete classes derived from abstract bases (e.g., \texttt{class PatrolPlan : public Plan}), wrapping preconditions inside manual lambda predicates or function pointers, and representing logical variables via untyped associative maps (e.g., \texttt{std::map<std::string, Variant>}). This hand-written boilerplate is highly error-prone and completely sacrifices the high-level declarative clarity of agent-oriented programming.
+    \item \textbf{Inefficient Dynamic Interpretation:} Instead of leveraging compile-time type optimizations, existing C++ prototypes interpret logical expressions dynamically at runtime through recursive graph traversals, heap allocations, and linear lookups, leading to CPU cache thrashing.
+    \item \textbf{Decoupling from Game Engine Tick Loops:} Designed primarily for robotic pipelines, these libraries lack native integration with game engine scene graphs, signal systems, and deterministic per-frame tick budgets.
 \end{itemize}
 
 \subsection{Ahead-Of-Time (AOT) Compilation of Logic and Agent Languages}
 \label{sec:rw:native_bdi:aot_compilation}
-AOT compilation for symbolic logic traces its origins to the development of the \textbf{Warren Abstract Machine (WAM)} \autocite{warren1983abstract} for Prolog and historical attempts to translate logic clauses into optimized standard C code (e.g., through tools such as \emph{wam2c}).
+AOT compilation for symbolic logic traces its roots back to the \textbf{Warren Abstract Machine (WAM)} \autocite{warren1983abstract} for Prolog and subsequent toolchains that translated logic predicates directly into C code (e.g., \emph{wam2c}, GNU Prolog). However, standard logic compilation is geared exclusively toward offline, exhaustive theorem proving and depth-first SLD search. It inherently lacks the reactive, event-driven primitives fundamental to the BDI deliberative cycle: dynamic perception updates, intention stack scheduling, and runtime plan trigger matching.
 
-In the multi-agent systems domain, the \textbf{Astra} language \autocite{collier2015astra} introduced translation from an agent language to a general-purpose language (Java), while still remaining bound to the JVM ecosystem. Early attempts to port AgentSpeak to microcontrollers and embedded systems (e.g., C-BDI derivatives) demonstrated the theoretical feasibility of C/C++ conversion, but were restricted to minimal subsets of the language, frequently sacrificing complete term unification or relying on fragmented dynamic allocation patterns unsuitable for sustained 60 FPS computation.
+In the agent domain, compilers such as \textbf{Astra} \autocite{collier2015astra} introduced translation from declarative agent syntax to a general-purpose language, but targeted Java, thus remaining bound to JVM garbage collection. Conversely, early attempts to compile AgentSpeak into C/C++ for embedded microcontrollers were limited to rigid syntactic subsets, frequently discarding full first-order unification or relying on unstructured dynamic allocations incompatible with 60~FPS game loops.
 
 \section{Positioning of the Proposed Work}
 \label{sec:rw:positioning}
@@ -249,15 +252,15 @@ Table~\ref{tab:rw:comparison} summarizes the synoptic comparison between the sur
 \textbf{Architecture / Approach} & \textbf{Logical Expressiveness} & \textbf{Term Unification} & \textbf{Decision Complexity} & \textbf{Determinism / No GC} & \textbf{IPC/Network Overhead} & \textbf{AOT Compilation} \\
 \midrule
 \textbf{FSM / HFSM} & None (discrete states) & Absent & $\mathcal{O}(1)$ transition & Excellent & None (native) & Not applicable \\
-\textbf{Behavior Trees} & Low (boolean on BB) & Absent & $\mathcal{O}(\text{depth})$ active nodes & Excellent & None (native) & Not applicable \\
-\textbf{GOAP / HTN} & Medium (atomic preconditions) & Absent & $\mathcal{O}(b^d)$ (A*) / $\mathcal{O}(m)$ (HTN) & Fair / Medium & None (native) & Not applicable \\
+\textbf{Behavior Trees} & Low (boolean on Blackboard) & Absent & $\mathcal{O}(\text{depth})$ active nodes & Excellent & None (native) & Not applicable \\
+\textbf{GOAP / HTN} & Medium (propositional state) & Absent & $\mathcal{O}(b^d)$ (A*) / $\mathcal{O}(m)$ (HTN) & Fair / Medium & None (native) & Not applicable \\
 \textbf{Jason via IPC / Sockets} & Maximum (full AgentSpeak) & Present (JVM) & $\mathcal{O}(|P| \cdot \text{Cost}(U)) + \text{IPC}$ & Low (subject to GC) & Very High & No (interpreted) \\
-\textbf{C++ BDI Frameworks (LightBDI)} & Medium/High (manual in C++) & Present (at runtime) & $\mathcal{O}(|P| \cdot \text{Cost}(U_{\text{dyn}}))$ & Very Good & None (native) & No (manual coding) \\
+\textbf{C++ BDI Frameworks (LightBDI)} & Medium/High (manual C++) & Present (at runtime) & $\mathcal{O}(|P| \cdot \text{Cost}(U_{\text{dyn}}))$ & Very Good & None (native) & No (manual coding) \\
 \midrule
-\textbf{VESNAPRO C++ (Thesis)} & \textbf{Maximum (standard AgentSpeak)} & \textbf{Present (Union-Find C++)} & $\mathcal{O}(n \cdot \alpha(n))$ (Nearly linear) & \textbf{Excellent (Native C++)} & \textbf{None (In-Engine)} & \textbf{Yes (AgentSpeak $\rightarrow$ C++)} \\
+\textbf{VESNAPRO C++ (Thesis)} & \textbf{Maximum (standard AgentSpeak)} & \textbf{Present (Union-Find C++)} & $\mathcal{O}(|P| \cdot n \cdot \alpha(n))$ & \textbf{Excellent (Native C++)} & \textbf{None (In-Engine)} & \textbf{Yes (AgentSpeak $\rightarrow$ C++)} \\
 \bottomrule
 \end{tabular}%
 }
-\caption{Qualitative and computational comparison between game AI architectures, established BDI platforms, and the solution proposed in this thesis.}
+\caption{Qualitative and computational comparison between game AI architectures, established BDI platforms, and the solution proposed in this thesis ($|P|$ denotes candidate plans, $n$ term size, and $\alpha$ the inverse Ackermann function).}
 \label{tab:rw:comparison}
 \end{table}

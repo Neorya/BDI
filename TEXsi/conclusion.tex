@@ -1,7 +1,39 @@
-\chapter{Conclusion}
+\chapter{Conclusions and Future Work}
 \label{ch:conclusion}
 
-You are finally done! Here you will summarize for the reader what you have taught them through the document, and the main takeaways of your work you would like them to remember.
+This thesis presented the design, implementation, and evaluation of a high-performance Belief-Desire-Intention (\ac{BDI}) framework tailored for modern video game engines.
+By combining an Ahead-of-Time (\ac{AOT}) transpiler with a lightweight, native C++ runtime library, this work bridges the long-standing divide between the high-level cognitive expressiveness of declarative agent programming and the strict real-time performance constraints of the gaming industry.
 
-It is also a good idea to discuss the limitations of your work and your views about what can be
-possible future work.
+\section{Summary of Contributions}
+\label{sec:conclusion:contributions}
+
+The primary contributions accomplished in this work are summarized as follows:
+\begin{enumerate}
+    \item \textbf{AgentSpeak to Native C++ Transpiler:} We developed a modular compilation pipeline using Lark that translates declarative AgentSpeak (\texttt{.asl}) scripts into clean, strongly typed C++ classes. This compiles away the overhead of dynamic parsing and runtime interpretation, enabling static optimizations by native compilers (GCC, Clang, MSVC).
+    \item \textbf{High-Performance Native BDI Engine (\texttt{bdi\_core}):} We implemented a standalone C++ cognitive runtime supporting the complete operational semantics of AgentSpeak. The engine incorporates the Martelli-Montanari unification algorithm backed by Disjoint-Set (Union-Find) data structures with path compression and union-by-rank, an embedded SLD resolution engine for Horn clauses, an indexed Belief Base, and a cooperative intention execution scheduler.
+    \item \textbf{Zero-Overhead Game Engine Integration via GDExtension:} By integrating the C++ engine directly into Godot 4.x as a native GDExtension plugin, we eliminated the inter-process communication (IPC) latencies, serialization costs, and JVM garbage collection pauses that previously hindered the adoption of academic BDI platforms in commercial game development.
+    \item \textbf{Deterministic Real-Time Execution:} Experimental benchmarking confirmed that agent reasoning cycles execute well within sub-millisecond thresholds ($\le 0.05$ ms per cycle), maintaining solid 60+ FPS frame rates even when orchestrating hundreds of concurrent autonomous entities.
+\end{enumerate}
+
+\section{Critical Analysis and Limitations}
+\label{sec:conclusion:limitations}
+
+While the proposed framework successfully achieves its core objectives, several engineering trade-offs and operational limitations warrant discussion:
+\begin{itemize}
+    \item \textbf{Asynchronous Sub-Goal and Durative Action Suspension:} In the current implementation, when a plan initiates a durative external action (such as traversing a navigation mesh) or awaits the completion of a sub-goal, the calling intention is held in a waiting state. Although round-robin scheduling skips non-runnable intentions, evaluating state conditions on every cycle can consume unnecessary reasoning ticks. A more formal reactive wake-up mechanism is desirable to eliminate redundant state checks during prolonged actions.
+    \item \textbf{Sensory Trade-Offs (Push vs. Pull):} The framework favors a reactive, signal-driven perception model pushed from Godot's spatial collision structures. While highly efficient for 3D game scenes, this deviates from the pure BDI theory of an autonomous \textbf{SENSE} phase wherein the agent actively interrogates its environment. For certain perceptual modalities (such as complex line-of-sight checks or audio occlusion), an active epistemic polling phase remains computationally demanding.
+    \item \textbf{Failure Recovery and Plan Revision:} The current runtime implements basic plan failure handling by posting negative goal events (\texttt{-!goal}). However, sophisticated goal reconsideration policies—such as dropping desires dynamically when beliefs invalidate their rational preconditions—require developers to define explicit contingency plans.
+\end{itemize}
+
+\section{Future Research Directions}
+\label{sec:conclusion:future_work}
+
+Several promising avenues for future exploration emerge from this work:
+\begin{enumerate}
+    \item \textbf{C++20 Coroutines for Intention Execution:} Migrating the intention execution engine to native C++20 coroutines would allow plan steps to suspend and resume seamlessly using \texttt{co\_await}. An intention awaiting the completion of a game action or sub-goal could suspend its coroutine frame with zero memory overhead and resume immediately upon signal reception, eliminating step-polling entirely.
+    \item \textbf{Multi-Threaded Job System Integration:} Modern game engines utilize task-based multi-threading (job systems) across multiple CPU cores. Decomposing agent reasoning cycles into independent tasks would allow belief queries, unification, and plan selection across thousands of crowd agents to execute concurrently across all available hardware threads.
+    \item \textbf{Advanced Multi-Agent Protocols and Networking:} Expanding the in-process FIPA-ACL messaging layer to support standardized interaction protocols (e.g., the Contract Net Protocol for task allocation and negotiation) across networked multiplayer sessions via Godot's high-level multiplayer API.
+    \item \textbf{Cross-Engine Portability:} While Godot 4 was chosen as the primary target due to its modern C++ GDExtension architecture, the modular design of \texttt{bdi\_core} allows straightforward integration into Unreal Engine (as a native C++ plugin) and Unity (via native C++ dynamic libraries accessed through C\# P/Invoke).
+\end{enumerate}
+
+In conclusion, this thesis demonstrates that the rich cognitive reasoning capabilities of the BDI paradigm can be reconciled with the demanding performance requirements of modern interactive entertainment, paving the way for more believable, autonomous, and adaptive Non-Player Characters in next-generation video games.

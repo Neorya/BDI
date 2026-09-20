@@ -1,9 +1,16 @@
 \chapter{Background}
 \label{ch:background}
-This chapter introduces the Belief-Desire-Intention (BDI) model, 
-which constitutes the primary cognitive model used for agent development in this thesis.\newline
-Initially, we define and analyze the philosophical concepts of the BDI model and subsequently, we present its mathematical and logical formalization. \newline
-Finally, we present and analyze the architecture of the Jason platform, which represents the most widely used and prominent architectural standard for BDI agent systems.
+\chapter{Background}
+\label{ch:background}
+This chapter introduces the Belief-Desire-Intention (BDI) architecture, which constitutes the primary cognitive model utilized for agent development in this thesis.
+
+First, we establish the fundamentals of Multi-Agent Systems (MAS) and trace the evolution of the BDI model, moving from its philosophical origins to its rigorous mathematical and logical formalization. 
+
+Next, we examine the theoretical foundations necessary for the software implementation of BDI systems, focusing on logic programming, term unification algorithms, and SLD resolution. 
+
+Building on these foundations, we analyze the functioning of the current industry standards for BDI modeling—the AgentSpeak programming language and the Jason architecture—exploring their internal mechanisms and execution cycles in detail.
+
+Lastly, to contextualize the technical contributions and the engineering constraints of this thesis, we introduce the principles of compiler theory for source-to-source transpilation, alongside an analysis of game engine architectures and real-time frame budgeting.
 
 \section{Multi-Agent Systems}
 \label{sec:bg:mas}
@@ -14,7 +21,7 @@ The core properties conventionally associated with an intelligent agent are:
 \begin{itemize}
     \item \textbf{Autonomy}: the agent operates without the direct control of humans or other external processes, retaining full authority over its internal state and actions.
     \item \textbf{Reactivity}: the agent perceives changes in its environment and responds to them in a timely and context-aware manner.
-    \item \textbf{Proactivity}: the agent does not merely react to external stimuli, but actively takes the initiative to pursue its own long-term goals.
+    \item \textbf{Proactivity}: the agent does not merely react to external stimuli, but actively takes the initiat ive to pursue its own long-term goals.
     \item \textbf{Social Ability}: the agent is capable of interacting and cooperating with other agents through a structured communication language or protocol.
 \end{itemize}
 \noindent
@@ -151,32 +158,45 @@ Instead of intractable modal model-checking, the agent's deliberative loop—the
 
 \section{Foundations of Logic Programming}
 \label{sec:bg:agentspeak:foundations}
-This section introduces the logical layer connecting the abstract BDI architecture with executable agent code.
+This section introduces the logical layer connecting the abstract BDI architecture 
+with executable agent code.
 
-Beneath the declarative syntax of AgentSpeak (the programming language used to define the agent's behavior), the engine relies upon logic programming, operating as a Prolog-like cognitive inference engine.
+Beneath the declarative syntax of AgentSpeak (the programming language used to define 
+the agent's behavior), the engine relies upon logic programming that is one of 
+the main bones of BDI agents.
 
-Here we examine the formal foundations of logic programming, focusing on Horn clauses, term unification, and SLD resolution.
+Here we examine the key concepts of logic programming, starting from its basic building 
+blocks, Horn clauses, and the two main algorithms that allow to apply logic programming: 
+the unification algorithm and the SLD resolution algorithm.
 
 \subsection{Horn Clauses}
 \label{sec:bg:agentspeak:foundations:horn}
 Horn clauses represent the theoretical building blocks of logic programming.
 
-In mathematical logic, a Horn clause is a clause (a disjunction of literals) containing at most one positive literal \autocite{vanemden1976semantics}.
+In mathematical logic, a Horn clause is a clause (a disjunction of literals) 
+containing at most one positive literal \autocite{vanemden1976semantics}.
 
-This syntactic restriction renders Horn clauses computationally tractable for knowledge representation, deductive rules, and factual databases in languages such as Prolog and AgentSpeak.
+This syntactic restriction renders Horn clauses computationally tractable for 
+knowledge representation, deductive rules, and factual databases in languages such 
+as Prolog and AgentSpeak.
 
 Horn clauses are partitioned into three fundamental categories:
 \begin{itemize}
-    \item \textbf{Facts (Unit Definite Clauses)}: Clauses containing exactly one positive literal and zero negative literals (e.g., $A \leftarrow \text{true}$).
-    \item \textbf{Rules (Definite Clauses with Antecedents)}: Clauses containing exactly one positive literal (the Head) and one or more negative literals (the Body), canonically written as implications: $A \leftarrow B_1 \land \dots \land B_n$ (in Prolog and AgentSpeak syntax: \texttt{A :- B1, ..., Bn.}).
-    \item \textbf{Goals (Negative Clauses / Queries)}: Clauses containing exclusively negative literals, used to interrogate the state of the database (e.g., $\leftarrow G_1 \land \dots \land G_m$ or \texttt{?- A, B.}).
+    \item \textbf{Facts (Unit Definite Clauses)}: Clauses containing exactly one 
+    positive literal and zero negative literals (e.g., $A \leftarrow \text{true}$).
+    \item \textbf{Rules (Definite Clauses with Antecedents)}: Clauses containing 
+    exactly one positive literal (the Head) and one or more negative literals 
+    (the Body), canonically written as implications: $A \leftarrow B_1 
+    \land \dots \land B_n$ (in Prolog and AgentSpeak syntax: 
+    \texttt{A :- B1, ..., Bn.}).
+    \item \textbf{Goals (Negative Clauses / Queries)}: Clauses containing exclusively
+    negative literals, used to interrogate the state of the database (e.g., 
+    $\leftarrow G_1 \land \dots \land G_m$ or \texttt{?- A, B.}).
 \end{itemize}
 \noindent
 The primary advantage of restricting clauses to at most one positive literal lies in computational efficiency \autocite{vanemden1976semantics}.
 
-In general first-order logic, automated theorem proving is undecidable or exponential.
-
-By enforcing the Horn clause restriction, deductive inference is reduced to polynomial time, enabling efficient and deterministic goal-directed reasoning via SLD resolution \autocite{kowalski1974predicate,apt1982contributions}.
+In general first-order logic, automated theorem proving is undecidable or exponential but with the Horn clause restriction, deductive inference is reduced to polynomial time, enabling efficient and deterministic goal-directed reasoning via SLD resolution \autocite{kowalski1974predicate,apt1982contributions}.
 
 This leads from theoretical foundations to the practical atomic matching operation: unification.
 
@@ -186,12 +206,13 @@ Unification represents the foundational pattern matching mechanism of logic prog
 It is used to compare two logical terms and compute a minimal variable substitution that makes them syntactically identical. \newline
 Two terms are considered unifiable if there exists a variable assignment that renders them identical (for example, the term $A(X)$ unifies with $A(12)$ under the substitution $\{X \mapsto 12\}$). \newline
 Numerous unification algorithms have been developed in the literature \autocite{knight1989unification,baader2001unification}. \newline 
-The three most significant algorithms are examined below: Robinson's algorithm, Martelli-Montanari's algorithm and the Union-Find algorithm.
+In this subesction we will explore the three most significatn algorithms the difference between them. 
+The three algorithm that will be explored in this subesction are: Robinson's algorithm, Martelli-Montanari's algorithm and the Union-Find algorithm.
 
 \subsubsection{Robinson's Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:robinson}
-Robinson's algorithm is the classical unification algorithm introduced in 1965 by J. Alan Robinson \autocite{robinson1965resolution}.\newline 
-It is a recursive syntactic procedure designed to compare two first-order terms $s$ and $t$ and compute their \textbf{Most General Unifier (MGU)}. \newline
+Robinson's unification algorithm was one of the first unification algorithms.
+Introduced in 1965 by J. Alan Robinson it is a recursive syntactic procedure designed to compare two first-order terms $s$ and $t$ and compute their \textbf{Most General Unifier (MGU)}. \newline
 Intuitively, the algorithm operates much like a human reader with a pen and an eraser: it scans both terms from left to right to determine whether they can be made identical, gradually substituting variables whenever a divergence is encountered.\newline
 The algorithm following these conceptual steps:
 \begin{itemize}
@@ -202,7 +223,7 @@ The algorithm following these conceptual steps:
 \end{itemize}
 
 \paragraph{Step-by-Step Execution Example}
-To illustrate the algorithm, consider unifying the two terms $s = A(X, b)$ and $t = A(a, Y)$:
+Here we illustrate the unifying process of the two terms: $s = A(X, b)$ and $t = A(a, Y)$
 \begin{enumerate}
     \item \textbf{Initial State}: $s_0 = A(X, b)$, $t_0 = A(a, Y)$, $\theta_0 = \{\}$.
     \item \textbf{Functor Validation}: Both terms share the functor $A$ and arity 2.
@@ -216,7 +237,7 @@ To illustrate the algorithm, consider unifying the two terms $s = A(X, b)$ and $
 \end{enumerate}
 \noindent
 The major limitation of Robinson's algorithm is its worst-case exponential time complexity $\mathcal{O}(2^n)$, caused by repeated string duplication during substitution composition and cascading occurs checks.
-
+.
 \subsubsection{Martelli-Montanari Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:martelli_montanari}
 Introduced in 1982 by Alberto Martelli and Ugo Montanari \autocite{martelli1982unification}, this algorithm provides an optimized formulation of Robinson's unification. \newline
@@ -235,7 +256,7 @@ By employing Directed Acyclic Graphs (DAGs) combined with the \textbf{Union-Find
 
 \subsubsection{Union-Find Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:union_find}
-This algorithm is grounded in the Disjoint-Set (Union-Find) data structure analyzed by Robert E. Tarjan \autocite{tarjan1975unionfind,huet1976resolution}. \newline
+This last unification algorithm is grounded in the Disjoint-Set (Union-Find) data structure analyzed by Robert E. Tarjan \autocite{tarjan1975unionfind,huet1976resolution}. \newline
 The central concept consists in representing the unification state as a \textbf{Forest of Disjoint Sets}, where each variable and term is represented as a node in the forest.\newline
 The entire process is modeled through two primary operations:
 \begin{itemize}
@@ -322,7 +343,7 @@ Originally introduced by Anand S. Rao as a bridge between object-oriented langua
 
 \subsection{Structure and Cognitive State Components}
 \label{sec:bg:agentspeak:components}
-The cognitive state of an AgentSpeak agent is defined by three primary data structures:
+The cognitive state of an AgentSpeak agent is defined by three data structures:
 \begin{itemize}
     \item \textbf{Belief Base}: A dynamic collection of ground atomic facts (e.g., \texttt{health(100).}) and deductive inference rules of the form $H \leftarrow B_1, \dots, B_n$. It represents the agent's current knowledge regarding the environment and itself.
     \item \textbf{Event Queue}: A queue storing belief updates resulting from sensory perceptions ($+b, -b$) as well as internal events generated by goal adoption or goal failure (such as achievement goals $+!g$ or test goals $+?g$).
@@ -337,16 +358,24 @@ The formal syntax of a plan follows this standard structure:
 \begin{equation}
     \text{\texttt{+trigger : context <- body.}}
 \end{equation}
-Each plan comprises three distinct syntactic components:
+Each of these three components are used to determine the plan's behavior in response to an event:
 \begin{enumerate}
-    \item \textbf{Trigger Event}: Specifies the event that makes the plan relevant. Triggers are categorized as:
+    \item \textbf{Trigger Event}: Specifies the event that triggers the plan's adoption. Triggers are categorized as:
     \begin{itemize}
-        \item Belief updates: Addition ($+b$) or deletion ($-b$) of a belief.
-        \item Achievement Goals: Requests to achieve a target state ($+!g$) or handlers for goal failure ($-!g$).
-        \item Test Goals: Synchronous queries against the belief base ($+?g$).
+        \item Belief updates ($+b, -b$): Addition ($+b$) or deletion ($-b$) of a belief, 
+        that cause an internal event in the Event Queue for add new plans in the next cycle
+        \item Achievement Goals ($+!g$): Requests to achieve a target state, 
+        the goal $g$ will be added to the Event Queue for achieve the goal in the next cycle
+        \item Test Goals ($+?g$): Queries against the environment, that cause an internal event in the Event Queue for test the goal in the next cycle
     \end{itemize}
-    \item \textbf{Context (Logical Guard)}: A logical guard expressed as a conjunction of literals. A plan is applicable only if its context can be proven against the current Belief Base via SLD resolution. If the context succeeds, its variable bindings are propagated to the plan's execution environment.
-    \item \textbf{Body}: A finite, ordered sequence of operational steps executed sequentially:
+    \item \textbf{Context (Logical Guard)}: A logical guard expressed as a conjunction of literals. 
+    A plan is applicable only if its context can be proven against the current Belief Base via SLD resolution. 
+    If the context succeeds, its variable bindings are propagated to the plan's body.
+    
+    The plan is selected if and only if its trigger event matches with an event in the Event Queue and its context 
+    can be proven against the current Belief Base.
+    
+    \item \textbf{Body}: A finite, ordered sequence of procedural steps executed sequentially:
     \begin{itemize}
         \item \textbf{Environmental Actions}: Physical or game world actions (e.g., \texttt{move\_to(X, Y)}).
         \item \textbf{Mental Updates}: Addition or removal of internal beliefs ($+b, -b$).
@@ -369,84 +398,179 @@ The operational semantics of AgentSpeak formalizes the agent's temporal evolutio
 \label{sec:bg:jason:architecture}
 Jason \autocite{bordini2007jason} is the benchmark open-source platform for the development and execution of Multi-Agent Systems programmed in AgentSpeak.
 
-Developed in Java by Rafael H. Bordini and Jomi F. Hübner, Jason operationalizes the theoretical BDI model into a comprehensive software platform, providing formal operational semantics and modular infrastructure for cognitive agent execution and inter-agent communication.
+Developed in Java by Rafael H. Bordini and Jomi F. Hübner, Jason translates the theoretical BDI model into an operational software platform. Rather than implementing the interpreter as a monolithic engine, Jason decomposes cognitive execution across specialized Java classes that map directly to formal BDI constructs and operational semantics.
 
-\subsection{Agent Architecture Foundations (\texttt{Ag})}
-\label{sec:bg:jason:agent_architecture}
-In Jason, an agent's structure is encapsulated by the primary class \texttt{jason.asSemantics.Agent} (formally denoted as $\mathit{Ag}$), coordinating four core subsystems:
+\subsection{Core Components and Class Structure}
+\label{sec:bg:jason:components}
+To understand Jason's runtime mechanics, its architecture can be inspected through its five core classes: \texttt{Agent}, \texttt{Circumstance}, \texttt{TransitionSystem}, \texttt{AgArch}, and \texttt{Environment}.
 
+\subsubsection{Cognitive Agent Core (\texttt{jason.asSemantics.Agent})}
+In Jason, an individual agent's mental state and deliberation primitives are encapsulated by the primary class \texttt{Agent} (formally denoted as $\mathit{Ag}$), as illustrated in Listing~\ref{lst:jason_agent}.
+
+\begin{lstlisting}[language=Java, caption={Structural outline of the cognitive core (\texttt{Agent.java})}, label={lst:jason_agent}]
+package jason.asSemantics;
+
+public class Agent implements Serializable {
+    // Primary mental components
+    protected BeliefBase       bb; // Belief Base (BB)
+    protected PlanLibrary      pl; // Plan Library (PL)
+    protected TransitionSystem ts; // Transition System (TS)
+
+    // Belief Update Function (BUF): updates BB from sensor percepts
+    public int buf(Collection<Literal> percepts) { ... }
+
+    // Formal selection functions (S_E, S_O, S_I, S_M)
+    public Event     selectEvent(Queue<Event> events) { ... }
+    public Option    selectOption(List<Option> options) { ... }
+    public Intention selectIntention(Queue<Intention> intentions) { ... }
+    public Message   selectMessage(Queue<Message> mailbox) { ... }
+}
+\end{lstlisting}
+
+\noindent
+The \texttt{Agent} class coordinates three primary sub-systems:
 \begin{itemize}
-    \item \textbf{Belief Base (BB)}: The database storing ground facts and deductive inference rules. Jason enriches every belief with an explicit list of bracketed annotations, tracking the epistemological origin of knowledge (e.g., \texttt{[source(percept)]} for sensor inputs or \texttt{[source(ag1)]} for received messages).
-    \item \textbf{Plan Library (PL)}: The repository of predefined AgentSpeak plans loaded during agent initialization.
-    \item \textbf{Circumstance ($\mathcal{C}$)}: The dynamic data structure representing the operational runtime state of the agent:
-    \begin{equation}
-        \mathcal{C} = \langle E, I, A, M, I_A, I_M \rangle
-    \end{equation}
-    where:
-    \begin{itemize}
-        \item $E$ is the \textbf{Event Queue}, containing belief events ($+b, -b$) and goal events ($+!g, +?g$).
-        \item $I$ is the \textbf{Set of Intentions}, where each intention is a LIFO stack of partially executed plan frames.
-        \item $A$ is the \textbf{Action Queue}, holding physical actions queued for external environment execution.
-        \item $M$ is the \textbf{Mailbox}, storing incoming FIPA-ACL messages received from other agents.
-        \item $I_A$ and $I_M$ represent suspended intentions waiting, respectively, for environmental action completion or incoming messages.
-    \end{itemize}
-    \item \textbf{Transition System (TS)}: The execution engine implementing formal state transition rules that drive the agent from configuration $\langle \mathit{Ag}, \mathcal{C} \rangle$ to its successor state.
+    \item \textbf{Belief Base (\texttt{bb})}: Storing ground first-order facts and Prolog-like deduction rules. Jason enriches every belief with an explicit list of bracketed annotations tracking knowledge provenance (e.g., \texttt{[source(percept)]} for sensory perceptions or \texttt{[source(ag1)]} for communicative acts).
+    \item \textbf{Plan Library (\texttt{pl})}: The repository of predefined AgentSpeak plans indexed by triggering events ($+!g, +b, -b$).
+    \item \textbf{Belief Update Function (\texttt{buf})}: Compares external percepts against the current perception set in \texttt{bb}. It retracts vanished perceptions (generating deletion events $-b$) and asserts novel percepts annotated with \texttt{[source(percept)]} (generating addition events $+b$).
+    \item \textbf{Selection Functions}: Provides default deterministic implementations for selecting events ($S_E$), applicable plan options ($S_O$), active intentions ($S_I$), and incoming messages ($S_M$). Developers can customize deliberation policies by subclassing \texttt{Agent} and overriding these methods.
 \end{itemize}
 
-\subsection{Jason's Transition System and Reasoning Loop}
-\label{sec:bg:jason:transition_system}
-Jason's reasoning loop is formalized as a Transition System composed of a deterministic sequence of stages:
+\subsubsection{Operational Circumstance (\texttt{jason.asSemantics.Circumstance})}
+While \texttt{Agent} encapsulates static knowledge and selection policies, the dynamic runtime state is represented by the \texttt{Circumstance} class ($\mathcal{C}$):
+\begin{equation}
+    \mathcal{C} = \langle E, I, A, M, I_A, I_M \rangle
+\end{equation}
+Listing~\ref{lst:jason_circumstance} shows how this formal tuple directly corresponds to Java collections within the interpreter.
 
+\begin{lstlisting}[language=Java, caption={Primary data structures of operational state (\texttt{Circumstance.java})}, label={lst:jason_circumstance}]
+package jason.asSemantics;
+
+public class Circumstance implements Serializable {
+    private Queue<Event>             E;   // Event Queue (E)
+    private Queue<Intention>         I;   // Active Intentions set/queue (I)
+    private Queue<Message>           MB;  // Mailbox (M)
+    protected ActionExec             A;   // Action selected for current cycle (A)
+
+    // Suspended intentions (I_A and I_M)
+    private Map<Integer, ActionExec> PA;  // Pending Actions (waiting for environment completion)
+    private Map<String, Intention>   PI;  // Pending Intentions (waiting for messages or signals)
+    private Queue<ActionExec>        FA;  // Feedback Actions (completed by environment)
+}
+\end{lstlisting}
+
+\noindent
+Each field operationalizes a theoretical element of the BDI model:
+\begin{itemize}
+    \item \textbf{\texttt{E} (Event Queue)}: Houses pending belief addition/deletion events ($+b, -b$) and goal adoption events ($+!g, +?g$) awaiting deliberation.
+    \item \textbf{\texttt{I} (Set of Intentions)}: Contains active intentions. Each intention is a LIFO stack of \texttt{IntendedMeans} (partially instantiated plan bodies and unifiers representing hierarchical sub-goal fulfillment).
+    \item \textbf{\texttt{A} \& \texttt{PA} ($I_A$)}: In Jason, physical actions to be dispatched to the external environment are held in \texttt{A}. When sent, the associated intention is suspended and indexed into the Pending Actions map (\texttt{PA}) until completion feedback arrives via \texttt{FA}.
+    \item \textbf{\texttt{MB} ($M$) \& \texttt{PI} ($I_M$)}: \texttt{MB} receives incoming communicative speech acts. The Pending Intentions map (\texttt{PI}) stores intentions suspended waiting for replies (e.g., synchronous \texttt{.send(..., askOne, ...)} queries) or synchronization signals.
+\end{itemize}
+
+\subsubsection{Reasoning Loop Engine (\texttt{jason.asSemantics.TransitionSystem})}
+The execution semantics of AgentSpeak are implemented by the \texttt{TransitionSystem} class. It drives the agent through a deterministic sequence of formal transition states, grouped into three macro-phases: \texttt{sense()}, \texttt{deliberate()}, and \texttt{act()}, as outlined in Listing~\ref{lst:jason_ts}.
+
+\begin{lstlisting}[language=Java, caption={Reasoning cycle and state transitions (\texttt{TransitionSystem.java})}, label={lst:jason_ts}]
+package jason.asSemantics;
+
+public class TransitionSystem {
+    // Formal transition states of the AgentSpeak interpreter
+    public enum State { 
+        StartRC, SelEv, RelPl, ApplPl, SelAppl, FindOp, AddIM, ProcAct, SelInt, ExecInt, ClrInt 
+    }
+
+    // Main reasoning cycle loop
+    public void reasoningCycle() {
+        sense();      // ProcAgPercepts (BUF) & RecMsg (mailbox processing)
+        deliberate(); // SelEv -> RelPl -> ApplPl -> SelAppl -> AddIM
+        act();        // SelInt -> ExecInt -> ClrInt -> AgArch.act()
+    }
+}
+\end{lstlisting}
+
+\noindent
+The engine executes eight sequential transition stages during each cycle:
 \begin{enumerate}
-    \item \textbf{Environment Perception (\texttt{ProcAgPercepts})}: The agent architecture retrieves perceptions, compares them against the current Belief Base, and enqueues corresponding belief addition/deletion events ($+b, -b$) into $E$.
-    \item \textbf{Message Processing (\texttt{RecMsg})}: Messages in Mailbox $M$ are inspected and converted into belief or goal events.
-    \item \textbf{Event Selection (\texttt{SelEv})}: Selection function $S_E$ extracts an event $e \in E$ for deliberation.
-    \item \textbf{Relevant and Applicable Plan Identification (\texttt{RelPl} and \texttt{AppPl})}:
-    \begin{itemize}
-        \item The engine queries $PL$ for plans whose trigger unifies with $e$ (relevant plans).
-        \item It executes SLD resolution on the contexts of relevant plans against $BB$ to identify applicable plans.
-    \end{itemize}
-    \item \textbf{Option Selection (\texttt{SelAppl})}: Selection function $S_O$ chooses an applicable plan.
-    \item \textbf{Intention Management (\texttt{AddIM} / \texttt{NewInt})}: A new intention is created in $I$ for external goals, or the plan is pushed onto an existing intention stack for internal sub-goals.
-    \item \textbf{Active Intention Selection (\texttt{SelInt})}: Selection function $S_I$ picks an intention $i \in I$ to advance.
-    \item \textbf{Step Execution (\texttt{ExecAct})}: The engine executes the first instruction of the plan atop $i$. Physical actions are sent to $A$; internal actions (e.g., \texttt{.print}) execute locally; sub-goals ($!g$) generate internal events.
+    \item \textbf{Perception (\texttt{ProcAgPercepts})}: The architecture retrieves perceptions from the environment via \texttt{getAgArch().perceive()} and executes \texttt{ag.buf(...)} to post $+b$ and $-b$ events into $E$.
+    \item \textbf{Message Processing (\texttt{RecMsg} / \texttt{applyProcMsg})}: Inspects mailbox $M$; incoming messages are converted into belief updates or goal events in $E$, or wake suspended intentions in \texttt{PI}.
+    \item \textbf{Event Selection (\texttt{SelEv})}: $S_E$ extracts an event $e \in E$ for active deliberation.
+    \item \textbf{Relevant Plan Retrieval (\texttt{RelPl})}: $PL$ is queried for plans whose triggering event unifies with $e$.
+    \item \textbf{Applicable Plan Resolution (\texttt{ApplPl})}: SLD resolution tests candidate plan contexts against $BB$ under the current unifier to filter applicable plans.
+    \item \textbf{Option Selection (\texttt{SelAppl})}: $S_O$ picks one applicable plan from the candidate set.
+    \item \textbf{Intention Management (\texttt{AddIM})}: Creates a new intention in $I$ if $e$ is an external event, or pushes the selected plan on top of an existing intention stack if $e$ was generated by an internal sub-goal.
+    \item \textbf{Intention Execution (\texttt{SelInt} \& \texttt{ExecInt})}: $S_I$ selects an active intention $i \in I$ and advances its topmost plan instruction. Environmental actions are moved to \texttt{A} and dispatched via \texttt{AgArch.act()}, internal actions (e.g., \texttt{.print}) execute locally, and sub-goals ($!g$) post internal events.
 \end{enumerate}
 
-\subsection{Message Management and FIPA-ACL Communication}
-\label{sec:bg:jason:communication}
-Communication in Jason strictly implements the international standard FIPA-ACL \autocite{fipa2002spec}.
+\subsubsection{Architectural Bridge (\texttt{jason.architecture.AgArch})}
+To ensure strict decoupling between BDI reasoning and external infrastructure, Jason employs an Adapter pattern through \texttt{AgArch} (Listing~\ref{lst:jason_agarch}).
 
-Every message exchanged between agents is represented as a formal tuple:
+\begin{lstlisting}[language=Java, caption={Infrastructure abstraction layer (\texttt{AgArch.java})}, label={lst:jason_agarch}]
+package jason.architecture;
+
+public class AgArch {
+    // Sensory and communication interception
+    public Collection<Literal> perceive() { ... }
+    public void                checkMail() { ... }
+    public void                sendMsg(Message m) throws Exception { ... }
+
+    // Physical action dispatch and execution feedback
+    public void act(ActionExec action) { ... }
+    public void actionExecuted(ActionExec act) {
+        getTS().getC().addFeedbackAction(act);
+        wakeUpAct();
+    }
+}
+\end{lstlisting}
+
+\noindent
+The \texttt{AgArch} layer abstracts platform-specific I/O, networking, and threading. Whether an agent executes inside a simulated JVM, over a distributed JADE/HTTP network, or aboard physical robotic hardware (e.g., via ROS), the cognitive core remains identical; only \texttt{AgArch} is adapted to route \texttt{perceive()}, \texttt{act()}, and \texttt{sendMsg()}.
+
+\subsubsection{External Simulation Environment (\texttt{jason.environment.Environment})}
+External physical or simulated worlds are modeled by subclassing \texttt{Environment}, as shown in Listing~\ref{lst:jason_env}.
+
+\begin{lstlisting}[language=Java, caption={Simulation environment interface (\texttt{Environment.java})}, label={lst:jason_env}]
+package jason.environment;
+
+public class Environment {
+    // Supplies sensor data to requesting agents
+    public Collection<Literal> getPercepts(String agName) { ... }
+
+    // Callback executed when an agent performs a physical action
+    public boolean executeAction(String agName, Structure act) {
+        // Overridden by developer to update external state
+        return false;
+    }
+}
+\end{lstlisting}
+
+\noindent
+The environment developer overrides \texttt{executeAction(agName, act)} to implement the physical consequences of agent actions (e.g., moving in a grid or actuating hardware) and maintains percept lists accessed by \texttt{getPercepts(agName)}.
+
+\subsection{Message Management and Communicative Acts}
+\label{sec:bg:jason:communication}
+Inter-agent communication in Jason is grounded in speech-act theory, drawing from the principles of FIPA-ACL \autocite{fipa2002spec} and KQML. Every message exchanged is modeled as a formal tuple in \texttt{jason.asSemantics.Message}:
 \begin{equation}
     \langle \text{sender}, \text{receiver}, \text{performative}, \text{content} \rangle
 \end{equation}
-where the \emph{performative} characterizes the speech act and dictates how the recipient's interpreter processes the payload.
+where the \emph{performative} (illocutionary force) dictates how the recipient processes the payload.
 
 \subsubsection{Supported Communicative Acts}
-The core FIPA-ACL performatives supported natively in Jason include:
+Jason natively provides standardized plans (defined in \texttt{kqmlPlans.asl}) handling core communicative performatives:
 \begin{itemize}
-    \item \textbf{\texttt{tell}}: Communicates that a proposition is believed true by the sender. Upon receipt, the belief is added to the receiver's Belief Base annotated with the source (e.g., \texttt{treasure(x, y)[source(agent1)]}).
-    \item \textbf{\texttt{untell}}: Communicates that a proposition is no longer believed true, prompting the recipient to retract it from its Belief Base.
-    \item \textbf{\texttt{achieve}}: Requests the recipient to adopt an achievement goal. The recipient generates a $+!g[\text{source}(\text{sender})]$ event, triggering plan selection.
-    \item \textbf{\texttt{unachieve}}: Requests the cancellation of an achievement goal previously requested.
-    \item \textbf{\texttt{askOne} / \texttt{askAll}}: Queries the recipient's Belief Base for single or exhaustive unifications matching a query.
+    \item \textbf{\texttt{tell}}: Informs the recipient that a proposition is believed true. The proposition is added to the receiver's $BB$ with origin annotation (e.g., \texttt{treasure(x, y)[source(agent1)]}).
+    \item \textbf{\texttt{untell}}: Informs the recipient that a proposition is no longer held true, retracting it from $BB$.
+    \item \textbf{\texttt{achieve}}: Requests the recipient to adopt an achievement goal, posting a $+!g[\text{source}(\text{sender})]$ event in $E$ and initiating plan resolution.
+    \item \textbf{\texttt{unachieve}}: Requests cancellation of an achievement goal previously requested, triggering \texttt{.drop\_desire}.
+    \item \textbf{\texttt{askOne} / \texttt{askAll}}: Synchronously or asynchronously queries the recipient's $BB$ via unification test goals ($?g$), replying with a corresponding \texttt{tell} message.
 \end{itemize}
 
-\subsubsection{Message Transmission and Reception}
-An agent sends a message via the built-in internal action \texttt{.send}:
+\subsubsection{Message Transmission via \texttt{.send}}
+An agent initiates communication using the built-in internal action \texttt{.send}:
 \begin{equation}
     \text{\texttt{.send(recipient, performative, content)}}
 \end{equation}
-Executing \texttt{.send} delegates delivery to the underlying agent architecture layer (\texttt{AgArch}), which routes the message to the target's Mailbox $M$. During the \texttt{RecMsg} phase, the recipient inspects $M$ and generates the corresponding belief or goal events in $E$.
-
-\subsection{Architectural Decoupling: \texttt{AgArch} and \texttt{Environment}}
-\label{sec:bg:jason:infrastructure}
-To decouple cognitive logic from physical or simulated environments, Jason provides a two-tiered architectural boundary:
-
-\begin{itemize}
-    \item \textbf{Agent Architecture Layer (\texttt{jason.architecture.AgArch})}: The bridge between the cognitive agent core (\texttt{Ag}) and external systems. It intercepts \texttt{perceive()}, \texttt{act()}, and \texttt{sendMsg()} invocations, allowing customization of I/O, networking, and platform hardware.
-    \item \textbf{Environment Class (\texttt{jason.environment.Environment})}: An abstract Java class extended by developers to model simulated environments. It provides \texttt{getPercepts()} to return agent sensor data and \texttt{executeAction()} to apply physical state changes when an agent performs an action.
-\end{itemize}
+Executing \texttt{.send} delegates packaging to \texttt{jason.stdlib.send}, which invokes \texttt{AgArch.sendMsg(m)}. The recipient's architecture places the message into its mailbox $M$, where \texttt{RecMsg} unpacks it during the next perception phase.
 
 \section{Compiler Theory and Transpiler Pipeline}
 \label{sec:bg:compiler:pipeline}

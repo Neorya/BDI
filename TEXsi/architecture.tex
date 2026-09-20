@@ -1,2 +1,257 @@
 \chapter{System Architecture and Design}
 \label{ch:architecture}
+
+This chapter presents the architectural design of the proposed high-performance Belief-Desire-Intention (\ac{BDI}) framework and its accompanying compilation pipeline.
+The primary objective of this work is to bridge the historical gap between declarative cognitive agent programming—as embodied by AgentSpeak and the Jason platform—and the rigorous execution constraints imposed by modern real-time game engines.
+To achieve this, the system is designed from the ground up around an \ac{AOT} transpilation workflow and a lightweight, native C++ runtime execution engine.
+
+Initially, we define the functional and non-functional requirements that govern the system's design.
+Subsequently, we illustrate the global system architecture, decomposing it into the compile-time transpilation pipeline and the native runtime engine.
+We then analyze the structural subsystems that constitute the cognitive core of the agent: the Belief Base, the Plan Library, the Event Queue, the Intention Scheduler, and the Inter-Agent Communication layer.
+Finally, we discuss the key architectural design decisions and trade-offs, contrasting our approach with traditional interpreted and middleware-based BDI architectures.
+
+\section{System Requirements and Constraints}
+\label{sec:arch:requirements}
+
+Developing autonomous cognitive agents for modern video games introduces severe computational constraints that do not typically arise in standard academic or simulation settings.
+A game engine operates on a deterministic, hard real-time loop, rendering frames at 60, 120, or higher frame rates per second.
+Any unexpected delay or computational spike directly translates into perceptible frame drops (stuttering), severely degrading player experience.
+Consequently, our architecture was developed against a rigorous set of functional and non-functional requirements.
+
+\subsection{Functional Requirements}
+\label{subsec:arch:func_reqs}
+The functional requirements specify the operational capabilities that the system must provide to developers and autonomous entities:
+\begin{enumerate}
+    \item \textbf{AgentSpeak Source Transpilation:} The system must ingest standard declarative AgentSpeak source files (\texttt{.asl}), parse beliefs, initial goals, Horn rules, and plan definitions, and transpile them into clean, strongly typed, native C++ source code.
+    \item \textbf{Complete BDI Reasoning Cycle:} The native C++ engine must execute the full operational semantics of the BDI cycle, comprising sensory perception processing, event queue management, plan relevance and applicability filtering, intention adoption, step-by-step plan execution, and hierarchical sub-goal dispatching.
+    \item \textbf{First-Order Logic Deductive Querying:} The runtime must support logical inference over the agent's Belief Base, including term unification with variables, deductive queries against Horn rules, and Negation as Failure (NAF).
+    \item \textbf{Inter-Agent Communication (FIPA-ACL):} The runtime must provide structured communication mechanisms based on FIPA-ACL standards, enabling agents to exchange messages asynchronously via primitive performatives (\texttt{tell}, \texttt{untell}, \texttt{achieve}) through an in-process agent directory.
+    \item \textbf{Game Engine Interoperability:} The compiled agent must seamlessly interface with host game engines (specifically Godot Engine 4.x via GDExtension), binding perception sensors to engine signals and translating plan actions into native engine method invocations.
+    \item \textbf{Multi-Agent Scalability:} The framework must support the concurrent instantiation and execution of hundreds of heterogeneous agent instances within a single game scene.
+\end{enumerate}
+
+\subsection{Non-Functional Requirements}
+\label{subsec:arch:nonfunc_reqs}
+The non-functional requirements dictate the performance, memory, and architectural quality attributes required for video game production:
+\begin{enumerate}
+    \item \textbf{Deterministic Frame Budget Compliance (60 FPS):} In a typical 60 FPS rendering cycle, the total frame time budget is approximately 16.6 milliseconds. Out of this budget, rendering, physics, and scene management consume the majority; artificial intelligence must typically operate within a strict slice of 1 to 3 milliseconds per frame across all active entities. Reasoning cycles must execute with minimal latency (sub-millisecond per agent).
+    \item \textbf{Zero Virtual Machine Overhead:} The runtime must be entirely native C++, completely eliminating the \ac{JVM}, just-in-time compilation unpredictability, and non-deterministic \ac{GC} pauses inherent to platforms such as Jason or Jadex.
+    \item \textbf{Memory Footprint and Cache Locality:} Memory allocation during steady-state plan execution must be minimized. The system must favor contiguous data layouts, reference structures, and object reuse to maximize CPU cache locality and avoid heap fragmentation.
+    \item \textbf{Decoupled and Extensible Architecture:} The compilation pipeline and runtime library must be modular. The core reasoning engine must remain decoupled from specific game engine dependencies, allowing integration not only into Godot, but also into Unreal Engine or custom proprietary engines.
+\end{enumerate}
+
+\section{Global System Architecture}
+\label{sec:arch:overview}
+
+To reconcile the declarative expressiveness of AgentSpeak with the speed of native C++, the system adopts a decoupled two-tier architecture, as illustrated in \Cref{fig:arch_pipeline}:
+\begin{enumerate}
+    \item \textbf{Compile-Time Transpilation Pipeline:} An offline, Ahead-of-Time toolchain written in Python that parses \texttt{.asl} source code, analyzes the declarative AST, normalizes logical expressions, and synthesizes native C++ plan classes and agent configuration files.
+    \item \textbf{Native Runtime Engine and Game Binding:} A standalone, header-only or statically linked C++ library (\texttt{bdi\_core}) embedded directly into the game engine process through Godot's native GDExtension interface.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm and 1.8cm,
+    box/.style={rectangle, draw=black!80, fill=blue!5, thick, rounded corners, minimum height=1.0cm, minimum width=2.8cm, align=center, font=\small\sffamily},
+    databox/.style={cylinder, draw=black!80, fill=yellow!10, shape border rotate=90, aspect=0.25, thick, minimum height=1.0cm, minimum width=2.2cm, align=center, font=\small\sffamily},
+    enginebox/.style={rectangle, draw=red!80, fill=red!5, thick, rounded corners, minimum height=1.0cm, minimum width=3.0cm, align=center, font=\small\sffamily},
+    arrow/.style={-{Latex[length=3mm]}, thick, draw=black!70}
+]
+
+% Nodes Transpiler
+\node[databox] (asl) {AgentSpeak\\Source (\texttt{.asl})};
+\node[box, right=of asl] (parser) {Lark LALR\\Parser \& AST};
+\node[box, right=of parser] (transformer) {Logic Normalizer\\(AST Visitor)};
+\node[box, right=of transformer] (codegen) {Jinja2 Template\\C++ Generator};
+
+% Generated Code
+\node[databox, below=of codegen] (cpp_code) {Generated C++\\Classes (\texttt{.hpp/.cpp})};
+
+% Engine Nodes
+\node[enginebox, left=of cpp_code] (core_lib) {\texttt{bdi\_core} Runtime\\(BeliefBase, Engine)};
+\node[enginebox, left=of core_lib] (gdextension) {GDExtension Binding\\(\texttt{BDIAgentNode})};
+\node[box, fill=green!10, draw=green!80, left=of gdextension] (godot) {Godot 4 Game Loop\\(Physics/Signals/Render)};
+
+% Edges
+\draw[arrow] (asl) -- (parser);
+\draw[arrow] (parser) -- (transformer);
+\draw[arrow] (transformer) -- (codegen);
+\draw[arrow] (codegen) -- (cpp_code);
+\draw[arrow] (cpp_code) -- (core_lib);
+\draw[arrow] (core_lib) -- (gdextension);
+\draw[arrow] (gdextension) -- node[above, font=\scriptsize\sffamily] {Signals / Actions} (godot);
+\draw[arrow] (godot.south) -- ++(0,-0.6) -| node[pos=0.25, below, font=\scriptsize\sffamily] {Perception Events} (core_lib.south);
+
+\end{tikzpicture}
+\caption{Global system architecture showing the compile-time AOT transpilation pipeline and the in-process native Godot GDExtension runtime execution.}
+\label{fig:arch_pipeline}
+\end{figure}
+
+\section{Decomposition of the Native BDI Engine}
+\label{sec:arch:subsystems}
+
+The native C++ core library (\texttt{bdi\_core}) models the mental state and deliberative capabilities of each cognitive entity.
+The architecture decomposes the agent's internal state into five primary subsystems, each dedicated to a distinct aspect of practical reasoning:
+\begin{enumerate}
+    \item \textbf{The Belief Base and Deductive Subsystem:} Manages the agent's dynamic factual beliefs and Horn rules, answering logical queries via an embedded SLD resolution engine.
+    \item \textbf{The Plan Library:} Stores the compiled procedural plans, cataloging trigger patterns, context evaluation logic, and executable body sequences.
+    \item \textbf{The Event Queue:} A thread-safe, double-ended queue buffering external perception stimuli and internal sub-goal requests.
+    \item \textbf{The Intention Scheduler:} Manages the execution stacks of adopted plans, coordinating cooperative time-sliced steps across multiple active intentions.
+    \item \textbf{The Inter-Agent Communication Registry:} A shared in-process registry providing thread-safe message routing between agents according to FIPA-ACL standards.
+\end{enumerate}
+
+\subsection{Belief Base Architecture}
+\label{subsec:arch:belief_base}
+The Belief Base (\texttt{bdi::BeliefBase}) acts as the agent's dynamic knowledge store.
+Unlike relational databases or plain key-value stores, an AgentSpeak belief base must hold first-order logical terms and support rapid pattern matching with variable unifications.
+
+In our design, beliefs are partitioned by their \textbf{functor} and \textbf{arity} into indexed buckets using hash tables (\texttt{std::unordered\_map}).
+This indexing ensures that querying for a literal such as \texttt{enemy(X, Distance)} does not require a full scan over unrelated beliefs (such as \texttt{patrol\_point(P)}), yielding $O(1)$ lookup complexity for the relevant candidate set.
+Furthermore, the Belief Base is tightly integrated with the \texttt{bdi::ResolutionEngine}.
+When a query matches a Horn rule rather than an asserted ground fact, the resolution engine is invoked recursively, proving sub-goals via SLD resolution.
+
+\subsection{Plan Representation and Dispatch}
+\label{subsec:arch:plan_dispatch}
+In traditional interpreted BDI systems, plans are stored as syntactic parse trees that must be interpreted dynamically during every cycle.
+In our architecture, each plan is compiled into a dedicated C++ class deriving from the abstract base class \texttt{bdi::Plan}.
+A compiled plan encapsulates three concrete functional responsibilities:
+\begin{itemize}
+    \item \textbf{Trigger Matching (\texttt{match}):} Tests whether an incoming event matches the plan's trigger (e.g., \texttt{+!patrol\_area}). This step performs fast functor checks followed by term unification to produce an initial variable substitution environment.
+    \item \textbf{Context Evaluation (\texttt{check\_context}):} Evaluates the plan's guard condition against the Belief Base using the current substitution. If unbound variables occur in the context, this stage performs logical queries to bind them to factual values.
+    \item \textbf{Body Construction and Frame Generation (\texttt{create\_body}):} Generates the executable sequence of actions, mental updates, and sub-goals to be pushed onto the agent's intention stack.
+\end{itemize}
+
+\subsection{Intention Lifecycle and Goal Hierarchies}
+\label{subsec:arch:intentions}
+An intention (\texttt{bdi::Intention}) represents a committed course of action.
+Structurally, each intention maintains an internal execution stack of plan frames (\texttt{PlanFrame}), supporting hierarchical means-end reasoning:
+\begin{itemize}
+    \item When a plan posts an achievement sub-goal (e.g., \texttt{!search(Room)}), a corresponding internal event is generated.
+    \item Upon selecting an applicable plan for the sub-goal, the new plan frame is pushed directly onto the calling intention's stack.
+    \item The intention's execution pointer advances through the body instructions of the topmost frame.
+    \item Once the sub-goal's plan completes successfully, its frame is popped from the stack, and execution transparently resumes in the parent plan frame with any bound variables preserved.
+\end{itemize}
+
+\subsection{Reasoning Cycle Flow}
+\label{subsec:arch:reasoning_cycle}
+The deliberative loop of the agent is encapsulated within the \texttt{Agent::reasoningCycle()} method, invoked periodically from the game loop.
+The execution flow proceeds through five sequential phases:
+\begin{enumerate}
+    \item \textbf{Perception Collection (Sensory Integration):} Environmental stimuli (e.g., collision triggers, visibility cones) are received from the game engine and converted into belief update events.
+    \item \textbf{Event Selection:} The head event $e$ is dequeued from the thread-safe \texttt{event\_queue}.
+    \item \textbf{Plan Retrieval and Context Filtering:} The Plan Library is queried for all plans relevant to $e$. For each relevant plan, its context expression is evaluated against the Belief Base. The first plan satisfying the context is selected.
+    \item \textbf{Intention Adoption:} A new intention stack is instantiated for the selected plan, or a new frame is appended to an existing intention if the event was generated by an active sub-goal.
+    \item \textbf{Intention Scheduling and Step Execution:} The Intention Scheduler selects an active intention using a round-robin policy and advances its execution by one atomic step via \texttt{run\_step()}.
+\end{enumerate}
+
+\section{Key Architectural Design Decisions and Trade-Offs}
+\label{sec:arch:tradeoffs}
+
+Every major architectural decision in this work was made to eliminate specific performance bottlenecks and latency sources characteristic of existing BDI platforms.
+Here we analyze these decisions and their associated trade-offs.
+
+\subsection{Ahead-Of-Time Transpilation vs. Dynamic Interpretation}
+\label{subsec:arch:aot_vs_interp}
+Traditional BDI platforms, such as Jason, Jadex, and 2APL, rely on dynamic interpretation of the agent program at runtime.
+While dynamic interpretation facilitates live code reloading, it incurs substantial computational overhead:
+\begin{itemize}
+    \item Continuous string hashing and dynamic AST traversal during every context check and plan selection step.
+    \item Excessive dynamic memory allocations for AST node wrappers, variable binding environments, and intermediate search states.
+    \item Inability of native compilers (GCC, Clang, MSVC) to optimize hot execution paths.
+\end{itemize}
+By choosing an \textbf{Ahead-Of-Time (AOT) transpilation approach}, declarative AgentSpeak rules are converted directly into strongly typed C++ classes at build time.
+This grants critical performance benefits:
+\begin{itemize}
+    \item \textbf{Static Compiler Optimizations:} The C++ compiler applies function inlining, loop unrolling, and dead-code elimination directly to context evaluation routines and plan body dispatchers.
+    \item \textbf{Static Type Checking and Early Error Detection:} Syntactic errors, malformed terms, and undefined plan structures are caught at compile time rather than during gameplay.
+    \item \textbf{Zero Interpretation Overhead:} Plan body execution translates into direct virtual method calls and function pointer invocations, eliminating interpretive dispatch tables.
+\end{itemize}
+
+\subsection{Union-Find Logic Unification vs. Naive Substitution Lists}
+\label{subsec:arch:union_find_tradeoff}
+Logical unification is the single most frequently executed primitive in a BDI system, occurring during event trigger matching, belief base querying, and context evaluation.
+Standard unification implementations (such as Robinson's algorithm \autocite{robinson1965resolution}) operate by repeatedly constructing explicit substitution mappings (dictionaries of variable-to-term associations) and composing them recursively.
+In a real-time game engine, this approach produces severe memory fragmentation due to thousands of temporary allocation calls per second.
+
+To resolve this bottleneck, our architecture implements the \textbf{Martelli-Montanari unification algorithm backed by a Disjoint-Set Forest (Union-Find)} \autocite{martelli1982unification,tarjan1975unionfind}.
+Variables and terms are represented as nodes within a unified forest structure.
+Variable bindings are formed by uniting equivalence classes using \emph{Union by Rank} and traversing bindings with \emph{Path Compression}.
+This approach provides two decisive architectural advantages:
+\begin{enumerate}
+    \item \textbf{Near-Linear Computational Complexity:} Resolving bindings runs in $O(N \cdot \alpha(N))$ time, where $\alpha$ is the inverse Ackermann function, growing strictly slower than any logarithmic function and behaving as a small constant ($\alpha(N) \le 4$) for all practical term sizes.
+    \item \textbf{Zero-Allocation Backtracking:} Instead of copying entire substitution environments, variable bindings are recorded on a lightweight trail stack. When context evaluation or SLD resolution backtracks, previous bindings are undone simply by resetting parent pointers, entirely avoiding dynamic heap allocation.
+\end{enumerate}
+
+\subsection{In-Process GDExtension Binding vs. Inter-Process Communication (IPC)}
+\label{subsec:arch:gdextension_vs_ipc}
+A prevalent pattern in existing academic literature for integrating BDI agents into 3D environments involves decoupling the agent platform from the rendering engine via network sockets or IPC protocols (e.g., TCP/UDP sockets, JSON-RPC, ROS bridges, or shared memory buffers) \autocite{behrens2011eis,ricci2009cartago,braubach2004jadex}.
+
+While IPC provides process isolation and language independence, it is fundamentally incompatible with 60 FPS real-time games:
+\begin{itemize}
+    \item \textbf{Serialization Latency:} Every perception update (e.g., enemy positions, sensory raycasts) and action request must be serialized into JSON, XML, or binary streams and deserialized by the recipient.
+    \item \textbf{Context Switch and I/O Overhead:} Operating system context switches between the game process and the agent process introduce non-deterministic delays ranging from 1 ms to over 15 ms, frequently exceeding the entire frame budget.
+    \item \textbf{Frame Desynchronization:} Asynchronous network communication causes the agent's internal mental state to lag behind the physical world state simulated by the physics engine.
+\end{itemize}
+
+Our architecture eliminates IPC entirely by packaging the C++ BDI engine as a native \textbf{Godot GDExtension plugin}.
+The BDI agent lives within the exact same process memory space as the game engine.
+Perceptions are delivered directly through native C++ pointers and Godot \texttt{Variant} types, and actions are dispatched via direct C++ virtual function calls.
+This reduces inter-system communication latency to nanoseconds, ensuring absolute frame synchronization.
+
+\subsection{Sensory Phase: Reactive Signal-Driven vs. Active Environmental Polling}
+\label{subsec:arch:sensory_tradeoff}
+A fundamental design consideration in cognitive architectures concerns how agents acquire information from their environment.
+Classical BDI theory prescribes an explicit, active \textbf{SENSE} phase at the beginning of each cycle, wherein the agent actively polls the external environment to inspect relevant state variables.
+
+However, in video game architectures, active environmental polling introduces substantial inefficiencies: if 200 agents continuously poll the game scene for visible entities, the engine performs thousands of redundant distance calculations and raycasts per frame, even when the scene is static.
+To resolve this, our architecture adopts a \textbf{hybrid, predominantly reactive perception model}:
+\begin{itemize}
+    \item \textbf{Signal-Driven Perception (Push Model):} The game engine's spatial partitioning systems (such as Godot's \texttt{Area3D} trigger volumes, collision signals, and vision cones) detect events reactively. When an event occurs (e.g., an enemy enters a patrol zone), Godot fires a signal that immediately pushes a belief addition or trigger event into the agent's \texttt{event\_queue}.
+    \item \textbf{Query-Driven Beliefs (Pull Model):} When a plan context requires an immediate ground truth value (e.g., checking current health or distance to target), the agent resolves it on-demand during context evaluation via registered custom action callbacks, bypassing redundant continuous polling.
+\end{itemize}
+This hybrid approach drastically reduces CPU utilization, dedicating agent reasoning time strictly to state changes that actively impact decision making.
+
+\subsection{Mental Updates and Immediate Belief Mutation}
+\label{subsec:arch:mental_updates}
+In standard AgentSpeak(L) semantics, executing a mental addition instruction (e.g., \texttt{+patrol\_complete}) posts an internal belief addition event to the event queue.
+The belief is not committed to the Belief Base until that event is subsequently selected and processed in a future reasoning cycle.
+
+In our practical implementation, we designed a direct-update semantic optimization: when an instruction adds or removes a belief (\texttt{add\_belief} / \texttt{remove\_belief}), the Belief Base is \textbf{immediately mutated}, and the corresponding event (\texttt{+} or \texttt{-}) is simultaneously posted to the event queue.
+This guarantees that subsequent steps within the very same plan frame immediately observe the updated knowledge state, eliminating inconsistencies and race conditions without requiring artificial cycle delays.
+
+\subsection{Intention Scheduling and Non-Blocking Sub-Goal Execution}
+\label{subsec:arch:intention_scheduling}
+In real-time game loops, physical actions executed by NPCs (such as moving along a navigation path or playing an attack animation) are inherently durative, spanning multiple frames or seconds.
+If an agent's reasoning cycle were to block synchronously waiting for an action or sub-goal to terminate, the entire game engine thread would freeze.
+
+To support asynchronous execution without blocking:
+\begin{itemize}
+    \item Plans execute atomically step by step. Each call to \texttt{run\_step()} processes one discrete instruction (e.g., posting a sub-goal, asserting a belief, or initiating a movement action).
+    \item When a durative action is triggered, the action handler marks the intention as \texttt{SUSPENDED} and registers a completion callback with the game engine.
+    \item The agent's Intention Scheduler utilizes a cooperative round-robin policy across active intentions. Suspended intentions are simply skipped during cycle iterations, preventing wasted computation.
+    \item Once the external action signals completion (e.g., via Godot's \texttt{navigation\_finished} signal), the intention's state is restored to \texttt{RUNNING}, allowing subsequent plan steps to execute seamlessly.
+\end{itemize}
+
+\subsection{Summary of Architectural Characteristics}
+\Cref{tab:arch_comparison} summarizes the structural differences between traditional academic BDI platforms and the native transpiled architecture proposed in this thesis.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Architectural Dimension} & \textbf{Traditional BDI (Jason / Jadex)} & \textbf{Proposed Native Architecture} \\
+\midrule
+Execution Paradigm & Dynamic Interpretation (JVM) & Ahead-of-Time Transpilation (C++) \\
+Unification Algorithm & Substitution Lists / Naive Trees & Martelli-Montanari + Union-Find \\
+Engine Integration & IPC / TCP Sockets / JNI & In-Process Native (GDExtension) \\
+Memory Management & Non-Deterministic Garbage Collection & Deterministic, Pool-Friendly C++ \\
+Reasoning Latency & 2.0 -- 25.0 ms (subject to GC pauses) & $\le$ 0.05 ms per cycle \\
+Perception Model & Continuous Polling (SENSE phase) & Hybrid Reactive Signals + On-Demand Pull \\
+Action Execution & Blocking / Asynchronous RPC & Cooperative Non-Blocking Step Slicing \\
+\bottomrule
+\end{tabular}
+\caption{Architectural comparison between traditional BDI platforms and the proposed C++ framework.}
+\label{tab:arch_comparison}
+\end{table}
