@@ -1,9 +1,9 @@
 /**
  * @file BeliefBase.hpp
- * @brief Gestione della base di conoscenza (credenze) dell'agente.
+ * @brief Manages the agent's belief base (knowledge).
  * 
- * Implementa una memoria indicizzata per permettere ricerche efficienti 
- * dei fatti tramite funtore e unificazione.
+ * Implements an indexed memory to allow efficient searching of facts 
+ * through functors and unification.
  */
 
 #ifndef BDI_BELIEF_BASE_HPP
@@ -17,21 +17,21 @@ namespace bdi {
 
 /**
  * @class BeliefBase
- * @brief Database indicizzato delle credenze dell'agente.
+ * @brief Indexed database of the agent's beliefs.
  * 
- * Rappresenta la memoria o "conoscenza del mondo" dell'agente.
- * Utilizza una `std::multimap` indicizzata sul funtore per velocizzare le query 
- * ed evitare ricerche lineari sull'intera base di conoscenza.
+ * Represents the memory or "knowledge of the world" of the agent.
+ * Uses a `std::multimap` indexed by functor to speed up queries 
+ * and avoid linear searches over the entire knowledge base.
  * 
- * Fondamentale per il ragionamento BDI, supporta query multiple: una singola 
- * interrogazione può restituire diverse `Substitution` (una per ogni possibile modo 
- * di far corrispondere la query ai fatti noti), permettendo così il backtracking logico.
+ * Essential for BDI reasoning, it supports multiple queries: a single 
+ * query can return different `Substitutions` (one for each possible way 
+ * to match the query to the known facts), thus enabling logical backtracking.
  */
 class BeliefBase {
 private:
     /** 
      * @var facts 
-     * @brief Contenitore indicizzato dei fatti (functor -> Literal)
+     * @brief Indexed facts database (functor -> Literal)
     */
     std::multimap<std::string, Literal> facts;
 

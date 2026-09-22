@@ -1,7 +1,7 @@
 /*
-* @file Stdlib.hpp
-* @brief File master per le librerie standard AgentSpeak / BDI.
-*/
+ * @file Stdlib.hpp
+ * @brief Master header for the AgentSpeak / BDI standard libraries.
+ */
 #ifndef BDI_STDLIB_HPP
 #define BDI_STDLIB_HPP
 
@@ -14,13 +14,13 @@
 
 namespace bdi {
 
-/**
- * @brief Router centrale deputato a reindirizzare la chiamata verso l'azione interna corretta.
- * @param name Nome dell'operazione passata dall'AST (es: ".print" o "print").
- * @param args Vettore dei termini passati come parametri all'azione.
- * @param subst Mappa delle sostituzioni/unificazioni correnti dell'Intention.
- * @param ctx Contesto operativo (interfaccia proxy verso l'Agente).
- * @return true Se l'azione è supportata ed eseguita con successo, false in caso di fallimento o errore.
+/*
+ * @brief Central router responsible for dispatching internal action calls to the appropriate handler.
+ * @param name Operation name passed from the AST (e.g., ".print" or "print").
+ * @param args Vector of terms passed as arguments to the action.
+ * @param subst Current substitution/unification map of the Intention.
+ * @param ctx Operating context (proxy interface to the Agent).
+ * @return True if the action is supported and successfully executed, false on failure or error.
  */
 inline bool execute_internal_action(
     const std::string& name,
@@ -30,7 +30,7 @@ inline bool execute_internal_action(
 {
     const std::string op = normalize_op_name(name);
 
-    // I/O, Utility, Tempo e Logica di Sistema
+    // I/O, Utility, Time, and System Logic
     if (op == "print")             return action_print(ctx, args, subst);
     if (op == "printf")            return action_printf(ctx, args, subst);
     if (op == "wait")              return action_wait(ctx, args, subst);
@@ -40,7 +40,7 @@ inline bool execute_internal_action(
     if (op == "date")              return action_date(args, subst);
     if (op == "my_name")           return action_my_name(ctx, args, subst);
 
-    // Comunicazione, Mente e BDI Control
+    // Communication, Mental State, and BDI Control
     if (op == "send")              return action_send(ctx, args, subst);
     if (op == "broadcast")         return action_broadcast(ctx, args, subst);
     if (op == "drop_intention")    return action_drop_intention(ctx, args, subst);
@@ -53,7 +53,7 @@ inline bool execute_internal_action(
     if (op == "abolish")           return action_abolish(ctx, args, subst);
     if (op == "count")             return action_count(ctx, args, subst);
 
-    // Riflessione, Tipi ed Annotazioni
+    // Reflection, Types, and Annotations
     if (op == "ground")            return action_ground(args, subst);
     if (op == "term2string")       return action_term2string(args, subst);
     if (op == "string2term")       return action_string2term(args, subst);
@@ -61,7 +61,7 @@ inline bool execute_internal_action(
     if (op == "add_annot")         return action_add_annot(args, subst);
     if (op == "remove_annot")      return action_remove_annot(args, subst);
 
-    // Operazioni sulle Liste
+    // List Operations
     if (op == "length")            return list_length(args, subst);
     if (op == "nth")               return list_nth(args, subst);
     if (op == "append")            return list_append(args, subst);
@@ -73,11 +73,11 @@ inline bool execute_internal_action(
     if (op == "union")             return list_union(args, subst);
     if (op == "intersection")      return list_intersection(args, subst);
 
-    // Operazioni sulle Stringhe
+    // String Operations
     if (op == "concat")            return string_concat(args, subst);
     if (op == "str_len")           return string_length(args, subst);
 
-    // Operazioni Aritmetiche Base
+    // Basic Arithmetic Operations
     if (op == "add")                  return arith_add(args, subst);
     if (op == "sub")                  return arith_sub(args, subst);
     if (op == "mul" || op == "mult")  return arith_mul(args, subst);
