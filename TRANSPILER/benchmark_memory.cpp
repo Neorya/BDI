@@ -9,13 +9,6 @@
 #include <sys/resource.h>
 #include <unistd.h>
 
-// ============================================================================
-// MEMORY TRACKER GLOBALE CON OVERLOAD DI OPERATOR NEW / DELETE
-// ============================================================================
-// Questo meccanismo intercetta ogni singola allocazione dinamica sulla heap
-// effettuata dal sistema BDI (Agent, BeliefBase, Piani, Unificazione, ecc.)
-// per misurare l'occupazione esatta al singolo byte.
-
 struct MemoryTracker {
     size_t current_allocated = 0;
     size_t peak_allocated = 0;
@@ -41,7 +34,7 @@ void* operator new(size_t size) {
             g_tracker.peak_allocated = g_tracker.current_allocated;
         }
     }
-    // Salviamo la dimensione in un header per il tracking esatto della deallocazione
+
     void* ptr = std::malloc(size + sizeof(size_t));
     if (!ptr) throw std::bad_alloc();
     *(reinterpret_cast<size_t*>(ptr)) = size;
@@ -75,11 +68,9 @@ void operator delete[](void* ptr, size_t) noexcept {
     ::operator delete[](ptr);
 }
 
-// Includiamo l'infrastruttura BDI e i piani compilati
 #include "CPP_LIB/bdi_core.hpp"
 #include "generated_cpp_file/generated_agent_plans.cpp"
 
-// Funzione di utilità per leggere la memoria RSS e VmData dal kernel Linux (/proc/self/status)
 struct ProcessMemoryInfo {
     long vm_peak_kb = 0;
     long vm_size_kb = 0;
@@ -105,7 +96,6 @@ ProcessMemoryInfo get_process_memory() {
     return info;
 }
 
-// Mock dell'ambiente per completare le azioni ambientali
 struct GameEnvironmentMock {
     void on_action(bdi::Intention* intention) {
         if (intention) {
@@ -114,7 +104,6 @@ struct GameEnvironmentMock {
     }
 };
 
-// Funzione helper per creare cleaner_robot
 std::unique_ptr<bdi::Agent> create_cleaner_robot(const std::string& name = "cleaner_robot") {
     auto agent = std::make_unique<bdi::Agent>(name);
     agent->registerPlan(new Plan_Static_cleaner_robot_0());
@@ -133,7 +122,6 @@ std::unique_ptr<bdi::Agent> create_cleaner_robot(const std::string& name = "clea
     return agent;
 }
 
-// Funzione helper per creare smart_robot
 std::unique_ptr<bdi::Agent> create_smart_robot(const std::string& name = "smart_robot") {
     auto agent = std::make_unique<bdi::Agent>(name);
     agent->registerPlan(new Plan_Static_smart_robot_0());
@@ -160,9 +148,6 @@ int main() {
     std::cout << " BENCHMARK COMPLETO DI OCCUPAZIONE DI MEMORIA (BDI ENGINE IN C++)\n";
     std::cout << "=========================================================================\n\n";
 
-    // ------------------------------------------------------------------------
-    // SEZIONE 1: DIMENSIONE DEI TIPI FONDAMENTALI (sizeof sullo Stack)
-    // ------------------------------------------------------------------------
     std::cout << "--- 1. IMPRONTA DEI TIPI BASE C++ (sizeof sullo Stack) ---\n";
     std::cout << std::left << std::setw(38) << "  bdi::Term:" 
               << std::right << std::setw(6) << sizeof(bdi::Term) << " Bytes\n";
@@ -185,14 +170,10 @@ int main() {
     std::cout << std::left << std::setw(38) << "  bdi::Agent (Classe Radice):" 
               << std::right << std::setw(6) << sizeof(bdi::Agent) << " Bytes\n\n";
 
-    // ------------------------------------------------------------------------
-    // SEZIONE 2: ALLOCAZIONE HEAP DI SINGOLI AGENTI COMPLETI
-    // ------------------------------------------------------------------------
     std::cout << "--- 2. OCCUPAZIONE HEAP PER SINGOLO AGENTE REALE ---\n";
     g_tracker.reset();
     g_tracker.tracking_enabled = true;
 
-    // A) Agente Vuoto
     size_t before_empty = g_tracker.current_allocated;
     {
         auto empty_agent = std::make_unique<bdi::Agent>("empty_agent");
@@ -204,7 +185,6 @@ int main() {
     std::cout << "    - Memoria post-deallocazione: " << (g_tracker.current_allocated - before_empty) 
               << " Bytes (Zero memory leak!)\n\n";
 
-    // B) cleaner_robot con 7 piani e 5 credenze
     size_t before_cleaner = g_tracker.current_allocated;
     {
         auto cleaner = create_cleaner_robot();
@@ -216,7 +196,6 @@ int main() {
     std::cout << "    - Memoria post-deallocazione: " << (g_tracker.current_allocated - before_cleaner) 
               << " Bytes (Zero memory leak!)\n\n";
 
-    // C) smart_robot con 4 piani, 3 credenze e regole Horn SLD
     size_t before_smart = g_tracker.current_allocated;
     {
         auto smart = create_smart_robot();
@@ -228,9 +207,6 @@ int main() {
     std::cout << "    - Memoria post-deallocazione: " << (g_tracker.current_allocated - before_smart) 
               << " Bytes (Zero memory leak!)\n\n";
 
-    // ------------------------------------------------------------------------
-    // SEZIONE 3: DINAMICA DI MEMORIA DURANTE IL RAGIONAMENTO (PEAK MEMORY)
-    // ------------------------------------------------------------------------
     std::cout << "--- 3. PROFILING DINAMICO: PICCO DI MEMORIA DURANTE IL CICLO ---\n";
     g_tracker.reset();
     {
@@ -243,7 +219,6 @@ int main() {
             env.on_action(intention);
         });
 
-        // Silenziamo output console per l'esecuzione
         std::streambuf* orig_cout = std::cout.rdbuf();
         std::stringstream dummy;
         std::cout.rdbuf(dummy.rdbuf());
@@ -267,9 +242,6 @@ int main() {
         std::cout << "    (L'overhead dinamico per intenzioni, unificatori e sub-goal e' inferiore a 1.5 KB!)\n\n";
     }
 
-    // ------------------------------------------------------------------------
-    // SEZIONE 4: SCALABILITÀ SU SCALA CROWD SIMULATION (Folla di Agenti)
-    // ------------------------------------------------------------------------
     std::cout << "--- 4. SCALABILITÀ DELLA MEMORIA PER SIMULAZIONI AD ALTA DENSITÀ ---\n";
     std::cout << std::left << std::setw(15) << "Numero Agenti"
               << std::setw(18) << "Heap Totale (MB)"

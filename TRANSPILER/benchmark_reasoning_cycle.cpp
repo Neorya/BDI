@@ -10,7 +10,6 @@
 #include "CPP_LIB/bdi_core.hpp"
 #include "generated_cpp_file/generated_agent_plans.cpp"
 
-// Struttura per raccogliere statistiche temporali
 struct BenchmarkStats {
     std::string name;
     size_t count;
@@ -137,8 +136,6 @@ std::unique_ptr<bdi::Agent> create_smart_robot() {
 }
 
 int main() {
-    // Reindirizziamo cout su uno stringstream per isolare la misurazione CPU
-    // evitando che la syscall di I/O su console falsi i benchmark del reasoning loop.
     std::streambuf* orig_cout = std::cout.rdbuf();
     std::stringstream dummy_stream;
 
@@ -147,10 +144,6 @@ int main() {
     std::cout << "   Verifica di adeguatezza per Game Loop a 60 FPS e 120 FPS     \n";
     std::cout << "===============================================================\n";
 
-    // -------------------------------------------------------------
-    // TEST 1: Ciclo a vuoto (Idle Tick)
-    // Nessun evento, nessuna intenzione: controllo code mailbox/eventi.
-    // -------------------------------------------------------------
     {
         auto agent = create_cleaner_robot();
         const int iterations = 100000;
@@ -171,10 +164,6 @@ int main() {
         stats.print();
     }
 
-    // -------------------------------------------------------------
-    // TEST 2: Ciclo con Ricezione Evento e Plan Trigger Matching
-    // Evento "+!ispeziona", unificazione con PlanLibrary e context check.
-    // -------------------------------------------------------------
     {
         const int iterations = 10000;
         std::vector<double> times_us;
@@ -198,9 +187,6 @@ int main() {
         stats.print();
     }
 
-    // -------------------------------------------------------------
-    // TEST 3: Esecuzione di Step di Piano con Aggiornamento Credenze
-    // -------------------------------------------------------------
     {
         const int iterations = 10000;
         std::vector<double> times_us;
@@ -210,9 +196,8 @@ int main() {
         for (int i = 0; i < iterations; ++i) {
             auto agent = create_cleaner_robot();
             agent->postEvent(bdi::Event("+!", "pulisci_se_sporco", {}));
-            agent->reasoningCycle(); // Ciclo 1: trigger matching e creazione intenzione
+            agent->reasoningCycle(); 
 
-            // Misuriamo il Ciclo 2: esecuzione effettiva dello step del piano
             auto t0 = std::chrono::high_resolution_clock::now();
             agent->reasoningCycle();
             auto t1 = std::chrono::high_resolution_clock::now();
@@ -226,9 +211,6 @@ int main() {
         stats.print();
     }
 
-    // -------------------------------------------------------------
-    // TEST 4: Risoluzione SLD con Regole di Horn e Negation as Failure (smart_robot)
-    // -------------------------------------------------------------
     {
         const int iterations = 10000;
         std::vector<double> times_us;
@@ -240,7 +222,7 @@ int main() {
             agent->postEvent(bdi::Event("+!", "clean_rooms", {}));
 
             auto t0 = std::chrono::high_resolution_clock::now();
-            agent->reasoningCycle(); // Valuta context con risoluzione SLD e regole
+            agent->reasoningCycle(); 
             auto t1 = std::chrono::high_resolution_clock::now();
 
             double dur_us = std::chrono::duration<double, std::micro>(t1 - t0).count();
@@ -252,9 +234,6 @@ int main() {
         stats.print();
     }
 
-    // -------------------------------------------------------------
-    // TEST 5: Ciclo di Vita Completo di un Agente (Tutti i cicli dall'inizio alla fine)
-    // -------------------------------------------------------------
     {
         const int agent_runs = 1000;
         std::vector<double> all_cycles_us;
@@ -279,9 +258,6 @@ int main() {
         stats.print();
     }
 
-    // -------------------------------------------------------------
-    // TEST 6: Scalabilità Multi-Agente per Frame (1, 10, 50, 100, 200, 500 Agenti)
-    // -------------------------------------------------------------
     std::cout << "\n=======================================================\n";
     std::cout << " 6. SCALABILITÀ MULTI-AGENTE NELLO STESSO FRAME TICK\n";
     std::cout << " (Verifica quanti agenti possono girare in un frame)\n";
@@ -302,7 +278,6 @@ int main() {
         frame_times_us.reserve(frame_repetitions);
 
         for (int rep = 0; rep < frame_repetitions; ++rep) {
-            // Creiamo count agenti
             std::vector<std::unique_ptr<bdi::Agent>> squad;
             squad.reserve(count);
             for (int i = 0; i < count; ++i) {
@@ -315,7 +290,6 @@ int main() {
                 squad.push_back(std::move(a));
             }
 
-            // Misuriamo il tempo per eseguire il reasoning cycle di TUTTI gli agenti
             auto t0 = std::chrono::high_resolution_clock::now();
             for (auto& a : squad) {
                 a->reasoningCycle();
@@ -328,7 +302,7 @@ int main() {
         double avg_frame_us = std::accumulate(frame_times_us.begin(), frame_times_us.end(), 0.0) / frame_times_us.size();
         double avg_frame_ms = avg_frame_us / 1000.0;
         double pct_60fps = (avg_frame_us / 16666.67) * 100.0;
-        bool ok = avg_frame_ms <= 1.5; // Sta nel budget di 1.5ms per l'AI
+        bool ok = avg_frame_ms <= 1.5;
 
         std::cout.rdbuf(orig_cout);
         std::cout << std::left << std::setw(15) << count
