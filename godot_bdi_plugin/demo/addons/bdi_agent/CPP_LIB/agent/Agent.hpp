@@ -365,7 +365,7 @@ public:
             }
         }
 
-        // 2. Processo Eventi e selezione Piani
+        // 2. Event processing and plan selection
         Event e;
         bool has_event = false;
         {
@@ -376,9 +376,17 @@ public:
                 has_event = true;
             }
         }
- 
+
+        // If there is an event, we try to find a plan that matches it 
+        // NB all the performative type of event (if we can consider it)
+        // are in the format +!, -!, +?, -?, !? are already filtered when 
+        // we match the plan with the event, so it's not necessary to 
+        // filter them again like we do in the mailbox.
         if (has_event) {
             std::vector<std::pair<Plan*, Substitution>> rel_plans;
+            
+            // check if the plan_name with the trigger type 
+            // exist inside the agent, if it so add to the relevant plan
             for (const auto& p : plan_library) {
                 Substitution subst;
                 if (p->match(e, subst)) {
@@ -386,6 +394,9 @@ public:
                 }
             }
 
+            // check if the context is satisfied for the current event 
+            // if it is, we create the intention and we break the loop
+            // because we only need to trigger one plan for each event
             for (auto& pair : rel_plans) {
                 Plan* p = pair.first;
                 Substitution subst = pair.second;
@@ -400,7 +411,8 @@ public:
             }
         }
 
-        // 3. Esecuzione Intenzioni (Round-Robin)
+        // Execute intentions, if there are, in a round-robin fashion  
+        // where we execute one step of an intention at a time 
         if (!intentions.empty()) {
             if (next_intention_idx >= intentions.size()) next_intention_idx = 0;
             auto& intention = intentions[next_intention_idx];
@@ -423,7 +435,10 @@ public:
         }
     }
 
-    /** @brief Elimina un evento dalla coda eventi tramite funtore. */
+    /** 
+     * @brief Delete an event with the given functor from the event queue.
+     * @param functor The functor of the event to delete.
+     */
     void dropEvent(const std::string& functor) {
         std::lock_guard<std::mutex> lock(event_queue_mutex);
         auto it = std::remove_if(event_queue.begin(), event_queue.end(), [&](const Event& e) {
@@ -432,7 +447,10 @@ public:
         event_queue.erase(it, event_queue.end());
     }
 
-    /** @brief Elimina un desiderio (obiettivo) ed elimina le relative intenzioni attive. */
+    /** 
+     * @brief Drop a desire (goal) and eliminate its associated active intentions.
+     * @param functor The functor of the desire to drop.
+     */
     void dropDesire(const std::string& functor) {
         dropEvent(functor);
         belief_base.remove(Literal(functor, {}));

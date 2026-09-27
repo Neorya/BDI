@@ -1,12 +1,12 @@
 /**
  * @file GDRegister_template.j2
- * @brief Template Jinja2 per la generazione del registro globale di setup degli agenti (generated_bdi_register.hpp).
+ * @brief Jinja2 template for generating the global agent setup registry (generated_bdi_register.hpp).
  * 
- * Questo template genera la funzione d'ingresso `setup_agent_by_name`, utilizzata dai nodi C++
- * del plugin Godot per associare dinamicamente il nome dell'agente configurato nell'Editor Godot
- * alle sue corrispondenti routine C++ di setup (`setup_agent_<name>`).
+ * This template generates the entry function `setup_agent_by_name`, used by C++ nodes
+ * of the Godot plugin to dynamically link the agent name configured in the Godot Editor
+ * to its corresponding C++ setup routine (`setup_agent_<name>`).
  * 
- * @param agents Lista degli agenti registrati nel sistema.
+ * @param agents List of agents registered in the system.
  */
 #ifndef GENERATED_BDI_REGISTER_HPP
 #define GENERATED_BDI_REGISTER_HPP
@@ -23,15 +23,15 @@ namespace godot {
 }
 
 /**
- * @brief Configura un agente BDI in base al nome univoco specificato.
+ * @brief Configures a BDI agent according to the specified unique name.
  * 
- * Questa funzione dispatch seleziona ed esegue la funzione di setup generata
- * corrispondente al nome dell'agente passato dall'engine di Godot.
+ * This dispatch function selects and executes the generated setup function
+ * corresponding to the agent name provided by the Godot engine.
  * 
- * @param name Il nome dell'agente da configurare (es. "cleaner_robot").
- * @param agent Puntatore all'istanza dell'agente BDI nativo.
- * @param node Puntatore al nodo Godot BDIAgentNative associato.
- * @return true se l'agente è stato trovato ed inizializzato con successo, false altrimenti.
+ * @param name The name of the agent to configure (e.g. "cleaner_robot").
+ * @param agent Pointer to the native BDI agent instance.
+ * @param node Pointer to the associated Godot BDIAgentNative node.
+ * @return true if the agent was found and initialized successfully, false otherwise.
  */
 inline bool setup_agent_by_name(const std::string& name, bdi::Agent* agent, godot::BDIAgentNative* node) {
     {%- for agent in agents %}

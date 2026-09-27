@@ -1,6 +1,6 @@
 """
 @file cpp_template.py
-@brief Template Jinja2 per la generazione di piani C++ e main.cpp.
+@brief Jinja2 templates for generating C++ plans and main.cpp.
 """
 
 import os

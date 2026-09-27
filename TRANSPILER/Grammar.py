@@ -1,6 +1,6 @@
 """
 @file grammar.py
-@brief Grammatica EBNF AgentSpeak per il parser Lark.
+@brief AgentSpeak EBNF grammar for the Lark parser.
 """
 
 import os

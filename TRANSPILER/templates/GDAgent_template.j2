@@ -1,14 +1,14 @@
 /**
  * @file GDAgent_template.j2
- * @brief Template Jinja2 per la generazione del file di configurazione degli agenti Godot (generated_agent_setup.hpp).
+ * @brief Jinja2 template for generating the Godot agent setup file (generated_agent_setup.hpp).
  * 
- * Questo template genera funzioni inline C++ (`setup_agent_<name>`) che inizializzano le istanze di `bdi::Agent`
- * per l'integrazione con Godot:
- * - Registrazione dei piani tradotti dal transpiler nella PlanLibrary.
- * - Inserimento delle credenze e fatti iniziali nella BeliefBase.
- * - Registrazione delle regole logiche Prolog-style nel ResolutionEngine.
+ * This template generates inline C++ functions (`setup_agent_<name>`) that initialize `bdi::Agent` instances
+ * for Godot integration:
+ * - Registering transpiled plans in the PlanLibrary.
+ * - Inserting initial facts and beliefs into the BeliefBase.
+ * - Registering Prolog-style deductive rules into the ResolutionEngine.
  * 
- * @param agents Lista degli agenti tradotti dal transpiler.
+ * @param agents List of agents translated by the transpiler.
  */
 #pragma once
 #include <iostream>
@@ -21,10 +21,10 @@ namespace godot {
 }
 
 {# 
-    @brief Macro Jinja2 per la conversione di argomenti di credenze/fatti in oggetti bdi::Term.
+    @brief Jinja2 macro for converting belief/fact arguments into bdi::Term objects.
     
-    @param arg Nodo AST dell'argomento della credenza da convertire.
-    @return Codice C++ per costruire il termine bdi::Term.
+    @param arg AST node of the belief argument to convert.
+    @return C++ code to construct the bdi::Term.
 #}
 {%- macro render_belief_arg(arg) -%}
     {%- if arg.type == 'variable' -%}
@@ -48,20 +48,20 @@ namespace godot {
 
 {%- for agent in agents %}
 /**
- * @brief Inizializza un agente BDI specifico in ambiente Godot.
+ * @brief Initializes a specific BDI agent in the Godot environment.
  * 
- * Configura la PlanLibrary, la BeliefBase ed il ResolutionEngine per l'agente '{{ agent.name }}'.
+ * Configures the PlanLibrary, BeliefBase, and ResolutionEngine for agent '{{ agent.name }}'.
  * 
- * @param a Puntatore all'istanza dell'agente BDI nativo.
- * @param node Puntatore al nodo Godot BDIAgentNative associato.
+ * @param a Pointer to the native BDI agent instance.
+ * @param node Pointer to the associated Godot BDIAgentNative node.
  */
 inline void setup_agent_{{ agent.name }}(bdi::Agent* a, godot::BDIAgentNative* node) {
-    // Registrazione dei piani compilati
+    // Register compiled plans
     {%- for i in range(agent.plans|length) %}
     a->registerPlan(new Plan_Static_{{ agent.name }}_{{ i }}());
     {%- endfor %}
 
-    // Popolamento delle credenze iniziali
+    // Populate initial beliefs
     {%- for b in agent.beliefs %}
     a->getBeliefBase().add(
         "{{ b.functor }}",
@@ -70,7 +70,7 @@ inline void setup_agent_{{ agent.name }}(bdi::Agent* a, godot::BDIAgentNative* n
     );
     {%- endfor %}
 
-    // Inserimento delle regole deduttive
+    // Insert deductive rules
     {%- for r in agent.rules %}
     a->getResolutionEngine().add_clause(bdi::Clause(
         bdi::Literal(

@@ -1,6 +1,6 @@
 /**
  * @file Intention.hpp
- * @brief Gestione delle intenzioni.
+ * @brief Intention management in the BDI system.
  */
 
 #ifndef BDI_INTENTION_HPP
@@ -15,84 +15,84 @@
 
 namespace bdi {
 
-class Agent; // Dichiarazione preventiva per evitare inclusione circolare
+class Agent; // Forward declaration to avoid circular inclusion
 
 /**
  * @class Intention
- * @brief Rappresenta un'istanza attiva di un piano in fase di esecuzione.
+ * @brief Represents an active instance of a plan in the execution phase.
  * 
- * Quando l'agente sceglie di eseguire un piano per rispondere a un evento,
- * crea un'Intention. L'Intention memorizza il contesto di esecuzione locale,
- * come il programma pointer (passo corrente) e le variabili logiche unificate (Substitution).
+ * When the agent chooses to execute a plan in response to an event,
+ * it creates an Intention. The Intention stores the local execution context,
+ * such as the program counter (current step) and the unified logical variables (Substitution).
  * 
- * Implementa l'interfaccia AgentContext per fornire al piano in esecuzione 
- * un accesso protetto e limitato per interagire con l'agente proprietario 
- * (es. querying della Belief Base o esecuzione di azioni sull'ambiente).
+ * It implements the AgentContext interface to provide the executing plan
+ * with protected and limited access to interact with the owner agent
+ * (e.g., querying the Belief Base or executing actions on the environment).
  */
 class Intention : public AgentContext {
 private:
     /** 
      * @var agent_name 
-     * @brief Nome dell'agente proprietario dell'intenzione
+     * @brief Name of the intention's owner agent
     */
     std::string agent_name;        
 
     /** 
-     * @var plan 
-     * @brief Puntatore all'istanza del piano in fase di esecuzione
+     * @var plan_stack 
+     * @brief Stack of plan instances currently being executed
     */
     std::vector<std::unique_ptr<Plan>> plan_stack;    
 
     /** 
      * @var owner 
-     * @brief Puntatore all'agente proprietario per l'accesso a BB e coda eventi
+     * @brief Pointer to the owner agent for access to BB and event queue
     */
     Agent* owner;                  
 
     /** 
      * @var action_started 
-     * @brief Indica se un'azione è stata avviata
+     * @brief Indicates if an action has been started
     */
     bool action_started = false;   
 
     /** 
      * @var action_completed 
-     * @brief Indica se un'azione è stata completata
+     * @brief Indicates if an action has been completed
     */
     bool action_completed = false; 
 
     /** 
      * @var action_failed 
-     * @brief Indica se un'azione è fallita
+     * @brief Indicates if an action has failed
     */
     bool action_failed = false;
 
     /** 
      * @var wake_up_time 
-     * @brief Tempo in cui l'intenzione deve essere risvegliata
+     * @brief Time when the intention should be woken up
     */
     long long wake_up_time = 0;    
 
 public:
     /** 
      * @var subst 
-     * @brief Stack delle variabili locali a questa intenzione
+     * @brief Stack of local variables for this intention
     */
     Substitution subst;
     
     /** 
      * @var triggering_event 
-     * @brief L'evento che ha scatenato questo piano
+     * @brief The event that triggered this plan
     */
     Event triggering_event;
 
     /**
-     * @brief Costruttore dell'intenzione.
-     * @param name Nome dell'agente.
-     * @param p Puntatore unico al piano da eseguire.
-     * @param s Sostituzioni iniziali (dal match del trigger).
-     * @param a Puntatore all'agente che possiede l'intenzione.
-     * @param trig L'evento trigger originale (usato per -!goal).
+     * @brief Constructor of the intention.
+     * @param name Name of the agent.
+     * @param p Unique pointer to the plan to execute.
+     * @param s Initial substitutions (from trigger match).
+     * @param a Pointer to the owning agent.
+     * @param trig The original triggering event (used for -!goal).
      */
     Intention(std::string name, std::unique_ptr<Plan> p, Substitution s, Agent* a, Event trig) 
         : agent_name(std::move(name)), owner(a), subst(std::move(s)), triggering_event(std::move(trig)) {
@@ -100,39 +100,39 @@ public:
         }
 
     
-    /*
-    * @brief Aggiunge un piano allo stack dei piani da eseguire.
-    * @param sub_plan Il piano da aggiungere allo stack.
-    */
+    /**
+     * @brief Pushes a sub-plan onto the execution stack.
+     * @param sub_plan The sub-plan to add to the stack.
+     */
     void push_subgoal(std::unique_ptr<Plan> sub_plan) { plan_stack.push_back(sub_plan); }
 
-    /** @brief Esegue il passo corrente del piano. */
+    /** @brief Executes the current step of the plan. */
     ExecutionStatus run_step() {
-        // Se l'intenzione è sospesa, controlla se è tempo di risvegliarla
-        // Se è tempo di risvegliarla, risvegliala e ritorna RUNNING
-        // Se non è tempo di risvegliarla, continua a sospenderla e ritorna SUSPENDED
-        // Se l'intenzione non è sospesa, esegue il passo corrente del piano e ritorna il risultato dell'esecuzione
+        // If the intention is suspended, check if it's time to wake it up
+        // If it's time to wake it up, wake it up and return RUNNING
+        // If it's not time to wake it up, keep suspending it and return SUSPENDED
+        // If the intention is not suspended, execute the current step of the plan and return the result
         if (wake_up_time > 0) {
             auto now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
             if (now < wake_up_time) return ExecutionStatus::SUSPENDED;
             wake_up_time = 0;
         }
         
-        // Se lo stack dei piani è vuoto termina
+        // If the plan stack is empty, terminate with success
         if (plan_stack.empty()) return ExecutionStatus::SUCCESS;
         
-        // Se lo stack dei piani non è vuoto, esegue il piano corrente
+        // Execute the current plan at the top of the stack
         ExecutionStatus status = plan_stack.back()->execute_step(subst, *this);
         
-        // Se il piano corrente è terminato, rimuove lo stack dei piani
+        // If the current plan finished, pop it from the stack
         if (status == ExecutionStatus::SUCCESS || status == ExecutionStatus::FAILED) {
             plan_stack.pop_back();
             
-            // Se il plan degli stack è vuoto allora l'intenzione padre è di nuovo in cima
-            if(plan_stack.empty()) return ExecutionStatus::SUCCESS;
+            // If the plan stack is now empty, intention succeeded; otherwise parent plan resumes
+            if (plan_stack.empty()) return ExecutionStatus::SUCCESS;
             else return ExecutionStatus::RUNNING;
 
-        } else if(status == ExecutionStatus::FAILED) {
+        } else if (status == ExecutionStatus::FAILED) {
             plan_stack.pop_back();
             return ExecutionStatus::FAILED;
         }
@@ -140,126 +140,130 @@ public:
         return status;
     }
 
-    /*
-    * @brief Restituisce il nome dell'agente proprietario.
-    * @return Il nome dell'agente proprietario.
-    */
+    /**
+     * @brief Returns the name of the owner agent.
+     * @return The name of the owner agent.
+     */
     std::string get_agent_name() const override { return agent_name; }
     
-    /*
-    * @brief Esegue un'azione nell'ambiente.
-    * @param action L'azione da eseguire.
-    * @param args Gli argomenti dell'azione.
-    */
+    /**
+     * @brief Executes an action on the environment.
+     * @param action The action to execute.
+     * @param args The arguments of the action.
+     */
     void act_on_environment(const std::string& action, const std::vector<Term>& args) override;
 
     /** 
-        @brief Controlla se un'azione è stata avviata. 
-        @return True se un'azione è stata avviata, false altrimenti.
-    */
+     * @brief Checks if an action has been started. 
+     * @return True if an action has been started, false otherwise.
+     */
     bool is_action_started() const override { return action_started; }
     
     /** 
-        @brief Controlla se un'azione è stata completata. 
-        @return True se un'azione è stata completata, false altrimenti.
-    */
+     * @brief Checks if an action has been completed. 
+     * @return True if an action has been completed, false otherwise.
+     */
     bool is_action_completed() const override { return action_completed; }
     
     /** 
-        @brief Controlla se un'azione è fallita. 
-        @return True se un'azione è fallita, false altrimenti.
-    */
+     * @brief Checks if an action has failed. 
+     * @return True if an action has failed, false otherwise.
+     */
     bool environment_action_failed() const override { return action_failed; }
     
-    /** @brief Resetta lo stato dell'azione.  */
+    /** @brief Resets the action status.  */
     void reset_action_status() override { action_started = false; action_completed = false; action_failed = false; }
 
-    /** @brief Imposta lo stato di avvio di un'azione. */
+    /** @brief Sets the action started status. */
     void set_action_started(bool val) { action_started = val; }
 
-    /** @brief Imposta lo stato di completamento di un'azione. */
+    /** @brief Sets the action completed status. */
     void set_action_completed(bool val) { action_completed = val; }
     
-    /** @brief Imposta lo stato di fallimento di un'azione. */
+    /** @brief Sets the action failed status. */
     void set_action_failed(bool val) { action_failed = val; }
     
-    /** @brief Sospende l'intenzione per un determinato periodo di tempo. */
+    /** 
+     * @brief Suspends the intention for a given time period.
+     * @param ms The time period in milliseconds. 
+     */
     void suspend_for(long long ms) override {
         auto now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
         wake_up_time = now + ms;
     }
 
-    // Tutte i seguenti metodi della classe Intention sono stati 
-    // definiti in "Agent.hpp" tramite l'utilizzo di "override".
+    // All of the following methods of the Intention class have been 
+    // defined in "Agent.hpp" using "override".
 
     /** 
-     * @brief Inoltra la richiesta di post_event all'agente proprietario. 
-     * @param e L'evento da postare.
+     * @brief Forwards the post_event request to the owner agent. 
+     * @param e The event to post.
     */
     void post_event(const Event& e) override;
 
     /** 
-        @brief Consulta la Belief Base dell'agente proprietario. 
-        @param query La query da eseguire sulla Belief Base.
-        @return True se la query è soddisfatta, false altrimenti.
-    */
+     * @brief Queries the owner agent's Belief Base. 
+     * @param query The query to execute on the Belief Base.
+     * @return True if the query is satisfied, false otherwise.
+     */
     bool check_belief(const Literal& query) const override;
     
     /** 
-     * @brief Esegue una query sulla Belief Base dell'agente proprietario. 
-     * @param query La query da eseguire sulla Belief Base.
-     * @return std::vector<Substitution> Lista di tutte le soluzioni trovate.
+     * @brief Queries the owner agent's Belief Base. 
+     * @param query The query to execute on the Belief Base.
+     * @return std::vector<Substitution> List of all solutions found.
     */
     std::vector<Substitution> query_beliefs(const Literal& query) const override;
 
     /** 
-     * @brief Aggiunge una credenza all'agente proprietario. 
-     * @param functor Il nome del fatto.
-     * @param args Gli argomenti del fatto.
+     * @brief Adds a belief to the owner agent. 
+     * @param functor The name of the fact.
+     * @param args The arguments of the fact.
     */
     void add_belief(const std::string& functor, const std::vector<Term>& args) override;
     
     /** 
-     * @brief Rimuove una credenza dall'agente proprietario. 
-     * @param functor Il nome del fatto.
-     * @param args Gli argomenti del fatto.
+     * @brief Removes a belief from the owner agent. 
+     * @param functor The name of the fact.
+     * @param args The arguments of the fact.
     */
     void remove_belief(const std::string& functor, const std::vector<Term>& args) override;
 
     /** 
-     * @brief Esegue una funzione custom tramite l'agente proprietario. 
-     * @param name Il nome della funzione.
-     * @param args Gli argomenti della funzione.
-     * @param subst Le sostituzioni da applicare alla funzione.
-     * @return True se la funzione è stata eseguita con successo, false altrimenti.
+     * @brief Executes a custom function through the owner agent. 
+     * @param name The name of the function.
+     * @param args The arguments of the function.
+     * @param subst The substitutions to apply to the function.
+     * @return True if the function was executed successfully, false otherwise.
     */
     bool execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) override;
 
     /** 
-     * @brief Rimuove un evento dalla coda dell'agente proprietario.
-     * @param functor Nome del funtore dell'evento da rimuovere.
-     * @return True se l'evento è stato rimosso.
+     * @brief Removes an event from the owner agent's queue.
+     * @param functor The name of the event functor to remove.
+     * @return True if the event was removed.
     */
     bool drop_event(const std::string& functor) override;
 
     /** 
-     * @brief Rimuove un obiettivo/desiderio e ne cancella le intenzioni attive.
-     * @param functor Nome dell'obiettivo da cancellare.
-     * @return True se l'obiettivo è stato rimosso.
+     * @brief Removes a goal/desire and cancels its active intentions.
+     * @param functor The name of the goal to cancel.
+     * @return True if the goal was removed.
     */
     bool drop_desire(const std::string& functor) override;
 
     /**
-     * @brief Controlla se c'è un obiettivo attivo con il dato funtore.
-     * @param functor Il funtore da cercare.
-     * @return True se c'è almeno un obiettivo attivo con il dato funtore.
+     * @brief Checks if there is an active goal with the given functor.
+     * @param functor The functor to search for.
+     * @param self Pointer to the self term (optional).
+     * @return True if there is at least one active goal with the given functor.
     */
     bool has_active_goal(const std::string& functor, const void* self = nullptr) const override;
 
     /**
-     * @brief Controlla se c'è un obiettivo fallito con il dato funtore.
-     * @param functor Il funtore da cercare.
-     * @return True se c'è almeno un obiettivo fallito con il dato funtore.
+     * @brief Checks if there is a failed goal with the given functor.
+     * @param functor The functor to search for.
+     * @return True if there is at least one failed goal with the given functor.
     */
     bool has_failed_goal(const std::string& functor) const override;
 };

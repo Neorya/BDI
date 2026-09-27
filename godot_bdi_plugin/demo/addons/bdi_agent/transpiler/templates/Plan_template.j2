@@ -1,22 +1,22 @@
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * @brief Jinja2 template for generating the C++ class of an AgentSpeak plan (Plan_Static_<id>).
  * 
- * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
- * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
- * - Unificazione e corrispondenza del trigger (metodo `match`).
- * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
- * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
- * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * This template translates the structure of an AgentSpeak plan (+!trigger : context <- body)
+ * into a native C++ class derived from `bdi::Plan`. It manages:
+ * - Unification and trigger matching (method `match`).
+ * - Logical evaluation of context conditions (method `check_context`).
+ * - State machine sequential execution of the plan body (method `execute_step`).
+ * - Dynamic instance cloning for active intentions (method `clone`).
  * 
- * @param plan_id Identificativo univoco generato per il piano.
- * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ * @param plan_id Unique identifier generated for the plan.
+ * @param data AgentSpeak AST data structure containing trigger, context, and body.
  */
 
 {# 
-    @brief Macro Jinja2 per convertire un termine AgentSpeak in un bdi::Term C++ inline.
+    @brief Jinja2 macro to convert an AgentSpeak term into an inline C++ bdi::Term.
     
-    Analizza i campi del termine (name, value, type) e genera l'inizializzazione C++:
+    Analyzes term fields (name, value, type) and generates C++ initialization:
     - variable: bdi::Term(name, true)
     - string: bdi::Term(value)
     - number: bdi::Term(value)
@@ -24,21 +24,19 @@
     - list_head_tail: bdi::Term(bdi::ListCons(head, tail))
     - literal: bdi::Term(bdi::Literal(functor, {...}))
     
-    @param arg Termine AST AgentSpeak da convertire.
-    @return Codice C++ inline per istanziare bdi::Term.
+    @param arg AgentSpeak AST term to convert.
+    @return Inline C++ code to instantiate bdi::Term.
 #}
 {%- macro render_term_inline(arg) -%}
     {# 
-        Convert un termine del linguaggio di agentspeak 
-        in un termine bdi.
-        Si prende il tipo di arg e si converte nel tipo 
-        corrispondente:
-        - se è variable si marca come tale         bdi::Term(nomeVariable, isVar)
-        - se è string si marca come stringa        bdi::Term(valoreStringa)
-        - se è number si marca come number         bdi::Term(valoreNumber)
-        - se è list si marca come lista            bdi::Term({listaTermini})
-        - se è list_head_tail si marca come lista  bdi::Term(listaHeadTail)
-        - se è literal si marca come literal       bdi::Term(nomeLiteral, {listaTermini})
+        Convert an AgentSpeak term into a BDI term.
+        Determine the type of arg and convert to the corresponding type:
+        - variable: marked as variable    bdi::Term(varName, isVar)
+        - string: marked as string        bdi::Term(stringValue)
+        - number: marked as number        bdi::Term(numValue)
+        - list: marked as list            bdi::Term({termsList})
+        - list_head_tail: marked as list  bdi::Term(listHeadTail)
+        - literal: marked as literal      bdi::Term(literalName, {termsList})
     #}
     {%- if arg.type == 'variable' -%}
         bdi::Term("{{ arg.name }}", true)
@@ -62,15 +60,14 @@
 {%- endmacro %}
 
 {#
-    @brief Converte e valuta un termine aritmetico del linguaggio AgentSpeak in un bdi::Term.
-    Esegue operazioni aritmetiche (+, -, *, /) risolvendo le variabili tramite find_root.
-    @param arg: l'argomento da convertire e valutare.
-    @param s: nome della variabile di sostituzione C++ (default 'subst').
+    @brief Converts and evaluates an AgentSpeak arithmetic term into a bdi::Term.
+    Performs arithmetic operations (+, -, *, /) resolving variables via find_root.
+    @param arg: The argument to convert and evaluate.
+    @param s: C++ substitution variable name (default 'subst').
 #}
 {%- macro render_term_inline_eval(arg, s='subst') -%}
     {#
-        Si convertono i vari termini numerici usando la funzione
-        find_root e si esegue l'operazione corrispondente
+        Convert numeric terms using find_root and perform corresponding operation
     #}
     {%- if arg.type == 'arith_add' -%}
         (bdi::find_root({{ render_term_inline_eval(arg.left, s) }}, {{ s }}).as_double() + bdi::find_root({{ render_term_inline_eval(arg.right, s) }}, {{ s }}).as_double())
@@ -88,23 +85,23 @@
 {%- endmacro %}
 
 {#
-    @brief Costruisce e popola internamente il vettore degli argomenti di un letterale, gestendo l'annidamento.
+    @brief Constructs and populates the arguments vector of a literal, handling nesting.
     
-    Questa macro è ricorsiva e genera il codice C++ necessario per convertire e valutare 
-    gli argomenti di un letterale AgentSpeak, inserendoli nel vettore padre `{{ lit_var }}_args`.
+    This macro is recursive and generates the C++ code needed to convert and evaluate 
+    the arguments of an AgentSpeak literal, appending them into the parent vector `{{ lit_var }}_args`.
     
-    Gestisce in modo specifico le varie tipologie:
-    - 'list': crea un vettore temporaneo `{{ lit_var }}_elems`, vi inserisce gli elementi e aggiunge la lista come bdi::Term.
-    - 'list_head_tail': crea un termine ListCons combinando la testa (head) e la coda (tail).
-    - Operazioni aritmetiche ('arith_*'): valuta l'espressione e ne inserisce il risultato.
-    - 'variable': risolve il valore della variabile tramite `bdi::find_root` applicando la sostituzione `subst` corrente.
-    - 'string' / 'number': inserisce direttamente il valore primitivo.
-    - 'literal': gestisce letterali annidati. Se ha argomenti, apre un blocco C++ (scope `{}`), crea un 
-                 nuovo vettore locale `{{ sub_var }}_args`, richiama se stessa ricorsivamente 
-                 e infine costruisce l'oggetto `bdi::Literal`.
+    Handles each specific type:
+    - 'list': creates a temporary vector `{{ lit_var }}_elems`, populates elements, and adds list as bdi::Term.
+    - 'list_head_tail': creates a ListCons term combining head and tail.
+    - Arithmetic operations ('arith_*'): evaluates expression and inserts result.
+    - 'variable': resolves variable value via `bdi::find_root` applying current `subst`.
+    - 'string' / 'number': inserts primitive value directly.
+    - 'literal': handles nested literals. If it has arguments, opens a C++ scope block (`{}`), creates 
+                 a new local vector `{{ sub_var }}_args`, calls itself recursively, 
+                 and constructs the `bdi::Literal` object.
     
-    @param lit_var: prefisso della variabile C++ usata per i vettori. Il vettore bersaglio deve chiamarsi `<lit_var>_args`.
-    @param arg: il nodo AST AgentSpeak che rappresenta l'argomento corrente.
+    @param lit_var: Prefix of C++ variable used for vectors. Target vector must be named `<lit_var>_args`.
+    @param arg: The AgentSpeak AST node representing current argument.
 #}
 {%- macro render_literal_internal(lit_var, arg) -%}
     {%- if arg.type == 'list' -%}
@@ -153,10 +150,9 @@
 {%- endmacro %}
 
 {#
-    @brief Genera il codice C++ per aggiungere un argomento valutato al vettore 'args' dello step corrente.
-    A differenza di render_term_inline, esegue anche la risoluzione delle variabili 
-    tramite la sostituzione e popola direttamente il contenitore.
-    @param arg: l'argomento AgentSpeak da elaborare.
+    @brief Generates C++ code to add an evaluated argument to the 'args' vector of the current step.
+    Unlike render_term_inline, it also resolves variables using substitution and directly populates the container.
+    @param arg: The AgentSpeak argument to process.
 #}
 {%- macro render_term(arg) -%}
     {%- if arg.type == 'variable' -%}
@@ -191,10 +187,10 @@
 {%- endmacro %}
 
 {#
-    @brief Genera il codice per proseguire la valutazione di un'espressione logica complessa (es. AND logico).
-    Se c'è un padre di tipo AND, genera il codice per il ramo destro. 
-    Altrimenti, termina con successo confermando la sostituzione corrente.
-    @param expr: l'espressione AgentSpeak correntemente analizzata.
+    @brief Generates code to continue evaluating a complex logical expression (e.g. logical AND).
+    If there is a parent of type AND, generates code for the right branch. 
+    Otherwise, finishes successfully confirming the current substitution.
+    @param expr: The AgentSpeak expression currently being analyzed.
 #}
 {%- macro render_logic_next(expr) -%}
     {%- if expr._parent_and -%}
@@ -205,9 +201,9 @@
 {%- endmacro %}
 
 {#
-    @brief Genera il codice C++ per valutare un'espressione logica all'interno del contesto (context) di un piano.
-    Implementa belief_check, AND logico, OR logico, comparazioni e NOT logico, gestendo lo scope delle sostituzioni.
-    @param expr: l'espressione logica AgentSpeak da tradurre.
+    @brief Generates C++ code to evaluate a logical expression inside the context of a plan.
+    Implements belief_check, logical AND, logical OR, comparisons, and logical NOT, managing substitution scopes.
+    @param expr: The AgentSpeak logical expression to translate.
 #}
 {%- macro render_logic(expr) -%}
 {
@@ -251,7 +247,7 @@
             {{ render_logic(expr.expr) }}
             return false;
         }()) {
-            // Negazione fallita (l'espressione interna ha trovato soluzione)
+            // Negation failed (internal expression found a solution)
         } else {
             {{ render_logic_next(expr) }}
         }
@@ -260,23 +256,23 @@
 {%- endmacro -%}
 
 /**
- * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
- * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
- * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ * @brief Generated class representing a static plan translated from AgentSpeak.
+ * Inherits from bdi::Plan and implements lifecycle methods:
+ * unification (match), context evaluation (check_context), and execution (execute_step).
  */
 class Plan_Static_{{ plan_id }} : public bdi::Plan {
 private:
-    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
+    /** @brief Index of the current step executing in the plan body. */
     int current_step = 0;
     bool subgoal_posted = false;
 
 public:
     /**
-     * @brief Verifica se l'evento corrente attiva questo piano.
-     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
-     * @param event L'evento scatenante da controllare.
-     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
-     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     * @brief Checks if the current event activates this plan.
+     * Performs unification between the plan trigger and the received event.
+     * @param event The triggering event to check.
+     * @param subst The current substitution, updated upon unification.
+     * @return true if the plan is activable by the event, false otherwise.
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "{{ data.trigger.trigger_type }}") return false;
@@ -292,11 +288,11 @@ public:
     }
 
     /**
-     * @brief Valuta la condizione di contesto (context) del piano.
-     * Esegue le espressioni logiche tradotte sulla base di credenze.
-     * @param subst La sostituzione corrente da utilizzare e aggiornare.
-     * @param bb La base di credenze (BeliefBase) dell'agente.
-     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     * @brief Evaluates the context condition of the plan.
+     * Evaluates logical expressions against the belief base.
+     * @param subst The current substitution to use and update.
+     * @param bb The agent's belief base (BeliefBase).
+     * @return true if the context is satisfied and the plan can proceed, false otherwise.
      */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
@@ -309,12 +305,12 @@ public:
     }
 
     /**
-     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
-     * Implementa una macchina a stati tramite switch-case basata su current_step.
-     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
-     * @param subst La sostituzione attuale del piano.
-     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
-     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     * @brief Executes sequentially the steps defined in the plan body.
+     * Implements a state machine via switch-case based on current_step.
+     * Supports internal actions, external actions, mental updates, and sub-goals.
+     * @param subst The current substitution of the plan.
+     * @param ctx The agent execution context (AgentContext).
+     * @return RUNNING if more cycles are needed, FAILED on failure, SUCCESS when completed.
      */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
@@ -332,7 +328,19 @@ public:
                 return bdi::ExecutionStatus::RUNNING;
 
                 {%- elif step.type == 'achievement_goal' %}
-                ctx.post_event(bdi::Event("+!", "{{ step.functor }}", args));
+                if (!subgoal_posted) {
+                    ctx.post_event(bdi::Event("+!", "{{ step.functor }}", args));
+                    subgoal_posted = true;
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_active_goal("{{ step.functor }}")) {
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_failed_goal("{{ step.functor }}")) {
+                    subgoal_posted = false;
+                    return bdi::ExecutionStatus::FAILED;
+                }
+                subgoal_posted = false;
                 current_step = {{ loop.index }};
                 return bdi::ExecutionStatus::RUNNING;
 
@@ -348,8 +356,14 @@ public:
                 return bdi::ExecutionStatus::RUNNING;
 
                 {%- elif step.type == 'mental_update' %}
-                if ("{{ step.op }}" == "+") ctx.add_belief("{{ step.functor }}", args);
-                else ctx.remove_belief("{{ step.functor }}", args);
+                if ("{{ step.op }}" == "+") {
+                    ctx.add_belief("{{ step.functor }}", args);
+                    ctx.post_event(bdi::Event("+", "{{ step.functor }}", args));
+                }
+                else {
+                    ctx.remove_belief("{{ step.functor }}", args);
+                    ctx.post_event(bdi::Event("-", "{{ step.functor }}", args));
+                }
                 current_step = {{ loop.index }};
                 return bdi::ExecutionStatus::RUNNING;
 
@@ -372,9 +386,9 @@ public:
     }
 
     /**
-     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
-     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
-     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     * @brief Creates and returns an independent copy (clone) of this plan.
+     * Necessary to instantiate new plans from the template stored in PlanLibrary.
+     * @return A unique pointer (std::unique_ptr) to the new cloned plan instance.
      */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_{{ plan_id }}>(*this);

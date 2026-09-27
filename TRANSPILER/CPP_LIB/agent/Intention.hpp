@@ -1,6 +1,6 @@
 /**
  * @file Intention.hpp
- * @brief Gestione delle intenzioni.
+ * @brief Intention management in the BDI system.
  */
 
 #ifndef BDI_INTENTION_HPP
@@ -14,7 +14,7 @@
 
 namespace bdi {
 
-class Agent; // Dichiarazione preventiva per evitare inclusione circolare
+class Agent; // Forward declaration to avoid circular inclusion
 
 /**
  * @class Intention
