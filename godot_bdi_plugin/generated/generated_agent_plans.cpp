@@ -3,7 +3,7 @@
 
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * @brief Template Jinja2 per la generazione del piano AgentSpeak (Plan_Static_<id>).
  * 
  * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
  * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:

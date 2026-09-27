@@ -2,33 +2,43 @@
 
 source: (plan | belief | initial_goal)*
 
-// Il goal inizial in agentspeak segue 
-// questa sintassi: !goal.
+// The starting goal in AgentSpeak follows
+// this syntax: !goal.
 initial_goal: "!" literal "."
 
-// Il belief in agentspeak segue 
-// questa sintassi: 
-// nomeBelief e poi opzionalmente il " :-" e il context 
-// sempre obbligatorio alla fine il "." 
+// Beliefs in AgentSpeak follow
+// this syntax: 
+// beliefName optional( :- context ).
 belief: literal  [":-" context] "."
 
-// Il piano è composto da: 
-// nomePiano: contesto <- body
+// A plan is composed of: 
+// planName: context <- body
 plan: trigger ":" context _LARROW body "."
 _LARROW.2: "<-"
 
-// Vari tipi di trigger esistenti all'interno 
-// di agentspeak
+// The existing trigger types inside
+// AgentSpeak are: 
+//  +! : AddGoal
+//  -! : DropGoal
+//  +? : AddQuery
+//  -? : DropQuery
+//  +  : AddBelief
+//  -  : DropBelief
 trigger: TRIGGER_TYPE literal
 TRIGGER_TYPE: "+!" | "-!" | "+?" | "-?" | "+" | "-"
 
+// A literal in AgentSpeak can be a functor with optional arguments
+// and optional annotations.
 literal: functor ["(" argument ("," argument)* ")"] [annotations]
 annotations: "[" literal ("," literal)* "]"
 functor: CNAME
 
+// The context is a logical expression
 context: logical_expr
        | "true" -> true_context
 
+// Logical expressions in AgentSpeak are composed of logical
+// conjunctions, disjunctions and negations.
 ?logical_expr: logical_conjunction
              | logical_expr "|" logical_conjunction -> logical_or
 
@@ -45,8 +55,17 @@ context: logical_expr
 comparison: arith_expr COMPARE_OP arith_expr
 COMPARE_OP: ">=" | "<=" | "==" | "\\==" | "\\=" | ">" | "<"
 
+// The body of a plan is a sequence of steps.
+// The steps are separated by ";".
 body: step (";" step)*
 
+// The steps in a plan can be:
+//  parallel_goal :  Goal (!!)
+//  achievement_goal : Goal (!)
+//  test_goal : Query (?)
+//  mental_update : Add or drop a belief (+/-)
+//  internal_action : Internal action (. )
+//  external_action : External action ( )
 ?step: parallel_goal
      | achievement_goal
      | test_goal
@@ -63,6 +82,9 @@ external_action:      functor ["(" argument ("," argument)* ")"]
 
 ?argument: arith_expr
 
+// Arithmetic expressions in AgentSpeak are composed of
+// arithmetic terms, which are composed of arithmetic factors,
+// which are composed of arithmetic atoms.
 ?arith_expr: arith_term
            | arith_expr "+" arith_term -> arith_add
            | arith_expr "-" arith_term -> arith_sub

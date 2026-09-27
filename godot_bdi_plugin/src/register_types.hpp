@@ -1,6 +1,6 @@
 /**
  * @file register_types.hpp
- * @brief Header per l'inizializzazione del modulo GDExtension BDI Plugin in Godot 4.
+ * @brief Header for the initialization of the GDExtension BDI Plugin module in Godot 4.
  */
 
 #ifndef BDI_REGISTER_TYPES_HPP
@@ -11,14 +11,14 @@
 using namespace godot;
 
 /**
- * @brief Inizializza il modulo GDExtension registrando le classi nativa C++ in ClassDB.
- * @param p_level Il livello corrente di inizializzazione di Godot.
+ * @brief Initializes the GDExtension module by registering the native C++ classes in ClassDB.
+ * @param p_level The current initialization level of Godot.
  */
 void initialize_bdi_module(ModuleInitializationLevel p_level);
 
 /**
- * @brief De-inizializza il modulo GDExtension e rilascia le risorse allocate.
- * @param p_level Il livello corrente di de-inizializzazione di Godot.
+ * @brief De-initializes the GDExtension module and releases allocated resources.
+ * @param p_level The current de-initialization level of Godot.
  */
 void uninitialize_bdi_module(ModuleInitializationLevel p_level);
 

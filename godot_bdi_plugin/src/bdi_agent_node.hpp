@@ -24,170 +24,170 @@ class BDIAgentNative;
 
 /**
  * @class BDIActionHandle
- * @brief Gestore (handle) esposto a GDScript per sbloccare o fallire azioni ambientali asincrone emesse dall'agente BDI.
- * 
- * Quando un piano BDI richiede un'azione esterna nel mondo di gioco (es. muoversi o pulire), l'intenzione
- * si mette in stato di attesa e viene istanziata un'istanza di BDIActionHandle inoltrata via segnale a GDScript.
- * Una volta completata l'animazione 2D/3D in Godot, GDScript chiama `complete()`, permettendo all'agente di riprendere il ciclo BDI.
+ * @brief Manages the comunication between the BDI agent and the game engine.
+ * When a BDI plan requires an external action in the game world (e.g. move or clean), the agent's 
+ * intention is suspended and an instance of BDIActionHandle is forwarded via signal to GDScript.
+ * Once the 2D/3D animation is completed in Godot, GDScript calls `complete()`, allowing the agent to resume the BDI cycle.
  */
 class BDIActionHandle : public RefCounted {
     GDCLASS(BDIActionHandle, RefCounted)
 
 private:
-    bdi::Intention* intention = nullptr; ///< Puntatore all'intenzione BDI sospesa in attesa dell'azione.
-    BDIAgentNative* agent_node = nullptr; ///< Puntatore al nodo agente Godot nativo di appartenenza.
-    bool resolved = false;               ///< Flag indicante se l'azione è già stata risolta (completata o fallita).
+    bdi::Intention* intention  = nullptr; ///< Pointer to the BDI intention suspended waiting for the action.
+    BDIAgentNative* agent_node = nullptr; ///< Pointer to the native Godot agent node.
+    bool resolved              = false;   ///< Flag indicating whether the action has already been resolved (completed or failed).
 
 protected:
     /**
-     * @brief Registra i metodi della classe BDIActionHandle in ClassDB di Godot.
+     * @brief Registers the methods of the BDIActionHandle class in Godot's ClassDB.
      */
     static void _bind_methods();
 
 public:
-    /** @brief Costruttore di default. */
+    /** @brief Default constructor. */
     BDIActionHandle() = default;
 
     /**
-     * @brief Inizializza l'handle di azione con l'intenzione sospesa e il nodo di riferimento.
-     * @param p_intention Puntatore all'intenzione BDI da completare.
-     * @param p_node Puntatore al nodo BDIAgentNative associato.
+     * @brief Initializes the action handle with the suspended intention and the reference node.
+     * @param p_intention Pointer to the BDI intention to be completed.
+     * @param p_node Pointer to the associated BDIAgentNative node.
      */
     void init(bdi::Intention* p_intention, BDIAgentNative* p_node);
     
     /**
-     * @brief Notifica al motore BDI che l'azione esterna è stata completata con successo.
+     * @brief Notifies the BDI engine that the external action has been successfully completed.
      */
     void complete();
 
     /**
-     * @brief Notifica al motore BDI che l'azione esterna è fallita.
+     * @brief Notifies the BDI engine that the external action has failed.
      */
     void fail();
 
     /**
-     * @brief Verifica se l'azione è stata risolta.
-     * @return true se completata o fallita, false altrimenti.
+     * @brief Checks if the action has been resolved.
+     * @return true if completed or failed, false otherwise.
      */
     bool is_resolved() const { return resolved; }
 };
 
 /**
  * @class BDIAgentNative
- * @brief Nodo nativo di Godot (derivato da godot::Node) che incapsula ed esegue un agente BDI C++.
+ * @brief Native Godot node (derived from godot::Node) that encapsulates and executes a C++ BDI agent.
  * 
- * BDIAgentNative gestisce l'istanziazione dinamica dell'agente BDI registrato, esegue i cicli di ragionamento
- * ad ogni frame di gioco (_process), ed espone l'API per manipolare credenze ed eventi da GDScript.
+ * BDIAgentNative manages the dynamic instantiation of the registered BDI agent, 
+ * executes the reasoning cycles at each game frame (_process), and exposes the API 
+ * for manipulating beliefs and events from GDScript.
  */
 class BDIAgentNative : public Node {
     GDCLASS(BDIAgentNative, Node)
 
 private:
-    String agent_name = "cleaner_robot"; ///< Nome univoco dell'agente associato ai file .asl generati.
-    int cycles_per_frame = 1;            ///< Numero di step BDI eseguiti ad ogni tick del game loop (_process).
-    bool active = true;                  ///< Stato di attivazione del ragionamento dell'agente.
+    String agent_name = "cleaner_robot"; ///< Unique name of the agent associated with the generated .asl files.
+    int cycles_per_frame = 1;            ///< Number of BDI steps executed at each game loop tick (_process).
+    bool active = true;                  ///< Activation state of the agent's reasoning.
 
-    bdi::Agent* agent = nullptr;         ///< Puntatore all'istanza dell'agente BDI C++ sottostante.
+    bdi::Agent* agent = nullptr;         ///< Pointer to the underlying C++ BDI agent instance.
 
 protected:
     /**
-     * @brief Registra proprietà, metodi e segnali della classe BDIAgentNative in ClassDB.
+     * @brief Registers the methods of the BDIAgentNative class in Godot's ClassDB.
      */
     static void _bind_methods();
 
 public:
-    /** @brief Costruttore della classe BDIAgentNative. */
+    /** @brief Default constructor. */
     BDIAgentNative();
 
-    /** @brief Distruttore della classe BDIAgentNative. */
+    /** @brief Destructor of the BDIAgentNative class. */
     ~BDIAgentNative();
 
     /**
-     * @brief Callback invocata all'ingresso del nodo nell'albero della scena (SceneTree).
+     * @brief Callback invoked when the node enters the SceneTree.
      */
     void _ready() override;
 
     /**
-     * @brief Callback invocata ad ogni frame di gioco per far progredire il ciclo BDI.
-     * @param delta Tempo trascorso dall'ultimo frame in secondi.
+     * @brief Callback invoked at each game frame to advance the BDI cycle.
+     * @param delta Time elapsed since the last frame in seconds.
      */
     void _process(double delta) override;
 
-    // Getters / Setters per le proprietà dell'Inspector di Godot
+    // Getters / Setters for Godot Inspector properties
 
     /**
-     * @brief Imposta il nome dell'agente BDI.
-     * @param p_name Nome identificativo dell'agente (es. "cleaner_robot").
+     * @brief Sets the name of the BDI agent.
+     * @param p_name Identifier name of the agent (e.g., "cleaner_robot").
      */
     void set_agent_name(const String& p_name);
 
     /**
-     * @brief Restituisce il nome dell'agente BDI.
-     * @return Il nome dell'agente come godot::String.
+     * @brief Returns the name of the BDI agent.
+     * @return The name of the agent as godot::String.
      */
     String get_agent_name() const;
 
     /**
-     * @brief Imposta il numero di cicli BDI per frame.
-     * @param p_cycles Numero di cicli da eseguire ad ogni frame.
+     * @brief Sets the number of BDI cycles per frame.
+     * @param p_cycles Number of cycles to execute at each frame.
      */
     void set_cycles_per_frame(int p_cycles);
 
     /**
-     * @brief Restituisce il numero di cicli BDI per frame.
-     * @return Numero di cicli impostati.
+     * @brief Returns the number of BDI cycles per frame.
+     * @return The number of cycles set.
      */
     int get_cycles_per_frame() const;
 
     /**
-     * @brief Attiva o mette in pausa il ragionamento dell'agente BDI.
-     * @param p_active true per attivare, false per mettere in pausa.
+     * @brief Activates or pauses the BDI agent's reasoning.
+     * @param p_active true to activate, false to pause.
      */
     void set_active(bool p_active);
 
     /**
-     * @brief Verifica se il ragionamento dell'agente è attivo.
-     * @return true se attivo, false se in pausa.
+     * @brief Checks if the agent's reasoning is active.
+     * @return true if active, false if paused.
      */
     bool is_active() const;
 
-    // API di interfacciamento esposte a GDScript
+    // API for interacting with the BDI agent from GDScript
 
     /**
-     * @brief Aggiunge una credenza (fatto) alla memoria dell'agente da GDScript.
-     * @param functor Nome del predicato (es. "sporco", "batteria").
-     * @param args Lista degli argomenti associati (es. ["cucina"]).
+     * @brief Adds a belief (fact) to the agent's memory from GDScript.
+     * @param functor Name of the predicate (e.g., "dirty", "battery").
+     * @param args List of associated arguments (e.g., ["cucina"]).
      */
     void add_belief(const String& functor, const Array& args);
 
     /**
-     * @brief Rimuove una credenza dalla memoria dell'agente da GDScript.
-     * @param functor Nome del predicato da rimuovere.
-     * @param args Argomenti del predicato da rimuovere.
+     * @brief Removes a belief from the agent's memory from GDScript.
+     * @param functor Name of the predicate to remove.
+     * @param args Arguments of the predicate to remove.
      */
     void remove_belief(const String& functor, const Array& args);
 
     /**
-     * @brief Verifica la presenza di una credenza nella memoria dell'agente.
-     * @param functor Nome del predicato.
-     * @param args Argomenti del predicato.
-     * @return true se presente nella Belief Base, false altrimenti.
+     * @brief Checks for the presence of a belief in the agent's memory.
+     * @param functor Name of the predicate.
+     * @param args Arguments of the predicate.
+     * @return true if present in the Belief Base, false otherwise.
      */
     bool check_belief(const String& functor, const Array& args);
 
     /**
-     * @brief Invia un nuovo evento o obiettivo alla coda dell'agente BDI.
-     * @param trigger_type Tipo di trigger (es. "+!" per nuovo goal).
-     * @param functor Nome dell'evento (es. "ispeziona").
-     * @param args Lista degli argomenti associati.
+     * @brief Sends a new event or goal to the agent's BDI queue.
+     * @param trigger_type Type of trigger (e.g., "+!" for new goal).
+     * @param functor Name of the event (e.g., "inspect").
+     * @param args List of associated arguments.
      */
     void post_event(const String& trigger_type, const String& functor, const Array& args);
 
     /**
-     * @brief Gestisce internamente l'emissione delle azioni esterne BDI verso GDScript.
-     * @param action Nome dell'azione richiesta dal piano BDI.
-     * @param args Lista degli argomenti dell'azione.
-     * @param intention Puntatore all'intenzione sospesa.
+     * @brief Internally manages the emission of BDI external actions towards GDScript.
+     * @param action Name of the action requested by the BDI plan.
+     * @param args List of action arguments.
+     * @param intention Pointer to the suspended intention.
      */
     void handle_env_action(const std::string& action, const std::vector<bdi::Term>& args, bdi::Intention* intention);
 };

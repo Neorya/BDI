@@ -1,6 +1,6 @@
 /**
  * @file register_types.cpp
- * @brief Implementazione dell'entry-point GDExtension e registrazione delle classi C++ per Godot 4.
+ * @brief Implementation of the GDExtension entry point and registration of C++ classes for Godot 4.
  */
 
 #include "register_types.hpp"
@@ -14,8 +14,8 @@
 using namespace godot;
 
 /*
- * @brief Funzione di inizializzazione del modulo BDI.
- * @param p_level Livello di inizializzazione.
+ * @brief Function to initialize the BDI module.
+ * @param p_level Initialization level.
  * @return void
 */
 void initialize_bdi_module(ModuleInitializationLevel p_level) {
@@ -24,13 +24,13 @@ void initialize_bdi_module(ModuleInitializationLevel p_level) {
         return;
     }
 
-    // Registra le seguenti all'interno del motore di gioco 
-    // godot in modo tale che una volta eseguite le 
-    // relative classi siano disponibili all'interno 
-    // dell'editor e del motore di gioco. 
-    // Quindi l'ubnica cosa che rimane da fare e vedere 
-    // se le seguenti classi intergrano o meno il passaggio
-    // alle classi Agent per il motore bdi
+    // Register the following within the game engine 
+    // godot in such a way that once the 
+    // relative classes are executed they are available within 
+    // the editor and the game engine. 
+    // So the only thing left to do is see 
+    // if the following classes integrate or not the transition
+    // to the Agent classes for the bdi engine
     ClassDB::register_class<BDIActionHandle>();
     ClassDB::register_class<BDIAgentNative>();
     printf("[BDI Plugin DEBUG] Registered BDIActionHandle and BDIAgentNative in ClassDB!\n");
@@ -44,11 +44,11 @@ void uninitialize_bdi_module(ModuleInitializationLevel p_level) {
 
 extern "C" {
 /**
- * @brief Entry point principale esportato dalla libreria dinamica (.so / .dll) caricata da Godot.
- * @param p_get_proc_address Puntatore alla funzione di risoluzione simboli della GDExtension.
- * @param p_library Handle della libreria dinamica caricata.
- * @param r_initialization Struttura per registrare le funzioni di init/deinit.
- * @return GDExtensionBool true se l'inizializzazione ha avuto successo.
+ * @brief Main entry point exported by the dynamic library (.so / .dll) loaded by Godot.
+ * @param p_get_proc_address Pointer to the GDExtension symbol resolution function.
+ * @param p_library Handle of the loaded dynamic library.
+ * @param r_initialization Structure for registering init/deinit functions.
+ * @return GDExtensionBool true if initialization was successful.
  */
 GDExtensionBool GDE_EXPORT bdi_library_init(GDExtensionInterfaceGetProcAddress p_get_proc_address, const GDExtensionClassLibraryPtr p_library, GDExtensionInitialization *r_initialization) {
     godot::GDExtensionBinding::InitObject init_obj(p_get_proc_address, p_library, r_initialization);

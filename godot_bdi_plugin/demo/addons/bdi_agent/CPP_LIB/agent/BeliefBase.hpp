@@ -37,42 +37,41 @@ private:
 
     /** 
      * @var resolution_engine_ptr 
-     * @brief Puntatore opzionale al motore di risoluzione per le regole logiche
+     * @brief Optional pointer to the resolution engine for logical rules
     */
     ResolutionEngine* resolution_engine_ptr = nullptr;
 
 public:
     /**
-     * @brief Collega il motore di risoluzione alla BeliefBase.
-     * @param re Puntatore al motore di risoluzione.
+     * @brief Links the resolution engine to the belief base.
+     * @param re Pointer to the resolution engine.
      */
     void setResolutionEngine(ResolutionEngine* re) {
         resolution_engine_ptr = re;
     }
 
     /**
-     * @brief Aggiunge una nuova credenza alla base di conoscenza.
-     * @param functor Il nome del fatto.
-     * @param args Gli argomenti del fatto.
-     * @param annots Annotazioni opzionali (es: sorgente del dato).
+     * @brief Adds a new belief to the knowledge base.
+     * @param functor The name of the fact.
+     * @param args The arguments of the fact.
+     * @param annots Optional annotations (e.g., data source).
      */
     void add(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots = {}) {
-        // Semplicemente aggiunge il fatto alla lista associata 
-        // al suo funtore usando emplace().
+        // Simply adds the fact to the list associated with its functor using emplace().
         facts.emplace(functor, Literal(functor, args, annots));
     }
 
     /**
-     * @brief Interroga esclusivamente i fatti
-     * @param q Query da eseguire.
-     * @param initial_subst Eventuali legami di variabili già esistenti.
-     * @return Vettore di mappe di sostituzione (una per ogni fatto che unifica).
+     * @brief Queries only the facts
+     * @param q Query to execute.
+     * @param initial_subst Existing variable bindings.
+     * @return Vector of substitution maps (one for each fact that unifies).
      */
     std::vector<Substitution> query_facts(const Literal& q, const Substitution& initial_subst = {}) const {
         std::vector<Substitution> results;
         auto range = facts.equal_range(q.functor);
 
-        // Si itera su tutti i fatti che condividono lo stesso funtore 
+        // Iterates over all facts sharing the same functor 
         for (auto it = range.first; it != range.second; ++it) {
             Substitution s = initial_subst;
             if (q.unify_with(it->second, s)) results.push_back(s);
@@ -81,26 +80,27 @@ public:
     }
 
     /**
-     * @brief Trova tutte le possibili sostituzioni che soddisfano una query (fatti + regole).
+     * @brief Finds all possible substitutions that satisfy a query (facts + rules).
      * 
-     * Implementa il cuore del ragionamento logico. Prima cerca tra i fatti espliciti.
-     * Se non trova nulla (o per cercare ulteriori vie logiche), prova a risolvere
-     * la query tramite le regole nel ResolutionEngine (se collegato).
-     * Il fatto che i fatti e le regole vengano affrontate in BeliefBase, 
-     * che in realtà è stata formulata solo per i fatti, serve principalmente 
-     * per non dover richiamare più volte una funzione simile e semplificarne il 
-     * processo, i fatti sono comunque e solo dentro BeliefBase mentre le regole 
-     * sono presenti dentro il ResolutionEngine collegato
+     * Implements the core of logical reasoning. First looks among explicit facts.
+     * If nothing is found (or to look for further logical paths), it tries to resolve
+     * the query through the rules in the ResolutionEngine (if connected).
+     * The fact that facts and rules are handled in BeliefBase, 
+     * which was actually formulated only for facts, mainly serves 
+     * to avoid calling a similar function multiple times and to simplify the 
+     * process, facts are anyway only inside BeliefBase while rules 
+     * are present inside the connected ResolutionEngine
      * 
-     * @param q Il letterale da cercare (può contenere variabili).
-     * @param initial_subst Eventuali legami di variabili già esistenti.
-     * @return std::vector<Substitution> Lista di tutte le soluzioni trovate.
+     * @param q Literal to search (can contain variables).
+     * @param initial_subst Existing variable bindings.
+     * @return std::vector<Substitution> List of all solutions found.
      */
     std::vector<Substitution> query(const Literal& q, const Substitution& initial_subst = {}) const {
         std::vector<Substitution> results = query_facts(q, initial_subst);
         
-        // Se c'è un ResolutionEngine collegato e la query non ha trovato fatti,
-        // o se vogliamo supportare anche le regole logiche, tentiamo la deduzione.
+        // If a ResolutionEngine is connected and the query has not found any facts,
+        // or if we want to support logical rules, we try to resolve
+        // the query through the rules in the ResolutionEngine (if connected).
         if (results.empty() && resolution_engine_ptr) {
             Substitution s = initial_subst;
             if (resolution_engine_ptr->query(q, s)) {
@@ -112,24 +112,24 @@ public:
     }
 
     /**
-     * @brief Verifica l'esistenza di almeno un fatto che unifichi con la query.
-     * @param q La query logica.
-     * @return true Se esiste almeno una soluzione, false altrimenti.
+     * @brief Checks if at least one fact unifies with the query.
+     * @param q Logical query.
+     * @return true if at least one solution exists, false otherwise.
      */
     bool contains(const Literal& q) const { return !query(q).empty(); }
 
     /**
-     * @brief Rimuove i fatti che corrispondono esattamente al letterale fornito.
-     * @param target_literal Il letterale da rimuovere (specifica nome e argomenti).
+     * @brief Removes facts that exactly match the provided literal.
+     * @param target_literal Literal to remove (specifies name and arguments).
      */
     void remove(const Literal& target_literal) {
         auto range = facts.equal_range(target_literal.functor);
         for (auto it = range.first; it != range.second; ) {
 
-            // Creo e uso un dizionario vuoto provvisorio 
-            // per far avvenire l'unificazione con il letterale dato 
-            // in input, in questo modo tengo separati i letterali 
-            // precedentemente unificati 
+            // Creates and uses a temporary empty dictionary 
+            // to allow unification with the literal given 
+            // as input, in this way keep separate the literals 
+            // previously unified 
             Substitution temp_subst;
             if (target_literal.unify_with(it->second, temp_subst)) it = facts.erase(it);
             else ++it;
