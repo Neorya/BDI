@@ -38,7 +38,9 @@ help:
 	@echo "  $(GREEN)make compile-transpiler$(RESET) : Esegue e valida il Transpiler (.asl -> C++ standalone)"
 	@echo "  $(GREEN)make integrate-godot$(RESET)    : Sincronizza Transpiler e CPP_LIB con l'addon Godot e rigenera i file"
 	@echo "  $(GREEN)make test$(RESET)               : Esegue TUTTI i test (Unitari, C++ Funzionali, 8 Scenari MAS)"
-	@echo "  $(GREEN)make benchmark$(RESET)          : Esegue TUTTI i benchmark (Ciclo BDI / FPS e Memoria Heap)"
+	@echo "  $(GREEN)make benchmark$(RESET)          : Esegue TUTTI i benchmark (Latenza, Memoria e Stress Test Complessi)"
+	@echo "  $(GREEN)make benchmark-stress$(RESET)   : Esegue SOLO la suite di Stress Test complessi (Big Data, Grafi SLD, Flooding)"
+	@echo "  $(GREEN)make compare-jason$(RESET)      : Esegue il confronto empirico DIRETTO 1:1 tra Jason 3.3.0 (Java) e C++"
 	@echo "  $(GREEN)make sync-check$(RESET)         : Verifica la perfetta coerenza di tutte le copie del Transpiler"
 	@echo "  $(GREEN)make clean$(RESET)              : Pulisce file temporanei, cache Python e binari compilati"
 	@echo ""
@@ -116,8 +118,26 @@ benchmark:
 	@echo "$(BOLD)$(BLUE)>>> 4. ESECUZIONE SUITE COMPLETA DI BENCHMARK <<<$(RESET)"
 	@$(TESTS_DIR)/run_all_benchmarks.py
 
+benchmark-stress:
+	@echo ""
+	@echo "$(BOLD)$(BLUE)>>> ESECUZIONE SUITE DI STRESS TEST COMPLESSI (BIG DATA / FLOODING) <<<$(RESET)"
+	@$(TESTS_DIR)/run_all_benchmarks.py --stress-only
+
+benchmark-basic:
+	@echo ""
+	@echo "$(BOLD)$(BLUE)>>> ESECUZIONE BENCHMARK BASE (LATENZA & MEMORIA) <<<$(RESET)"
+	@$(TESTS_DIR)/run_all_benchmarks.py --basic-only
+
 run-benchmarks: benchmark
 bench: benchmark
+
+# ------------------------------------------------------------------------------
+# TARGET 4.1: Confronto Diretto Jason 3.3.0 (Java) vs Transpiler C++17
+# ------------------------------------------------------------------------------
+compare-jason:
+	@echo ""
+	@echo "$(BOLD)$(BLUE)>>> CONFRONTO EMPIRICO DIRETTO: JASON 3.3.0 (JAVA) VS TRANSPILER C++17 <<<$(RESET)"
+	@$(PYTHON) $(TESTS_DIR)/jason_comparison/run_direct_comparison.py
 
 # ------------------------------------------------------------------------------
 # TARGET 5: Verifica Coerenza Copie
