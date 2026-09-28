@@ -192,15 +192,17 @@ public:
      * @brief Adds a belief to the owner agent. 
      * @param functor The name of the fact.
      * @param args The arguments of the fact.
+     * @param annots Optional annotations.
     */
-    void add_belief(const std::string& functor, const std::vector<Term>& args) override;
+    void add_belief(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots = {}) override;
     
     /** 
      * @brief Removes a belief from the owner agent. 
      * @param functor The name of the fact.
      * @param args The arguments of the fact.
+     * @param annots Optional annotations.
     */
-    void remove_belief(const std::string& functor, const std::vector<Term>& args) override;
+    void remove_belief(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots = {}) override;
 
     /** 
      * @brief Executes a custom function through the owner agent. 

@@ -7,17 +7,17 @@
 namespace godot {
 
 /**
- * @brief Converts a BDI term into a Godot term. 
+ * @brief Converte un termine BDI in un termine Godot. 
  * 
- * This function is used to convert BDI terms into Godot terms 
- * in order to use them in the game engine. 
- * @param term The BDI term to convert.
- * @return The Godot term equivalent to the BDI term.
+ * Questa funzione viene utilizzata per convertire i termini BDI in termini Godot 
+ * per poterli utilizzare nel motore di gioco. 
+ * @param term Il termine BDI da convertire.
+ * @return Il termine Godot equivalente al termine BDI.
 */
 Variant bdi_term_to_variant(const bdi::Term& term) {
     
-    // Takes the type of term and converts it 
-    // based on the type into a Godot term.
+    // Prende il tipo di termine e lo converte 
+    // in base al type in un termine Godot.
     switch (term.type) {
         case bdi::Type::STRING:
             return String(std::get<std::string>(term.value).c_str());
@@ -28,10 +28,11 @@ Variant bdi_term_to_variant(const bdi::Term& term) {
         case bdi::Type::LIST: {
             
             // Array in godot
-            // std::holds_alternative is used to understand if the term contained in term.value is actually 
-            // a std::vector<bdi::Term> or not
-            // If so, the term is a list of terms
-            // and is saved as an array in godot
+            // std::holds_alternative serve per capire se effettivamente 
+            // il termine contenuto in term.value sia effettivamente 
+            // un std::vector<bdi::Term> o meno
+            // Se è così allora il termine è una lista di termini
+            // e viene salvato come array in godot
             Array arr;
             if (std::holds_alternative<std::vector<bdi::Term>>(term.value)) {
                 const auto& vec = std::get<std::vector<bdi::Term>>(term.value);
@@ -43,9 +44,9 @@ Variant bdi_term_to_variant(const bdi::Term& term) {
         }
         case bdi::Type::LIST_CONS: {
             
-            // Case for lists of type Cons [Head|Tail]
-            // The pointer to the ListCons structure is extracted and 
-            // the head and tail are converted by adding them to the Godot array
+            // Caso per le liste di tipo Cons [Head|Tail]
+            // Si estrae il puntatore alla struttura ListCons e si convertono 
+            // la testa e la coda aggiungendole all'array Godot
             Array arr;
             if (std::holds_alternative<std::shared_ptr<bdi::ListCons>>(term.value)) {
                 const auto& lc = std::get<std::shared_ptr<bdi::ListCons>>(term.value);
@@ -56,9 +57,9 @@ Variant bdi_term_to_variant(const bdi::Term& term) {
         }
         case bdi::Type::COMPOUND: {
             
-            // Case for compound terms or literals
-            // They are saved within a Godot Dictionary that contains 
-            // the functor name and the list of arguments of the term
+            // Caso per i termini composti o letterali
+            // Vengono salvati all'interno di un Dictionary Godot che contiene 
+            // il nome del funtore e la lista degli argomenti del termine
             Dictionary dict;
             if (std::holds_alternative<std::shared_ptr<bdi::Literal>>(term.value)) {
                 const auto& lit = std::get<std::shared_ptr<bdi::Literal>>(term.value);
@@ -77,24 +78,24 @@ Variant bdi_term_to_variant(const bdi::Term& term) {
 }
 
 /**
- * @brief Converts a Godot term into a BDI term. 
+ * @brief Converte un termine Godot in un termine BDI. 
  * 
- * This function is used to convert Godot terms into BDI terms 
- * in order to use them in the BDI engine.
- * @param var The Godot term to convert.
- * @return The BDI term equivalent to the Godot term.
+ * Questa funzione viene utilizzata per convertire i termini Godot in termini BDI 
+ * per poterli utilizzare nel motore BDI.
+ * @param var Il termine Godot da convertire.
+ * @return Il termine BDI equivalente al termine Godot.
 */
 bdi::Term variant_to_bdi_term(const Variant& var) {
     
-    // Checks if the Godot type is an integer or a float
-    // If so, it converts it into a BDI numeric term
+    // Controlla se il tipo Godot è un intero o un float
+    // in tal caso lo converte in un termine numerico BDI
     if (var.get_type() == Variant::Type::INT || var.get_type() == Variant::Type::FLOAT) {
         return bdi::Term(double(var));
     } else if (var.get_type() == Variant::Type::STRING) {
         
-        // If it is a string, check the first letter: 
-        // if it starts with a capital letter, it is considered a logical variable, 
-        // otherwise it is a string or a simple atom
+        // Se è una stringa, controlla la prima lettera: 
+        // se inizia con la maiuscola viene considerata una variabile logica, 
+        // altrimenti è una stringa o un atomo semplice
         std::string s = String(var).utf8().get_data();
         if (!s.empty() && std::isupper(s[0])) {
             return bdi::Term(s, true);
@@ -102,8 +103,8 @@ bdi::Term variant_to_bdi_term(const Variant& var) {
         return bdi::Term(s);
     } else if (var.get_type() == Variant::Type::ARRAY) {
         
-        // If the Godot data is an Array, loop through the elements 
-        // and recursively convert them into a vector of BDI Terms
+        // Se il dato Godot è un Array, cicla sugli elementi 
+        // e li converte ricorsivamente in un vettore di Term BDI
         Array arr = var;
         std::vector<bdi::Term> vec;
         for (int i = 0; i < arr.size(); ++i) {
@@ -112,8 +113,8 @@ bdi::Term variant_to_bdi_term(const Variant& var) {
         return bdi::Term(vec);
     } else if (var.get_type() == Variant::Type::DICTIONARY) {
         
-        // If the Godot data is a Dictionary with functor and arguments, 
-        // it builds a compound BDI literal
+        // Se il dato Godot è un Dictionary con funtore e argomenti, 
+        // costruisce un letterale BDI composto
         Dictionary dict = var;
         if (dict.has("functor") && dict.has("args")) {
             std::string functor = String(dict["functor"]).utf8().get_data();
@@ -129,10 +130,10 @@ bdi::Term variant_to_bdi_term(const Variant& var) {
 }
 
 /**
- * @brief Registers the methods of BDIActionHandle in ClassDB.
+ * @brief Registra i metodi di BDIActionHandle in ClassDB.
  * 
- * This function makes the complete and fail methods available 
- * within the Godot environment and for GDScript.
+ * Questa funzione rende disponibili i metodi complete e fail 
+ * all'interno dell'ambiente di Godot e per GDScript.
 */
 void BDIActionHandle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("complete"), &BDIActionHandle::complete);
@@ -140,9 +141,9 @@ void BDIActionHandle::_bind_methods() {
 }
 
 /**
- * @brief Initializes the handle for managing actions.
- * @param p_intention The intention associated with the action.
- * @param p_node The BDIAgentNative node associated with the action.
+ * @brief Inizializza l'handle per la gestione delle azioni.
+ * @param p_intention L'intenzione associata all'azione.
+ * @param p_node Il nodo BDIAgentNative associato.
 */
 void BDIActionHandle::init(bdi::Intention* p_intention, BDIAgentNative* p_node) {
     intention = p_intention;
@@ -151,10 +152,10 @@ void BDIActionHandle::init(bdi::Intention* p_intention, BDIAgentNative* p_node) 
 }
 
 /**
- * @brief Completes the action successfully.
+ * @brief Completa l'azione con successo.
  * 
- * Notifies the agent's intention that the external action 
- * requested has been executed correctly.
+ * Notifica all'intenzione dell'agente che l'azione esterna 
+ * richiesta è stata eseguita correttamente.
 */
 void BDIActionHandle::complete() {
     if (resolved || !intention) return;
@@ -164,10 +165,10 @@ void BDIActionHandle::complete() {
 }
 
 /**
- * @brief Reports the failure of the action.
+ * @brief Segnala il fallimento dell'azione.
  * 
- * Notifies the agent's intention that the external action 
- * has failed during execution.
+ * Notifica all'intenzione dell'agente che l'azione esterna 
+ * è fallita durante l'esecuzione.
 */
 void BDIActionHandle::fail() {
     if (resolved || !intention) return;
@@ -177,13 +178,13 @@ void BDIActionHandle::fail() {
 }
 
 /**
- * @brief Registers the methods, properties, and signals of BDIAgentNative in ClassDB.
+ * @brief Registra i metodi, le proprietà ed i segnali di BDIAgentNative in ClassDB.
  * 
- * Configures the class for the Godot Inspector, registering the agent's 
- * properties and the environment_action signal.
+ * Configura la classe per l'Inspector di Godot, registrando le proprietà 
+ * dell'agente e il segnale environment_action.
 */
 void BDIAgentNative::_bind_methods() {
-    // Registration of getters and setters for the agent's parameters
+    // Registrazione dei getter e setter per i parametri dell'agente
     ClassDB::bind_method(D_METHOD("set_agent_name", "name"), &BDIAgentNative::set_agent_name);
     ClassDB::bind_method(D_METHOD("get_agent_name"), &BDIAgentNative::get_agent_name);
     
@@ -193,31 +194,31 @@ void BDIAgentNative::_bind_methods() {
     ClassDB::bind_method(D_METHOD("set_active", "active"), &BDIAgentNative::set_active);
     ClassDB::bind_method(D_METHOD("is_active"), &BDIAgentNative::is_active);
 
-    // Registration of methods callable from GDScript for managing beliefs and events
+    // Registrazione dei metodi chiamabili da GDScript per gestire credenze ed eventi
     ClassDB::bind_method(D_METHOD("add_belief", "functor", "args"), &BDIAgentNative::add_belief);
     ClassDB::bind_method(D_METHOD("remove_belief", "functor", "args"), &BDIAgentNative::remove_belief);
     ClassDB::bind_method(D_METHOD("check_belief", "functor", "args"), &BDIAgentNative::check_belief);
     ClassDB::bind_method(D_METHOD("post_event", "trigger_type", "functor", "args"), &BDIAgentNative::post_event);
 
-    // Exposing properties visible in the Godot Inspector
+    // Esposizione delle proprietà visibili nell'Inspector di Godot
     ADD_PROPERTY(PropertyInfo(Variant::STRING, "agent_name"), "set_agent_name", "get_agent_name");
     ADD_PROPERTY(PropertyInfo(Variant::INT, "cycles_per_frame"), "set_cycles_per_frame", "get_cycles_per_frame");
     ADD_PROPERTY(PropertyInfo(Variant::BOOL, "active"), "set_active", "is_active");
 
-    // Signal emitted when the BDI engine requests a physical action on the environment
+    // Segnale emetto quando il motore BDI richiede un'azione fisica sull'ambiente
     ADD_SIGNAL(MethodInfo("environment_action", PropertyInfo(Variant::STRING, "action_name"), PropertyInfo(Variant::ARRAY, "args"), PropertyInfo(Variant::OBJECT, "action_handle")));
 }
 
 /**
- * @brief Constructor of the BDIAgentNative class.
+ * @brief Costruttore della classe BDIAgentNative.
 */
 BDIAgentNative::BDIAgentNative() {
 }
 
 /**
- * @brief Destructor of the BDIAgentNative class.
+ * @brief Distruttore della classe BDIAgentNative.
  * 
- * Deallocates and frees the memory associated with the native C++ BDI agent.
+ * Dealloca e libera la memoria associata all'agente BDI nativo C++.
 */
 BDIAgentNative::~BDIAgentNative() {
     if (agent) {
@@ -227,28 +228,28 @@ BDIAgentNative::~BDIAgentNative() {
 }
 
 /**
- * @brief Initialization of the node at the loading of the scene.
+ * @brief Inizializzazione del nodo al caricamento della scena.
  * 
- * Instantiates the C++ agent engine, applies the configuration of the plans 
- * generated automatically by the transpiler and sends the initial goal +!start.
+ * Istanzia il motore dell'agente C++, applica la configurazione dei piani 
+ * generati automaticamente dal traspilatore ed invia il goal iniziale +!start.
+ * Questo metodo viene chiamato nel momento in cui viene creato il nuovo nodo all'
+ * intero dell'ambiente di godot 
 */
 void BDIAgentNative::_ready() {
     
-    // If we are inside the Godot Editor, we do not start the BDI logic
-    if (Engine::get_singleton()->is_editor_hint()) {
-        return;
-    }
+    // Se siamo all'interno dell'Editor di Godot non avviamo la logica BDI
+    if (Engine::get_singleton()->is_editor_hint()) { return; }
 
-    // Instantiate the new BDI agent passing the configured name
+    // Istanzia il nuovo agente BDI passando il nome configurato
     std::string name_std = agent_name.utf8().get_data();
     agent = new bdi::Agent(name_std);
 
-    // Configure the agent's plans and beliefs from the file generated by the transpiler
+    // Configura i piani e le credenze dell'agente dal file generato dal traspilatore
     if (!setup_agent_by_name(name_std, agent, this)) {
-        UtilityFunctions::printerr("[BDI Plugin] Unable to find the generated configuration for the agent: ", agent_name);
+        UtilityFunctions::printerr("[BDI Plugin] Impossibile trovare la configurazione generata per l'agente: ", agent_name);
     }
 
-    // Set the callback to capture actions on the environment and send the initial +!start event
+    // Imposta la callback per catturare le azioni sull'ambiente ed invia l'evento iniziale +!start
     agent->setEnvActionCallback([this](const std::string& action, const std::vector<bdi::Term>& args, bdi::Intention* intention) {
         this->handle_env_action(action, args, intention);
     });
@@ -257,11 +258,11 @@ void BDIAgentNative::_ready() {
 }
 
 /**
- * @brief Executed every frame of the game.
+ * @brief Eseguito ad ogni frame del gioco.
  * 
- * Advances the BDI reasoning cycle for the number of cycles 
- * specified in the cycles_per_frame parameter.
- * @param delta Time elapsed since the last frame.
+ * Fa avanzare il ciclo di ragionamento BDI per il numero di cicli 
+ * specificato nel parametro cycles_per_frame.
+ * @param delta Tempo trascorso dall'ultimo frame.
 */
 void BDIAgentNative::_process(double delta) {
     if (Engine::get_singleton()->is_editor_hint()) {
@@ -269,64 +270,64 @@ void BDIAgentNative::_process(double delta) {
     }
     if (!active || !agent) return;
 
-    // Execute the agent's reasoning cycles at each frame
+    // Esegue i cicli di ragionamento dell'agente ad ogni frame
     for (int i = 0; i < cycles_per_frame; ++i) {
         agent->reasoningCycle();
     }
 }
 
 /**
- * @brief Sets the name of the agent.
- * @param p_name The new name of the agent.
+ * @brief Imposta il nome dell'agente.
+ * @param p_name Il nuovo nome dell'agente.
 */
 void BDIAgentNative::set_agent_name(const String& p_name) {
     agent_name = p_name;
 }
 
 /**
- * @brief Returns the name of the agent.
- * @return The name of the agent.
+ * @brief Restituisce il nome dell'agente.
+ * @return Il nome dell'agente.
 */
 String BDIAgentNative::get_agent_name() const {
     return agent_name;
 }
 
 /**
- * @brief Sets the number of cycles per frame.
- * @param p_cycles The number of cycles to execute per frame.
+ * @brief Imposta il numero di cicli per frame.
+ * @param p_cycles Il numero di cicli da eseguire per frame.
 */
 void BDIAgentNative::set_cycles_per_frame(int p_cycles) {
     cycles_per_frame = p_cycles;
 }
 
 /**
- * @brief Returns the number of cycles per frame.
- * @return The number of cycles set per frame.
+ * @brief Restituisce il numero di cicli per frame.
+ * @return Il numero di cicli impostato.
 */
 int BDIAgentNative::get_cycles_per_frame() const {
     return cycles_per_frame;
 }
 
 /**
- * @brief Sets the active status of the agent.
- * @param p_active The active status to set.
+ * @brief Attiva o disattiva l'agente.
+ * @param p_active Stato di attivazione.
 */
 void BDIAgentNative::set_active(bool p_active) {
     active = p_active;
 }
 
 /**
- * @brief Checks if the agent is active.
- * @return true if active, false otherwise.
+ * @brief Verifica se l'agente è attivo.
+ * @return true se attivo, false altrimenti.
 */
 bool BDIAgentNative::is_active() const {
     return active;
 }
 
 /**
- * @brief Adds a belief to the agent's memory from GDScript.
- * @param functor The name of the predicate.
- * @param args The list of predicate arguments.
+ * @brief Aggiunge una credenza alla memoria dell'agente da GDScript.
+ * @param functor Il nome del predicato.
+ * @param args La lista degli argomenti del predicato.
 */
 void BDIAgentNative::add_belief(const String& functor, const Array& args) {
     if (!agent) return;
@@ -335,14 +336,19 @@ void BDIAgentNative::add_belief(const String& functor, const Array& args) {
     for (int i = 0; i < args.size(); ++i) {
         terms.push_back(variant_to_bdi_term(args[i]));
     }
-    agent->getBeliefBase().add(func_std, terms);
-    agent->postEvent(bdi::Event("+", func_std, terms));
+
+    // Aggiunge il belief alla memoria dell'agente
+    std::vector<bdi::Term> annots = { bdi::Term(bdi::Literal("source", { bdi::Term("percept") })) };
+    agent->getBeliefBase().add(func_std, terms, annots);
+
+    // Aggiunge un evento per notificare la modifica alla memoria dell'agente
+    agent->postEvent(bdi::Event("+", func_std, terms, annots));
 }
 
 /**
- * @brief Removes a belief from the agent's memory from GDScript.
- * @param functor The name of the predicate to remove.
- * @param args The list of arguments of the predicate to remove.
+ * @brief Rimuove una credenza dalla memoria dell'agente da GDScript.
+ * @param functor Il nome del predicato da rimuovere.
+ * @param args La lista degli argomenti del predicato da rimuovere.
 */
 void BDIAgentNative::remove_belief(const String& functor, const Array& args) {
     if (!agent) return;
@@ -352,84 +358,94 @@ void BDIAgentNative::remove_belief(const String& functor, const Array& args) {
         terms.push_back(variant_to_bdi_term(args[i]));
     }
     bdi::Literal lit(func_std, terms);
+
+    // Rimuove un belief dall'agente
     agent->getBeliefBase().remove(lit);
-    agent->postEvent(bdi::Event("-", func_std, terms));
+
+    // Aggiunge un evento per notificare la modifica alla memoria dell'agente
+    std::vector<bdi::Term> annots = { bdi::Term(bdi::Literal("source", { bdi::Term("percept") })) };
+    agent->postEvent(bdi::Event("-", func_std, terms, annots));
 }
 
 /**
- * @brief Checks if a belief is present in the agent's memory.
- * @param functor The name of the predicate.
- * @param args The list of arguments of the predicate.
- * @return true if the belief is present, false otherwise.
+ * @brief Verifica se una credenza è presente nella memoria dell'agente.
+ * @param functor Il nome del predicato.
+ * @param args La lista degli argomenti del predicato.
+ * @return true se la credenza è presente, false altrimenti.
 */
 bool BDIAgentNative::check_belief(const String& functor, const Array& args) {
     if (!agent) return false;
-    std::string func_std = functor.utf8().get_data();
     std::vector<bdi::Term> terms;
+
+    // Converte gli argomenti da GDScript a bdi::Term 
+    // e li inserisce in un vettore di termini
     for (int i = 0; i < args.size(); ++i) {
         terms.push_back(variant_to_bdi_term(args[i]));
     }
-    return agent->getBeliefBase().contains(bdi::Literal(func_std, terms));
+
+    // Verifica se una credenza è presente nella memoria dell'agente 
+    // e ritorna il risultato della funzione
+    return agent->getBeliefBase().contains(bdi::Literal(functor.utf8().get_data(), terms));
 }
 
 /**
- * @brief Posts a new event to the BDI agent's queue from GDScript.
- * @param trigger_type The trigger type (e.g., "+!").
- * @param functor The name of the event.
- * @param args The list of event arguments.
+ * @brief Invia un nuovo evento alla coda dell'agente BDI da GDScript.
+ * @param trigger_type Il tipo di trigger (es. "+!").
+ * @param functor Il nome dell'evento.
+ * @param args La lista degli argomenti dell'evento.
 */
 void BDIAgentNative::post_event(const String& trigger_type, const String& functor, const Array& args) {
     
-    // Checks if the C++ agent instance is valid
+    // Controlla che l'istanza dell'agente C++ sia valida
     if (!agent) return;
     
-    // Converts Godot strings for trigger type (e.g., "+!") 
-    // and functor (e.g., "ispeziona") into UTF-8 C++ strings
+    // Converte le stringhe Godot per il tipo di trigger (es. "+!") 
+    // e per il funtore (es. "ispeziona") in stringhe C++ UTF-8
     std::string tr_std = trigger_type.utf8().get_data();
     std::string func_std = functor.utf8().get_data();
     
-    // Loops through the Godot Array arguments 
-    // and recursively converts them into a vector of BDI Terms
+    // Cicla sugli argomenti dell'Array Godot 
+    // e li converte ricorsivamente in un vettore di Term BDI
     std::vector<bdi::Term> terms;
     for (int i = 0; i < args.size(); ++i) {
         terms.push_back(variant_to_bdi_term(args[i]));
     }
     
-    // Creates and inserts the new event into the BDI agent's Event Queue 
-    // to be processed at the next cycle
+    // Crea ed inserisce il nuovo evento nella coda degli eventi (Event Queue) 
+    // dell'agente BDI per essere processato al ciclo successivo
     agent->postEvent(bdi::Event(tr_std, func_std, terms));
 }
 
 /**
- * @brief Manages external actions on the environment by emitting the Godot signal.
+ * @brief Gestisce le azioni esterne sull'ambiente emettendo il segnale Godot.
  * 
- * Converts the action arguments from BDI terms to Godot Variants, 
- * creates the handle object and emits the environment_action signal for GDScript.
- * @param action The name of the requested action.
- * @param args The arguments of the action.
- * @param intention The intention associated with the action.
+ * Converte gli argomenti dell'azione da termini BDI a Variant Godot, 
+ * crea l'oggetto handle ed emette il segnale environment_action per GDScript.
+ * @param action Il nome dell'azione richiesta.
+ * @param args Gli argomenti dell'azione.
+ * @param intention L'intenzione associata all'azione.
 */
 void BDIAgentNative::handle_env_action(const std::string& action, const std::vector<bdi::Term>& args, bdi::Intention* intention) {
     
-    // Converts the vector of C++ action arguments 
-    // into a native Godot Array to be passed to GDScript
+    // Converte il vettore di argomenti C++ dell'azione 
+    // in un Array nativo di Godot per poterlo passare a GDScript
     Array godot_args;
     for (const auto& arg : args) {
         godot_args.push_back(bdi_term_to_variant(arg));
     }
     
-    // Creates and instantiates the BDIActionHandle object 
-    // using Godot's smart pointer Ref
+    // Crea ed istanzia l'oggetto handle BDIActionHandle 
+    // usando il puntatore smart Ref di Godot
     Ref<BDIActionHandle> handle;
     handle.instantiate();
     
-    // Initializes the handle with the current intention that is waiting 
-    // and with the reference to this native node
+    // Inizializza l'handle con l'intenzione corrente che si è messa in attesa 
+    // e con il riferimento a questo nodo nativo
     handle->init(intention, this);
     
-    // Emits the environment_action signal to GDScript, 
-    // passing the action name, arguments, and handle 
-    // that GDScript will use to unblock the intention via .complete()
+    // Emette il segnale environment_action verso GDScript, 
+    // passando il nome dell'azione, gli argomenti e l'handle 
+    // che GDScript userà per sbloccare l'intenzione tramite .complete()
     emit_signal("environment_action", String(action.c_str()), godot_args, handle);
 }
 

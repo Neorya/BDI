@@ -57,8 +57,17 @@ public:
      * @param args The arguments of the fact.
      * @param annots Optional annotations (e.g., source of the data).
      */
-    void add(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots = {}) {
-        // Simply adds the fact to the list associated with its functor using emplace().
+    void add(const std::string& functor, const std::vector<Term>& args, std::vector<Term> annots = {}) {
+        bool has_source = false;
+        for (const auto& a : annots) {
+            if (a.is_literal() && a.as_literal().functor == "source") {
+                has_source = true;
+                break;
+            }
+        }
+        if (!has_source) {
+            annots.push_back(Term(Literal("source", { Term("self") })));
+        }
         facts.emplace(functor, Literal(functor, args, annots));
     }
 

@@ -79,6 +79,39 @@ def link_logic_nodes(expr, parent_and=None):
         link_logic_nodes(expr["expr"], None)
 
 
+def ensure_source_annotation(target, default_source="self"):
+    """
+    @brief Ensures that a belief or list of annotations contains an epistemic [source(...)] annotation.
+    If no source annotation is present, implicitly adds [source(default_source)] (default: 'self').
+    Supports passing either a belief AST dictionary or an annotations list.
+    """
+    if isinstance(target, dict):
+        annotations = target.get("annotations", [])
+        for ann in annotations:
+            if isinstance(ann, dict) and ann.get("functor") == "source":
+                return annotations
+        new_ann = {
+            "type": "literal",
+            "functor": "source",
+            "args": [{"type": "string", "value": default_source}],
+            "annotations": []
+        }
+        target["annotations"] = list(annotations) + [new_ann]
+        return target["annotations"]
+    elif isinstance(target, list):
+        for ann in target:
+            if isinstance(ann, dict) and ann.get("functor") == "source":
+                return target
+        new_ann = {
+            "type": "literal",
+            "functor": "source",
+            "args": [{"type": "string", "value": default_source}],
+            "annotations": []
+        }
+        return list(target) + [new_ann]
+    return target
+
+
 def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
     """
     @brief Compiles AgentSpeak (.asl) source files into native C++ implementations.
@@ -140,12 +173,14 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
         # Separate simple facts from Horn rules with conditions in context
         for d in extracted:
             if d["type"] == "belief":
+                annots = ensure_source_annotation(d.get("annotations", []))
+                d["annotations"] = annots
                 if d.get("context") is not None:
                     # If it has a context, it is a Horn rule
                     head = {
                         "functor": d["functor"],
                         "args": d["args"],
-                        "annotations": d["annotations"]
+                        "annotations": annots
                     }
                     flat_body = flatten_rule_body(d["context"])
                     rules.append({"head": head, "body": flat_body})

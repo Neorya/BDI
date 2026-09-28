@@ -61,10 +61,9 @@ struct Term {
     Value value;
 
     /**
-     * @brief Costruttore di default
+     * @brief Costruttore di default usato solo quando serve creare un termine vuoto
      */
     Term();
-
 
     /**
      * @brief Costruttore esplicito per le variabili

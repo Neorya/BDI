@@ -18,10 +18,18 @@ namespace bdi {
  * @return Puntatore alla radice del termine
  */
 inline const Term* find_root_ptr(const Term* t, Substitution& uf) {
+    // finche il termine è una variabile
     while (t->is_variable()) {
+        // se la variabile non è associata, fermati
         if (!uf.has_var(t->get_name())) break;
+        
+        // ottieni l'id della variabile
         int id = uf.get_id(t->get_name());
+        
+        // recupera il termine associato alla variabile
         const auto& val = uf.get_bound_value(id);
+        
+        // se non c'è un valore associato, fermati
         if (!val) break;
         t = val.get();
     }
@@ -29,7 +37,8 @@ inline const Term* find_root_ptr(const Term* t, Substitution& uf) {
 }
 
 /**
- * @brief Trova la radice libera di un termine passando una copia del termine invece di un puntatore.
+ * @brief Trova la radice libera di un termine passando 
+       una copia del termine invece di un puntatore.
  * @param t Termine da analizzare
  * @param uf Riferimento alla Substitution
  * @return Termine radice
@@ -49,15 +58,26 @@ bool unify(const Term& t1, const Term& t2, Substitution& uf);
  * @return true se l'unificazione ha successo, false altrimenti
  */
 inline bool unify_list_cons(const Term& pattern, const Term& other, Substitution& uf) {
+
+    // Se other è una lista normale
     if (other.is_list()) {
         const auto& lst = other.get_list();
+        
+        // se la lista è vuota, l'unificazione fallisce
         if (lst.empty()) return false;
+        
+        // Unifica la testa della lista (Head) con il primo elemento
         if (!unify(pattern.list_head(), lst[0], uf)) return false;
 
+        // Costruisce la coda come lista normale per l'unificazione ricorsiva
         std::vector<Term> rest(lst.begin() + 1, lst.end());
         return unify(pattern.list_tail(), Term(rest), uf);
     }
+
+    // Se other è una lista-cons, cioè una 
+    // lista costruita con la notazione [head | tail]
     if (other.is_list_cons()) {
+        // unifica la testa e la coda delle due liste passate in input
         return unify(pattern.list_head(), other.list_head(), uf) &&
                unify(pattern.list_tail(), other.list_tail(), uf);
     }
@@ -93,12 +113,16 @@ inline bool unify(const Term& t1, const Term& t2, Substitution& uf) {
         return true;
     }
 
+    // Se r2 è una variabile allora collega 
+    // r2 a r1
     if (r2->is_variable()) {
         uf.bind(uf.get_or_create(r2->as_variable()), *r1);
         return true;
     }
 
+    // se i due termini sono liste normali
     if (r1->is_list_cons() || r2->is_list_cons()) {
+        // prendi il termine pattern e il termine da confrontare
         const Term& pattern = r1->is_list_cons() ? *r1 : *r2;
         const Term& other   = r1->is_list_cons() ? *r2 : *r1;
         return unify_list_cons(pattern, other, uf);
@@ -118,18 +142,13 @@ inline bool unify(const Term& t1, const Term& t2, Substitution& uf) {
  * @return true se l'unificazione ha successo, false altrimenti
  */
 inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
-    // 1. Controllo del funtore ed arità degli argomenti posizionali (args)
+    // Controllo del funtore ed arità degli argomenti posizionali (args)
     if (functor != other.functor || args.size() != other.args.size()) return false;
     for (size_t i = 0; i < args.size(); ++i) {
         if (!unify(args[i], other.args[i], uf)) return false;
     }
 
     /*
-    Inizialmente per il confronto tra annotazioni ho pensato che forse sarebbe 
-    più economico, a livello proprio di confronto tra vettori, fare in modo che 
-    si unificassero come gli argomenti, ovviamente ciò non avrebbe rappresentato 
-    il corretto funzionamento delle annotazioni in agentspeak ma comunque mi piaceva 
-    l'idea di lasciarlo come possibile spunto per ottimizzazione 
     if (annotations.size() != other.annotations.size()) return false;
     for (size_t i = 0; i < annotations.size(); ++i) {
         if (!unify(annotations[i], other.annotations[i], uf)) return false;
@@ -140,12 +159,12 @@ inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
         for (const auto& evt_ann : other.annotations) {
             Substitution temp_uf = uf;
             if (unify(req_ann, evt_ann, temp_uf)) {
-                uf = temp_uf;
+                uf = temp_uf; 
                 matched = true;
                 break;
             }
         }
-        if (!matched) return false;
+        if (!matched) return false; // L'annotazione richiesta dal piano non è presente nell'evento
     }
 
     return true;

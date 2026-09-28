@@ -1,14 +1,14 @@
 /**
  * @file GDAgent_template.j2
- * @brief Template Jinja2 per la generazione del file di configurazione degli agenti Godot (generated_agent_setup.hpp).
+ * @brief Jinja2 template for generating the Godot agent setup file (generated_agent_setup.hpp).
  * 
- * Questo template genera funzioni inline C++ (`setup_agent_<name>`) che inizializzano le istanze di `bdi::Agent`
- * per l'integrazione con Godot:
- * - Registrazione dei piani tradotti dal transpiler nella PlanLibrary.
- * - Inserimento delle credenze e fatti iniziali nella BeliefBase.
- * - Registrazione delle regole logiche Prolog-style nel ResolutionEngine.
+ * This template generates inline C++ functions (`setup_agent_<name>`) that initialize `bdi::Agent` instances
+ * for Godot integration:
+ * - Registering transpiled plans in the PlanLibrary.
+ * - Inserting initial facts and beliefs into the BeliefBase.
+ * - Registering Prolog-style deductive rules into the ResolutionEngine.
  * 
- * @param agents Lista degli agenti tradotti dal transpiler.
+ * @param agents List of agents translated by the transpiler.
  */
 #pragma once
 #include <iostream>
@@ -22,15 +22,15 @@ namespace godot {
 
 
 /**
- * @brief Inizializza un agente BDI specifico in ambiente Godot.
+ * @brief Initializes a specific BDI agent in the Godot environment.
  * 
- * Configura la PlanLibrary, la BeliefBase ed il ResolutionEngine per l'agente 'cleaner_robot'.
+ * Configures the PlanLibrary, BeliefBase, and ResolutionEngine for agent 'cleaner_robot'.
  * 
- * @param a Puntatore all'istanza dell'agente BDI nativo.
- * @param node Puntatore al nodo Godot BDIAgentNative associato.
+ * @param a Pointer to the native BDI agent instance.
+ * @param node Pointer to the associated Godot BDIAgentNative node.
  */
 inline void setup_agent_cleaner_robot(bdi::Agent* a, godot::BDIAgentNative* node) {
-    // Registrazione dei piani compilati
+    // Register compiled plans
     a->registerPlan(new Plan_Static_cleaner_robot_0());
     a->registerPlan(new Plan_Static_cleaner_robot_1());
     a->registerPlan(new Plan_Static_cleaner_robot_2());
@@ -39,66 +39,99 @@ inline void setup_agent_cleaner_robot(bdi::Agent* a, godot::BDIAgentNative* node
     a->registerPlan(new Plan_Static_cleaner_robot_5());
     a->registerPlan(new Plan_Static_cleaner_robot_6());
 
-    // Popolamento delle credenze iniziali
+    // Populate initial beliefs
     a->getBeliefBase().add(
         "batteria",
         { bdi::Term(100.0) },
-        {  }
+        { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
     );
     a->getBeliefBase().add(
         "posizione",
         { bdi::Term("caricabatterie") },
-        {  }
+        { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
     );
     a->getBeliefBase().add(
         "stanza",
         { bdi::Term("cucina") },
-        {  }
+        { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
     );
     a->getBeliefBase().add(
         "stanza",
         { bdi::Term("soggiorno") },
-        {  }
+        { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
     );
     a->getBeliefBase().add(
         "sporco",
         { bdi::Term("soggiorno") },
-        {  }
+        { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
     );
 
-    // Inserimento delle regole deduttive
+    // Insert deductive rules
 }
 /**
- * @brief Inizializza un agente BDI specifico in ambiente Godot.
+ * @brief Initializes a specific BDI agent in the Godot environment.
  * 
- * Configura la PlanLibrary, la BeliefBase ed il ResolutionEngine per l'agente 'smart_robot'.
+ * Configures the PlanLibrary, BeliefBase, and ResolutionEngine for agent 'smart_robot'.
  * 
- * @param a Puntatore all'istanza dell'agente BDI nativo.
- * @param node Puntatore al nodo Godot BDIAgentNative associato.
+ * @param a Pointer to the native BDI agent instance.
+ * @param node Pointer to the associated Godot BDIAgentNative node.
  */
 inline void setup_agent_smart_robot(bdi::Agent* a, godot::BDIAgentNative* node) {
-    // Registrazione dei piani compilati
+    // Register compiled plans
     a->registerPlan(new Plan_Static_smart_robot_0());
     a->registerPlan(new Plan_Static_smart_robot_1());
     a->registerPlan(new Plan_Static_smart_robot_2());
     a->registerPlan(new Plan_Static_smart_robot_3());
 
-    // Popolamento delle credenze iniziali
+    // Populate initial beliefs
     a->getBeliefBase().add(
         "battery_level",
-        { bdi::Term(80.0) },
-        {  }
+        { bdi::Term(15.0) },
+        { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
     );
     a->getBeliefBase().add(
         "dirt_detected",
         { bdi::Term("cucina") },
-        {  }
+        { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
     );
     a->getBeliefBase().add(
         "dirt_detected",
-        { bdi::Term("soggiorno") },
-        {  }
+        { bdi::Term("salotto") },
+        { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
     );
 
-    // Inserimento delle regole deduttive
+    // Insert deductive rules
+    a->getResolutionEngine().add_clause(bdi::Clause(
+        bdi::Literal(
+                        "low_battery", 
+                        {  },
+                        { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
+                    ),
+        {
+                bdi::Literal(
+                    "battery_level", 
+                    { bdi::Term("B", true) },
+                    {  }
+                )
+        }
+    ));
+    a->getResolutionEngine().add_clause(bdi::Clause(
+        bdi::Literal(
+                        "needs_cleaning", 
+                        { bdi::Term("Room", true) },
+                        { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
+                    ),
+        {
+                bdi::Literal(
+                    "dirt_detected", 
+                    { bdi::Term("Room", true) },
+                    {  }
+                ),
+                bdi::Literal(
+                    "~not~", 
+                    { bdi::Term("low_battery") },
+                    {  }
+                )
+        }
+    ));
 }

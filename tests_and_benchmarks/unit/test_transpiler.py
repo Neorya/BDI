@@ -131,5 +131,24 @@ test_belief("hello").
         self.assertTrue(os.path.exists(os.path.join(self.test_dir, "main.cpp")))
         self.assertTrue(os.path.exists(os.path.join(self.test_dir, "generated_agent_plans.cpp")))
 
+    def test_implicit_source_annotation(self):
+        """Verifica che le credenze iniziali ricevano implicitamente [source(self)]."""
+        code = '''
+credenza_semplice.
+credenza_con_arg("dati").
+'''
+        with open("mock_agent.asl", "w") as f:
+            f.write(code)
+        
+        compile_mas(["mock_agent.asl"], output_dir=self.test_dir)
+        main_cpp = os.path.join(self.test_dir, "main.cpp")
+        self.assertTrue(os.path.exists(main_cpp))
+        with open(main_cpp, "r") as f:
+            src = f.read()
+        self.assertIn('"source"', src)
+        self.assertIn('"self"', src)
+        self.assertIn('"credenza_semplice"', src)
+        self.assertIn('"credenza_con_arg"', src)
+
 if __name__ == "__main__":
     unittest.main()

@@ -105,15 +105,17 @@ public:
      * @brief Internally adds a new belief.
      * @param functor Functor of the belief.
      * @param args Arguments of the belief.
+     * @param annots Optional annotations of the belief.
     */
-    virtual void add_belief(const std::string& functor, const std::vector<Term>& args) = 0;
+    virtual void add_belief(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots = {}) = 0;
     
     /** 
      * @brief Internally removes an existing belief.
      * @param functor Functor of the belief.
      * @param args Arguments of the belief.
+     * @param annots Optional annotations of the belief.
     */
-    virtual void remove_belief(const std::string& functor, const std::vector<Term>& args) = 0;
+    virtual void remove_belief(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots = {}) = 0;
     
     /** 
      * @brief Executes a custom function registered by the programmer.

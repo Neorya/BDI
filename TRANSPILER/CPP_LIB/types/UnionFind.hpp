@@ -91,13 +91,23 @@ public:
      */
     int find_set(int i) {
         int root = i;
+
+        // nel while si percorre la lista fino a quando non si trova il nodo radice
+        // che è quel nodo che ha come parent se stesso
         while (root != nodes[root].parent) { root = nodes[root].parent; }
         int curr = i;
+
+        // la compressione dei percorsi viene implementata nel while in cui si percorre la lista
+        // e si associa ogni nodo al nodo radice in modo da velocizzare le future ricerche
+        // Esso si associa solamente se il root è stato trovato in precedenza 
+        // e se non è semplicemente l'indice del nodo stesso
         while (curr != root) {
             int next = nodes[curr].parent;
             nodes[curr].parent = root;
             curr = next;
         }
+        
+        // ritorno l'id del nodo radice
         return root;
     }
 
@@ -107,31 +117,60 @@ public:
      * @param j Indice del secondo nodo.
      * Se i due nodi non appartengono allo stesso insieme, vengono uniti.
      * Se uno dei due nodi ha un valore associato, viene mantenuto.
-     * Altrimenti viene mantenuto il valore del nodo con indice più grande.
      */
     void unite(int i, int j) {
+        // Trovo l'insieme di appartenenza del primo nodo e 
+        // trovo l'insieme di appartenenza del secondo nodo
         int root_i = find_set(i);
         int root_j = find_set(j);
+        
+        // Se i due nodi non appartengono allo stesso insieme, vengono uniti.
+        // Controllo se il primo nodo ha un valore associato
+        // se il primo nodo ha un valore associato, viene mantenuto
         if (root_i != root_j) {
             if (nodes[root_i].bound_value && !nodes[root_j].bound_value) { nodes[root_j].parent = root_i;} 
             else { nodes[root_i].parent = root_j;}
         }
     }
 
+    /**
+     * @brief Associa una variabile a un termine.
+     * @param i Indice della variabile.
+     * @param val Termine da associare.
+     * Se la variabile è già associata, il valore viene aggiornato.
+     * Se la variabile non è associata, viene creata una nuova associazione.
+    */
     void bind(int i, const Term& val) {
         int root = find_set(i);
         nodes[root].bound_value = std::make_shared<Term>(val);
     }
 
+    /**
+     * @brief Ottiene il termine associato a un nodo.
+     * @param i Indice del nodo.
+     * @return Termine associato al nodo.
+     * Se il nodo non è associato, restituisce nullptr.
+     * Verrà effettuato un recupero dell'elemento associato
+     */
     const std::shared_ptr<Term>& get_bound_value(int i) {
         int root = find_set(i);
         return nodes[root].bound_value;
     }
 
+    /**
+     * @brief Controlla se una variabile è presente.
+     * @param name Nome della variabile.
+     * @return true se la variabile è presente, false altrimenti.
+     */
     bool has_var(const std::string& name) const {
         return name_to_id.find(name) != name_to_id.end();
     }
 
+    /**
+     * @brief Ottiene l'indice di una variabile.
+     * @param name Nome della variabile.
+     * @return Indice della variabile.
+     */
     int get_id(const std::string& name) const {
         return name_to_id.at(name);
     }

@@ -12,7 +12,7 @@ from lark import Lark
 # Aggiunge la cartella TRANSPILER al path di importazione
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from Transpiler import normalize_logic_expr, link_logic_nodes, compile_mas
+from Transpiler import normalize_logic_expr, link_logic_nodes, compile_mas, ensure_source_annotation
 from Grammar import agentspeak_grammar
 from AgentSpeakToData import AgentSpeakToData
 
@@ -121,6 +121,87 @@ class TestTranspilerSuite(unittest.TestCase):
         
         self.assertTrue(os.path.exists(os.path.join(self.test_dir, "main.cpp")))
         self.assertTrue(os.path.exists(os.path.join(self.test_dir, "generated_agent_plans.cpp")))
+
+    def test_implicit_epistemic_source_annotations(self):
+        """
+        Verifica che credenze iniziali prive di annotazione [source(...)]
+        ricevano implicitamente l'annotazione epistemica [source(self)] in conformità a Jason.
+        """
+        # 1. Credenza semplice senza argomenti
+        item_simple = {"type": "belief", "functor": "fatto_base", "args": [], "annotations": []}
+        ensure_source_annotation(item_simple)
+        self.assertEqual(len(item_simple["annotations"]), 1)
+        self.assertEqual(item_simple["annotations"][0]["functor"], "source")
+        self.assertEqual(item_simple["annotations"][0]["args"][0]["value"], "self")
+
+        # 2. Credenza con argomenti
+        item_with_args = {
+            "type": "belief",
+            "functor": "posizione",
+            "args": [{"type": "string", "value": "sala"}],
+            "annotations": []
+        }
+        ensure_source_annotation(item_with_args)
+        self.assertEqual(len(item_with_args["annotations"]), 1)
+        self.assertEqual(item_with_args["annotations"][0]["functor"], "source")
+        self.assertEqual(item_with_args["annotations"][0]["args"][0]["value"], "self")
+
+    def test_explicit_source_annotation_preserved(self):
+        """
+        Verifica che un'annotazione esplicita come [source(percept)] o [source(agente1)]
+        venga rigorosamente preservata e non sovrascritta con source(self).
+        """
+        item_percept = {
+            "type": "belief",
+            "functor": "temperatura",
+            "args": [{"type": "number", "value": 24.5}],
+            "annotations": [
+                {
+                    "type": "literal",
+                    "functor": "source",
+                    "args": [{"type": "string", "value": "percept"}]
+                }
+            ]
+        }
+        ensure_source_annotation(item_percept)
+        self.assertEqual(len(item_percept["annotations"]), 1)
+        self.assertEqual(item_percept["annotations"][0]["args"][0]["value"], "percept")
+
+    def test_horn_rule_implicit_source_annotation(self):
+        """
+        Verifica che la testa di una regola logica di Horn (regola :- premesse)
+        riceva l'annotazione implicita [source(self)].
+        """
+        rule_item = {
+            "type": "belief",
+            "functor": "pronto",
+            "args": [{"type": "variable", "name": "X"}],
+            "annotations": [],
+            "context": {"type": "belief_check", "functor": "connesso", "args": []}
+        }
+        ensure_source_annotation(rule_item)
+        self.assertEqual(len(rule_item["annotations"]), 1)
+        self.assertEqual(rule_item["annotations"][0]["functor"], "source")
+        self.assertEqual(rule_item["annotations"][0]["args"][0]["value"], "self")
+
+    def test_full_compilation_with_epistemic_sources(self):
+        """
+        Verifica che il transpiler end-to-end generi codice C++ per le credenze iniziali
+        includendo il costruttore del letterale con il termine bdi::Literal("source", { bdi::Term("self") }).
+        """
+        mock_asl = os.path.join(self.test_dir, "epistemic_agent.asl")
+        with open(mock_asl, "w") as f:
+            f.write('fatto_implicito(42).\n+!start : fatto_implicito(X)[source(self)] <- .print(X).\n')
+            
+        compile_mas([mock_asl], output_dir=self.test_dir, mode="standalone")
+        
+        target_file = os.path.join(self.test_dir, "main.cpp")
+        self.assertTrue(os.path.exists(target_file))
+        with open(target_file, "r") as f:
+            content = f.read()
+        self.assertIn('"source"', content)
+        self.assertIn('"self"', content)
+
 
 if __name__ == "__main__":
     unittest.main()

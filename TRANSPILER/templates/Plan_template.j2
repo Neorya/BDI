@@ -212,6 +212,10 @@
             {%- for arg in expr.literal.args %}
             {{ render_term_inline(arg) }},
             {%- endfor %}
+        }, {
+            {%- for ann in expr.literal.annotations %}
+            {{ render_term_inline(ann) }},
+            {%- endfor %}
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
             bdi::Substitution current_subst = sol;
@@ -356,14 +360,11 @@ public:
                 return bdi::ExecutionStatus::RUNNING;
 
                 {%- elif step.type == 'mental_update' %}
-                if ("{{ step.op }}" == "+") {
-                    ctx.add_belief("{{ step.functor }}", args);
-                    ctx.post_event(bdi::Event("+", "{{ step.functor }}", args));
-                }
-                else {
-                    ctx.remove_belief("{{ step.functor }}", args);
-                    ctx.post_event(bdi::Event("-", "{{ step.functor }}", args));
-                }
+                {% if step.op == '+' %}
+                ctx.add_belief("{{ step.functor }}", args);
+                {% else %}
+                ctx.remove_belief("{{ step.functor }}", args);
+                {% endif %}
                 current_step = {{ loop.index }};
                 return bdi::ExecutionStatus::RUNNING;
 

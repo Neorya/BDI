@@ -1,44 +1,47 @@
+// This is the Grammar for AgentSpeak in Lark 
+// and ?start is the entry point of the grammar file
 ?start: source
 
+// A source file can have any number of plans, beliefs, or initial goals
 source: (plan | belief | initial_goal)*
 
-// The starting goal in AgentSpeak follows
+// The initial goal in agentspeak follows 
 // this syntax: !goal.
 initial_goal: "!" literal "."
 
-// Beliefs in AgentSpeak follow
+// A belief in agentspeak follows 
 // this syntax: 
-// beliefName optional( :- context ).
+// beliefName and then optionally the 
+// " :-" and the context 
+// always followed by the "." 
 belief: literal  [":-" context] "."
 
 // A plan is composed of: 
-// planName: context <- body
+// trigger (plan name) : context (plan conditions) <- body (plan actions)
 plan: trigger ":" context _LARROW body "."
 _LARROW.2: "<-"
 
-// The existing trigger types inside
-// AgentSpeak are: 
-//  +! : AddGoal
-//  -! : DropGoal
-//  +? : AddQuery
-//  -? : DropQuery
-//  +  : AddBelief
-//  -  : DropBelief
+// There are different types of triggers within agentspeak:
+// +! : AddAchievementGoal 
+// -! : DropAchievementGoal 
+// +? : AddTestGoal
+// -? : DropTestGoal
+// + : Add Belief 
+// - : Drop Belief
 trigger: TRIGGER_TYPE literal
 TRIGGER_TYPE: "+!" | "-!" | "+?" | "-?" | "+" | "-"
 
-// A literal in AgentSpeak can be a functor with optional arguments
-// and optional annotations.
+// A literal is a predicate with zero or more arguments
+// Annotations are used to describe the literal
 literal: functor ["(" argument ("," argument)* ")"] [annotations]
 annotations: "[" literal ("," literal)* "]"
 functor: CNAME
 
-// The context is a logical expression
+// The context is a logical expression that must be true for the plan to be executed
 context: logical_expr
        | "true" -> true_context
 
-// Logical expressions in AgentSpeak are composed of logical
-// conjunctions, disjunctions and negations.
+// Logical expression is defined using the context rules
 ?logical_expr: logical_conjunction
              | logical_expr "|" logical_conjunction -> logical_or
 
@@ -55,17 +58,8 @@ context: logical_expr
 comparison: arith_expr COMPARE_OP arith_expr
 COMPARE_OP: ">=" | "<=" | "==" | "\\==" | "\\=" | ">" | "<"
 
-// The body of a plan is a sequence of steps.
-// The steps are separated by ";".
 body: step (";" step)*
 
-// The steps in a plan can be:
-//  parallel_goal :  Goal (!!)
-//  achievement_goal : Goal (!)
-//  test_goal : Query (?)
-//  mental_update : Add or drop a belief (+/-)
-//  internal_action : Internal action (. )
-//  external_action : External action ( )
 ?step: parallel_goal
      | achievement_goal
      | test_goal
@@ -82,9 +76,6 @@ external_action:      functor ["(" argument ("," argument)* ")"]
 
 ?argument: arith_expr
 
-// Arithmetic expressions in AgentSpeak are composed of
-// arithmetic terms, which are composed of arithmetic factors,
-// which are composed of arithmetic atoms.
 ?arith_expr: arith_term
            | arith_expr "+" arith_term -> arith_add
            | arith_expr "-" arith_term -> arith_sub
@@ -108,6 +99,14 @@ list_expr: "[" [list_contents] "]"
 
 VARIABLE.2: /[A-Z_][a-zA-Z0-9_]*/
 
+// import some library and useful stuff 
+// for automatically parse common things
+// in this case common.WS is useful to ignore whitespace
+// common.CNAME is useful to parse C-like names
+// common.ESCAPED_STRING is useful to parse strings
+// common.NUMBER is useful to parse numbers
+// common.CPP_COMMENT is useful to parse C++ comments
+// common.C_COMMENT is useful to parse C comments
 %import common.CNAME
 %import common.ESCAPED_STRING
 %import common.NUMBER

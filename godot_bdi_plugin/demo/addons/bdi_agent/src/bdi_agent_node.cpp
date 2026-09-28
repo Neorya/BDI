@@ -338,10 +338,11 @@ void BDIAgentNative::add_belief(const String& functor, const Array& args) {
     }
 
     // Aggiunge il belief alla memoria dell'agente
-    agent->getBeliefBase().add(func_std, terms);
+    std::vector<bdi::Term> annots = { bdi::Term(bdi::Literal("source", { bdi::Term("percept") })) };
+    agent->getBeliefBase().add(func_std, terms, annots);
 
     // Aggiunge un evento per notificare la modifica alla memoria dell'agente
-    agent->postEvent(bdi::Event("+", func_std, terms));
+    agent->postEvent(bdi::Event("+", func_std, terms, annots));
 }
 
 /**
@@ -362,7 +363,8 @@ void BDIAgentNative::remove_belief(const String& functor, const Array& args) {
     agent->getBeliefBase().remove(lit);
 
     // Aggiunge un evento per notificare la modifica alla memoria dell'agente
-    agent->postEvent(bdi::Event("-", func_std, terms));
+    std::vector<bdi::Term> annots = { bdi::Term(bdi::Literal("source", { bdi::Term("percept") })) };
+    agent->postEvent(bdi::Event("-", func_std, terms, annots));
 }
 
 /**

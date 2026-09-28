@@ -290,31 +290,61 @@ public:
                 If the message is a tell message, add the belief to the belief base.
             */
             if (msg.performative == "tell") {
+                std::string f;
+                std::vector<Term> a;
+                std::vector<Term> ann;
                 if (msg.content.is_literal()) {
                     Literal lit = msg.content.as_literal();
-                    belief_base.add(lit.functor, lit.args);
+                    f = lit.functor;
+                    a = lit.args;
+                    ann = lit.annotations;
+                } else if (msg.content.is_string()) {
+                    f = msg.content.as_string();
+                }
+                if (!f.empty()) {
+                    bool has_src = false;
+                    for (const auto& item : ann) {
+                        if (item.is_literal() && item.as_literal().functor == "source") {
+                            has_src = true; break;
+                        }
+                    }
+                    if (!has_src) {
+                        ann.push_back(Term(Literal("source", { Term(msg.sender) })));
+                    }
+                    belief_base.add(f, a, ann);
+                    postEvent(Event("+", f, a, ann));
                 }
             } 
-            
-            // If the message is an untell message, remove the belief from the belief base.
             else if (msg.performative == "untell") {
+                std::string f;
+                std::vector<Term> a;
+                std::vector<Term> ann;
                 if (msg.content.is_literal()) {
                     Literal lit = msg.content.as_literal();
-                    belief_base.remove(lit);
+                    f = lit.functor;
+                    a = lit.args;
+                    ann = lit.annotations;
+                } else if (msg.content.is_string()) {
+                    f = msg.content.as_string();
+                }
+                if (!f.empty()) {
+                    bool has_src = false;
+                    for (const auto& item : ann) {
+                        if (item.is_literal() && item.as_literal().functor == "source") {
+                            has_src = true; break;
+                        }
+                    }
+                    if (!has_src) {
+                        ann.push_back(Term(Literal("source", { Term(msg.sender) })));
+                    }
+                    belief_base.remove(Literal(f, a, ann));
+                    postEvent(Event("-", f, a, ann));
                 }
             } 
-            
-            //  Check and select the trigger that the message will activate
             else if (msg.performative == "askOne") {
-                //  Check if the content of the message is a literal.
                 if (msg.content.is_literal()) {
-                    //  Convert the content of the message to a literal.
                     Literal query_lit = msg.content.as_literal();
-                    
-                    //  Query the belief base and return the first solution.
                     auto solutions = belief_base.query(query_lit);
-                    
-                    //  For each solution, create a new literal with the solution and send it to the sender.
                     for (auto sol : solutions) {
                         Literal result_lit = query_lit;
                         for (size_t i = 0; i < result_lit.args.size(); ++i) {
@@ -327,20 +357,23 @@ public:
                     }
                 }
             }
-
-            //  Check and select the trigger that the message will activate
             else if (msg.content.is_literal()) {
-
-                //  Convert the content of the message to a literal.
-                //  Post the event to the event queue.
                 Literal lit = msg.content.as_literal();
-                postEvent(Event(trigger_type, lit.functor, lit.args));
+                std::vector<Term> ann = lit.annotations;
+                bool has_src = false;
+                for (const auto& item : ann) {
+                    if (item.is_literal() && item.as_literal().functor == "source") {
+                        has_src = true; break;
+                    }
+                }
+                if (!has_src) {
+                    ann.push_back(Term(Literal("source", { Term(msg.sender) })));
+                }
+                postEvent(Event(trigger_type, lit.functor, lit.args, ann));
             } else if (msg.content.is_string()) {
-
-                //  Convert the content of the message to a string.
-                //  Post the event to the event queue.
                 std::string str = msg.content.as_string();
-                postEvent(Event(trigger_type, str, {}));
+                std::vector<Term> ann = { Term(Literal("source", { Term(msg.sender) })) };
+                postEvent(Event(trigger_type, str, {}, ann));
             }
         }
 
@@ -444,14 +477,14 @@ inline void Intention::post_event(const Event& e) { owner->postEvent(e); }
 inline bool Intention::check_belief(const Literal& query) const { return owner->getBeliefBase().contains(query); }
 inline std::vector<Substitution> Intention::query_beliefs(const Literal& query) const { return owner->getBeliefBase().query(query); }
 
-inline void Intention::add_belief(const std::string& functor, const std::vector<Term>& args) { 
-    owner->getBeliefBase().add(functor, args); 
-    owner->postEvent(Event("+", functor, args));
+inline void Intention::add_belief(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots) { 
+    owner->getBeliefBase().add(functor, args, annots); 
+    owner->postEvent(Event("+", functor, args, annots));
 }
 
-inline void Intention::remove_belief(const std::string& functor, const std::vector<Term>& args) { 
-    owner->getBeliefBase().remove(Literal(functor, args)); 
-    owner->postEvent(Event("-", functor, args));
+inline void Intention::remove_belief(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots) { 
+    owner->getBeliefBase().remove(Literal(functor, args, annots)); 
+    owner->postEvent(Event("-", functor, args, annots));
 }
 
 inline bool Intention::execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) { 

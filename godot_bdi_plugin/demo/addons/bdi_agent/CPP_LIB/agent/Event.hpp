@@ -58,13 +58,37 @@ struct Event {
      * @param t Trigger string (e.g., "+!", "+").
      * @param f Functor of the literal.
      * @param a List of arguments.
+     * @param ann List of annotations (implicitly adds source(self) if none present).
      */
-    Event(std::string t, std::string f, std::vector<Term> a) 
-        : trigger_type(std::move(t)), literal(std::move(f), std::move(a)) {}
+    Event(std::string t, std::string f, std::vector<Term> a, std::vector<Term> ann = {}) 
+        : trigger_type(std::move(t)) {
+        bool has_source = false;
+        for (const auto& item : ann) {
+            if (item.is_literal() && item.as_literal().functor == "source") {
+                has_source = true;
+                break;
+            }
+        }
+        if (!has_source) {
+            ann.push_back(Term(Literal("source", { Term("self") })));
+        }
+        literal = Literal(std::move(f), std::move(a), std::move(ann));
+    }
         
     /** @brief Constructor of the event using an existing Literal. */
     Event(std::string t, Literal lit) 
-        : trigger_type(std::move(t)), literal(std::move(lit)) {}
+        : trigger_type(std::move(t)), literal(std::move(lit)) {
+        bool has_source = false;
+        for (const auto& item : literal.annotations) {
+            if (item.is_literal() && item.as_literal().functor == "source") {
+                has_source = true;
+                break;
+            }
+        }
+        if (!has_source) {
+            literal.annotations.push_back(Term(Literal("source", { Term("self") })));
+        }
+    }
 };
 
 } 

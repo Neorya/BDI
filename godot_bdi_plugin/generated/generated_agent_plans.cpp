@@ -3,17 +3,17 @@
 
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione del piano AgentSpeak (Plan_Static_<id>).
+ * @brief Jinja2 template for generating the C++ class of an AgentSpeak plan (Plan_Static_<id>).
  * 
- * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
- * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
- * - Unificazione e corrispondenza del trigger (metodo `match`).
- * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
- * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
- * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * This template translates the structure of an AgentSpeak plan (+!trigger : context <- body)
+ * into a native C++ class derived from `bdi::Plan`. It manages:
+ * - Unification and trigger matching (method `match`).
+ * - Logical evaluation of context conditions (method `check_context`).
+ * - State machine sequential execution of the plan body (method `execute_step`).
+ * - Dynamic instance cloning for active intentions (method `clone`).
  * 
- * @param plan_id Identificativo univoco generato per il piano.
- * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ * @param plan_id Unique identifier generated for the plan.
+ * @param data AgentSpeak AST data structure containing trigger, context, and body.
  */
 
 
@@ -27,22 +27,23 @@
 
 
 /**
- * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
- * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
- * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ * @brief Generated class representing a static plan translated from AgentSpeak.
+ * Inherits from bdi::Plan and implements lifecycle methods:
+ * unification (match), context evaluation (check_context), and execution (execute_step).
  */
 class Plan_Static_cleaner_robot_0 : public bdi::Plan {
 private:
-    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
+    /** @brief Index of the current step executing in the plan body. */
     int current_step = 0;
+    bool subgoal_posted = false;
 
 public:
     /**
-     * @brief Verifica se l'evento corrente attiva questo piano.
-     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
-     * @param event L'evento scatenante da controllare.
-     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
-     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     * @brief Checks if the current event activates this plan.
+     * Performs unification between the plan trigger and the received event.
+     * @param event The triggering event to check.
+     * @param subst The current substitution, updated upon unification.
+     * @return true if the plan is activable by the event, false otherwise.
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
@@ -52,11 +53,11 @@ public:
     }
 
     /**
-     * @brief Valuta la condizione di contesto (context) del piano.
-     * Esegue le espressioni logiche tradotte sulla base di credenze.
-     * @param subst La sostituzione corrente da utilizzare e aggiornare.
-     * @param bb La base di credenze (BeliefBase) dell'agente.
-     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     * @brief Evaluates the context condition of the plan.
+     * Evaluates logical expressions against the belief base.
+     * @param subst The current substitution to use and update.
+     * @param bb The agent's belief base (BeliefBase).
+     * @return true if the context is satisfied and the plan can proceed, false otherwise.
      */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
@@ -64,18 +65,18 @@ public:
     }
 
     /**
-     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
-     * Implementa una macchina a stati tramite switch-case basata su current_step.
-     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
-     * @param subst La sostituzione attuale del piano.
-     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
-     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     * @brief Executes sequentially the steps defined in the plan body.
+     * Implements a state machine via switch-case based on current_step.
+     * Supports internal actions, external actions, mental updates, and sub-goals.
+     * @param subst The current substitution of the plan.
+     * @param ctx The agent execution context (AgentContext).
+     * @return RUNNING if more cycles are needed, FAILED on failure, SUCCESS when completed.
      */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Robot Cleaner pronto per le pulizie"));
+                args.push_back(bdi::Term("Robot pronto per le pulizie"));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 1;
@@ -83,7 +84,19 @@ public:
             }
             case 1: {
                 std::vector<bdi::Term> args;
-                ctx.post_event(bdi::Event("+!", "ispeziona", args));
+                if (!subgoal_posted) {
+                    ctx.post_event(bdi::Event("+!", "ispeziona", args));
+                    subgoal_posted = true;
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_active_goal("ispeziona")) {
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_failed_goal("ispeziona")) {
+                    subgoal_posted = false;
+                    return bdi::ExecutionStatus::FAILED;
+                }
+                subgoal_posted = false;
                 current_step = 2;
                 return bdi::ExecutionStatus::RUNNING;
             }
@@ -92,9 +105,9 @@ public:
     }
 
     /**
-     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
-     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
-     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     * @brief Creates and returns an independent copy (clone) of this plan.
+     * Necessary to instantiate new plans from the template stored in PlanLibrary.
+     * @return A unique pointer (std::unique_ptr) to the new cloned plan instance.
      */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_cleaner_robot_0>(*this);
@@ -103,17 +116,17 @@ public:
 
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * @brief Jinja2 template for generating the C++ class of an AgentSpeak plan (Plan_Static_<id>).
  * 
- * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
- * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
- * - Unificazione e corrispondenza del trigger (metodo `match`).
- * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
- * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
- * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * This template translates the structure of an AgentSpeak plan (+!trigger : context <- body)
+ * into a native C++ class derived from `bdi::Plan`. It manages:
+ * - Unification and trigger matching (method `match`).
+ * - Logical evaluation of context conditions (method `check_context`).
+ * - State machine sequential execution of the plan body (method `execute_step`).
+ * - Dynamic instance cloning for active intentions (method `clone`).
  * 
- * @param plan_id Identificativo univoco generato per il piano.
- * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ * @param plan_id Unique identifier generated for the plan.
+ * @param data AgentSpeak AST data structure containing trigger, context, and body.
  */
 
 
@@ -127,22 +140,23 @@ public:
 
 
 /**
- * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
- * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
- * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ * @brief Generated class representing a static plan translated from AgentSpeak.
+ * Inherits from bdi::Plan and implements lifecycle methods:
+ * unification (match), context evaluation (check_context), and execution (execute_step).
  */
 class Plan_Static_cleaner_robot_1 : public bdi::Plan {
 private:
-    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
+    /** @brief Index of the current step executing in the plan body. */
     int current_step = 0;
+    bool subgoal_posted = false;
 
 public:
     /**
-     * @brief Verifica se l'evento corrente attiva questo piano.
-     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
-     * @param event L'evento scatenante da controllare.
-     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
-     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     * @brief Checks if the current event activates this plan.
+     * Performs unification between the plan trigger and the received event.
+     * @param event The triggering event to check.
+     * @param subst The current substitution, updated upon unification.
+     * @return true if the plan is activable by the event, false otherwise.
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
@@ -152,11 +166,11 @@ public:
     }
 
     /**
-     * @brief Valuta la condizione di contesto (context) del piano.
-     * Esegue le espressioni logiche tradotte sulla base di credenze.
-     * @param subst La sostituzione corrente da utilizzare e aggiornare.
-     * @param bb La base di credenze (BeliefBase) dell'agente.
-     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     * @brief Evaluates the context condition of the plan.
+     * Evaluates logical expressions against the belief base.
+     * @param subst The current substitution to use and update.
+     * @param bb The agent's belief base (BeliefBase).
+     * @return true if the context is satisfied and the plan can proceed, false otherwise.
      */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
@@ -164,6 +178,7 @@ public:
         {
         bdi::Literal query_lit("batteria", {
             bdi::Term("B", true),
+        }, {
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
             bdi::Substitution current_subst = sol;
@@ -182,12 +197,12 @@ public:
     }
 
     /**
-     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
-     * Implementa una macchina a stati tramite switch-case basata su current_step.
-     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
-     * @param subst La sostituzione attuale del piano.
-     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
-     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     * @brief Executes sequentially the steps defined in the plan body.
+     * Implements a state machine via switch-case based on current_step.
+     * Supports internal actions, external actions, mental updates, and sub-goals.
+     * @param subst The current substitution of the plan.
+     * @param ctx The agent execution context (AgentContext).
+     * @return RUNNING if more cycles are needed, FAILED on failure, SUCCESS when completed.
      */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
@@ -203,7 +218,19 @@ public:
             }
             case 1: {
                 std::vector<bdi::Term> args;
-                ctx.post_event(bdi::Event("+!", "pulisci_se_sporco", args));
+                if (!subgoal_posted) {
+                    ctx.post_event(bdi::Event("+!", "pulisci_se_sporco", args));
+                    subgoal_posted = true;
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_active_goal("pulisci_se_sporco")) {
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_failed_goal("pulisci_se_sporco")) {
+                    subgoal_posted = false;
+                    return bdi::ExecutionStatus::FAILED;
+                }
+                subgoal_posted = false;
                 current_step = 2;
                 return bdi::ExecutionStatus::RUNNING;
             }
@@ -212,9 +239,9 @@ public:
     }
 
     /**
-     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
-     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
-     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     * @brief Creates and returns an independent copy (clone) of this plan.
+     * Necessary to instantiate new plans from the template stored in PlanLibrary.
+     * @return A unique pointer (std::unique_ptr) to the new cloned plan instance.
      */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_cleaner_robot_1>(*this);
@@ -223,17 +250,17 @@ public:
 
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * @brief Jinja2 template for generating the C++ class of an AgentSpeak plan (Plan_Static_<id>).
  * 
- * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
- * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
- * - Unificazione e corrispondenza del trigger (metodo `match`).
- * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
- * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
- * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * This template translates the structure of an AgentSpeak plan (+!trigger : context <- body)
+ * into a native C++ class derived from `bdi::Plan`. It manages:
+ * - Unification and trigger matching (method `match`).
+ * - Logical evaluation of context conditions (method `check_context`).
+ * - State machine sequential execution of the plan body (method `execute_step`).
+ * - Dynamic instance cloning for active intentions (method `clone`).
  * 
- * @param plan_id Identificativo univoco generato per il piano.
- * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ * @param plan_id Unique identifier generated for the plan.
+ * @param data AgentSpeak AST data structure containing trigger, context, and body.
  */
 
 
@@ -247,22 +274,23 @@ public:
 
 
 /**
- * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
- * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
- * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ * @brief Generated class representing a static plan translated from AgentSpeak.
+ * Inherits from bdi::Plan and implements lifecycle methods:
+ * unification (match), context evaluation (check_context), and execution (execute_step).
  */
 class Plan_Static_cleaner_robot_2 : public bdi::Plan {
 private:
-    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
+    /** @brief Index of the current step executing in the plan body. */
     int current_step = 0;
+    bool subgoal_posted = false;
 
 public:
     /**
-     * @brief Verifica se l'evento corrente attiva questo piano.
-     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
-     * @param event L'evento scatenante da controllare.
-     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
-     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     * @brief Checks if the current event activates this plan.
+     * Performs unification between the plan trigger and the received event.
+     * @param event The triggering event to check.
+     * @param subst The current substitution, updated upon unification.
+     * @return true if the plan is activable by the event, false otherwise.
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
@@ -272,11 +300,11 @@ public:
     }
 
     /**
-     * @brief Valuta la condizione di contesto (context) del piano.
-     * Esegue le espressioni logiche tradotte sulla base di credenze.
-     * @param subst La sostituzione corrente da utilizzare e aggiornare.
-     * @param bb La base di credenze (BeliefBase) dell'agente.
-     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     * @brief Evaluates the context condition of the plan.
+     * Evaluates logical expressions against the belief base.
+     * @param subst The current substitution to use and update.
+     * @param bb The agent's belief base (BeliefBase).
+     * @return true if the context is satisfied and the plan can proceed, false otherwise.
      */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
@@ -284,6 +312,7 @@ public:
         {
         bdi::Literal query_lit("batteria", {
             bdi::Term("B", true),
+        }, {
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
             bdi::Substitution current_subst = sol;
@@ -302,12 +331,12 @@ public:
     }
 
     /**
-     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
-     * Implementa una macchina a stati tramite switch-case basata su current_step.
-     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
-     * @param subst La sostituzione attuale del piano.
-     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
-     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     * @brief Executes sequentially the steps defined in the plan body.
+     * Implements a state machine via switch-case based on current_step.
+     * Supports internal actions, external actions, mental updates, and sub-goals.
+     * @param subst The current substitution of the plan.
+     * @param ctx The agent execution context (AgentContext).
+     * @return RUNNING if more cycles are needed, FAILED on failure, SUCCESS when completed.
      */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
@@ -323,7 +352,19 @@ public:
             }
             case 1: {
                 std::vector<bdi::Term> args;
-                ctx.post_event(bdi::Event("+!", "ricarica", args));
+                if (!subgoal_posted) {
+                    ctx.post_event(bdi::Event("+!", "ricarica", args));
+                    subgoal_posted = true;
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_active_goal("ricarica")) {
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_failed_goal("ricarica")) {
+                    subgoal_posted = false;
+                    return bdi::ExecutionStatus::FAILED;
+                }
+                subgoal_posted = false;
                 current_step = 2;
                 return bdi::ExecutionStatus::RUNNING;
             }
@@ -332,9 +373,9 @@ public:
     }
 
     /**
-     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
-     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
-     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     * @brief Creates and returns an independent copy (clone) of this plan.
+     * Necessary to instantiate new plans from the template stored in PlanLibrary.
+     * @return A unique pointer (std::unique_ptr) to the new cloned plan instance.
      */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_cleaner_robot_2>(*this);
@@ -343,17 +384,17 @@ public:
 
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * @brief Jinja2 template for generating the C++ class of an AgentSpeak plan (Plan_Static_<id>).
  * 
- * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
- * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
- * - Unificazione e corrispondenza del trigger (metodo `match`).
- * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
- * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
- * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * This template translates the structure of an AgentSpeak plan (+!trigger : context <- body)
+ * into a native C++ class derived from `bdi::Plan`. It manages:
+ * - Unification and trigger matching (method `match`).
+ * - Logical evaluation of context conditions (method `check_context`).
+ * - State machine sequential execution of the plan body (method `execute_step`).
+ * - Dynamic instance cloning for active intentions (method `clone`).
  * 
- * @param plan_id Identificativo univoco generato per il piano.
- * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ * @param plan_id Unique identifier generated for the plan.
+ * @param data AgentSpeak AST data structure containing trigger, context, and body.
  */
 
 
@@ -367,22 +408,23 @@ public:
 
 
 /**
- * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
- * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
- * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ * @brief Generated class representing a static plan translated from AgentSpeak.
+ * Inherits from bdi::Plan and implements lifecycle methods:
+ * unification (match), context evaluation (check_context), and execution (execute_step).
  */
 class Plan_Static_cleaner_robot_3 : public bdi::Plan {
 private:
-    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
+    /** @brief Index of the current step executing in the plan body. */
     int current_step = 0;
+    bool subgoal_posted = false;
 
 public:
     /**
-     * @brief Verifica se l'evento corrente attiva questo piano.
-     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
-     * @param event L'evento scatenante da controllare.
-     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
-     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     * @brief Checks if the current event activates this plan.
+     * Performs unification between the plan trigger and the received event.
+     * @param event The triggering event to check.
+     * @param subst The current substitution, updated upon unification.
+     * @return true if the plan is activable by the event, false otherwise.
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
@@ -392,17 +434,18 @@ public:
     }
 
     /**
-     * @brief Valuta la condizione di contesto (context) del piano.
-     * Esegue le espressioni logiche tradotte sulla base di credenze.
-     * @param subst La sostituzione corrente da utilizzare e aggiornare.
-     * @param bb La base di credenze (BeliefBase) dell'agente.
-     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     * @brief Evaluates the context condition of the plan.
+     * Evaluates logical expressions against the belief base.
+     * @param subst The current substitution to use and update.
+     * @param bb The agent's belief base (BeliefBase).
+     * @return true if the context is satisfied and the plan can proceed, false otherwise.
      */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
         {
         bdi::Literal query_lit("sporco", {
             bdi::Term("S", true),
+        }, {
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
             bdi::Substitution current_subst = sol;
@@ -413,12 +456,12 @@ public:
     }
 
     /**
-     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
-     * Implementa una macchina a stati tramite switch-case basata su current_step.
-     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
-     * @param subst La sostituzione attuale del piano.
-     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
-     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     * @brief Executes sequentially the steps defined in the plan body.
+     * Implements a state machine via switch-case based on current_step.
+     * Supports internal actions, external actions, mental updates, and sub-goals.
+     * @param subst The current substitution of the plan.
+     * @param ctx The agent execution context (AgentContext).
+     * @return RUNNING if more cycles are needed, FAILED on failure, SUCCESS when completed.
      */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
@@ -448,16 +491,18 @@ public:
             case 2: {
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::Term("caricabatterie"));
-                if ("-" == "+") ctx.add_belief("posizione", args);
-                else ctx.remove_belief("posizione", args);
+                
+                ctx.remove_belief("posizione", args);
+                
                 current_step = 3;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 3: {
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::find_root(bdi::Term("S", true), subst));
-                if ("+" == "+") ctx.add_belief("posizione", args);
-                else ctx.remove_belief("posizione", args);
+                
+                ctx.add_belief("posizione", args);
+                
                 current_step = 4;
                 return bdi::ExecutionStatus::RUNNING;
             }
@@ -478,8 +523,9 @@ public:
             case 5: {
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::find_root(bdi::Term("S", true), subst));
-                if ("-" == "+") ctx.add_belief("sporco", args);
-                else ctx.remove_belief("sporco", args);
+                
+                ctx.remove_belief("sporco", args);
+                
                 current_step = 6;
                 return bdi::ExecutionStatus::RUNNING;
             }
@@ -495,7 +541,19 @@ public:
             }
             case 7: {
                 std::vector<bdi::Term> args;
-                ctx.post_event(bdi::Event("+!", "ispeziona", args));
+                if (!subgoal_posted) {
+                    ctx.post_event(bdi::Event("+!", "ispeziona", args));
+                    subgoal_posted = true;
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_active_goal("ispeziona")) {
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_failed_goal("ispeziona")) {
+                    subgoal_posted = false;
+                    return bdi::ExecutionStatus::FAILED;
+                }
+                subgoal_posted = false;
                 current_step = 8;
                 return bdi::ExecutionStatus::RUNNING;
             }
@@ -504,9 +562,9 @@ public:
     }
 
     /**
-     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
-     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
-     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     * @brief Creates and returns an independent copy (clone) of this plan.
+     * Necessary to instantiate new plans from the template stored in PlanLibrary.
+     * @return A unique pointer (std::unique_ptr) to the new cloned plan instance.
      */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_cleaner_robot_3>(*this);
@@ -515,17 +573,17 @@ public:
 
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * @brief Jinja2 template for generating the C++ class of an AgentSpeak plan (Plan_Static_<id>).
  * 
- * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
- * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
- * - Unificazione e corrispondenza del trigger (metodo `match`).
- * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
- * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
- * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * This template translates the structure of an AgentSpeak plan (+!trigger : context <- body)
+ * into a native C++ class derived from `bdi::Plan`. It manages:
+ * - Unification and trigger matching (method `match`).
+ * - Logical evaluation of context conditions (method `check_context`).
+ * - State machine sequential execution of the plan body (method `execute_step`).
+ * - Dynamic instance cloning for active intentions (method `clone`).
  * 
- * @param plan_id Identificativo univoco generato per il piano.
- * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ * @param plan_id Unique identifier generated for the plan.
+ * @param data AgentSpeak AST data structure containing trigger, context, and body.
  */
 
 
@@ -539,22 +597,23 @@ public:
 
 
 /**
- * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
- * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
- * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ * @brief Generated class representing a static plan translated from AgentSpeak.
+ * Inherits from bdi::Plan and implements lifecycle methods:
+ * unification (match), context evaluation (check_context), and execution (execute_step).
  */
 class Plan_Static_cleaner_robot_4 : public bdi::Plan {
 private:
-    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
+    /** @brief Index of the current step executing in the plan body. */
     int current_step = 0;
+    bool subgoal_posted = false;
 
 public:
     /**
-     * @brief Verifica se l'evento corrente attiva questo piano.
-     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
-     * @param event L'evento scatenante da controllare.
-     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
-     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     * @brief Checks if the current event activates this plan.
+     * Performs unification between the plan trigger and the received event.
+     * @param event The triggering event to check.
+     * @param subst The current substitution, updated upon unification.
+     * @return true if the plan is activable by the event, false otherwise.
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
@@ -564,11 +623,11 @@ public:
     }
 
     /**
-     * @brief Valuta la condizione di contesto (context) del piano.
-     * Esegue le espressioni logiche tradotte sulla base di credenze.
-     * @param subst La sostituzione corrente da utilizzare e aggiornare.
-     * @param bb La base di credenze (BeliefBase) dell'agente.
-     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     * @brief Evaluates the context condition of the plan.
+     * Evaluates logical expressions against the belief base.
+     * @param subst The current substitution to use and update.
+     * @param bb The agent's belief base (BeliefBase).
+     * @return true if the context is satisfied and the plan can proceed, false otherwise.
      */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
@@ -580,6 +639,7 @@ public:
             {
         bdi::Literal query_lit("sporco", {
             bdi::Term("__anon_1", true),
+        }, {
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
             bdi::Substitution current_subst = sol;
@@ -588,7 +648,7 @@ public:
 }
             return false;
         }()) {
-            // Negazione fallita (l'espressione interna ha trovato soluzione)
+            // Negation failed (internal expression found a solution)
         } else {
             subst = current_subst; return true;
         }
@@ -597,18 +657,18 @@ public:
     }
 
     /**
-     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
-     * Implementa una macchina a stati tramite switch-case basata su current_step.
-     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
-     * @param subst La sostituzione attuale del piano.
-     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
-     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     * @brief Executes sequentially the steps defined in the plan body.
+     * Implements a state machine via switch-case based on current_step.
+     * Supports internal actions, external actions, mental updates, and sub-goals.
+     * @param subst The current substitution of the plan.
+     * @param ctx The agent execution context (AgentContext).
+     * @return RUNNING if more cycles are needed, FAILED on failure, SUCCESS when completed.
      */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Tutte le stanze sono pulite per Cleaner Robot. Riposo."));
+                args.push_back(bdi::Term("Tutte le stanze sono pulite. Riposo."));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 1;
@@ -631,24 +691,27 @@ public:
             case 2: {
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::Term("soggiorno"));
-                if ("-" == "+") ctx.add_belief("posizione", args);
-                else ctx.remove_belief("posizione", args);
+                
+                ctx.remove_belief("posizione", args);
+                
                 current_step = 3;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 3: {
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::Term("cucina"));
-                if ("-" == "+") ctx.add_belief("posizione", args);
-                else ctx.remove_belief("posizione", args);
+                
+                ctx.remove_belief("posizione", args);
+                
                 current_step = 4;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 4: {
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::Term("caricabatterie"));
-                if ("+" == "+") ctx.add_belief("posizione", args);
-                else ctx.remove_belief("posizione", args);
+                
+                ctx.add_belief("posizione", args);
+                
                 current_step = 5;
                 return bdi::ExecutionStatus::RUNNING;
             }
@@ -657,9 +720,9 @@ public:
     }
 
     /**
-     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
-     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
-     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     * @brief Creates and returns an independent copy (clone) of this plan.
+     * Necessary to instantiate new plans from the template stored in PlanLibrary.
+     * @return A unique pointer (std::unique_ptr) to the new cloned plan instance.
      */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_cleaner_robot_4>(*this);
@@ -668,17 +731,17 @@ public:
 
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * @brief Jinja2 template for generating the C++ class of an AgentSpeak plan (Plan_Static_<id>).
  * 
- * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
- * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
- * - Unificazione e corrispondenza del trigger (metodo `match`).
- * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
- * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
- * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * This template translates the structure of an AgentSpeak plan (+!trigger : context <- body)
+ * into a native C++ class derived from `bdi::Plan`. It manages:
+ * - Unification and trigger matching (method `match`).
+ * - Logical evaluation of context conditions (method `check_context`).
+ * - State machine sequential execution of the plan body (method `execute_step`).
+ * - Dynamic instance cloning for active intentions (method `clone`).
  * 
- * @param plan_id Identificativo univoco generato per il piano.
- * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ * @param plan_id Unique identifier generated for the plan.
+ * @param data AgentSpeak AST data structure containing trigger, context, and body.
  */
 
 
@@ -692,22 +755,23 @@ public:
 
 
 /**
- * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
- * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
- * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ * @brief Generated class representing a static plan translated from AgentSpeak.
+ * Inherits from bdi::Plan and implements lifecycle methods:
+ * unification (match), context evaluation (check_context), and execution (execute_step).
  */
 class Plan_Static_cleaner_robot_5 : public bdi::Plan {
 private:
-    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
+    /** @brief Index of the current step executing in the plan body. */
     int current_step = 0;
+    bool subgoal_posted = false;
 
 public:
     /**
-     * @brief Verifica se l'evento corrente attiva questo piano.
-     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
-     * @param event L'evento scatenante da controllare.
-     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
-     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     * @brief Checks if the current event activates this plan.
+     * Performs unification between the plan trigger and the received event.
+     * @param event The triggering event to check.
+     * @param subst The current substitution, updated upon unification.
+     * @return true if the plan is activable by the event, false otherwise.
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
@@ -717,17 +781,18 @@ public:
     }
 
     /**
-     * @brief Valuta la condizione di contesto (context) del piano.
-     * Esegue le espressioni logiche tradotte sulla base di credenze.
-     * @param subst La sostituzione corrente da utilizzare e aggiornare.
-     * @param bb La base di credenze (BeliefBase) dell'agente.
-     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     * @brief Evaluates the context condition of the plan.
+     * Evaluates logical expressions against the belief base.
+     * @param subst The current substitution to use and update.
+     * @param bb The agent's belief base (BeliefBase).
+     * @return true if the context is satisfied and the plan can proceed, false otherwise.
      */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
         {
         bdi::Literal query_lit("posizione", {
             bdi::Term("caricabatterie"),
+        }, {
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
             bdi::Substitution current_subst = sol;
@@ -738,12 +803,12 @@ public:
     }
 
     /**
-     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
-     * Implementa una macchina a stati tramite switch-case basata su current_step.
-     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
-     * @param subst La sostituzione attuale del piano.
-     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
-     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     * @brief Executes sequentially the steps defined in the plan body.
+     * Implements a state machine via switch-case based on current_step.
+     * Supports internal actions, external actions, mental updates, and sub-goals.
+     * @param subst The current substitution of the plan.
+     * @param ctx The agent execution context (AgentContext).
+     * @return RUNNING if more cycles are needed, FAILED on failure, SUCCESS when completed.
      */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
@@ -757,46 +822,46 @@ public:
             }
             case 1: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term(100.0));
-                if (!ctx.is_action_started()) {
-                    ctx.act_on_environment("ricarica", args);
-                    return bdi::ExecutionStatus::RUNNING;
-                }
-                if (ctx.is_action_completed()) {
-                    current_step = 2;
-                    ctx.reset_action_status();
-                    return bdi::ExecutionStatus::RUNNING;
-                }
+                args.push_back(bdi::find_root(bdi::Term("__anon_2", true), subst));
+                
+                ctx.remove_belief("batteria", args);
+                
+                current_step = 2;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 2: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::find_root(bdi::Term("__anon_2", true), subst));
-                if ("-" == "+") ctx.add_belief("batteria", args);
-                else ctx.remove_belief("batteria", args);
+                args.push_back(bdi::Term(100.0));
+                
+                ctx.add_belief("batteria", args);
+                
                 current_step = 3;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 3: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term(100.0));
-                if ("+" == "+") ctx.add_belief("batteria", args);
-                else ctx.remove_belief("batteria", args);
+                args.push_back(bdi::Term("Ricarica completata."));
+                if (!bdi::execute_internal_action("print", args, subst, ctx))
+                    return bdi::ExecutionStatus::FAILED;
                 current_step = 4;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 4: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Ricarica completata."));
-                if (!bdi::execute_internal_action("print", args, subst, ctx))
+                if (!subgoal_posted) {
+                    ctx.post_event(bdi::Event("+!", "ispeziona", args));
+                    subgoal_posted = true;
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_active_goal("ispeziona")) {
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_failed_goal("ispeziona")) {
+                    subgoal_posted = false;
                     return bdi::ExecutionStatus::FAILED;
+                }
+                subgoal_posted = false;
                 current_step = 5;
-                return bdi::ExecutionStatus::RUNNING;
-            }
-            case 5: {
-                std::vector<bdi::Term> args;
-                ctx.post_event(bdi::Event("+!", "ispeziona", args));
-                current_step = 6;
                 return bdi::ExecutionStatus::RUNNING;
             }
             default: return bdi::ExecutionStatus::SUCCESS;
@@ -804,9 +869,9 @@ public:
     }
 
     /**
-     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
-     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
-     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     * @brief Creates and returns an independent copy (clone) of this plan.
+     * Necessary to instantiate new plans from the template stored in PlanLibrary.
+     * @return A unique pointer (std::unique_ptr) to the new cloned plan instance.
      */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_cleaner_robot_5>(*this);
@@ -815,17 +880,17 @@ public:
 
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * @brief Jinja2 template for generating the C++ class of an AgentSpeak plan (Plan_Static_<id>).
  * 
- * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
- * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
- * - Unificazione e corrispondenza del trigger (metodo `match`).
- * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
- * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
- * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * This template translates the structure of an AgentSpeak plan (+!trigger : context <- body)
+ * into a native C++ class derived from `bdi::Plan`. It manages:
+ * - Unification and trigger matching (method `match`).
+ * - Logical evaluation of context conditions (method `check_context`).
+ * - State machine sequential execution of the plan body (method `execute_step`).
+ * - Dynamic instance cloning for active intentions (method `clone`).
  * 
- * @param plan_id Identificativo univoco generato per il piano.
- * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ * @param plan_id Unique identifier generated for the plan.
+ * @param data AgentSpeak AST data structure containing trigger, context, and body.
  */
 
 
@@ -839,22 +904,23 @@ public:
 
 
 /**
- * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
- * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
- * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ * @brief Generated class representing a static plan translated from AgentSpeak.
+ * Inherits from bdi::Plan and implements lifecycle methods:
+ * unification (match), context evaluation (check_context), and execution (execute_step).
  */
 class Plan_Static_cleaner_robot_6 : public bdi::Plan {
 private:
-    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
+    /** @brief Index of the current step executing in the plan body. */
     int current_step = 0;
+    bool subgoal_posted = false;
 
 public:
     /**
-     * @brief Verifica se l'evento corrente attiva questo piano.
-     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
-     * @param event L'evento scatenante da controllare.
-     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
-     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     * @brief Checks if the current event activates this plan.
+     * Performs unification between the plan trigger and the received event.
+     * @param event The triggering event to check.
+     * @param subst The current substitution, updated upon unification.
+     * @return true if the plan is activable by the event, false otherwise.
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
@@ -864,11 +930,11 @@ public:
     }
 
     /**
-     * @brief Valuta la condizione di contesto (context) del piano.
-     * Esegue le espressioni logiche tradotte sulla base di credenze.
-     * @param subst La sostituzione corrente da utilizzare e aggiornare.
-     * @param bb La base di credenze (BeliefBase) dell'agente.
-     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     * @brief Evaluates the context condition of the plan.
+     * Evaluates logical expressions against the belief base.
+     * @param subst The current substitution to use and update.
+     * @param bb The agent's belief base (BeliefBase).
+     * @return true if the context is satisfied and the plan can proceed, false otherwise.
      */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
@@ -880,6 +946,7 @@ public:
             {
         bdi::Literal query_lit("posizione", {
             bdi::Term("caricabatterie"),
+        }, {
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
             bdi::Substitution current_subst = sol;
@@ -888,7 +955,7 @@ public:
 }
             return false;
         }()) {
-            // Negazione fallita (l'espressione interna ha trovato soluzione)
+            // Negation failed (internal expression found a solution)
         } else {
             subst = current_subst; return true;
         }
@@ -897,12 +964,12 @@ public:
     }
 
     /**
-     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
-     * Implementa una macchina a stati tramite switch-case basata su current_step.
-     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
-     * @param subst La sostituzione attuale del piano.
-     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
-     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     * @brief Executes sequentially the steps defined in the plan body.
+     * Implements a state machine via switch-case based on current_step.
+     * Supports internal actions, external actions, mental updates, and sub-goals.
+     * @param subst The current substitution of the plan.
+     * @param ctx The agent execution context (AgentContext).
+     * @return RUNNING if more cycles are needed, FAILED on failure, SUCCESS when completed.
      */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
@@ -923,22 +990,36 @@ public:
             case 1: {
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::find_root(bdi::Term("__anon_3", true), subst));
-                if ("-" == "+") ctx.add_belief("posizione", args);
-                else ctx.remove_belief("posizione", args);
+                
+                ctx.remove_belief("posizione", args);
+                
                 current_step = 2;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 2: {
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::Term("caricabatterie"));
-                if ("+" == "+") ctx.add_belief("posizione", args);
-                else ctx.remove_belief("posizione", args);
+                
+                ctx.add_belief("posizione", args);
+                
                 current_step = 3;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 3: {
                 std::vector<bdi::Term> args;
-                ctx.post_event(bdi::Event("+!", "ricarica", args));
+                if (!subgoal_posted) {
+                    ctx.post_event(bdi::Event("+!", "ricarica", args));
+                    subgoal_posted = true;
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_active_goal("ricarica")) {
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_failed_goal("ricarica")) {
+                    subgoal_posted = false;
+                    return bdi::ExecutionStatus::FAILED;
+                }
+                subgoal_posted = false;
                 current_step = 4;
                 return bdi::ExecutionStatus::RUNNING;
             }
@@ -947,9 +1028,9 @@ public:
     }
 
     /**
-     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
-     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
-     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     * @brief Creates and returns an independent copy (clone) of this plan.
+     * Necessary to instantiate new plans from the template stored in PlanLibrary.
+     * @return A unique pointer (std::unique_ptr) to the new cloned plan instance.
      */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_cleaner_robot_6>(*this);
@@ -958,17 +1039,17 @@ public:
 
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * @brief Jinja2 template for generating the C++ class of an AgentSpeak plan (Plan_Static_<id>).
  * 
- * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
- * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
- * - Unificazione e corrispondenza del trigger (metodo `match`).
- * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
- * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
- * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * This template translates the structure of an AgentSpeak plan (+!trigger : context <- body)
+ * into a native C++ class derived from `bdi::Plan`. It manages:
+ * - Unification and trigger matching (method `match`).
+ * - Logical evaluation of context conditions (method `check_context`).
+ * - State machine sequential execution of the plan body (method `execute_step`).
+ * - Dynamic instance cloning for active intentions (method `clone`).
  * 
- * @param plan_id Identificativo univoco generato per il piano.
- * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ * @param plan_id Unique identifier generated for the plan.
+ * @param data AgentSpeak AST data structure containing trigger, context, and body.
  */
 
 
@@ -982,22 +1063,23 @@ public:
 
 
 /**
- * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
- * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
- * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ * @brief Generated class representing a static plan translated from AgentSpeak.
+ * Inherits from bdi::Plan and implements lifecycle methods:
+ * unification (match), context evaluation (check_context), and execution (execute_step).
  */
 class Plan_Static_smart_robot_0 : public bdi::Plan {
 private:
-    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
+    /** @brief Index of the current step executing in the plan body. */
     int current_step = 0;
+    bool subgoal_posted = false;
 
 public:
     /**
-     * @brief Verifica se l'evento corrente attiva questo piano.
-     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
-     * @param event L'evento scatenante da controllare.
-     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
-     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     * @brief Checks if the current event activates this plan.
+     * Performs unification between the plan trigger and the received event.
+     * @param event The triggering event to check.
+     * @param subst The current substitution, updated upon unification.
+     * @return true if the plan is activable by the event, false otherwise.
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
@@ -1007,11 +1089,11 @@ public:
     }
 
     /**
-     * @brief Valuta la condizione di contesto (context) del piano.
-     * Esegue le espressioni logiche tradotte sulla base di credenze.
-     * @param subst La sostituzione corrente da utilizzare e aggiornare.
-     * @param bb La base di credenze (BeliefBase) dell'agente.
-     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     * @brief Evaluates the context condition of the plan.
+     * Evaluates logical expressions against the belief base.
+     * @param subst The current substitution to use and update.
+     * @param bb The agent's belief base (BeliefBase).
+     * @return true if the context is satisfied and the plan can proceed, false otherwise.
      */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
@@ -1019,18 +1101,18 @@ public:
     }
 
     /**
-     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
-     * Implementa una macchina a stati tramite switch-case basata su current_step.
-     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
-     * @param subst La sostituzione attuale del piano.
-     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
-     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     * @brief Executes sequentially the steps defined in the plan body.
+     * Implements a state machine via switch-case based on current_step.
+     * Supports internal actions, external actions, mental updates, and sub-goals.
+     * @param subst The current substitution of the plan.
+     * @param ctx The agent execution context (AgentContext).
+     * @return RUNNING if more cycles are needed, FAILED on failure, SUCCESS when completed.
      */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Avvio dell'agente Smart Robot."));
+                args.push_back(bdi::Term("Avvio dell'agente intelligente."));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 1;
@@ -1038,7 +1120,19 @@ public:
             }
             case 1: {
                 std::vector<bdi::Term> args;
-                ctx.post_event(bdi::Event("+!", "clean_rooms", args));
+                if (!subgoal_posted) {
+                    ctx.post_event(bdi::Event("+!", "clean_rooms", args));
+                    subgoal_posted = true;
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_active_goal("clean_rooms")) {
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_failed_goal("clean_rooms")) {
+                    subgoal_posted = false;
+                    return bdi::ExecutionStatus::FAILED;
+                }
+                subgoal_posted = false;
                 current_step = 2;
                 return bdi::ExecutionStatus::RUNNING;
             }
@@ -1047,9 +1141,9 @@ public:
     }
 
     /**
-     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
-     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
-     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     * @brief Creates and returns an independent copy (clone) of this plan.
+     * Necessary to instantiate new plans from the template stored in PlanLibrary.
+     * @return A unique pointer (std::unique_ptr) to the new cloned plan instance.
      */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_smart_robot_0>(*this);
@@ -1058,17 +1152,17 @@ public:
 
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * @brief Jinja2 template for generating the C++ class of an AgentSpeak plan (Plan_Static_<id>).
  * 
- * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
- * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
- * - Unificazione e corrispondenza del trigger (metodo `match`).
- * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
- * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
- * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * This template translates the structure of an AgentSpeak plan (+!trigger : context <- body)
+ * into a native C++ class derived from `bdi::Plan`. It manages:
+ * - Unification and trigger matching (method `match`).
+ * - Logical evaluation of context conditions (method `check_context`).
+ * - State machine sequential execution of the plan body (method `execute_step`).
+ * - Dynamic instance cloning for active intentions (method `clone`).
  * 
- * @param plan_id Identificativo univoco generato per il piano.
- * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ * @param plan_id Unique identifier generated for the plan.
+ * @param data AgentSpeak AST data structure containing trigger, context, and body.
  */
 
 
@@ -1082,22 +1176,23 @@ public:
 
 
 /**
- * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
- * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
- * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ * @brief Generated class representing a static plan translated from AgentSpeak.
+ * Inherits from bdi::Plan and implements lifecycle methods:
+ * unification (match), context evaluation (check_context), and execution (execute_step).
  */
 class Plan_Static_smart_robot_1 : public bdi::Plan {
 private:
-    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
+    /** @brief Index of the current step executing in the plan body. */
     int current_step = 0;
+    bool subgoal_posted = false;
 
 public:
     /**
-     * @brief Verifica se l'evento corrente attiva questo piano.
-     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
-     * @param event L'evento scatenante da controllare.
-     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
-     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     * @brief Checks if the current event activates this plan.
+     * Performs unification between the plan trigger and the received event.
+     * @param event The triggering event to check.
+     * @param subst The current substitution, updated upon unification.
+     * @return true if the plan is activable by the event, false otherwise.
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
@@ -1107,58 +1202,40 @@ public:
     }
 
     /**
-     * @brief Valuta la condizione di contesto (context) del piano.
-     * Esegue le espressioni logiche tradotte sulla base di credenze.
-     * @param subst La sostituzione corrente da utilizzare e aggiornare.
-     * @param bb La base di credenze (BeliefBase) dell'agente.
-     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     * @brief Evaluates the context condition of the plan.
+     * Evaluates logical expressions against the belief base.
+     * @param subst The current substitution to use and update.
+     * @param bb The agent's belief base (BeliefBase).
+     * @return true if the context is satisfied and the plan can proceed, false otherwise.
      */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
         {
-        {
-        {
-        bdi::Literal query_lit("dirt_detected", {
+        bdi::Literal query_lit("needs_cleaning", {
             bdi::Term("R", true),
+        }, {
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
             bdi::Substitution current_subst = sol;
-            {
-        bdi::Literal query_lit("battery_level", {
-            bdi::Term("B", true),
-        });
-        for (auto& sol : bb.query(query_lit, current_subst)) {
-            bdi::Substitution current_subst = sol;
-            {
-        {
-            bdi::Term left  = bdi::find_root(bdi::Term("B", true), current_subst);
-            bdi::Term right = bdi::find_root(bdi::Term(20.0), current_subst);
-            bool ok = false; ok = left.as_double() > right.as_double();
-            if (ok) { subst = current_subst; return true; }
+            subst = current_subst; return true;
         }
-}
-        }
-}
-        }
-}
-}
 }
         return false;
     }
 
     /**
-     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
-     * Implementa una macchina a stati tramite switch-case basata su current_step.
-     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
-     * @param subst La sostituzione attuale del piano.
-     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
-     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     * @brief Executes sequentially the steps defined in the plan body.
+     * Implements a state machine via switch-case based on current_step.
+     * Supports internal actions, external actions, mental updates, and sub-goals.
+     * @param subst The current substitution of the plan.
+     * @param ctx The agent execution context (AgentContext).
+     * @return RUNNING if more cycles are needed, FAILED on failure, SUCCESS when completed.
      */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Smart Robot: vado a pulire la stanza: "));
+                args.push_back(bdi::Term("Vado a pulire la stanza: "));
                 args.push_back(bdi::find_root(bdi::Term("R", true), subst));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
@@ -1168,43 +1245,28 @@ public:
             case 1: {
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::find_root(bdi::Term("R", true), subst));
-                if (!ctx.is_action_started()) {
-                    ctx.act_on_environment("muoviti", args);
-                    return bdi::ExecutionStatus::RUNNING;
-                }
-                if (ctx.is_action_completed()) {
-                    current_step = 2;
-                    ctx.reset_action_status();
-                    return bdi::ExecutionStatus::RUNNING;
-                }
+                
+                ctx.remove_belief("dirt_detected", args);
+                
+                current_step = 2;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 2: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::find_root(bdi::Term("R", true), subst));
-                if (!ctx.is_action_started()) {
-                    ctx.act_on_environment("pulisci", args);
+                if (!subgoal_posted) {
+                    ctx.post_event(bdi::Event("+!", "clean_rooms", args));
+                    subgoal_posted = true;
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.is_action_completed()) {
-                    current_step = 3;
-                    ctx.reset_action_status();
+                if (ctx.has_active_goal("clean_rooms")) {
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                return bdi::ExecutionStatus::RUNNING;
-            }
-            case 3: {
-                std::vector<bdi::Term> args;
-                args.push_back(bdi::find_root(bdi::Term("R", true), subst));
-                if ("-" == "+") ctx.add_belief("dirt_detected", args);
-                else ctx.remove_belief("dirt_detected", args);
-                current_step = 4;
-                return bdi::ExecutionStatus::RUNNING;
-            }
-            case 4: {
-                std::vector<bdi::Term> args;
-                ctx.post_event(bdi::Event("+!", "clean_rooms", args));
-                current_step = 5;
+                if (ctx.has_failed_goal("clean_rooms")) {
+                    subgoal_posted = false;
+                    return bdi::ExecutionStatus::FAILED;
+                }
+                subgoal_posted = false;
+                current_step = 3;
                 return bdi::ExecutionStatus::RUNNING;
             }
             default: return bdi::ExecutionStatus::SUCCESS;
@@ -1212,9 +1274,9 @@ public:
     }
 
     /**
-     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
-     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
-     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     * @brief Creates and returns an independent copy (clone) of this plan.
+     * Necessary to instantiate new plans from the template stored in PlanLibrary.
+     * @return A unique pointer (std::unique_ptr) to the new cloned plan instance.
      */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_smart_robot_1>(*this);
@@ -1223,17 +1285,17 @@ public:
 
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * @brief Jinja2 template for generating the C++ class of an AgentSpeak plan (Plan_Static_<id>).
  * 
- * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
- * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
- * - Unificazione e corrispondenza del trigger (metodo `match`).
- * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
- * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
- * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * This template translates the structure of an AgentSpeak plan (+!trigger : context <- body)
+ * into a native C++ class derived from `bdi::Plan`. It manages:
+ * - Unification and trigger matching (method `match`).
+ * - Logical evaluation of context conditions (method `check_context`).
+ * - State machine sequential execution of the plan body (method `execute_step`).
+ * - Dynamic instance cloning for active intentions (method `clone`).
  * 
- * @param plan_id Identificativo univoco generato per il piano.
- * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ * @param plan_id Unique identifier generated for the plan.
+ * @param data AgentSpeak AST data structure containing trigger, context, and body.
  */
 
 
@@ -1247,22 +1309,23 @@ public:
 
 
 /**
- * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
- * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
- * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ * @brief Generated class representing a static plan translated from AgentSpeak.
+ * Inherits from bdi::Plan and implements lifecycle methods:
+ * unification (match), context evaluation (check_context), and execution (execute_step).
  */
 class Plan_Static_smart_robot_2 : public bdi::Plan {
 private:
-    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
+    /** @brief Index of the current step executing in the plan body. */
     int current_step = 0;
+    bool subgoal_posted = false;
 
 public:
     /**
-     * @brief Verifica se l'evento corrente attiva questo piano.
-     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
-     * @param event L'evento scatenante da controllare.
-     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
-     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     * @brief Checks if the current event activates this plan.
+     * Performs unification between the plan trigger and the received event.
+     * @param event The triggering event to check.
+     * @param subst The current substitution, updated upon unification.
+     * @return true if the plan is activable by the event, false otherwise.
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
@@ -1272,42 +1335,33 @@ public:
     }
 
     /**
-     * @brief Valuta la condizione di contesto (context) del piano.
-     * Esegue le espressioni logiche tradotte sulla base di credenze.
-     * @param subst La sostituzione corrente da utilizzare e aggiornare.
-     * @param bb La base di credenze (BeliefBase) dell'agente.
-     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     * @brief Evaluates the context condition of the plan.
+     * Evaluates logical expressions against the belief base.
+     * @param subst The current substitution to use and update.
+     * @param bb The agent's belief base (BeliefBase).
+     * @return true if the context is satisfied and the plan can proceed, false otherwise.
      */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
         {
-        {
-        bdi::Literal query_lit("battery_level", {
-            bdi::Term("B", true),
+        bdi::Literal query_lit("low_battery", {
+        }, {
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
             bdi::Substitution current_subst = sol;
-            {
-        {
-            bdi::Term left  = bdi::find_root(bdi::Term("B", true), current_subst);
-            bdi::Term right = bdi::find_root(bdi::Term(20.0), current_subst);
-            bool ok = false; ok = left.as_double() <= right.as_double();
-            if (ok) { subst = current_subst; return true; }
+            subst = current_subst; return true;
         }
-}
-        }
-}
 }
         return false;
     }
 
     /**
-     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
-     * Implementa una macchina a stati tramite switch-case basata su current_step.
-     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
-     * @param subst La sostituzione attuale del piano.
-     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
-     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     * @brief Executes sequentially the steps defined in the plan body.
+     * Implements a state machine via switch-case based on current_step.
+     * Supports internal actions, external actions, mental updates, and sub-goals.
+     * @param subst The current substitution of the plan.
+     * @param ctx The agent execution context (AgentContext).
+     * @return RUNNING if more cycles are needed, FAILED on failure, SUCCESS when completed.
      */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
@@ -1319,64 +1373,14 @@ public:
                 current_step = 1;
                 return bdi::ExecutionStatus::RUNNING;
             }
-            case 1: {
-                std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("caricabatterie"));
-                if (!ctx.is_action_started()) {
-                    ctx.act_on_environment("muoviti", args);
-                    return bdi::ExecutionStatus::RUNNING;
-                }
-                if (ctx.is_action_completed()) {
-                    current_step = 2;
-                    ctx.reset_action_status();
-                    return bdi::ExecutionStatus::RUNNING;
-                }
-                return bdi::ExecutionStatus::RUNNING;
-            }
-            case 2: {
-                std::vector<bdi::Term> args;
-                args.push_back(bdi::Term(100.0));
-                if (!ctx.is_action_started()) {
-                    ctx.act_on_environment("ricarica", args);
-                    return bdi::ExecutionStatus::RUNNING;
-                }
-                if (ctx.is_action_completed()) {
-                    current_step = 3;
-                    ctx.reset_action_status();
-                    return bdi::ExecutionStatus::RUNNING;
-                }
-                return bdi::ExecutionStatus::RUNNING;
-            }
-            case 3: {
-                std::vector<bdi::Term> args;
-                args.push_back(bdi::find_root(bdi::Term("__anon_4", true), subst));
-                if ("-" == "+") ctx.add_belief("battery_level", args);
-                else ctx.remove_belief("battery_level", args);
-                current_step = 4;
-                return bdi::ExecutionStatus::RUNNING;
-            }
-            case 4: {
-                std::vector<bdi::Term> args;
-                args.push_back(bdi::Term(100.0));
-                if ("+" == "+") ctx.add_belief("battery_level", args);
-                else ctx.remove_belief("battery_level", args);
-                current_step = 5;
-                return bdi::ExecutionStatus::RUNNING;
-            }
-            case 5: {
-                std::vector<bdi::Term> args;
-                ctx.post_event(bdi::Event("+!", "clean_rooms", args));
-                current_step = 6;
-                return bdi::ExecutionStatus::RUNNING;
-            }
             default: return bdi::ExecutionStatus::SUCCESS;
         }
     }
 
     /**
-     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
-     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
-     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     * @brief Creates and returns an independent copy (clone) of this plan.
+     * Necessary to instantiate new plans from the template stored in PlanLibrary.
+     * @return A unique pointer (std::unique_ptr) to the new cloned plan instance.
      */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_smart_robot_2>(*this);
@@ -1385,17 +1389,17 @@ public:
 
 /**
  * @file Plan_template.j2
- * @brief Template Jinja2 per la generazione della classe C++ di un piano AgentSpeak (Plan_Static_<id>).
+ * @brief Jinja2 template for generating the C++ class of an AgentSpeak plan (Plan_Static_<id>).
  * 
- * Questo template traduce la struttura di un piano AgentSpeak (+!trigger : context <- body)
- * in una classe C++ nativa derivata da `bdi::Plan`. Gestisce:
- * - Unificazione e corrispondenza del trigger (metodo `match`).
- * - Valutazione logica delle condizioni di contesto (metodo `check_context`).
- * - Esecuzione sequenziale a macchina a stati del corpo del piano (metodo `execute_step`).
- * - Clonazione dinamica dell'istanza per le intenzioni attive (metodo `clone`).
+ * This template translates the structure of an AgentSpeak plan (+!trigger : context <- body)
+ * into a native C++ class derived from `bdi::Plan`. It manages:
+ * - Unification and trigger matching (method `match`).
+ * - Logical evaluation of context conditions (method `check_context`).
+ * - State machine sequential execution of the plan body (method `execute_step`).
+ * - Dynamic instance cloning for active intentions (method `clone`).
  * 
- * @param plan_id Identificativo univoco generato per il piano.
- * @param data Struttura dati AST AgentSpeak contenente trigger, context e body.
+ * @param plan_id Unique identifier generated for the plan.
+ * @param data AgentSpeak AST data structure containing trigger, context, and body.
  */
 
 
@@ -1409,22 +1413,23 @@ public:
 
 
 /**
- * @brief Classe generata per rappresentare un piano statico tradotto da AgentSpeak.
- * Eredita da bdi::Plan e ne implementa i metodi per la gestione del ciclo di vita:
- * unificazione (match), valutazione del contesto (check_context) ed esecuzione (execute_step).
+ * @brief Generated class representing a static plan translated from AgentSpeak.
+ * Inherits from bdi::Plan and implements lifecycle methods:
+ * unification (match), context evaluation (check_context), and execution (execute_step).
  */
 class Plan_Static_smart_robot_3 : public bdi::Plan {
 private:
-    /** @brief Indice del passo corrente in esecuzione nel corpo del piano. */
+    /** @brief Index of the current step executing in the plan body. */
     int current_step = 0;
+    bool subgoal_posted = false;
 
 public:
     /**
-     * @brief Verifica se l'evento corrente attiva questo piano.
-     * Effettua l'unificazione tra il trigger del piano e l'evento ricevuto.
-     * @param event L'evento scatenante da controllare.
-     * @param subst La sostituzione corrente, che verrà aggiornata in caso di unificazione.
-     * @return true se il piano è attivabile dall'evento, false altrimenti.
+     * @brief Checks if the current event activates this plan.
+     * Performs unification between the plan trigger and the received event.
+     * @param event The triggering event to check.
+     * @param subst The current substitution, updated upon unification.
+     * @return true if the plan is activable by the event, false otherwise.
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
@@ -1434,11 +1439,11 @@ public:
     }
 
     /**
-     * @brief Valuta la condizione di contesto (context) del piano.
-     * Esegue le espressioni logiche tradotte sulla base di credenze.
-     * @param subst La sostituzione corrente da utilizzare e aggiornare.
-     * @param bb La base di credenze (BeliefBase) dell'agente.
-     * @return true se il contesto è soddisfatto e il piano può procedere, false altrimenti.
+     * @brief Evaluates the context condition of the plan.
+     * Evaluates logical expressions against the belief base.
+     * @param subst The current substitution to use and update.
+     * @param bb The agent's belief base (BeliefBase).
+     * @return true if the context is satisfied and the plan can proceed, false otherwise.
      */
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
@@ -1446,35 +1451,21 @@ public:
     }
 
     /**
-     * @brief Esegue in sequenza i passi definiti nel corpo (body) del piano.
-     * Implementa una macchina a stati tramite switch-case basata su current_step.
-     * Supporta azioni interne, esterne, operazioni mentali (mental update) e gestione di sub-goal.
-     * @param subst La sostituzione attuale del piano.
-     * @param ctx Il contesto di esecuzione dell'agente (AgentContext).
-     * @return RUNNING se il piano necessita di altri cicli, FAILED in caso di fallimento di un'azione, SUCCESS se completato.
+     * @brief Executes sequentially the steps defined in the plan body.
+     * Implements a state machine via switch-case based on current_step.
+     * Supports internal actions, external actions, mental updates, and sub-goals.
+     * @param subst The current substitution of the plan.
+     * @param ctx The agent execution context (AgentContext).
+     * @return RUNNING if more cycles are needed, FAILED on failure, SUCCESS when completed.
      */
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Nessuna azione richiesta per Smart Robot. Mi metto in standby."));
+                args.push_back(bdi::Term("Nessuna azione richiesta. Mi metto in standby."));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 1;
-                return bdi::ExecutionStatus::RUNNING;
-            }
-            case 1: {
-                std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("caricabatterie"));
-                if (!ctx.is_action_started()) {
-                    ctx.act_on_environment("muoviti", args);
-                    return bdi::ExecutionStatus::RUNNING;
-                }
-                if (ctx.is_action_completed()) {
-                    current_step = 2;
-                    ctx.reset_action_status();
-                    return bdi::ExecutionStatus::RUNNING;
-                }
                 return bdi::ExecutionStatus::RUNNING;
             }
             default: return bdi::ExecutionStatus::SUCCESS;
@@ -1482,9 +1473,9 @@ public:
     }
 
     /**
-     * @brief Crea e restituisce una copia indipendente (clone) di questo piano.
-     * Necessario per istanziare nuovi piani a partire dal template memorizzato nel PlanLibrary.
-     * @return Un puntatore unico (std::unique_ptr) alla nuova istanza clonata del piano.
+     * @brief Creates and returns an independent copy (clone) of this plan.
+     * Necessary to instantiate new plans from the template stored in PlanLibrary.
+     * @return A unique pointer (std::unique_ptr) to the new cloned plan instance.
      */
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_smart_robot_3>(*this);

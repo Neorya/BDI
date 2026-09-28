@@ -1,5 +1,10 @@
+#ifndef BDI_MESSAGE_HPP
+#define BDI_MESSAGE_HPP
+
 #include "../types/Term.hpp"
 #include <string>
+
+namespace bdi {
 
 /**
  * @struct Message
@@ -35,3 +40,7 @@ struct Message {
      */
     bdi::Term content;          
 };
+
+} // namespace bdi
+
+#endif // BDI_MESSAGE_HPP
