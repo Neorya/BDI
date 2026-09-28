@@ -12,8 +12,8 @@
 namespace bdi {
 
 /**
- * Esempio azione interna AgentSpeak: .print(arg1, arg2, ..., argN)
- * @brief Stampa in standard output tutti i termini passati come argomento.
+ * AgentSpeak internal action: .print(arg1, arg2, ..., argN)
+ * @brief Prints to standard output all terms passed as arguments.
  */
 inline bool action_print(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     std::lock_guard<std::mutex> lock(global_io_mutex);
@@ -26,8 +26,8 @@ inline bool action_print(AgentContext& ctx, const std::vector<Term>& args, Subst
 }
 
 /**
- * Esempio azione interna AgentSpeak: .printf("format", arg1, arg2, ..., argN)
- * @brief Stampa formattata in standard output stile printf.
+ * AgentSpeak internal action: .printf("format", arg1, arg2, ..., argN)
+ * @brief Formatted print to standard output (printf-style).
  */
 inline bool action_printf(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -49,8 +49,8 @@ inline bool action_printf(AgentContext& ctx, const std::vector<Term>& args, Subs
 }
 
 /**
- * Esempio azione interna AgentSpeak: .wait(milliseconds)
- * @brief Sospende temporaneamente l'esecuzione del piano corrente.
+ * AgentSpeak internal action: .wait(milliseconds)
+ * @brief Suspends current plan execution temporarily.
  */
 inline bool action_wait(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -75,8 +75,8 @@ inline bool action_wait(AgentContext& ctx, const std::vector<Term>& args, Substi
 }
 
 /**
- * Esempio azione interna AgentSpeak: .random(X)
- * @brief Genera un numero pseudo-casuale decimale nell'intervallo [0.0, 1.0].
+ * AgentSpeak internal action: .random(X)
+ * @brief Generates a pseudo-random decimal number in the range [0.0, 1.0].
  */
 inline bool action_random(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -86,8 +86,8 @@ inline bool action_random(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .time(X)
- * @brief Recupera l'ora corrente del sistema in formato stringa HH:MM:SS.
+ * AgentSpeak internal action: .time(X)
+ * @brief Retrieves current system time formatted as string HH:MM:SS.
  */
 inline bool action_time(const std::vector<Term>& args, Substitution& subst) {
     auto now = std::chrono::system_clock::now();
@@ -98,8 +98,8 @@ inline bool action_time(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .date(X)
- * @brief Recupera la data corrente del sistema in formato stringa YYYY/MM/DD.
+ * AgentSpeak internal action: .date(X)
+ * @brief Retrieves current system date formatted as string YYYY/MM/DD.
  */
 inline bool action_date(const std::vector<Term>& args, Substitution& subst) {
     auto now = std::chrono::system_clock::now();
@@ -110,16 +110,16 @@ inline bool action_date(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .my_name(X)
- * @brief Unifica il primo argomento con il nome stringa dell'agente in esecuzione.
+ * AgentSpeak internal action: .my_name(X)
+ * @brief Unifies first argument with the current agent's name string.
  */
 inline bool action_my_name(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     return unify_result(args, 0, Term::create_string(ctx.get_agent_name()), subst);
 }
 
 /**
- * Esempio azione interna AgentSpeak: .wait_legacy(milliseconds)
- * @brief Azione legacy per la sospensione temporanea dell'esecuzione del piano corrente.
+ * AgentSpeak internal action: .wait_legacy(milliseconds)
+ * @brief Legacy action for suspending current plan execution.
  */
 inline bool action_wait_legacy(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -129,16 +129,17 @@ inline bool action_wait_legacy(const std::vector<Term>& args, Substitution& subs
 }
 
 /**
- * Esempio azione interna AgentSpeak: .drop_intention()
- * @brief Forza l'interruzione e la rimozione dell'intenzione BDI corrente dal ciclo di esecuzione.
+ * AgentSpeak internal action: .drop_intention()
+ * @brief Aborts and removes the current BDI intention from execution.
  */
 inline bool action_drop_intention(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    std::cout << "[BDI Core] .drop_intention eseguito per l'agente " << ctx.get_agent_name() << std::endl;
+    std::cout << "[BDI Core] .drop_intention executed for agent " << ctx.get_agent_name() << std::endl;
     return false; 
 }
 
 /**
- * Esempio azione interna AgentSpeak: .drop_event(Evento da rimuovere)
+ * AgentSpeak internal action: .drop_event(Event)
+ * @brief Drops an event from the agent's queue.
  */
 inline bool action_drop_event(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -148,7 +149,8 @@ inline bool action_drop_event(AgentContext& ctx, const std::vector<Term>& args, 
 }
 
 /**
- * Esempio azione interna AgentSpeak: .drop_desire(Obiettivo da cancellare)
+ * AgentSpeak internal action: .drop_desire(Goal)
+ * @brief Drops an achievement goal / desire from the agent.
  */
 inline bool action_drop_desire(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -158,7 +160,8 @@ inline bool action_drop_desire(AgentContext& ctx, const std::vector<Term>& args,
 }
 
 /**
- * Esempio azione interna AgentSpeak: .suspend(Tempo)
+ * AgentSpeak internal action: .suspend(Time)
+ * @brief Suspends the current intention.
  */
 inline bool action_suspend(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (!args.empty()) {
@@ -174,7 +177,8 @@ inline bool action_suspend(AgentContext& ctx, const std::vector<Term>& args, Sub
 }
 
 /**
- * Esempio azione interna AgentSpeak: .resume()
+ * AgentSpeak internal action: .resume()
+ * @brief Resumes suspended intention.
  */
 inline bool action_resume(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     ctx.suspend_for(0);
@@ -182,7 +186,8 @@ inline bool action_resume(AgentContext& ctx, const std::vector<Term>& args, Subs
 }
 
 /**
- * Esempio azione interna AgentSpeak: .current_intention(Spec)
+ * AgentSpeak internal action: .current_intention(Spec)
+ * @brief Unifies argument with current intention description.
  */
 inline bool action_current_intention(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;

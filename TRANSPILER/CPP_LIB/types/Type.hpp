@@ -1,6 +1,6 @@
 /**
  * @file Type.hpp
- * @brief Enum dei tipi di dati supportati da un Term in AgentSpeak.
+ * @brief Enumeration of data types supported by a Term in AgentSpeak.
  */
 
 #ifndef BDI_TYPE_HPP
@@ -10,13 +10,13 @@ namespace bdi {
 
 /**
  * @enum Type
- * @brief Tipi di dati supportati da un `Term` in AgentSpeak:
- * @li STRING: Costanti stringa (es: `"hello"`)
- * @li NUMBER: Valori numerici (es: `42.0`, `3.14`)
- * @li VARIABLE: Variabili non ancora assegnate (es: `X`, `Y`)
- * @li LIST: Liste Prolog-style complete (es: `[1, 2, 3]`)
- * @li LIST_CONS: Coppie `Cons` per liste Prolog (es: `[Head|Tail]`)
- * @li COMPOUND: Funtori/Predicati strutturati (es: `temperature(room, 22.5)`)
+ * @brief Data types supported by a `Term` in AgentSpeak:
+ * @li STRING: String constants (e.g. `"hello"`)
+ * @li NUMBER: Numerical values (e.g. `42.0`, `3.14`)
+ * @li VARIABLE: Unbound or bound variables (e.g. `X`, `Y`)
+ * @li LIST: Complete Prolog-style lists (e.g. `[1, 2, 3]`)
+ * @li LIST_CONS: `Cons` pairs for Prolog lists (e.g. `[Head|Tail]`)
+ * @li COMPOUND: Structured predicates/functors (e.g. `temperature(room, 22.5)`)
  */
 enum Type { STRING, NUMBER, VARIABLE, LIST, LIST_CONS, COMPOUND };
 

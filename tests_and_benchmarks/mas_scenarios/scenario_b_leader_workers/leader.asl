@@ -1,4 +1,4 @@
 // Leader Agent
 +!start : true <-
-    .print("Leader: Inizio trasmissione broadcast a tutti i worker...");
-    .broadcast("achieve", task("ispezione_area")).
+    .print("Leader: Starting broadcast transmission to all workers...");
+    .broadcast("achieve", task("area_inspection")).

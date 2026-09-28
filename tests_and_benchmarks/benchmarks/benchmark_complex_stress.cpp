@@ -70,39 +70,39 @@ StressStats compute_stress_stats(const std::string& name, std::vector<double>& t
 }
 
 // ============================================================================
-// 1. STRESS TEST: SCALABILITÀ BELIEFBASE AD ALTA DENSITÀ (BIG DATA)
+// 1. STRESS TEST: HIGH-DENSITY BELIEFBASE SCALABILITY (BIG DATA)
 // ============================================================================
 void run_belief_base_stress_test() {
     std::cout << "\n=======================================================================\n";
-    std::cout << " STRESS TEST 1: SCALABILITA' BELIEFBASE AD ALTA DENSITA' (BIG DATA)\n";
-    std::cout << " (Valutazione inserimento, indicizzazione per funtore e ricerca)\n";
+    std::cout << " STRESS TEST 1: HIGH-DENSITY BELIEFBASE SCALABILITY (BIG DATA)\n";
+    std::cout << " (Evaluation of insertion, functor indexing, and retrieval)\n";
     std::cout << "=======================================================================\n";
 
     std::vector<size_t> test_sizes = {100, 1000, 5000, 10000, 25000};
 
     std::cout << std::left 
-              << std::setw(12) << "Num Fatti" 
-              << std::setw(18) << "Tempo Ins. (ms)" 
-              << std::setw(20) << "Throughput Ins." 
-              << std::setw(20) << "Lookup Hash (us)" 
-              << std::setw(20) << "Lookup Omog. (us)" 
+              << std::setw(12) << "Num Facts" 
+              << std::setw(18) << "Ins. Time (ms)" 
+              << std::setw(20) << "Ins. Throughput" 
+              << std::setw(20) << "Hash Lookup (us)" 
+              << std::setw(20) << "Homog. Lookup (us)" 
               << "\n";
     std::cout << std::string(90, '-') << "\n";
 
     for (size_t N : test_sizes) {
         bdi::BeliefBase bb;
 
-        // Misura tempo inserimento di N fatti distinti
+        // Measure insertion time for N distinct facts
         auto t0 = std::chrono::high_resolution_clock::now();
         for (size_t i = 0; i < N; ++i) {
-            std::string functor = "entity_" + std::to_string(i % 500); // 500 funtori distinti
+            std::string functor = "entity_" + std::to_string(i % 500); // 500 distinct functors
             bb.add(functor, { bdi::Term(static_cast<double>(i)), bdi::Term("active") }, { bdi::Term("source(percept)") });
         }
         auto t1 = std::chrono::high_resolution_clock::now();
         double ins_ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
         double ins_throughput = (static_cast<double>(N) / (ins_ms / 1000.0));
 
-        // Test 1.1: Lookup indicizzato (funtore noto con 500 comparti)
+        // Test 1.1: Indexed lookup (known functor with 500 partitions)
         std::vector<double> hash_times_us;
         for (int q = 0; q < 500; ++q) {
             std::string target_functor = "entity_" + std::to_string(q);
@@ -114,7 +114,7 @@ void run_belief_base_stress_test() {
         }
         StressStats s_hash = compute_stress_stats("hash_lookup", hash_times_us);
 
-        // Test 1.2: Lookup in comparto omogeneo massivo (funtore condiviso grid_cell)
+        // Test 1.2: Massive homogeneous partition lookup (shared grid_cell functor)
         bdi::BeliefBase bb_grid;
         for (size_t i = 0; i < N; ++i) {
             bb_grid.add("grid_cell", { bdi::Term(static_cast<double>(i % 100)), bdi::Term(static_cast<double>(i / 100)), bdi::Term("free") });
@@ -132,7 +132,7 @@ void run_belief_base_stress_test() {
         std::cout << std::left 
                   << std::setw(12) << N 
                   << std::setw(18) << std::fixed << std::setprecision(2) << ins_ms 
-                  << std::setw(20) << (std::to_string(static_cast<int>(ins_throughput)) + " fatti/s")
+                  << std::setw(20) << (std::to_string(static_cast<int>(ins_throughput)) + " facts/s")
                   << std::setw(20) << (std::to_string(s_hash.mean_us).substr(0, 6) + " us")
                   << std::setw(20) << (std::to_string(s_homog.mean_us).substr(0, 6) + " us")
                   << "\n";
@@ -140,29 +140,29 @@ void run_belief_base_stress_test() {
 }
 
 // ============================================================================
-// 2. STRESS TEST: RISOLUZIONE DEDUTTIVA SLD PROFONDA (HORN RULES & PATHFINDING)
+// 2. STRESS TEST: DEEP DEDUCTIVE SLD RESOLUTION (HORN RULES & PATHFINDING)
 // ============================================================================
 void run_deep_sld_stress_test() {
     std::cout << "\n=======================================================================\n";
-    std::cout << " STRESS TEST 2: RISOLUZIONE DEDUTTIVA SLD SU GRAFI RICORSIVI\n";
-    std::cout << " (Regole Horn ricorsive, backtracking profondo, standardizing apart)\n";
+    std::cout << " STRESS TEST 2: DEDUCTIVE SLD RESOLUTION ON RECURSIVE GRAPHS\n";
+    std::cout << " (Recursive Horn rules, deep backtracking, standardizing apart)\n";
     std::cout << "=======================================================================\n";
 
     std::vector<int> chain_lengths = {5, 10, 15, 20, 25, 30};
 
     std::cout << std::left 
-              << std::setw(16) << "Profondità Nodi" 
-              << std::setw(18) << "Tempo SLD (us)" 
-              << std::setw(18) << "Mediana (us)" 
-              << std::setw(18) << "Picco Max (us)" 
-              << std::setw(18) << "Esito Risoluzione" 
+              << std::setw(16) << "Node Depth" 
+              << std::setw(18) << "SLD Time (us)" 
+              << std::setw(18) << "Median (us)" 
+              << std::setw(18) << "Peak Max (us)" 
+              << std::setw(18) << "Resolution Outcome" 
               << "\n";
     std::cout << std::string(88, '-') << "\n";
 
     for (int depth : chain_lengths) {
         bdi::ResolutionEngine re;
 
-        // Regole transitive di raggiungibilità su grafo:
+        // Transitive reachability rules on graph:
         // path(X, Y) :- edge(X, Y).
         // path(X, Y) :- edge(X, Z) & path(Z, Y).
         re.add_clause(bdi::Clause(
@@ -177,14 +177,14 @@ void run_deep_sld_stress_test() {
             }
         ));
 
-        // Costruzione catena di archi: edge(node_0, node_1), edge(node_1, node_2)...
+        // Construct edge chain: edge(node_0, node_1), edge(node_1, node_2)...
         for (int i = 0; i < depth; ++i) {
             std::string n1 = "node_" + std::to_string(i);
             std::string n2 = "node_" + std::to_string(i + 1);
             re.add_clause(bdi::Clause(bdi::Literal("edge", { bdi::Term(n1), bdi::Term(n2) })));
         }
 
-        // Misura query: ? - path(node_0, node_depth)
+        // Measure query: ? - path(node_0, node_depth)
         std::string start_node = "node_0";
 
         std::vector<double> sld_times_us;
@@ -202,11 +202,11 @@ void run_deep_sld_stress_test() {
         StressStats stats = compute_stress_stats("sld_depth_" + std::to_string(depth), sld_times_us);
 
         std::cout << std::left 
-                  << std::setw(16) << (std::to_string(depth) + " nodi") 
+                  << std::setw(16) << (std::to_string(depth) + " nodes") 
                   << std::setw(18) << std::fixed << std::setprecision(3) << stats.mean_us 
                   << std::setw(18) << stats.median_us 
                   << std::setw(18) << stats.max_us 
-                  << std::setw(18) << (proven_all ? "DIMOSTRATO (OK)" : "FALLITO") 
+                  << std::setw(18) << (proven_all ? "PROVED (OK)" : "FAILED") 
                   << "\n";
     }
 }
@@ -243,25 +243,25 @@ public:
 
 void run_plan_library_stress_test() {
     std::cout << "\n=======================================================================\n";
-    std::cout << " STRESS TEST 3: SELEZIONE PIANI IN LIBRERIE MASSICCE (WORST CASE)\n";
-    std::cout << " (Valutazione di 10 - 250 piani candidati con guardie complesse)\n";
+    std::cout << " STRESS TEST 3: PLAN SELECTION IN MASSIVE LIBRARIES (WORST CASE)\n";
+    std::cout << " (Evaluation of 10 - 250 candidate plans with complex guards)\n";
     std::cout << "=======================================================================\n";
 
     std::vector<int> library_sizes = {10, 25, 50, 100, 200, 300};
 
     std::cout << std::left 
-              << std::setw(18) << "Piani Registrati" 
-              << std::setw(18) << "Tempo Scansione" 
-              << std::setw(18) << "Mediana (us)" 
-              << std::setw(18) << "Picco Max (us)" 
-              << std::setw(18) << "% Frame 60 FPS" 
+              << std::setw(18) << "Registered Plans" 
+              << std::setw(18) << "Scan Time" 
+              << std::setw(18) << "Median (us)" 
+              << std::setw(18) << "Peak Max (us)" 
+              << std::setw(18) << "% 60 FPS Frame" 
               << "\n";
     std::cout << std::string(90, '-') << "\n";
 
     for (int size : library_sizes) {
         bdi::Agent agent("stress_agent");
 
-        // Registriamo 'size' piani. Il piano applicabile è l'ULTIMO (Worst-Case Scan)
+        // Register 'size' plans. The applicable plan is the LAST one (Worst-Case Scan)
         int target_id = size - 1;
         for (int i = 0; i < size; ++i) {
             agent.registerPlan(new BenchmarkSyntheticPlan(i, target_id));
@@ -283,7 +283,7 @@ void run_plan_library_stress_test() {
         double pct_60fps = (stats.mean_us / 16666.67) * 100.0;
 
         std::cout << std::left 
-                  << std::setw(18) << (std::to_string(size) + " piani") 
+                  << std::setw(18) << (std::to_string(size) + " plans") 
                   << std::setw(18) << (std::to_string(stats.mean_us).substr(0, 6) + " us") 
                   << std::setw(18) << stats.median_us 
                   << std::setw(18) << stats.max_us 
@@ -293,34 +293,34 @@ void run_plan_library_stress_test() {
 }
 
 // ============================================================================
-// 4. STRESS TEST: THROUGHPUT COMUNICAZIONE MULTI-AGENTE (MESSAGE FLOODING)
+// 4. STRESS TEST: MAS COMMUNICATION THROUGHPUT (MESSAGE FLOODING)
 // ============================================================================
 void run_messaging_flooding_stress_test() {
     std::cout << "\n=======================================================================\n";
-    std::cout << " STRESS TEST 4: THROUGHPUT COMUNICAZIONE MAS (MESSAGE FLOODING)\n";
-    std::cout << " (Scambio massivo messaggi KQML/FIPA .send con elaborazione Mailbox)\n";
+    std::cout << " STRESS TEST 4: MAS COMMUNICATION THROUGHPUT (MESSAGE FLOODING)\n";
+    std::cout << " (Massive exchange of KQML/FIPA .send messages with Mailbox processing)\n";
     std::cout << "=======================================================================\n";
 
     std::vector<int> msg_counts = {10000, 25000, 50000, 100000};
     int num_agents = 10;
 
     std::cout << std::left 
-              << std::setw(18) << "Totale Messaggi" 
-              << std::setw(16) << "Numero Agenti" 
-              << std::setw(18) << "Tempo Totale (ms)" 
+              << std::setw(18) << "Total Messages" 
+              << std::setw(16) << "Num Agents" 
+              << std::setw(18) << "Total Time (ms)" 
               << std::setw(20) << "Throughput (msg/s)" 
-              << std::setw(18) << "Latenza / Msg (us)" 
+              << std::setw(18) << "Latency / Msg (us)" 
               << "\n";
     std::cout << std::string(90, '-') << "\n";
 
     for (int total_msgs : msg_counts) {
-        // Creazione gruppo di agenti
+        // Create agent group
         std::vector<std::unique_ptr<bdi::Agent>> agents;
         for (int i = 0; i < num_agents; ++i) {
             agents.push_back(std::make_unique<bdi::Agent>("worker_" + std::to_string(i)));
         }
 
-        // Misura tempo di dispatching e immissione in mailbox con speech-act KQML 'tell'
+        // Measure dispatching and mailbox enqueueing time with KQML 'tell' speech-act
         auto t0 = std::chrono::high_resolution_clock::now();
         for (int m = 0; m < total_msgs; ++m) {
             int sender_idx = m % num_agents;
@@ -334,7 +334,7 @@ void run_messaging_flooding_stress_test() {
             agents[receiver_idx]->postMessage(msg);
         }
 
-        // Elaborazione di tutti i messaggi per ciascun agente (process_messages)
+        // Process all messages for each agent (process_messages)
         {
             ScopedSilenceCout silence;
             for (auto& ag : agents) {
@@ -358,7 +358,7 @@ void run_messaging_flooding_stress_test() {
 }
 
 // ============================================================================
-// 5. STRESS TEST: ANNIDAMENTO INTENZIONI E GESTIONE SUBGOAL
+// 5. STRESS TEST: INTENTION NESTING AND SUBGOAL MANAGEMENT
 // ============================================================================
 class RecursiveSubgoalPlan : public bdi::Plan {
 private:
@@ -390,17 +390,17 @@ public:
 
 void run_intention_stack_stress_test() {
     std::cout << "\n=======================================================================\n";
-    std::cout << " STRESS TEST 5: ANNIDAMENTO INTENZIONI E GESTIONE SUBGOAL\n";
-    std::cout << " (Profondità stack intenzioni: 5 - 40 livelli consecutivi)\n";
+    std::cout << " STRESS TEST 5: INTENTION NESTING AND SUBGOAL MANAGEMENT\n";
+    std::cout << " (Intention stack depth: 5 - 40 consecutive levels)\n";
     std::cout << "=======================================================================\n";
 
     std::vector<int> depths = {5, 10, 20, 30, 40};
 
     std::cout << std::left 
-              << std::setw(20) << "Profondità Stack" 
-              << std::setw(20) << "Tempo Totale (us)" 
-              << std::setw(20) << "Tempo per Livello" 
-              << std::setw(20) << "Stato Stack" 
+              << std::setw(20) << "Stack Depth" 
+              << std::setw(20) << "Total Time (us)" 
+              << std::setw(20) << "Time per Level" 
+              << std::setw(20) << "Stack Status" 
               << "\n";
     std::cout << std::string(80, '-') << "\n";
 
@@ -428,17 +428,17 @@ void run_intention_stack_stress_test() {
         double per_level_us = stats.mean_us / static_cast<double>(max_d);
 
         std::cout << std::left 
-                  << std::setw(20) << (std::to_string(max_d) + " livelli") 
+                  << std::setw(20) << (std::to_string(max_d) + " levels") 
                   << std::setw(20) << std::fixed << std::setprecision(3) << stats.mean_us 
                   << std::setw(20) << per_level_us 
-                  << std::setw(20) << "STABILE (0 Leak)" 
+                  << std::setw(20) << "STABLE (0 Leaks)" 
                   << "\n";
     }
 }
 
 int main() {
     std::cout << "\n=========================================================================\n";
-    std::cout << "  SUITE AVANZATA DI STRESS TEST COMPLESSI - BDI ENGINE C++ IN TIME CRITICAL\n";
+    std::cout << "  ADVANCED COMPLEX STRESS TEST SUITE - TIME-CRITICAL C++ BDI ENGINE\n";
     std::cout << "=========================================================================\n";
 
     run_belief_base_stress_test();
@@ -448,7 +448,7 @@ int main() {
     run_intention_stack_stress_test();
 
     std::cout << "\n=========================================================================\n";
-    std::cout << " >>> TUTTI I 5 STRESS TEST COMPLESSI COMPLETATI CON SUCCESSO! <<<\n";
+    std::cout << " >>> ALL 5 COMPLEX STRESS TESTS COMPLETED SUCCESSFULLY! <<<\n";
     std::cout << "=========================================================================\n\n";
 
     return 0;

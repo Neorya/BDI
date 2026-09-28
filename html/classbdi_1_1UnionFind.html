@@ -81,8 +81,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>Motore di sostituzione ed equivalenza per le variabili logiche dell'agente. <br  />
- * Implementa l'algoritmo Union-Find con compressione dei percorsi. Tiene track di quali variabili logiche sono associate tra loro o vincolate a specifici valori <a class="el" href="structbdi_1_1Term.html" title="Serve come tipo principale per poter rapprensentare i vari termini presenti all&#39;interno di AgentSpeak...">Term</a> fisici.  
+<p>Substitution and equivalence engine for logical agent variables. Implements the Disjoint Set Union (DSU) algorithm with path compression. Tracks which logical variables are unified with each other or bound to concrete <a class="el" href="structbdi_1_1Term.html" title="Serves as the primary type to represent various terms in AgentSpeak. A Term is the basic unit of info...">Term</a> values.  
  <a href="classbdi_1_1UnionFind.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="UnionFind_8hpp_source.html">UnionFind.hpp</a>&gt;</code></p>
@@ -91,41 +90,85 @@ Collaboration diagram for bdi::UnionFind:</div>
 <div class="dyncontent">
 <div class="center"><img src="classbdi_1_1UnionFind__coll__graph.png" border="0" usemap="#abdi_1_1UnionFind_coll__map" alt="Collaboration graph"/></div>
 <map name="abdi_1_1UnionFind_coll__map" id="abdi_1_1UnionFind_coll__map">
-<area shape="rect" title="Motore di sostituzione ed equivalenza per le variabili logiche dell&#39;agente. &#160;&#160;* Implementa l&#39;algoritm..." alt="" coords="5,5,199,328"/>
+<area shape="rect" title="Substitution and equivalence engine for logical agent variables. Implements the Disjoint Set Union (D..." alt="" coords="5,5,199,328"/>
 </map>
 </div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a2abc226449405ee2998994ca35f39f5c" id="r_a2abc226449405ee2998994ca35f39f5c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1UnionFind.html#a2abc226449405ee2998994ca35f39f5c">get_or_create</a> (const std::string &amp;name)</td></tr>
-<tr class="memdesc:a2abc226449405ee2998994ca35f39f5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ottiene o crea un nodo con il nome specificato.  <br /></td></tr>
+<tr class="memdesc:a2abc226449405ee2998994ca35f39f5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves or creates a node with the specified name.  <br /></td></tr>
 <tr class="separator:a2abc226449405ee2998994ca35f39f5c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9ccbe56ef22692ccd9380f781c98dd65" id="r_a9ccbe56ef22692ccd9380f781c98dd65"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1UnionFind.html#a9ccbe56ef22692ccd9380f781c98dd65">find_set</a> (int i)</td></tr>
-<tr class="memdesc:a9ccbe56ef22692ccd9380f781c98dd65"><td class="mdescLeft">&#160;</td><td class="mdescRight">Trova l'insieme a cui appartiene il nodo.  <br /></td></tr>
+<tr class="memdesc:a9ccbe56ef22692ccd9380f781c98dd65"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds the representative set for a node with path compression.  <br /></td></tr>
 <tr class="separator:a9ccbe56ef22692ccd9380f781c98dd65"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a00ad5cdf341a04c02f895ccf5bf4c692" id="r_a00ad5cdf341a04c02f895ccf5bf4c692"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1UnionFind.html#a00ad5cdf341a04c02f895ccf5bf4c692">unite</a> (int i, int j)</td></tr>
-<tr class="memdesc:a00ad5cdf341a04c02f895ccf5bf4c692"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unisce due insiemi.  <br /></td></tr>
+<tr class="memdesc:a00ad5cdf341a04c02f895ccf5bf4c692"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unifies two sets.  <br /></td></tr>
 <tr class="separator:a00ad5cdf341a04c02f895ccf5bf4c692"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aeae76493354fa8452f95ce9521776950" id="r_aeae76493354fa8452f95ce9521776950"><td class="memItemLeft" align="right" valign="top"><a id="aeae76493354fa8452f95ce9521776950" name="aeae76493354fa8452f95ce9521776950"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>bind</b> (int i, const <a class="el" href="structbdi_1_1Term.html">Term</a> &amp;val)</td></tr>
+<tr class="memitem:aeae76493354fa8452f95ce9521776950" id="r_aeae76493354fa8452f95ce9521776950"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1UnionFind.html#aeae76493354fa8452f95ce9521776950">bind</a> (int i, const <a class="el" href="structbdi_1_1Term.html">Term</a> &amp;val)</td></tr>
+<tr class="memdesc:aeae76493354fa8452f95ce9521776950"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds a variable to a concrete term.  <br /></td></tr>
 <tr class="separator:aeae76493354fa8452f95ce9521776950"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2f3b1574c0becf879313148b5303db49" id="r_a2f3b1574c0becf879313148b5303db49"><td class="memItemLeft" align="right" valign="top"><a id="a2f3b1574c0becf879313148b5303db49" name="a2f3b1574c0becf879313148b5303db49"></a>
-const std::shared_ptr&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>get_bound_value</b> (int i)</td></tr>
+<tr class="memitem:a2f3b1574c0becf879313148b5303db49" id="r_a2f3b1574c0becf879313148b5303db49"><td class="memItemLeft" align="right" valign="top">const std::shared_ptr&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1UnionFind.html#a2f3b1574c0becf879313148b5303db49">get_bound_value</a> (int i)</td></tr>
+<tr class="memdesc:a2f3b1574c0becf879313148b5303db49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the bound term associated with a node.  <br /></td></tr>
 <tr class="separator:a2f3b1574c0becf879313148b5303db49"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4212991835c4f317520a59e4c133f44e" id="r_a4212991835c4f317520a59e4c133f44e"><td class="memItemLeft" align="right" valign="top"><a id="a4212991835c4f317520a59e4c133f44e" name="a4212991835c4f317520a59e4c133f44e"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>has_var</b> (const std::string &amp;name) const</td></tr>
+<tr class="memitem:a4212991835c4f317520a59e4c133f44e" id="r_a4212991835c4f317520a59e4c133f44e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1UnionFind.html#a4212991835c4f317520a59e4c133f44e">has_var</a> (const std::string &amp;name) const</td></tr>
+<tr class="memdesc:a4212991835c4f317520a59e4c133f44e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if a variable name is recorded.  <br /></td></tr>
 <tr class="separator:a4212991835c4f317520a59e4c133f44e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a159bd3830a7e73fd65be68a7d512806f" id="r_a159bd3830a7e73fd65be68a7d512806f"><td class="memItemLeft" align="right" valign="top"><a id="a159bd3830a7e73fd65be68a7d512806f" name="a159bd3830a7e73fd65be68a7d512806f"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><b>get_id</b> (const std::string &amp;name) const</td></tr>
+<tr class="memitem:a159bd3830a7e73fd65be68a7d512806f" id="r_a159bd3830a7e73fd65be68a7d512806f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1UnionFind.html#a159bd3830a7e73fd65be68a7d512806f">get_id</a> (const std::string &amp;name) const</td></tr>
+<tr class="memdesc:a159bd3830a7e73fd65be68a7d512806f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the index of a variable.  <br /></td></tr>
 <tr class="separator:a159bd3830a7e73fd65be68a7d512806f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af89b6c59bdc5148e70f31bf3c2418e7d" id="r_af89b6c59bdc5148e70f31bf3c2418e7d"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::pair&lt; std::string, <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbdi_1_1UnionFind.html#af89b6c59bdc5148e70f31bf3c2418e7d">get_bindings</a> ()</td></tr>
-<tr class="memdesc:af89b6c59bdc5148e70f31bf3c2418e7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ottiene le sostituzioni.  <br /></td></tr>
+<tr class="memdesc:af89b6c59bdc5148e70f31bf3c2418e7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves all active variable substitutions.  <br /></td></tr>
 <tr class="separator:af89b6c59bdc5148e70f31bf3c2418e7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Motore di sostituzione ed equivalenza per le variabili logiche dell'agente. <br  />
- * Implementa l'algoritmo Union-Find con compressione dei percorsi. Tiene track di quali variabili logiche sono associate tra loro o vincolate a specifici valori <a class="el" href="structbdi_1_1Term.html" title="Serve come tipo principale per poter rapprensentare i vari termini presenti all&#39;interno di AgentSpeak...">Term</a> fisici. </p>
+<div class="textblock"><p>Substitution and equivalence engine for logical agent variables. Implements the Disjoint Set Union (DSU) algorithm with path compression. Tracks which logical variables are unified with each other or bound to concrete <a class="el" href="structbdi_1_1Term.html" title="Serves as the primary type to represent various terms in AgentSpeak. A Term is the basic unit of info...">Term</a> values. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="aeae76493354fa8452f95ce9521776950" name="aeae76493354fa8452f95ce9521776950"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeae76493354fa8452f95ce9521776950">&#9670;&#160;</a></span>bind()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bdi::UnionFind::bind </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>i</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structbdi_1_1Term.html">Term</a> &amp;&#160;</td>
+          <td class="paramname"><em>val</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Binds a variable to a concrete term. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">i</td><td>Index of the variable. </td></tr>
+    <tr><td class="paramname">val</td><td><a class="el" href="structbdi_1_1Term.html" title="Serves as the primary type to represent various terms in AgentSpeak. A Term is the basic unit of info...">Term</a> to bind. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a9ccbe56ef22692ccd9380f781c98dd65" name="a9ccbe56ef22692ccd9380f781c98dd65"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9ccbe56ef22692ccd9380f781c98dd65">&#9670;&#160;</a></span>find_set()</h2>
 
@@ -150,14 +193,14 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>get_id</b> (const std:
 </table>
 </div><div class="memdoc">
 
-<p>Trova l'insieme a cui appartiene il nodo. </p>
+<p>Finds the representative set for a node with path compression. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">i</td><td>Indice del nodo. </td></tr>
+    <tr><td class="paramname">i</td><td>Index of the node. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Id del nodo. Implementa la compressione dei percorsi. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Representative root id of the set. </dd></dl>
 
 </div>
 </div>
@@ -184,8 +227,78 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>get_id</b> (const std:
 </table>
 </div><div class="memdoc">
 
-<p>Ottiene le sostituzioni. </p>
-<dl class="section return"><dt>Returns</dt><dd>Vettore di coppie Viene preso in input il nome della variabile e stampato in output solo se ha un valore associato. </dd></dl>
+<p>Retrieves all active variable substitutions. </p>
+<dl class="section return"><dt>Returns</dt><dd>Vector of pairs (variable name, bound <a class="el" href="structbdi_1_1Term.html" title="Serves as the primary type to represent various terms in AgentSpeak. A Term is the basic unit of info...">Term</a>). </dd></dl>
+
+</div>
+</div>
+<a id="a2f3b1574c0becf879313148b5303db49" name="a2f3b1574c0becf879313148b5303db49"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f3b1574c0becf879313148b5303db49">&#9670;&#160;</a></span>get_bound_value()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::shared_ptr&lt; <a class="el" href="structbdi_1_1Term.html">Term</a> &gt; &amp; bdi::UnionFind::get_bound_value </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>i</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Retrieves the bound term associated with a node. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">i</td><td>Index of the node. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Shared pointer to bound term, or nullptr if unbound. </dd></dl>
+
+</div>
+</div>
+<a id="a159bd3830a7e73fd65be68a7d512806f" name="a159bd3830a7e73fd65be68a7d512806f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a159bd3830a7e73fd65be68a7d512806f">&#9670;&#160;</a></span>get_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int bdi::UnionFind::get_id </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>name</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Retrieves the index of a variable. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">name</td><td>Variable name. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Index of the variable. </dd></dl>
 
 </div>
 </div>
@@ -213,14 +326,49 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>get_id</b> (const std:
 </table>
 </div><div class="memdoc">
 
-<p>Ottiene o crea un nodo con il nome specificato. </p>
+<p>Retrieves or creates a node with the specified name. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">name</td><td>Nome del nodo </td></tr>
+    <tr><td class="paramname">name</td><td>Name of the node. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Id del nodo Se il nodo non esiste, viene creato, sennò il nodo viene creato in modo da non interferire con le altre sostituzioni </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Id of the node. </dd></dl>
+
+</div>
+</div>
+<a id="a4212991835c4f317520a59e4c133f44e" name="a4212991835c4f317520a59e4c133f44e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4212991835c4f317520a59e4c133f44e">&#9670;&#160;</a></span>has_var()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bdi::UnionFind::has_var </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>name</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Checks if a variable name is recorded. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">name</td><td>Variable name. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true if present, false otherwise. </dd></dl>
 
 </div>
 </div>
@@ -258,11 +406,11 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>get_id</b> (const std:
 </table>
 </div><div class="memdoc">
 
-<p>Unisce due insiemi. </p>
+<p>Unifies two sets. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">i</td><td>Indice del primo nodo. </td></tr>
-    <tr><td class="paramname">j</td><td>Indice del secondo nodo. Se i due nodi non appartengono allo stesso insieme, vengono uniti. Se uno dei due nodi ha un valore associato, viene mantenuto. Altrimenti viene mantenuto il valore del nodo con indice più grande. </td></tr>
+    <tr><td class="paramname">i</td><td>Index of first node. </td></tr>
+    <tr><td class="paramname">j</td><td>Index of second node. If neither or either node has a bound value, the binding is preserved. </td></tr>
   </table>
   </dd>
 </dl>

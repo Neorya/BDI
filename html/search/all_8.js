@@ -1,20 +1,14 @@
 var searchData=
 [
-  ['link_5flogic_5fnodes_0',['link_logic_nodes',['../namespaceTranspiler.html#a97a6c6fe71fcb288ee26a513b0562063',1,'Transpiler']]],
-  ['list_5fappend_1',['list_append',['../namespacebdi.html#aa24d29767906253aa803f372fb63b4f3',1,'bdi']]],
-  ['list_5fdelete_2',['list_delete',['../namespacebdi.html#a5b41ec13263ba9c025b3b4c0b6dfe9ba',1,'bdi']]],
-  ['list_5fempty_3',['list_empty',['../namespacebdi.html#a97e211d0929b7c87a9db25a6d77d6557',1,'bdi']]],
-  ['list_5fhead_4',['list_head',['../structbdi_1_1Term.html#a47f07c1114695ff9d7315e6e25e2ccbb',1,'bdi::Term']]],
-  ['list_5fintersection_5',['list_intersection',['../namespacebdi.html#ad28d27aba6fb852f1e7e9cf321d87d3c',1,'bdi']]],
-  ['list_5flength_6',['list_length',['../namespacebdi.html#a863068f85028cf8dc60516524dc28630',1,'bdi']]],
-  ['list_5fmember_7',['list_member',['../namespacebdi.html#a6e70a48ba12ca2d6bbe503f2d32108da',1,'bdi']]],
-  ['list_5fnth_8',['list_nth',['../namespacebdi.html#a8d326c62287a93c1ec3fca8b03bc0c8f',1,'bdi']]],
-  ['list_5freverse_9',['list_reverse',['../namespacebdi.html#a9a349e6a155a0ede6638366546ceec3b',1,'bdi']]],
-  ['list_5fsort_10',['list_sort',['../namespacebdi.html#ad3d28b525f59792f80a95f196575c0a9',1,'bdi']]],
-  ['list_5ftail_11',['list_tail',['../structbdi_1_1Term.html#afbf08abaf378143993fd44ba5fb37500',1,'bdi::Term']]],
-  ['list_5funion_12',['list_union',['../namespacebdi.html#a2014b6fd2d0938b8b93db9e972df4d3c',1,'bdi']]],
-  ['listcons_13',['ListCons',['../structbdi_1_1ListCons.html',1,'bdi']]],
-  ['listcons_2ehpp_14',['ListCons.hpp',['../ListCons_8hpp.html',1,'']]],
-  ['literal_15',['literal',['../structbdi_1_1Literal.html#a2d39927bda0c1bc6964d31f30a5a986e',1,'bdi::Literal::Literal()'],['../structbdi_1_1Literal.html',1,'bdi::Literal']]],
-  ['literal_2ehpp_16',['Literal.hpp',['../Literal_8hpp.html',1,'']]]
+  ['ensure_5fgenerated_5fplans_0',['ensure_generated_plans',['../namespacerun__all__benchmarks.html#aff6954f6f88c86e28b1a942c37f7623b',1,'run_all_benchmarks']]],
+  ['ensure_5fsource_5fannotation_1',['ensure_source_annotation',['../namespaceTranspiler.html#a5e69465fdc97c25580c0fbb634162e78',1,'Transpiler']]],
+  ['environment_5faction_5ffailed_2',['environment_action_failed',['../classbdi_1_1AgentContext.html#a9befaec28b8d3af40863c1b24eb143bd',1,'bdi::AgentContext::environment_action_failed()'],['../classbdi_1_1Intention.html#aaca56c86d9bd57b01ff998fb5b30bf3b',1,'bdi::Intention::environment_action_failed()']]],
+  ['event_3',['event',['../structbdi_1_1Event.html#a7dfe4ead1afcaed32a0c3debfc0af8a4',1,'bdi::Event::Event(std::string t, std::string f, std::vector&lt; Term &gt; a, std::vector&lt; Term &gt; ann={})'],['../structbdi_1_1Event.html#a838013614e182795d414b0d8a1d4e55e',1,'bdi::Event::Event(std::string t, Literal lit)'],['../structbdi_1_1Event.html',1,'bdi::Event']]],
+  ['event_2ehpp_4',['Event.hpp',['../Event_8hpp.html',1,'']]],
+  ['execute_5fcustom_5faction_5',['execute_custom_action',['../classbdi_1_1AgentContext.html#a3da8971a7442a42a79ccb1a802825072',1,'bdi::AgentContext::execute_custom_action()'],['../classbdi_1_1Intention.html#af11f9e4fc37ae4749aa574c88b2ffd4c',1,'bdi::Intention::execute_custom_action()']]],
+  ['execute_5fstep_6',['execute_step',['../classPlan__Static__cleaner__robot__3.html#aa425abfab9271776552c53433dba2ba4',1,'Plan_Static_cleaner_robot_3::execute_step()'],['../classPlan__Static__smart__robot__3.html#aeeb2e8483143d1a1c4ea02b6e9495138',1,'Plan_Static_smart_robot_3::execute_step()'],['../classPlan__Static__smart__robot__2.html#abeac60e4dda31db6d099ebf3725fd714',1,'Plan_Static_smart_robot_2::execute_step()'],['../classPlan__Static__smart__robot__1.html#aa358bc88a7226dc8a306313acb5f21b8',1,'Plan_Static_smart_robot_1::execute_step()'],['../classPlan__Static__smart__robot__0.html#abe995ef1fb9618fb9ff4f4915dd54563',1,'Plan_Static_smart_robot_0::execute_step()'],['../classPlan__Static__cleaner__robot__6.html#a5d9425d25232861bac987b1530579176',1,'Plan_Static_cleaner_robot_6::execute_step()'],['../classPlan__Static__cleaner__robot__5.html#adfb4dbeecb862062f196efdfe2c92ba5',1,'Plan_Static_cleaner_robot_5::execute_step()'],['../classPlan__Static__cleaner__robot__4.html#a7f8f2a16f084305641436ca8acad8585',1,'Plan_Static_cleaner_robot_4::execute_step()'],['../classPlan__Static__cleaner__robot__2.html#ae92f6d912850c8b0c77aee5e266b235a',1,'Plan_Static_cleaner_robot_2::execute_step()'],['../classPlan__Static__cleaner__robot__1.html#afe1498cdd625282eb9a2dd6f199d31a8',1,'Plan_Static_cleaner_robot_1::execute_step()'],['../classPlan__Static__cleaner__robot__0.html#a512baabd48f1aa62c7679de110787d23',1,'Plan_Static_cleaner_robot_0::execute_step()'],['../classbdi_1_1Plan.html#abc9b88aa2b9abdc849b72239576546fd',1,'bdi::Plan::execute_step()'],['../classRecursiveSubgoalPlan.html#acbbd29e539831e14b32f6f8888e81260',1,'RecursiveSubgoalPlan::execute_step()'],['../classBenchmarkSyntheticPlan.html#adccb52c52d17acaf7b59648df57614a0',1,'BenchmarkSyntheticPlan::execute_step()']]],
+  ['executecustomaction_7',['executeCustomAction',['../classbdi_1_1Agent.html#af09f05ef356af24cb311e031fe7bca63',1,'bdi::Agent']]],
+  ['executionstatus_8',['ExecutionStatus',['../namespacebdi.html#a3dc9281afe37319200e05327c2e361be',1,'bdi']]],
+  ['experiment_20objective_9',['1. Experiment Objective',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html#autotoc_md1',1,'']]],
+  ['experimental_20report_3a_20direct_20comparison_20jason_203_203_200_20java_20vs_20c_2017_20transpiler_10',['EXPERIMENTAL REPORT: DIRECT COMPARISON JASON 3.3.0 (JAVA) VS C++17 TRANSPILER',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html',1,'']]]
 ];

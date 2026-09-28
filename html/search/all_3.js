@@ -1,8 +1,5 @@
 var searchData=
 [
-  ['del_5fbelief_0',['DEL_BELIEF',['../structbdi_1_1Event.html#a5069dd359ece16f2526941b9e2dc295da8f21dffcb616c5b5ef1773a1eee75ab3',1,'bdi::Event']]],
-  ['del_5fgoal_1',['DEL_GOAL',['../structbdi_1_1Event.html#a5069dd359ece16f2526941b9e2dc295da1808efb44decac506408d2f6f928a5de',1,'bdi::Event']]],
-  ['del_5ftest_2',['DEL_TEST',['../structbdi_1_1Event.html#a5069dd359ece16f2526941b9e2dc295da295f216e20250e38785bd3b5a95aa8bb',1,'bdi::Event']]],
-  ['delle_20classi_20e_20diagramma_20uml_3',['Architettura delle Classi e Diagramma UML',['../index.html#architecture_sec',1,'']]],
-  ['diagramma_20uml_4',['Architettura delle Classi e Diagramma UML',['../index.html#architecture_sec',1,'']]]
+  ['3_203_200_20java_20vs_20c_2017_20transpiler_0',['EXPERIMENTAL REPORT: DIRECT COMPARISON JASON 3.3.0 (JAVA) VS C++17 TRANSPILER',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html',1,'']]],
+  ['3_20analysis_20of_20results_20for_20the_20thesis_1',['3. Analysis of Results for the Thesis',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html#autotoc_md5',1,'']]]
 ];

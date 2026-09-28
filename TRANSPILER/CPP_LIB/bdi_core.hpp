@@ -1,23 +1,23 @@
 /**
  * @file bdi_core.hpp
- * @brief Master header della libreria Core per Agenti BDI.
+ * @brief Master header of the Core BDI Agent Library.
  * 
- * @mainpage Libreria BDI Agent Core
+ * @mainpage BDI Agent Core Library
  * 
- * Questo insieme di file fornisce un'implementazione leggera ed efficiente di un motore
- * di ragionamento BDI (Belief-Desire-Intention) ispirato al linguaggio AgentSpeak.
+ * This collection of files provides a lightweight and efficient implementation of a
+ * BDI (Belief-Desire-Intention) reasoning engine inspired by the AgentSpeak language.
  * 
- * @section features Caratteristiche principali:
- * - **Motore di Unificazione**: Supporto completo per variabili logiche e liste.
- * - **Belief Base Indicizzata**: Ricerca efficiente dei fatti e backtracking logico.
- * - **Ciclo di Ragionamento Round-Robin**: Scheduling equo delle intenzioni attive.
- * - **Architettura Modulare**: Suddivisione in componenti riutilizzabili.
+ * @section features Main features:
+ * - **Unification Engine**: Complete support for logical variables and lists.
+ * - **Indexed Belief Base**: Efficient fact retrieval and logical backtracking.
+ * - **Round-Robin Reasoning Cycle**: Fair scheduling of active intentions.
+ * - **Modular Architecture**: Clean separation into reusable components.
  * 
- * @section components Componenti:
- * - @ref bdi::Agent : Il cuore del sistema.
- * - @ref bdi::BeliefBase : Gestione della conoscenza.
- * - @ref bdi::Intention : Esecuzione dei piani attivi.
- * - @ref bdi::Term : Rappresentazione dei dati logici.
+ * @section components Components:
+ * - @ref bdi::Agent : The core reasoning agent.
+ * - @ref bdi::BeliefBase : Knowledge and belief management.
+ * - @ref bdi::Intention : Execution of active plans.
+ * - @ref bdi::Term : Logical data representation.
  */
 
 #ifndef BDI_CORE_HPP

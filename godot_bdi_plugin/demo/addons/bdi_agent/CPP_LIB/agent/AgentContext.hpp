@@ -1,9 +1,9 @@
 /**
  * @file AgentContext.hpp
- * @brief Interfaccia di esecuzione per i piani dell'agente.
+ * @brief Execution interface for agent plans.
  * 
- * Definisce il protocollo di comunicazione tra l'esecuzione di un piano (Intention)
- * e lo stato interno dell'agente (Belief Base, Event Queue).
+ * Defines the communication protocol between plan execution (Intention)
+ * and the internal agent state (Belief Base, Event Queue).
  */
 
 #ifndef BDI_AGENT_CONTEXT_HPP

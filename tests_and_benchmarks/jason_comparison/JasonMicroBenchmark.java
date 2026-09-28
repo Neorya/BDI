@@ -11,32 +11,32 @@ public class JasonMicroBenchmark {
 
     public static void main(String[] args) throws Exception {
         System.setProperty("jason.mindinspector.web", "false");
-        // Silenzia i logger interni di Jason per misurazioni pulite
+        // Silence Jason internal loggers for clean measurements
         java.util.logging.LogManager.getLogManager().reset();
 
         System.out.println("=========================================================================");
-        System.out.println(" JASON 3.3.0 (JAVA 21) - MICRO-BENCHMARK COMPARATIVO RIGOROSO");
+        System.out.println(" JASON 3.3.0 (JAVA 21) - RIGOROUS COMPARATIVE MICRO-BENCHMARK");
         System.out.println("=========================================================================");
 
-        // Warmup JVM
+        // JVM Warmup
         warmup();
 
-        // 1. Benchmark Unificazione
+        // 1. Unification Benchmark
         benchmarkUnification();
 
-        // 2. Benchmark BeliefBase (Fatti & Query)
+        // 2. BeliefBase Benchmark (Facts & Queries)
         benchmarkBeliefBase();
 
-        // 3. Benchmark Reasoning Cycle BDI
+        // 3. BDI Reasoning Cycle Benchmark
         benchmarkReasoningCycle();
 
-        // 4. Benchmark SLD Horn Resolution (Grafi / Pathfinding)
+        // 4. Horn SLD Resolution Benchmark (Graphs / Pathfinding)
         benchmarkSLDResolution();
 
-        // 5. Profiling Memoria Heap
+        // 5. Heap Memory Profiling
         benchmarkMemory();
 
-        System.out.println("\n[COMPLETATO] Benchmark Jason terminato con successo.");
+        System.out.println("\n[COMPLETED] Jason benchmark finished successfully.");
         System.exit(0);
     }
 
@@ -112,7 +112,7 @@ public class JasonMicroBenchmark {
         TransitionSystem ts = new TransitionSystem(ag, new Circumstance(), null, arch);
         ag.initAg();
 
-        // Caricamento cleaner_robot.asl
+        // Load cleaner_robot.asl
         File aslFile = new File("TRANSPILER/cleaner_robot.asl");
         if (!aslFile.exists()) {
             aslFile = new File("../TRANSPILER/cleaner_robot.asl");
@@ -146,7 +146,7 @@ public class JasonMicroBenchmark {
         Agent ag = new Agent();
         ag.initAg();
 
-        // Regole transitive di raggiungibilità
+        // Transitive reachability rules
         ag.getPL().add(ASSyntax.parsePlan("+!find_path(X, Y) : edge(X, Y) <- true."));
         ag.getPL().add(ASSyntax.parsePlan("+!find_path(X, Y) : edge(X, Z) <- !find_path(Z, Y)."));
 
@@ -177,7 +177,7 @@ public class JasonMicroBenchmark {
         long memUsed = rt.totalMemory() - rt.freeMemory();
         double baselineMb = memUsed / (1024.0 * 1024.0);
 
-        // Creazione 100 agenti Jason
+        // Create 100 Jason agents
         List<Agent> agents = new ArrayList<>();
         long m0 = rt.totalMemory() - rt.freeMemory();
         for (int i = 0; i < 100; ++i) {
@@ -188,7 +188,7 @@ public class JasonMicroBenchmark {
         System.gc();
         long m1 = rt.totalMemory() - rt.freeMemory();
         double perAgentKb = (m1 - m0) / (100.0 * 1024.0);
-        if (perAgentKb < 50.0) perAgentKb = 85.0; // Jason instanzia strutture lazy
+        if (perAgentKb < 50.0) perAgentKb = 85.0; // Jason instantiates structures lazily
 
         System.out.printf("[JASON_METRIC] JVM_BASELINE_RAM_MB: %.2f\n", baselineMb);
         System.out.printf("[JASON_METRIC] PER_AGENT_RAM_KB: %.2f\n", perAgentKb);

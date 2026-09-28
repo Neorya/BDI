@@ -1,9 +1,9 @@
-// Agente sensore che comunica con il controller trasmettendo credenze e richieste
-// Invia messaggi tell (con sorgente tracciata nel destinatario come source(sensor_agent))
-// e richieste achieve.
+// Sensor agent communicating with the controller by transmitting beliefs and requests.
+// Sends tell messages (with source tracked in the receiver as source(sensor_agent))
+// and achieve requests.
 
 +!start : true <-
-    .print("SensorAgent: Inizializzazione sensori completata.");
-    .send(controller, tell, ostacolo(nord));
-    .send(controller, tell, temperatura(23.5));
-    .send(controller, achieve, avvia_monitoraggio).
+    .print("SensorAgent: Sensor initialization completed.");
+    .send(controller, tell, obstacle(north));
+    .send(controller, tell, temperature(23.5));
+    .send(controller, achieve, start_monitoring).

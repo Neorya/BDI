@@ -1,9 +1,5 @@
 var searchData=
 [
-  ['bdi_0',['bdi',['../namespacebdi.html',1,'']]],
-  ['bdi_20agent_20core_20godot_20gdextension_20framework_1',['BDI Agent Core &amp; Godot GDExtension Framework',['../index.html',1,'']]],
-  ['bdi_5fcore_2ehpp_2',['bdi_core.hpp',['../bdi__core_8hpp.html',1,'']]],
-  ['beliefbase_3',['BeliefBase',['../classbdi_1_1BeliefBase.html',1,'bdi']]],
-  ['beliefbase_2ehpp_4',['BeliefBase.hpp',['../BeliefBase_8hpp.html',1,'']]],
-  ['broadcast_5fevent_5',['broadcast_event',['../classbdi_1_1Agent.html#a37af2bca3e02ca605efd28f47d553381',1,'bdi::Agent']]]
+  ['1_20experiment_20objective_0',['1. Experiment Objective',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html#autotoc_md1',1,'']]],
+  ['17_20transpiler_1',['EXPERIMENTAL REPORT: DIRECT COMPARISON JASON 3.3.0 (JAVA) VS C++17 TRANSPILER',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html',1,'']]]
 ];

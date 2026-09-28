@@ -21,7 +21,7 @@ BLUE   := $(shell tput -Txterm setaf 4 2>/dev/null || echo '')
 BOLD   := $(shell tput -Txterm bold 2>/dev/null || echo '')
 RESET  := $(shell tput -Txterm sgr0 2>/dev/null || echo '')
 
-.PHONY: all help compile-transpiler integrate-godot test benchmark clean sync-check build-godot-plugin
+.PHONY: all help compile-transpiler integrate-godot test benchmark clean sync-check build-godot-plugin compare-jason
 
 # ------------------------------------------------------------------------------
 # DEFAULT TARGET: Help Banner
@@ -34,34 +34,34 @@ help:
 	@echo "$(BOLD)$(BLUE)       BDI AGENT FRAMEWORK & TRANSPILER - MAKEFILE AUTOMATION         $(RESET)"
 	@echo "$(BOLD)$(BLUE)======================================================================$(RESET)"
 	@echo ""
-	@echo "Comandi principali disponibili:"
-	@echo "  $(GREEN)make compile-transpiler$(RESET) : Esegue e valida il Transpiler (.asl -> C++ standalone)"
-	@echo "  $(GREEN)make integrate-godot$(RESET)    : Sincronizza Transpiler e CPP_LIB con l'addon Godot e rigenera i file"
-	@echo "  $(GREEN)make test$(RESET)               : Esegue TUTTI i test (Unitari, C++ Funzionali, 8 Scenari MAS)"
-	@echo "  $(GREEN)make benchmark$(RESET)          : Esegue TUTTI i benchmark (Latenza, Memoria e Stress Test Complessi)"
-	@echo "  $(GREEN)make benchmark-stress$(RESET)   : Esegue SOLO la suite di Stress Test complessi (Big Data, Grafi SLD, Flooding)"
-	@echo "  $(GREEN)make compare-jason$(RESET)      : Esegue il confronto empirico DIRETTO 1:1 tra Jason 3.3.0 (Java) e C++"
-	@echo "  $(GREEN)make sync-check$(RESET)         : Verifica la perfetta coerenza di tutte le copie del Transpiler"
-	@echo "  $(GREEN)make clean$(RESET)              : Pulisce file temporanei, cache Python e binari compilati"
+	@echo "Available primary commands:"
+	@echo "  $(GREEN)make compile-transpiler$(RESET) : Run and validate Transpiler (.asl -> C++ standalone)"
+	@echo "  $(GREEN)make integrate-godot$(RESET)    : Sync Transpiler and CPP_LIB with Godot addon and regenerate files"
+	@echo "  $(GREEN)make test$(RESET)               : Run ALL tests (Unit, C++ Functional, 8 MAS Scenarios)"
+	@echo "  $(GREEN)make benchmark$(RESET)          : Run ALL benchmarks (Latency, Memory, and Complex Stress Tests)"
+	@echo "  $(GREEN)make benchmark-stress$(RESET)   : Run ONLY the complex Stress Test suite (Big Data, SLD Graphs, Flooding)"
+	@echo "  $(GREEN)make compare-jason$(RESET)      : Run direct 1:1 empirical comparison between Jason 3.3.0 (Java) and C++"
+	@echo "  $(GREEN)make sync-check$(RESET)         : Verify consistency across all Transpiler and CPP_LIB copies"
+	@echo "  $(GREEN)make clean$(RESET)              : Clean temporary files, Python cache, and compiled binaries"
 	@echo ""
-	@echo "Target opzionali:"
-	@echo "  $(YELLOW)make build-godot-plugin$(RESET)  : Compila la libreria condivisa GDExtension con SCons (se installato)"
+	@echo "Optional targets:"
+	@echo "  $(YELLOW)make build-godot-plugin$(RESET)  : Compile GDExtension shared library using SCons (if installed)"
 	@echo ""
 
 # ------------------------------------------------------------------------------
-# TARGET 1: Compilare / Eseguire Transpiler
+# TARGET 1: Compile / Run Transpiler
 # ------------------------------------------------------------------------------
 compile-transpiler:
 	@echo ""
-	@echo "$(BOLD)$(BLUE)>>> 1. COMPILAZIONE E VALIDAZIONE TRANSPILER AGENTSPEAK -> C++ <<<$(RESET)"
-	@echo "[*] Verifica dipendenze Python (lark, jinja2)..."
+	@echo "$(BOLD)$(BLUE)>>> 1. COMPILING AND VALIDATING AGENTSPEAK -> C++ TRANSPILER <<<$(RESET)"
+	@echo "[*] Verifying Python dependencies (lark, jinja2)..."
 	@$(PYTHON) -c "import lark; import jinja2" 2>/dev/null || { \
-		echo "$(YELLOW)[!] Librerie lark o jinja2 mancanti. Installazione in corso...$(RESET)"; \
+		echo "$(YELLOW)[!] Missing lark or jinja2 libraries. Installing...$(RESET)"; \
 		$(PYTHON) -m pip install lark jinja2; \
 	}
-	@echo "[*] Transpilazione agenti dimostrativi (cleaner_robot.asl, smart_robot.asl)..."
+	@echo "[*] Transpiling demonstration agents (cleaner_robot.asl, smart_robot.asl)..."
 	@cd $(TRANSPILER_DIR) && $(PYTHON) Transpiler.py cleaner_robot.asl smart_robot.asl
-	@echo "[*] Compilazione eseguibile C++ standalone (run_agent)..."
+	@echo "[*] Compiling standalone C++ executable (run_agent)..."
 	@cd $(TRANSPILER_DIR) && $(CXX) $(CXXFLAGS) \
 		-I CPP_LIB \
 		-I CPP_LIB/agent \
@@ -69,87 +69,87 @@ compile-transpiler:
 		generated_cpp_file/main.cpp \
 		generated_cpp_file/generated_agent_plans.cpp \
 		-o run_agent
-	@echo "$(GREEN)[+] [SUCCESSO] Transpiler compilato con successo. Eseguibile generato: TRANSPILER/run_agent$(RESET)"
+	@echo "$(GREEN)[+] [SUCCESS] Transpiler compiled successfully. Executable generated: TRANSPILER/run_agent$(RESET)"
 
-# Alias
+# Aliases
 build-transpiler: compile-transpiler
 transpile: compile-transpiler
 
 # ------------------------------------------------------------------------------
-# TARGET 2: Integrazione con Godot Engine
+# TARGET 2: Godot Engine Integration
 # ------------------------------------------------------------------------------
 integrate-godot:
 	@echo ""
-	@echo "$(BOLD)$(BLUE)>>> 2. INTEGRAZIONE TRANSPILER E CPP_LIB CON GODOT ENGINE <<<$(RESET)"
-	@echo "[*] Sincronizzazione file da TRANSPILER/ verso godot_bdi_plugin/demo/addons/bdi_agent/..."
+	@echo "$(BOLD)$(BLUE)>>> 2. INTEGRATING TRANSPILER AND CPP_LIB WITH GODOT ENGINE <<<$(RESET)"
+	@echo "[*] Synchronizing files from TRANSPILER/ to godot_bdi_plugin/demo/addons/bdi_agent/..."
 	@$(SYNC_SCRIPT) --to-godot
-	@echo "[*] Generazione dei sorgenti C++ e registri per Godot in godot_bdi_plugin/generated/..."
+	@echo "[*] Generating C++ sources and registers for Godot in godot_bdi_plugin/generated/..."
 	@cd $(TRANSPILER_DIR) && $(PYTHON) Transpiler.py --godot \
 		$(TRANSPILER_DIR)/cleaner_robot.asl \
 		$(TRANSPILER_DIR)/smart_robot.asl
-	@echo "[*] Verifica di coerenza finale..."
+	@echo "[*] Performing final consistency check..."
 	@$(SYNC_SCRIPT) --check
-	@echo "$(GREEN)[+] [SUCCESSO] Integrazione con Godot completata con successo!$(RESET)"
+	@echo "$(GREEN)[+] [SUCCESS] Integration with Godot completed successfully!$(RESET)"
 
 godot: integrate-godot
 sync-godot: integrate-godot
 
-# Target opzionale per compilare il plugin Godot con SCons (se richiesto)
+# Optional target to build Godot plugin with SCons (if requested)
 build-godot-plugin: integrate-godot
-	@echo "[*] Compilazione libreria dinamica Godot GDExtension..."
+	@echo "[*] Compiling Godot GDExtension shared library..."
 	@cd $(GODOT_PLUGIN_DIR) && ./build_plugin.sh
 
 # ------------------------------------------------------------------------------
-# TARGET 3: Esecuzione di TUTTI i Test
+# TARGET 3: Run ALL Tests
 # ------------------------------------------------------------------------------
 test:
 	@echo ""
-	@echo "$(BOLD)$(BLUE)>>> 3. ESECUZIONE SUITE COMPLETA DI TEST <<<$(RESET)"
+	@echo "$(BOLD)$(BLUE)>>> 3. EXECUTING FULL TEST SUITE <<<$(RESET)"
 	@$(TESTS_DIR)/run_all_tests.py
 
 run-tests: test
 check: test
 
 # ------------------------------------------------------------------------------
-# TARGET 4: Esecuzione di TUTTI i Benchmark
+# TARGET 4: Run ALL Benchmarks
 # ------------------------------------------------------------------------------
 benchmark:
 	@echo ""
-	@echo "$(BOLD)$(BLUE)>>> 4. ESECUZIONE SUITE COMPLETA DI BENCHMARK <<<$(RESET)"
+	@echo "$(BOLD)$(BLUE)>>> 4. EXECUTING FULL BENCHMARK SUITE <<<$(RESET)"
 	@$(TESTS_DIR)/run_all_benchmarks.py
 
 benchmark-stress:
 	@echo ""
-	@echo "$(BOLD)$(BLUE)>>> ESECUZIONE SUITE DI STRESS TEST COMPLESSI (BIG DATA / FLOODING) <<<$(RESET)"
+	@echo "$(BOLD)$(BLUE)>>> EXECUTING COMPLEX STRESS TEST SUITE (BIG DATA / FLOODING) <<<$(RESET)"
 	@$(TESTS_DIR)/run_all_benchmarks.py --stress-only
 
 benchmark-basic:
 	@echo ""
-	@echo "$(BOLD)$(BLUE)>>> ESECUZIONE BENCHMARK BASE (LATENZA & MEMORIA) <<<$(RESET)"
+	@echo "$(BOLD)$(BLUE)>>> EXECUTING BASIC BENCHMARKS (LATENCY & MEMORY) <<<$(RESET)"
 	@$(TESTS_DIR)/run_all_benchmarks.py --basic-only
 
 run-benchmarks: benchmark
 bench: benchmark
 
 # ------------------------------------------------------------------------------
-# TARGET 4.1: Confronto Diretto Jason 3.3.0 (Java) vs Transpiler C++17
+# TARGET 4.1: Direct Empirical Comparison Jason 3.3.0 (Java) vs C++17
 # ------------------------------------------------------------------------------
 compare-jason:
 	@echo ""
-	@echo "$(BOLD)$(BLUE)>>> CONFRONTO EMPIRICO DIRETTO: JASON 3.3.0 (JAVA) VS TRANSPILER C++17 <<<$(RESET)"
+	@echo "$(BOLD)$(BLUE)>>> DIRECT EMPIRICAL COMPARISON: JASON 3.3.0 (JAVA) VS TRANSPILER C++17 <<<$(RESET)"
 	@$(PYTHON) $(TESTS_DIR)/jason_comparison/run_direct_comparison.py
 
 # ------------------------------------------------------------------------------
-# TARGET 5: Verifica Coerenza Copie
+# TARGET 5: Consistency Check
 # ------------------------------------------------------------------------------
 sync-check:
 	@$(SYNC_SCRIPT) --check
 
 # ------------------------------------------------------------------------------
-# TARGET 6: Pulizia File Temporanei e Build
+# TARGET 6: Clean Temporary and Build Files
 # ------------------------------------------------------------------------------
 clean:
-	@echo "[*] Pulizia file temporanei, binari ed artefatti di build..."
+	@echo "[*] Cleaning temporary files, binaries, and build artifacts..."
 	@rm -rf $(TESTS_DIR)/build_tmp
 	@rm -rf $(TRANSPILER_DIR)/tests/build_tmp 2>/dev/null || true
 	@rm -rf $(TRANSPILER_DIR)/test_output_dir
@@ -160,4 +160,4 @@ clean:
 	@rm -f $(TRANSPILER_DIR)/mock_agent.asl
 	@find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 	@find . -type f -name "*.pyc" -delete 2>/dev/null || true
-	@echo "$(GREEN)[+] Pulizia completata.$(RESET)"
+	@echo "$(GREEN)[+] Cleanup completed.$(RESET)"

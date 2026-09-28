@@ -1,6 +1,6 @@
 /**
  * @file bdi_agent_node.hpp
- * @brief Definizioni C++ per il nodo nativo Godot GDExtension 'BDIAgentNative' e la gestione delle azioni ('BDIActionHandle').
+ * @brief C++ definitions for the Godot GDExtension native node 'BDIAgentNative' and action handling ('BDIActionHandle').
  */
 
 #ifndef BDI_AGENT_NODE_HPP

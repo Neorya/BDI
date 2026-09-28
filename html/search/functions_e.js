@@ -1,9 +1,6 @@
 var searchData=
 [
-  ['set_5ffact_5fquery_5fcb_0',['set_fact_query_cb',['../classbdi_1_1ResolutionEngine.html#ad4610498fe16536fd26f8d438240f708',1,'bdi::ResolutionEngine']]],
-  ['setenvactioncallback_1',['setEnvActionCallback',['../classbdi_1_1Agent.html#ac9edc3ac02b0c4c83fdeae6d0df24205',1,'bdi::Agent']]],
-  ['setresolutionengine_2',['setResolutionEngine',['../classbdi_1_1BeliefBase.html#a61bc7994267d3a5950b5cdc303557d40',1,'bdi::BeliefBase']]],
-  ['string_5fconcat_3',['string_concat',['../namespacebdi.html#abd4dbd1399aea0eec226998e08e7abee',1,'bdi']]],
-  ['string_5flength_4',['string_length',['../namespacebdi.html#add7ea2cad0e7b8a820f7f6b8beb19115',1,'bdi']]],
-  ['suspend_5ffor_5',['suspend_for',['../classbdi_1_1AgentContext.html#a7dbf833165c958fa180c40fb5d9d5254',1,'bdi::AgentContext::suspend_for()'],['../classbdi_1_1Intention.html#a3722d6e8303020c0fb60fc0e3c6900b0',1,'bdi::Intention::suspend_for()']]]
+  ['query_0',['query',['../classbdi_1_1BeliefBase.html#ab35a6c47d378aa85c03c61a81b487572',1,'bdi::BeliefBase::query()'],['../classbdi_1_1ResolutionEngine.html#a61b6856f347741fb43582cd71f96f1fe',1,'bdi::ResolutionEngine::query()']]],
+  ['query_5fbeliefs_1',['query_beliefs',['../classbdi_1_1AgentContext.html#a345178c3a1f8c8088f8ec026814d31d3',1,'bdi::AgentContext::query_beliefs()'],['../classbdi_1_1Intention.html#a4e27ca6d3dbfb89e1737c225bb440670',1,'bdi::Intention::query_beliefs()']]],
+  ['query_5ffacts_2',['query_facts',['../classbdi_1_1BeliefBase.html#a055af0831d13bd2520f74e60ce7f52c2',1,'bdi::BeliefBase']]]
 ];

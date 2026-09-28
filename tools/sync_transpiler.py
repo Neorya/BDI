@@ -70,11 +70,11 @@ def compare_dirs(dir1: Path, dir2: Path, ignore=None):
     def _cmp(d1: Path, d2: Path):
         cmp = filecmp.dircmp(str(d1), str(d2), ignore=ignore)
         for f in cmp.left_only:
-            diffs.append(f"Solo in {d1.name}: {f}")
+            diffs.append(f"Only in {d1.name}: {f}")
         for f in cmp.right_only:
-            diffs.append(f"Solo in {d2.name}: {f}")
+            diffs.append(f"Only in {d2.name}: {f}")
         for f in cmp.diff_files:
-            diffs.append(f"File differenti: {d1.name}/{f} != {d2.name}/{f}")
+            diffs.append(f"Different files: {d1.name}/{f} != {d2.name}/{f}")
         for sub in cmp.common_dirs:
             _cmp(d1 / sub, d2 / sub)
             
@@ -83,7 +83,7 @@ def compare_dirs(dir1: Path, dir2: Path, ignore=None):
 
 def check_consistency():
     print("=" * 65)
-    print(" VERIFICA CONSISTENZA COPIE TRANSPILER & CPP_LIB")
+    print(" TRANSPILER & CPP_LIB CONSISTENCY CHECK")
     print("=" * 65)
     
     all_ok = True
@@ -95,10 +95,10 @@ def check_consistency():
             rel_t = t_path.relative_to(REPO_ROOT)
             rel_g = g_path.relative_to(REPO_ROOT)
             if ok:
-                print(f" [OK] Directory coerente: {rel_t} == {rel_g}")
+                print(f" [OK] Consistent directory: {rel_t} == {rel_g}")
             else:
                 all_ok = False
-                print(f" [DISCORDANZA] Directory: {rel_t} != {rel_g}")
+                print(f" [MISMATCH] Directory: {rel_t} != {rel_g}")
                 for d in diffs:
                     print(f"    - {d}")
         else:
@@ -106,20 +106,20 @@ def check_consistency():
             rel_g = g_path.relative_to(REPO_ROOT)
             if not t_path.exists() or not g_path.exists():
                 all_ok = False
-                print(f" [MANCANTE] File non trovato: {rel_t} o {rel_g}")
+                print(f" [MISSING] File not found: {rel_t} or {rel_g}")
             elif filecmp.cmp(str(t_path), str(g_path), shallow=False):
-                print(f" [OK] File coerente: {rel_t}")
+                print(f" [OK] Consistent file: {rel_t}")
             else:
                 all_ok = False
-                print(f" [DISCORDANZA] File differente: {rel_t} != {rel_g}")
+                print(f" [MISMATCH] Different file: {rel_t} != {rel_g}")
                 
     print("-" * 65)
     if all_ok:
-        print("[SUCCESSO] Tutte le copie del transpiler e di CPP_LIB sono PERFETTAMENTE IDENTICHE.")
+        print("[SUCCESS] All copies of transpiler and CPP_LIB are 100% IDENTICAL.")
     else:
-        print("[ATTENZIONE] Sono state rilevate discordanze. Esegui la sincronizzazione con:")
-        print("   python3 tools/sync_transpiler.py --to-godot       (da TRANSPILER -> Godot)")
-        print("   python3 tools/sync_transpiler.py --to-transpiler  (da Godot -> TRANSPILER)")
+        print("[WARNING] Inconsistencies detected. Synchronize with:")
+        print("   python3 tools/sync_transpiler.py --to-godot       (TRANSPILER -> Godot)")
+        print("   python3 tools/sync_transpiler.py --to-transpiler  (Godot -> TRANSPILER)")
     print("=" * 65)
     return all_ok
 
@@ -129,7 +129,7 @@ def sync(source_to_dest: str):
     'to-godot', 'to-transpiler', or 'sync-newer'
     """
     print("=" * 65)
-    print(f" AVVIO SINCRONIZZAZIONE: modalità '{source_to_dest}'")
+    print(f" STARTING SYNCHRONIZATION: mode '{source_to_dest}'")
     print("=" * 65)
     
     mappings = get_mappings()
@@ -164,7 +164,7 @@ def sync(source_to_dest: str):
                 else:
                     src, dst = g_path, t_path
         else:
-            raise ValueError(f"Modalità non valida: {source_to_dest}")
+            raise ValueError(f"Invalid mode: {source_to_dest}")
 
         if is_dir:
             dst.parent.mkdir(parents=True, exist_ok=True)
@@ -182,27 +182,27 @@ def sync(source_to_dest: str):
                     d_file = target_root / file
                     if not d_file.exists() or not filecmp.cmp(str(s_file), str(d_file), shallow=False):
                         shutil.copy2(str(s_file), str(d_file))
-                        print(f" -> Copiato: {s_file.relative_to(REPO_ROOT)} -> {d_file.relative_to(REPO_ROOT)}")
+                        print(f" -> Copied: {s_file.relative_to(REPO_ROOT)} -> {d_file.relative_to(REPO_ROOT)}")
                         synced_count += 1
         else:
             dst.parent.mkdir(parents=True, exist_ok=True)
             if not dst.exists() or not filecmp.cmp(str(src), str(dst), shallow=False):
                 shutil.copy2(str(src), str(dst))
-                print(f" -> Copiato: {src.relative_to(REPO_ROOT)} -> {dst.relative_to(REPO_ROOT)}")
+                print(f" -> Copied: {src.relative_to(REPO_ROOT)} -> {dst.relative_to(REPO_ROOT)}")
                 synced_count += 1
                 
     print("-" * 65)
-    print(f"[COMPLETATO] File sincronizzati: {synced_count}")
+    print(f"[COMPLETED] Synchronized files: {synced_count}")
     print("=" * 65)
     return True
 
 def main():
-    parser = argparse.ArgumentParser(description="Strumento di sincronizzazione e coerenza Transpiler / CPP_LIB")
+    parser = argparse.ArgumentParser(description="Transpiler / CPP_LIB synchronization and consistency tool")
     group = parser.add_mutually_exclusive_group(required=False)
-    group.add_argument("--check", action="store_true", help="Verifica consistenza senza effettuare modifiche")
-    group.add_argument("--to-godot", action="store_true", help="Sincronizza da TRANSPILER/ verso godot_bdi_plugin/")
-    group.add_argument("--to-transpiler", action="store_true", help="Sincronizza da godot_bdi_plugin/ verso TRANSPILER/")
-    group.add_argument("--sync-newer", action="store_true", help="Sincronizza in base al timestamp più recente")
+    group.add_argument("--check", action="store_true", help="Check consistency without making changes")
+    group.add_argument("--to-godot", action="store_true", help="Synchronize from TRANSPILER/ to godot_bdi_plugin/")
+    group.add_argument("--to-transpiler", action="store_true", help="Synchronize from godot_bdi_plugin/ to TRANSPILER/")
+    group.add_argument("--sync-newer", action="store_true", help="Synchronize based on newer timestamp")
     
     args = parser.parse_args()
     

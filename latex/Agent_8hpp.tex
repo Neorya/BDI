@@ -2,30 +2,35 @@
 \hypertarget{Agent_8hpp}{}\label{Agent_8hpp}\index{TRANSPILER/CPP\_LIB/agent/Agent.hpp@{TRANSPILER/CPP\_LIB/agent/Agent.hpp}}
 
 
-Definizione del motore principale dell\textquotesingle{}agente BDI.  
+Define the BDI Agent that is the core of the BDI system.  
 
 
+{\ttfamily \#include "{}Message.\+hpp"{}}\newline
 {\ttfamily \#include "{}Belief\+Base.\+hpp"{}}\newline
 {\ttfamily \#include "{}Event.\+hpp"{}}\newline
 {\ttfamily \#include "{}Intention.\+hpp"{}}\newline
 {\ttfamily \#include "{}Plan.\+hpp"{}}\newline
 {\ttfamily \#include "{}../resolution/\+Resolution.\+hpp"{}}\newline
+{\ttfamily \#include $<$algorithm$>$}\newline
 {\ttfamily \#include $<$deque$>$}\newline
 {\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include $<$set$>$}\newline
 {\ttfamily \#include $<$mutex$>$}\newline
 {\ttfamily \#include $<$shared\+\_\+mutex$>$}\newline
 {\ttfamily \#include $<$memory$>$}\newline
 {\ttfamily \#include $<$iostream$>$}\newline
 {\ttfamily \#include $<$unordered\+\_\+map$>$}\newline
 {\ttfamily \#include $<$functional$>$}\newline
-Include dependency graph for Agent.\+hpp\+:\nopagebreak
+Include dependency graph for Agent.\+hpp\+:
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[width=350pt]{Agent_8hpp__incl}
 \end{center}
 \end{figure}
-This graph shows which files directly or indirectly include this file\+:\nopagebreak
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -36,22 +41,22 @@ This graph shows which files directly or indirectly include this file\+:\nopageb
 \begin{DoxyCompactItemize}
 \item 
 class \mbox{\hyperlink{classbdi_1_1Agent}{bdi\+::\+Agent}}
-\begin{DoxyCompactList}\small\item\em Rappresenta un agente BDI completo. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\begin{DoxyCompactList}\small\item\em Rapresent a BDI agent into the environment. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Namespaces}
 \begin{DoxyCompactItemize}
 \item 
 namespace \mbox{\hyperlink{namespacebdi}{bdi}}
-\begin{DoxyCompactList}\small\item\em Namespace per il framework Belief-\/\+Desire-\/\+Intention. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\begin{DoxyCompactList}\small\item\em Namespace that encloses all the classes and structures of the BDI framework. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Functions}
 \begin{DoxyCompactItemize}
 \item 
 bool \mbox{\hyperlink{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390}{bdi\+::action\+\_\+send}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Esegue l\textquotesingle{}azione interna {\ttfamily .send} per la comunicazione punto-\/a-\/punto tra agenti. \end{DoxyCompactList}\item 
+\begin{DoxyCompactList}\small\item\em Executes the internal action {\ttfamily .send} for point-\/to-\/point communication between agents. \end{DoxyCompactList}\item 
 bool \mbox{\hyperlink{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa}{bdi\+::action\+\_\+broadcast}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Esegue l\textquotesingle{}azione interna {\ttfamily .broadcast} per inviare un messaggio a tutti gli agenti attivi. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\begin{DoxyCompactList}\small\item\em Executes the internal action {\ttfamily .broadcast} for sending a message to all active agents. \end{DoxyCompactList}\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
-Definizione del motore principale dell\textquotesingle{}agente BDI. 
+Define the BDI Agent that is the core of the BDI system. 
 
-Questo file contiene la classe "{}\+Agent"{}, che è letteralmente il cervello dell\textquotesingle{}agente. Immagina la classe Agent come il direttore d\textquotesingle{}orchestra che coordina tutte le altre parti\+: la memoria (Belief\+Base), la libreria di azioni (Piani), e le cose da fare (Eventi e Intenzioni). 
+This file contains the definition of the "{}\+Agent"{} class that is the core of the BDI system. It is responsible for managing the agent\textquotesingle{}s beliefs, intentions, and plans. It also handles the communication between agents and the environment. 

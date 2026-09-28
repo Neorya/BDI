@@ -1,10 +1,9 @@
 /**
  * @file test_resolution.cpp
- * @brief Esempio di test per l'engine di risoluzione BDI.
+ * @brief Unit test for the BDI SLD resolution engine.
  * 
- * Questo file contiene un semplice esempio per verificare la
- * correttezza del processo di unificazione e della risoluzione logica
- * all'interno del motore BDI.
+ * Verifies the correctness of term unification, variable binding,
+ * and deductive Horn-clause resolution within the BDI engine.
  */
 #include "bdi_core.hpp"
 #include <iostream>
@@ -14,40 +13,39 @@ int main() {
 
     ResolutionEngine engine;
 
-    // Fatti della KB: 
-    // padre(padre_di, figlio_di)
-    // 1. padre("giovanni", "mario").
-    // 2. padre("mario", "andrea").
-    engine.add_clause(Clause(Literal("padre", {Term("giovanni"), Term("mario")})));
-    engine.add_clause(Clause(Literal("padre", {Term("mario"), Term("andrea")})));
+    // Knowledge Base facts: 
+    // father(father_of, son_of)
+    // 1. father("giovanni", "mario").
+    // 2. father("mario", "andrea").
+    engine.add_clause(Clause(Literal("father", {Term("giovanni"), Term("mario")})));
+    engine.add_clause(Clause(Literal("father", {Term("mario"), Term("andrea")})));
 
-    // Regola della KB:
-    // nonno(X, Y) :- padre(X, Z), padre(Z, Y).
-    Literal head("nonno", {Term("X", true), Term("Y", true)});
+    // Knowledge Base rule:
+    // grandfather(X, Y) :- father(X, Z), father(Z, Y).
+    Literal head("grandfather", {Term("X", true), Term("Y", true)});
     std::vector<Literal> body = {
-        Literal("padre", {Term("X", true), Term("Z", true)}),
-        Literal("padre", {Term("Z", true), Term("Y", true)})
+        Literal("father", {Term("X", true), Term("Z", true)}),
+        Literal("father", {Term("Z", true), Term("Y", true)})
     };
     engine.add_clause(Clause(head, body));
 
-    // Instanziamo la nostra struttura Union-Find vuota
+    // Instantiate an empty Substitution (Union-Find structure)
     Substitution uf;
 
-    // Query: nonno(X, "andrea") -> Chi è il nonno di Andrea?
-    Literal query("nonno", {Term("Risultato", true), Term("andrea")});
+    // Query: grandfather(Result, "andrea") -> Who is Andrea's grandfather?
+    Literal query("grandfather", {Term("Result", true), Term("andrea")});
 
-    std::cout << "Esecuzione della query: " << query.to_string() << "...\n";
+    std::cout << "Executing query: " << query.to_string() << "...\n";
 
     if (engine.query(query, uf)) {
-        std::cout << "SUCCESS! Soluzione trovata.\n";
+        std::cout << "SUCCESS! Solution found.\n";
         
-        // Nella nostra query abbiamo usato la variabile "Risultato". 
-        // Vediamo a cosa è stata legata estraendola dall'Union-Find tramite resolve()
-        Term final_binding = find_root(Term::create_variable("Risultato"), uf);
-        std::cout << "Risultato = " << final_binding.to_string() << "\n"; 
-        // Output atteso: giovanni
+        // Extract the value bound to variable "Result" via find_root
+        Term final_binding = find_root(Term::create_variable("Result"), uf);
+        std::cout << "Result = " << final_binding.to_string() << "\n"; 
+        // Expected output: giovanni
     } else {
-        std::cout << "FAIL! Nessuna soluzione.\n";
+        std::cout << "FAIL! No solution.\n";
     }
 
     return 0;

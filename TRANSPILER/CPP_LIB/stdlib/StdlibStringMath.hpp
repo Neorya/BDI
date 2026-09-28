@@ -9,7 +9,7 @@
 namespace bdi {
 
 /**
- * Esempio azione interna AgentSpeak: .string_concat(Stringa 1, Stringa 2, Stringa risultante)
+ * AgentSpeak internal action: .string_concat(String1, String2, ResultString)
  */
 inline bool string_concat(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -19,7 +19,7 @@ inline bool string_concat(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .string_length(Stringa)
+ * AgentSpeak internal action: .string_length(String)
  */
 inline bool string_length(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -28,7 +28,7 @@ inline bool string_length(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .arith_add(Numero 1, Numero 2, Numero risultante)
+ * AgentSpeak internal action: .arith_add(Number1, Number2, ResultNumber)
  */
 inline bool arith_add(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -36,7 +36,7 @@ inline bool arith_add(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .arith_sub(Numero 1, Numero 2, Numero risultante)
+ * AgentSpeak internal action: .arith_sub(Number1, Number2, ResultNumber)
  */
 inline bool arith_sub(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -44,7 +44,7 @@ inline bool arith_sub(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .arith_mul(Numero 1, Numero 2, Numero risultante)
+ * AgentSpeak internal action: .arith_mul(Number1, Number2, ResultNumber)
  */
 inline bool arith_mul(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -52,7 +52,7 @@ inline bool arith_mul(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .arith_div(Numero 1, Numero 2, Numero risultante)
+ * AgentSpeak internal action: .arith_div(Number1, Number2, ResultNumber)
  */
 inline bool arith_div(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -62,7 +62,7 @@ inline bool arith_div(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .arith_min(Numero 1, Numero 2, Numero risultante)
+ * AgentSpeak internal action: .arith_min(Number1, Number2, ResultNumber)
  */
 inline bool arith_min(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -72,7 +72,7 @@ inline bool arith_min(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .arith_max(Numero 1, Numero 2, Numero risultante)
+ * AgentSpeak internal action: .arith_max(Number1, Number2, ResultNumber)
  */
 inline bool arith_max(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -82,7 +82,7 @@ inline bool arith_max(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .ground(Termine)
+ * AgentSpeak internal action: .ground(Term)
  */
 inline bool action_ground(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -91,7 +91,7 @@ inline bool action_ground(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .term2string(Termine sorgente, Stringa risultante)
+ * AgentSpeak internal action: .term2string(SourceTerm, ResultString)
  */
 inline bool action_term2string(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -100,7 +100,7 @@ inline bool action_term2string(const std::vector<Term>& args, Substitution& subs
 }
 
 /**
- * Esempio azione interna AgentSpeak: .string2term(Stringa sorgente, Termine risultante)
+ * AgentSpeak internal action: .string2term(SourceString, ResultTerm)
  */
 inline bool action_string2term(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -114,7 +114,7 @@ inline bool action_string2term(const std::vector<Term>& args, Substitution& subs
 }
 
 /**
- * Esempio azione interna AgentSpeak: .substring(Sottostringa, Stringa completa, (Opzionale) Posizione risultato)
+ * AgentSpeak internal action: .substring(Substring, FullString, (Optional) ResultPosition)
  */
 inline bool action_substring(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -131,7 +131,7 @@ inline bool action_substring(const std::vector<Term>& args, Substitution& subst)
 }
 
 /**
- * Esempio azione interna AgentSpeak: .add_annot(Letterale originale, Annotazione da aggiungere, Letterale risultante)
+ * AgentSpeak internal action: .add_annot(OriginalLiteral, AnnotationToAdd, ResultLiteral)
  */
 inline bool action_add_annot(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 3) return false;
@@ -151,7 +151,7 @@ inline bool action_add_annot(const std::vector<Term>& args, Substitution& subst)
 }
 
 /**
- * Esempio azione interna AgentSpeak: .remove_annot(Letterale originale, Annotazione da rimuovere, Letterale risultante)
+ * AgentSpeak internal action: .remove_annot(OriginalLiteral, AnnotationToRemove, ResultLiteral)
  */
 inline bool action_remove_annot(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 3) return false;

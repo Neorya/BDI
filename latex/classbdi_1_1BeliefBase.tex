@@ -2,7 +2,7 @@
 \hypertarget{classbdi_1_1BeliefBase}{}\label{classbdi_1_1BeliefBase}\index{bdi::BeliefBase@{bdi::BeliefBase}}
 
 
-Database indicizzato delle credenze dell\textquotesingle{}agente.  
+Indexed database of the agent\textquotesingle{}s beliefs.  
 
 
 
@@ -11,57 +11,56 @@ Database indicizzato delle credenze dell\textquotesingle{}agente.
 
 
 
-Collaboration diagram for bdi\+::Belief\+Base\+:\nopagebreak
+Collaboration diagram for bdi\+::Belief\+Base\+:
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=250pt]{classbdi_1_1BeliefBase__coll__graph}
+\includegraphics[width=263pt]{classbdi_1_1BeliefBase__coll__graph}
 \end{center}
 \end{figure}
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40}\label{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40} 
-void {\bfseries set\+Resolution\+Engine} (\mbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \texorpdfstring{$\ast$}{*}re)
-\begin{DoxyCompactList}\small\item\em Collega il motore di risoluzione alla \doxylink{classbdi_1_1BeliefBase}{Belief\+Base}. \end{DoxyCompactList}\item 
-void \mbox{\hyperlink{classbdi_1_1BeliefBase_ab33fed4201e8dd0d2ef7aa525357002d}{add}} (const std\+::string \&functor, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&annots=\{\})
-\begin{DoxyCompactList}\small\item\em Aggiunge una nuova credenza alla base di conoscenza. \end{DoxyCompactList}\item 
-\Hypertarget{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2}\label{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2} 
-std\+::vector$<$ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} $>$ {\bfseries query\+\_\+facts} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&q, const \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&initial\+\_\+subst=\{\}) const
-\begin{DoxyCompactList}\small\item\em Interroga esclusivamente i fatti (ignorando le regole). Utile per evitare ricorsione infinita quando il \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine} ha bisogno dei fatti. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40}{set\+Resolution\+Engine}} (\mbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \texorpdfstring{$\ast$}{*}re)
+\begin{DoxyCompactList}\small\item\em Links the resolution engine to the \doxylink{classbdi_1_1BeliefBase}{Belief\+Base}. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748}{add}} (const std\+::string \&functor, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ annots=\{\})
+\begin{DoxyCompactList}\small\item\em Adds a new belief to the knowledge base. \end{DoxyCompactList}\item 
+std\+::vector$<$ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} $>$ \mbox{\hyperlink{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2}{query\+\_\+facts}} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&q, const \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&initial\+\_\+subst=\{\}) const
+\begin{DoxyCompactList}\small\item\em Queries only the facts (ignoring the rules). \end{DoxyCompactList}\item 
 std\+::vector$<$ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} $>$ \mbox{\hyperlink{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}{query}} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&q, const \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&initial\+\_\+subst=\{\}) const
-\begin{DoxyCompactList}\small\item\em Trova tutte le possibili sostituzioni che soddisfano una query (fatti + regole). \end{DoxyCompactList}\item 
+\begin{DoxyCompactList}\small\item\em Finds all possible substitutions that satisfy a query (facts + rules). \end{DoxyCompactList}\item 
 bool \mbox{\hyperlink{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8}{contains}} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&q) const
-\begin{DoxyCompactList}\small\item\em Verifica l\textquotesingle{}esistenza di almeno un fatto che unifichi con la query. \end{DoxyCompactList}\item 
+\begin{DoxyCompactList}\small\item\em Checks if at least one fact exists that unifies with the query. \end{DoxyCompactList}\item 
 void \mbox{\hyperlink{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}{remove}} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&target\+\_\+literal)
-\begin{DoxyCompactList}\small\item\em Rimuove i fatti che corrispondono esattamente al letterale fornito. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\begin{DoxyCompactList}\small\item\em Removes facts that exactly match the provided literal. \end{DoxyCompactList}\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
-Database indicizzato delle credenze dell\textquotesingle{}agente. 
+Indexed database of the agent\textquotesingle{}s beliefs. 
 
-Rappresenta la memoria o "{}conoscenza del mondo"{} dell\textquotesingle{}agente. Utilizza una {\ttfamily std\+::multimap} indicizzata sul funtore per velocizzare le query ed evitare ricerche lineari sull\textquotesingle{}intera base di conoscenza.
+Represents the agent\textquotesingle{}s memory or "{}knowledge of the world"{}. It uses a {\ttfamily std\+::multimap} indexed by the functor to speed up queries and avoid linear searches on the entire knowledge base.
 
-Fondamentale per il ragionamento BDI, supporta query multiple\+: una singola interrogazione può restituire diverse {\ttfamily Substitution} (una per ogni possibile modo di far corrispondere la query ai fatti noti), permettendo così il backtracking logico. 
+Fundamental for BDI reasoning, supports multiple queries\+: a single query can return different {\ttfamily Substitution} (one for each possible way to match the query to the known facts), thus allowing logical backtracking. 
 
 \doxysubsection{Member Function Documentation}
-\Hypertarget{classbdi_1_1BeliefBase_ab33fed4201e8dd0d2ef7aa525357002d}\label{classbdi_1_1BeliefBase_ab33fed4201e8dd0d2ef7aa525357002d} 
+\Hypertarget{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748}\label{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748} 
 \index{bdi::BeliefBase@{bdi::BeliefBase}!add@{add}}
 \index{add@{add}!bdi::BeliefBase@{bdi::BeliefBase}}
 \doxysubsubsection{\texorpdfstring{add()}{add()}}
-{\footnotesize\ttfamily void bdi\+::\+Belief\+Base\+::add (\begin{DoxyParamCaption}\item[{const std\+::string \&}]{functor,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{annots = {\ttfamily \{\}} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily void bdi\+::\+Belief\+Base\+::add (\begin{DoxyParamCaption}\item[{const std\+::string \&}]{functor,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$}]{annots = {\ttfamily \{\}} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Aggiunge una nuova credenza alla base di conoscenza. 
+Adds a new belief to the knowledge base. 
 
 
 \begin{DoxyParams}{Parameters}
-{\em functor} & Il nome del fatto. \\
+{\em functor} & The name of the fact. \\
 \hline
-{\em args} & Gli argomenti del fatto. \\
+{\em args} & The arguments of the fact. \\
 \hline
-{\em annots} & Annotazioni opzionali (es\+: sorgente del dato). \\
+{\em annots} & Optional annotations (e.\+g., source of the data). \\
 \hline
 \end{DoxyParams}
 \Hypertarget{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8}\label{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8} 
@@ -72,15 +71,15 @@ Aggiunge una nuova credenza alla base di conoscenza.
 
 
 
-Verifica l\textquotesingle{}esistenza di almeno un fatto che unifichi con la query. 
+Checks if at least one fact exists that unifies with the query. 
 
 
 \begin{DoxyParams}{Parameters}
-{\em q} & La query logica. \\
+{\em q} & The logical query. \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
-true Se esiste almeno una soluzione, false altrimenti. 
+True if at least one solution exists, False otherwise. 
 \end{DoxyReturn}
 \Hypertarget{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}\label{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572} 
 \index{bdi::BeliefBase@{bdi::BeliefBase}!query@{query}}
@@ -90,19 +89,39 @@ true Se esiste almeno una soluzione, false altrimenti.
 
 
 
-Trova tutte le possibili sostituzioni che soddisfano una query (fatti + regole). 
+Finds all possible substitutions that satisfy a query (facts + rules). 
 
-Implementa il cuore del ragionamento logico. Prima cerca tra i fatti espliciti. Se non trova nulla (o per cercare ulteriori vie logiche), prova a risolvere la query tramite le regole nel \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine} (se collegato).
+Implements the core of logical reasoning. First searches among explicit facts. If nothing is found (or to search for further logical paths), it tries to solve the query through the rules in the \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine} (if connected).
 
 
 \begin{DoxyParams}{Parameters}
-{\em q} & Il letterale da cercare (può contenere variabili). \\
+{\em q} & The literal to search for (can contain variables). \\
 \hline
-{\em initial\+\_\+subst} & Eventuali legami di variabili già esistenti. \\
+{\em initial\+\_\+subst} & Any existing variable bindings. \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
-std\+::vector$<$\+Substitution$>$ Lista di tutte le soluzioni trovate. 
+std\+::vector$<$\+Substitution$>$ List of all solutions found. 
+\end{DoxyReturn}
+\Hypertarget{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2}\label{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2} 
+\index{bdi::BeliefBase@{bdi::BeliefBase}!query\_facts@{query\_facts}}
+\index{query\_facts@{query\_facts}!bdi::BeliefBase@{bdi::BeliefBase}}
+\doxysubsubsection{\texorpdfstring{query\_facts()}{query\_facts()}}
+{\footnotesize\ttfamily std\+::vector$<$ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} $>$ bdi\+::\+Belief\+Base\+::query\+\_\+facts (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{q,  }\item[{const \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{initial\+\_\+subst = {\ttfamily \{\}} }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Queries only the facts (ignoring the rules). 
+
+
+\begin{DoxyParams}{Parameters}
+{\em q} & The query to execute. \\
+\hline
+{\em initial\+\_\+subst} & Initial substitution map. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Vector of substitution maps. 
 \end{DoxyReturn}
 \Hypertarget{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}\label{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49} 
 \index{bdi::BeliefBase@{bdi::BeliefBase}!remove@{remove}}
@@ -112,11 +131,26 @@ std\+::vector$<$\+Substitution$>$ Lista di tutte le soluzioni trovate.
 
 
 
-Rimuove i fatti che corrispondono esattamente al letterale fornito. 
+Removes facts that exactly match the provided literal. 
 
 
 \begin{DoxyParams}{Parameters}
-{\em target\+\_\+literal} & Il letterale da rimuovere (specifica nome e argomenti). \\
+{\em target\+\_\+literal} & The literal to remove (specifies name and arguments). \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40}\label{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40} 
+\index{bdi::BeliefBase@{bdi::BeliefBase}!setResolutionEngine@{setResolutionEngine}}
+\index{setResolutionEngine@{setResolutionEngine}!bdi::BeliefBase@{bdi::BeliefBase}}
+\doxysubsubsection{\texorpdfstring{setResolutionEngine()}{setResolutionEngine()}}
+{\footnotesize\ttfamily void bdi\+::\+Belief\+Base\+::set\+Resolution\+Engine (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \texorpdfstring{$\ast$}{*}}]{re }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Links the resolution engine to the \doxylink{classbdi_1_1BeliefBase}{Belief\+Base}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em re} & Pointer to the resolution engine to link. \\
 \hline
 \end{DoxyParams}
 

@@ -8,22 +8,22 @@
 namespace bdi {
 
 /**
- * @brief Risolve un termine fino al suo valore radice.
- * @param t Il termine numerico.
- * @param subst La sostituzione corrente per risolvere le variabili.
- * @return Il valore double corrispondente.
+ * @brief Resolves a term to its numerical root value.
+ * @param t The numerical term.
+ * @param subst Current substitution to resolve variables.
+ * @return Resolved double value.
  */
 inline double resolve_num(const Term& t, Substitution& subst) {
     return find_root(t, subst).as_double();
 }
 
 /**
- * @brief Unifica il risultato di un'operazione numerica col termine di destinazione.
- * @param args Vettore di argomenti (il risultato è sempre l'ultimo, indice res_idx).
- * @param res_idx Indice in cui inserire o unificare il risultato.
- * @param res_val Il valore computato dall'operazione da assegnare.
- * @param subst La sostituzione da aggiornare in caso di unificazione con variabile libera.
- * @return true Se l'unificazione ha successo o se i valori coincidono, false altrimenti.
+ * @brief Unifies an operation result with the destination target term.
+ * @param args Vector of arguments (result is located at index res_idx).
+ * @param res_idx Index at which to unify/bind the result.
+ * @param res_val Computed value to bind.
+ * @param subst Substitution to update when binding free variables.
+ * @return true if unification succeeds or values match, false otherwise.
  */
 inline bool unify_result(const std::vector<Term>& args, size_t res_idx, const Term& res_val, Substitution& subst) {
     if (res_idx >= args.size() || args.size() == 0) return false;
@@ -37,9 +37,9 @@ inline bool unify_result(const std::vector<Term>& args, size_t res_idx, const Te
 }
 
 /**
- * @brief Rimuove il punto iniziale dal nome dell'azione, se presente.
- * @param name Il nome dell'azione (es: ".print" o "print").
- * @return Il nome normalizzato senza il punto.
+ * @brief Strips leading dot prefix from an action name, if present.
+ * @param name Action name (e.g. ".print" or "print").
+ * @return Normalized action name without leading dot.
  */
 inline std::string normalize_op_name(const std::string& name) {
     if (name.empty()) return name;
@@ -47,10 +47,10 @@ inline std::string normalize_op_name(const std::string& name) {
 }
 
 /**
- * @brief Helper interno per estrarre in sicurezza gli elementi di una lista dal Term nativo
- * @param list_term Il termine contenente la lista
- * @param subst La sostituzione corrente per risolvere le variabili
- * @return Un vettore di Term contenente gli elementi della lista
+ * @brief Helper to safely extract elements of a list from a native Term.
+ * @param list_term Term containing the list.
+ * @param subst Current substitution to resolve variables.
+ * @return Vector of Terms containing list elements.
  */
 inline std::vector<Term> get_list_elements(const Term& list_term, Substitution& subst) {
     Term root = find_root(list_term, subst);
@@ -59,9 +59,9 @@ inline std::vector<Term> get_list_elements(const Term& list_term, Substitution& 
 }
 
 /**
- * @brief Helper interno per generare un termine di tipo lista a partire da un vettore di Term
- * @param elements Vettore di Term da convertire in lista
- * @return Un Term di tipo lista contenente gli elementi passati
+ * @brief Helper to create a list Term from a vector of Terms.
+ * @param elements Vector of Terms.
+ * @return Term of type list.
  */
 inline Term make_list_term(const std::vector<Term>& elements) { 
     return Term::create_list(elements); 

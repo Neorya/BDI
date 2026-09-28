@@ -1,22 +1,22 @@
 // Warehouse Robot Alpha
-batteria(100).
-stato("operativo").
+battery(100).
+status("operational").
 
-+!trasporta(Pacco, Zona) : batteria(B) & B > 40 <-
-    .print("RobotAlpha: Preso in carico", Pacco, "per", Zona, ". Batteria iniziale:", B);
++!transport(Package, Zone) : battery(B) & B > 40 <-
+    .print("RobotAlpha: Handling", Package, "for", Zone, ". Initial battery:", B);
     .wait(10);
-    -batteria(B);
-    +batteria(B - 35);
-    .print("RobotAlpha: Consegna di", Pacco, "effettuata in", Zona, ". Batteria residua:", B - 35).
+    -battery(B);
+    +battery(B - 35);
+    .print("RobotAlpha: Delivery of", Package, "completed in", Zone, ". Remaining battery:", B - 35).
 
-+!trasporta(Pacco, Zona) : batteria(B) & B <= 40 <-
-    .print("RobotAlpha: Batteria critica (", B, "%). Inizio ricarica di emergenza.");
-    !ricarica;
-    !trasporta(Pacco, Zona).
++!transport(Package, Zone) : battery(B) & B <= 40 <-
+    .print("RobotAlpha: Battery critical (", B, "%). Starting emergency recharge.");
+    !recharge;
+    !transport(Package, Zone).
 
-+!ricarica : true <-
-    .print("RobotAlpha: In ricarica rapida...");
++!recharge : true <-
+    .print("RobotAlpha: Rapid recharging...");
     .wait(10);
-    -batteria(_);
-    +batteria(100);
-    .print("RobotAlpha: Ricarica completata (100%).").
+    -battery(_);
+    +battery(100);
+    .print("RobotAlpha: Recharge completed (100%).").

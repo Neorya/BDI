@@ -361,7 +361,7 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> initial_goals, Su
         Literal current_goal = current_goals.front();
         std::vector<Literal> remaining_goals(current_goals.begin() + 1, current_goals.end());
 
-        // Gestione speciale della negazione per fallimento (NOT logico rappresentato come ~not~)
+        // Special handling of Negation as Failure (NAF, represented internally as ~not~)
         if (current_goal.functor == "~not~" && !current_goal.args.empty()) {
             
             // Extracts the nested subgoal within the negation
@@ -478,8 +478,8 @@ inline bool ResolutionEngine::resolve_dfs(std::vector<Literal> initial_goals, Su
             ChoicePoint cp = std::move(choice_stack.back());
             choice_stack.pop_back();
 
-            // Aggiorna gli obiettivi correnti, la sostituzione ed azzera l'indice di partenza delle clausole
-            // in modo da riprovare ad unificare con le clausole successive del database
+            // Updates current goals and substitution, resetting starting clause index
+            // to retry unification with subsequent database clauses
             current_goals = std::move(cp.goals);
             current_subst = std::move(cp.subst);
             clause_start_idx = cp.next_clause_idx;

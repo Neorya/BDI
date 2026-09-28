@@ -1,20 +1,20 @@
 // Recovery Agent
-connessione(down).
+connection(down).
 
 +!start : true <-
-    .print("RecoveryAgent: Avvio sistema...");
-    !collega.
+    .print("RecoveryAgent: System startup...");
+    !connect.
 
-// Tentativo primario: fallisce se la connessione è down
-+!collega : connessione(up) <-
-    .print("RecoveryAgent: Connessione primaria attiva.").
+// Primary attempt: fails if connection is down
++!connect : connection(up) <-
+    .print("RecoveryAgent: Primary connection active.").
 
-// Piano di fallback: scatta quando la primaria è down
-+!collega : connessione(down) <-
-    .print("RecoveryAgent: Connessione primaria FALLITA. Attivo rete di emergenza.");
-    !attiva_emergenza.
+// Fallback plan: triggered when primary is down
++!connect : connection(down) <-
+    .print("RecoveryAgent: Primary connection FAILED. Activating emergency network.");
+    !activate_emergency.
 
-+!attiva_emergenza : true <-
-    -connessione(down);
-    +connessione(up);
-    .print("RecoveryAgent: Rete di emergenza ATTIVATA con successo.").
++!activate_emergency : true <-
+    -connection(down);
+    +connection(up);
+    .print("RecoveryAgent: Emergency network ACTIVATED successfully.").

@@ -6,8 +6,8 @@
 namespace bdi {
 
 /**
- * Esempio azione interna AgentSpeak: .findall(Template, Query, Lista)
- * @brief Trova tutti i fatti unificabili con la query e ne colleziona i risultati in una lista.
+ * AgentSpeak internal action: .findall(Template, Query, List)
+ * @brief Finds all facts unifiable with the query and collects the results into a list.
  */
 inline bool action_findall(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 3) return false;
@@ -31,8 +31,8 @@ inline bool action_findall(AgentContext& ctx, const std::vector<Term>& args, Sub
 }
 
 /**
- * Esempio azione interna AgentSpeak: .abolish(Pattern)
- * @brief Rimuove in blocco tutte le credenze dell'agente che matchano con il letterale passato.
+ * AgentSpeak internal action: .abolish(Pattern)
+ * @brief Removes all beliefs from the agent's belief base that match the given literal pattern.
  */
 inline bool action_abolish(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -48,8 +48,8 @@ inline bool action_abolish(AgentContext& ctx, const std::vector<Term>& args, Sub
 }
 
 /**
- * Esempio azione interna AgentSpeak: .count(Pattern, Contatore)
- * @brief Conta il numero di occorrenze di fatti nella Belief Base unificabili con la query.
+ * AgentSpeak internal action: .count(Pattern, Counter)
+ * @brief Counts the number of facts in the belief base unifiable with the query pattern.
  */
 inline bool action_count(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;

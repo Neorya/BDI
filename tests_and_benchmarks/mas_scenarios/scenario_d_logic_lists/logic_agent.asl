@@ -3,19 +3,19 @@ valore(10).
 valore(5).
 valore(20).
 
-maggiore_di_otto(X) :- valore(X) & X > 8 .
+greater_than_eight(X) :- valore(X) & X > 8 .
 
 +!start : true <-
-    .print("LogicAgent: Avvio test logica e liste...");
-    !testa_findall;
-    !testa_liste.
+    .print("LogicAgent: Starting logic and lists test...");
+    !test_findall;
+    !test_lists.
 
-+!testa_findall : true <-
-    .findall(X, maggiore_di_otto(X), Lista);
-    .count(maggiore_di_otto(_), C);
-    .print("LogicAgent: Elementi trovati > 8:", Lista, "Conteggio:", C).
++!test_findall : true <-
+    .findall(X, greater_than_eight(X), Lista);
+    .count(greater_than_eight(_), C);
+    .print("LogicAgent: Elements found > 8:", Lista, "Count:", C).
 
-+!testa_liste : true <-
++!test_lists : true <-
     .length([10, 20, 30], L);
-    .sort([30, 10, 20], Ordinata);
-    .print("LogicAgent: Lunghezza lista:", L, "Lista ordinata:", Ordinata).
+    .sort([30, 10, 20], Sorted);
+    .print("LogicAgent: List length:", L, "Sorted list:", Sorted).

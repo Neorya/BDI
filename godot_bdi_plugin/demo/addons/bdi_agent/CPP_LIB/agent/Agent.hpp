@@ -85,7 +85,7 @@ public:
     }
 
     /**
-     * @brief Distruttore dell'agente.
+     * @brief Agent destructor.
      */
     ~Agent() {
         // Removes the agent from the global directory when it is destroyed
@@ -108,7 +108,7 @@ public:
     /** 
      * @brief Sends an event in broadcast to all agents except the sender. 
      * @param e The event to send.
-     * @param sender Il mittente dell'evento.
+     * @param sender The sender of the event.
      */
     static void broadcast_event(const Event& e, const std::string& sender) {
         std::shared_lock<std::shared_mutex> lock(directory_mutex);

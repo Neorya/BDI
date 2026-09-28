@@ -1,49 +1,49 @@
-// Credenze iniziali
+// Initial beliefs
 batteria(100).
 posizione(caricabatterie).
 stanza(cucina).
 stanza(soggiorno).
 sporco(soggiorno).
 
-// Obiettivo iniziale
+// Initial goal
 +!start : true <- 
-    .print("Robot pronto per le pulizie");
+    .print("Robot ready for cleaning");
     !ispeziona.
 
-// Piano: Ispeziona le stanze
+// Plan: Inspect rooms
 +!ispeziona : batteria(B) & B > 30 <-
-    .print("Batteria sufficiente (", B, "%). Inizio ispezione...");
+    .print("Battery sufficient (", B, "%). Starting inspection...");
     !pulisci_se_sporco.
 
-// Piano: Vai a caricare se batteria bassa
+// Plan: Go recharge if battery low
 +!ispeziona : batteria(B) & B <= 30 <-
-    .print("Batteria bassa (", B, "%). Vado a ricaricare.");
+    .print("Battery low (", B, "%). Going to recharge.");
     !ricarica.
 
-// Piano: Cerca stanze sporche
+// Plan: Search dirty rooms
 +!pulisci_se_sporco : sporco(S) <-
-    .print("Trovato sporco in: ", S);
+    .print("Found dirt in: ", S);
     muoviti(S);
     -posizione(caricabatterie);
     +posizione(S);
     pulisci(S);
     -sporco(S);
-    .print("Stanza ", S, " pulita!");
+    .print("Room ", S, " cleaned!");
     !ispeziona.
 
 +!pulisci_se_sporco : not sporco(_) <-
-    .print("Tutte le stanze sono pulite. Riposo.");
+    .print("All rooms are clean. Resting.");
     muoviti(caricabatterie);
     -posizione(soggiorno);
     -posizione(cucina);
     +posizione(caricabatterie).
 
-// Piano: Ricarica
+// Plan: Recharge
 +!ricarica : posizione(caricabatterie) <-
-    .print("In carica...");
+    .print("Charging...");
     -batteria(_);
     +batteria(100);
-    .print("Ricarica completata.");
+    .print("Recharge complete.");
     !ispeziona.
 
 +!ricarica : not posizione(caricabatterie) <-

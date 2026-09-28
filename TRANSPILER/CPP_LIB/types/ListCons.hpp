@@ -1,6 +1,6 @@
 /**
  * @file ListCons.hpp
- * @brief Struttura di supporto per coppie di celle Prolog [Head | Tail].
+ * @brief Helper structure for Prolog cell pairs [Head | Tail].
  */
 
 #ifndef BDI_LIST_CONS_HPP
@@ -12,19 +12,19 @@ namespace bdi {
 
 /**
  * @struct ListCons
- * @brief Struttura di supporto per coppie di celle Prolog [Head | Tail].
+ * @brief Helper structure for Prolog-style cell pairs [Head | Tail].
  */
 struct ListCons {
     /** 
      * @var head 
-     * @brief La testa della lista (primo elemento)
-    */
+     * @brief The head of the list (first element)
+     */
     Term head;
 
     /** 
      * @var tail 
-     * @brief La coda della lista (resto della lista)
-    */
+     * @brief The tail of the list (remaining elements)
+     */
     Term tail;
 
     ListCons(Term h, Term t);

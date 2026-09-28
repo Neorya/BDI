@@ -2,9 +2,7 @@
 \hypertarget{classbdi_1_1ResolutionEngine}{}\label{classbdi_1_1ResolutionEngine}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}}
 
 
-Motore di risoluzione logica Prolog-\/style. Le clausole di horn sono clausole che hanno al massimo un letterale positivo\+: Forma standard\+: A \texorpdfstring{$^\wedge$}{\string^} B \texorpdfstring{$^\wedge$}{\string^} C ~\newline
- Forma implicita (quella usata in prolog)\+: A v B v C -\/\texorpdfstring{$>$}{>} F ~\newline
-  
+Prolog-\/style logical resolution engine based on the SLD algorithm with backtracking.  
 
 
 
@@ -13,7 +11,8 @@ Motore di risoluzione logica Prolog-\/style. Le clausole di horn sono clausole c
 
 
 
-Collaboration diagram for bdi\+::Resolution\+Engine\+:\nopagebreak
+Collaboration diagram for bdi\+::Resolution\+Engine\+:
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -24,46 +23,54 @@ Collaboration diagram for bdi\+::Resolution\+Engine\+:\nopagebreak
 \begin{DoxyCompactItemize}
 \item 
 struct \mbox{\hyperlink{structbdi_1_1ResolutionEngine_1_1ChoicePoint}{Choice\+Point}}
-\begin{DoxyCompactList}\small\item\em Rappresenta un punto di scelta nello stack esplicito per il backtracking iterativo (stile WAM). \end{DoxyCompactList}\end{DoxyCompactItemize}
+\begin{DoxyCompactList}\small\item\em Stores an alternative choice state in the backtracking stack. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
 \mbox{\hyperlink{classbdi_1_1ResolutionEngine_ae605173d8e90140b003f8132eb398824}{Resolution\+Engine}} ()
-\begin{DoxyCompactList}\small\item\em Costruttore di default del motore di risoluzione. \end{DoxyCompactList}\item 
-\Hypertarget{classbdi_1_1ResolutionEngine_ae0333f4326470a85e9e3dd8ea8382fa1}\label{classbdi_1_1ResolutionEngine_ae0333f4326470a85e9e3dd8ea8382fa1} 
-{\bfseries Resolution\+Engine} (std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Clause}{Clause}} $>$ base)
-\begin{DoxyCompactList}\small\item\em Costruttore alternativo che permette di inizializzare il motore di risoluzione con un insieme di regole e fatti predefiniti. \end{DoxyCompactList}\item 
+\begin{DoxyCompactList}\small\item\em Default constructor of the \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine} class. Initializes the variable counter to zero. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classbdi_1_1ResolutionEngine_ae0333f4326470a85e9e3dd8ea8382fa1}{Resolution\+Engine}} (std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Clause}{Clause}} $>$ base)
+\begin{DoxyCompactList}\small\item\em Alternative constructor to initialize the engine with a pre-\/existing database of clauses. \end{DoxyCompactList}\item 
 void \mbox{\hyperlink{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765}{add\+\_\+clause}} (\mbox{\hyperlink{structbdi_1_1Clause}{Clause}} clause)
-\begin{DoxyCompactList}\small\item\em Carica una nuova regola o un fatto nel database di risoluzione. \end{DoxyCompactList}\item 
+\begin{DoxyCompactList}\small\item\em Adds a new rule or fact to the resolution database. \end{DoxyCompactList}\item 
 bool \mbox{\hyperlink{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}{query}} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&query, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
-\begin{DoxyCompactList}\small\item\em Interroga il sistema per dimostrare un goal logico iniziale. Il motore esegue una risoluzione SLD iterativa ad altissime prestazioni con backtracking. \end{DoxyCompactList}\item 
-\Hypertarget{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708}\label{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708} 
-void {\bfseries set\+\_\+fact\+\_\+query\+\_\+cb} (std\+::function$<$ std\+::vector$<$ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} $>$(const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&, const \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&)$>$ cb)
-\begin{DoxyCompactList}\small\item\em Imposta la callback per l\textquotesingle{}interrogazione dei fatti esterni. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\begin{DoxyCompactList}\small\item\em Executes a logical query to prove an initial objective. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708}{set\+\_\+fact\+\_\+query\+\_\+cb}} (std\+::function$<$ std\+::vector$<$ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} $>$(const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&, const \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&)$>$ cb)
+\begin{DoxyCompactList}\small\item\em Sets the callback for connecting with the \doxylink{classbdi_1_1BeliefBase}{Belief\+Base} for fact resolution. \end{DoxyCompactList}\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
-Motore di risoluzione logica Prolog-\/style. Le clausole di horn sono clausole che hanno al massimo un letterale positivo\+: Forma standard\+: A \texorpdfstring{$^\wedge$}{\string^} B \texorpdfstring{$^\wedge$}{\string^} C ~\newline
- Forma implicita (quella usata in prolog)\+: A v B v C -\/\texorpdfstring{$>$}{>} F ~\newline
- 
+Prolog-\/style logical resolution engine based on the SLD algorithm with backtracking. 
 
-
-\begin{DoxyItemize}
-\item Implementa un sistema di dimostrazione automatica dei teoremi tramite DFS (Depth-\/\+First Search) e unificazione. Utilizza il meccanismo di {\itshape Standardize Apart} per rinominare le variabili a ogni istanziazione di una regola, prevenendo collisioni. 
-\end{DoxyItemize}
+This class represents the agent\textquotesingle{}s inferential engine. It receives clauses and Horn rules as input, and allows you to execute logical queries. It implements SLD resolution (Selective Linear Definite clause resolution) in an iterative manner to ensure high performance, managing backtracking through a stack of choice points (\doxylink{structbdi_1_1ResolutionEngine_1_1ChoicePoint}{Choice\+Point}) and renaming variables at each instantiation to isolate scopes (Standardize Apart). 
 
 \doxysubsection{Constructor \& Destructor Documentation}
 \Hypertarget{classbdi_1_1ResolutionEngine_ae605173d8e90140b003f8132eb398824}\label{classbdi_1_1ResolutionEngine_ae605173d8e90140b003f8132eb398824} 
 \index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!ResolutionEngine@{ResolutionEngine}}
 \index{ResolutionEngine@{ResolutionEngine}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
-\doxysubsubsection{\texorpdfstring{ResolutionEngine()}{ResolutionEngine()}}
+\doxysubsubsection{\texorpdfstring{ResolutionEngine()}{ResolutionEngine()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily bdi\+::\+Resolution\+Engine\+::\+Resolution\+Engine (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Costruttore di default del motore di risoluzione. 
+Default constructor of the \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine} class. Initializes the variable counter to zero. 
 
-Costruttore della classe \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}, inizializza il contatore dei suffissi a 0. 
+Constructor of the \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine} class, resets the variable suffix counter. \Hypertarget{classbdi_1_1ResolutionEngine_ae0333f4326470a85e9e3dd8ea8382fa1}\label{classbdi_1_1ResolutionEngine_ae0333f4326470a85e9e3dd8ea8382fa1} 
+\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!ResolutionEngine@{ResolutionEngine}}
+\index{ResolutionEngine@{ResolutionEngine}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{ResolutionEngine()}{ResolutionEngine()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily bdi\+::\+Resolution\+Engine\+::\+Resolution\+Engine (\begin{DoxyParamCaption}\item[{std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Clause}{Clause}} $>$}]{base }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Alternative constructor to initialize the engine with a pre-\/existing database of clauses. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em base} & Vector of initial clauses to load into the database. \\
+\hline
+\end{DoxyParams}
+
 
 \doxysubsection{Member Function Documentation}
 \Hypertarget{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765}\label{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765} 
@@ -74,37 +81,64 @@ Costruttore della classe \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Eng
 
 
 
-Carica una nuova regola o un fatto nel database di risoluzione. 
+Adds a new rule or fact to the resolution database. 
 
-Inserisce una clausola (fatto o regola) alla fine del database del motore.
+Inserts a new clause (fact or rule) into the resolution engine\textquotesingle{}s database.
 
 
 \begin{DoxyParams}{Parameters}
-{\em clause} & L\textquotesingle{}oggetto \doxylink{structbdi_1_1Clause}{Clause} da inserire (fatto o regola). \\
+{\em clause} & The clause to add.\\
+\hline
+{\em clause} & The clause to add to the end of the database vector. \\
 \hline
 \end{DoxyParams}
 \Hypertarget{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}\label{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe} 
 \index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!query@{query}}
 \index{query@{query}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
 \doxysubsubsection{\texorpdfstring{query()}{query()}}
-{\footnotesize\ttfamily bool bdi\+::\+Resolution\+Engine\+::query (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{query,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{uf }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily bool bdi\+::\+Resolution\+Engine\+::query (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{query\+\_\+lit,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{uf }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Interroga il sistema per dimostrare un goal logico iniziale. Il motore esegue una risoluzione SLD iterativa ad altissime prestazioni con backtracking. 
+Executes a logical query to prove an initial objective. 
 
-Avvia il processo di dimostrazione logica a partire da un singolo letterale di query.
+Initiates the logical proof for a single query literal.
 
-
+Inserts the query literal as the first goal and starts the SLD resolution algorithm. 
 \begin{DoxyParams}{Parameters}
-{\em query} & Il letterale da dimostrare. \\
+{\em query} & The literal representing the hypothesis or objective to prove. \\
 \hline
-{\em uf} & Struttura {\ttfamily \doxylink{classbdi_1_1UnionFind}{Union\+Find}} passata per riferimento che conterrà i binding finali in caso di successo. \\
+{\em uf} & Reference structure that will contain the final variable substitutions. \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
-true se il goal può essere dimostrato, false altrimenti. 
+true if the objective was successfully proven, false otherwise.
 \end{DoxyReturn}
+
+\begin{DoxyParams}{Parameters}
+{\em query\+\_\+lit} & The literal to prove. \\
+\hline
+{\em uf} & The substitution structure to fill with results in case of success. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if the literal was proven, false otherwise. 
+\end{DoxyReturn}
+\Hypertarget{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708}\label{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708} 
+\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!set\_fact\_query\_cb@{set\_fact\_query\_cb}}
+\index{set\_fact\_query\_cb@{set\_fact\_query\_cb}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{set\_fact\_query\_cb()}{set\_fact\_query\_cb()}}
+{\footnotesize\ttfamily void bdi\+::\+Resolution\+Engine\+::set\+\_\+fact\+\_\+query\+\_\+cb (\begin{DoxyParamCaption}\item[{std\+::function$<$ std\+::vector$<$ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} $>$(const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&, const \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&)$>$}]{cb }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Sets the callback for connecting with the \doxylink{classbdi_1_1BeliefBase}{Belief\+Base} for fact resolution. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em cb} & The callback function to register. \\
+\hline
+\end{DoxyParams}
 
 
 The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}

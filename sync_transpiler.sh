@@ -1,5 +1,5 @@
 #!/bin/bash
-# Script rapido per verificare e sincronizzare le copie del transpiler e di CPP_LIB
+# Quick script to verify and synchronize copies of the transpiler and CPP_LIB
 set -e
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

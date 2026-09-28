@@ -1,16 +1,16 @@
 // Warehouse Dispatcher
-pacco("Pacco_A", "Zona_North").
-pacco("Pacco_B", "Zona_South").
+package("Package_A", "Zone_North").
+package("Package_B", "Zone_South").
 
 +!start : true <-
-    .print("Dispatcher: Assegnazione ordini di magazzino in corso...");
-    !assegna_ordini.
+    .print("Dispatcher: Warehouse order assignment in progress...");
+    !assign_orders.
 
-+!assegna_ordini : pacco(P, Z) <-
-    .print("Dispatcher: Assegno ordine:", P, "destinato a:", Z);
-    .send("robot_alpha", "achieve", trasporta(P, Z));
-    -pacco(P, Z);
-    !assegna_ordini.
++!assign_orders : package(P, Z) <-
+    .print("Dispatcher: Assigning order:", P, "destined for:", Z);
+    .send("robot_alpha", "achieve", transport(P, Z));
+    -package(P, Z);
+    !assign_orders.
 
-+!assegna_ordini : not pacco(_, _) <-
-    .print("Dispatcher: Tutti i pacchi di magazzino sono stati assegnati.").
++!assign_orders : not package(_, _) <-
+    .print("Dispatcher: All warehouse packages have been assigned.").

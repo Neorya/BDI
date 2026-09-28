@@ -2,19 +2,21 @@
 \hypertarget{Unify_8hpp}{}\label{Unify_8hpp}\index{TRANSPILER/CPP\_LIB/types/Unify.hpp@{TRANSPILER/CPP\_LIB/types/Unify.hpp}}
 
 
-Algoritmi di unificazione logica (MGU) per Term e Literal.  
+Logical unification algorithms (MGU) for Term and Literal.  
 
 
 {\ttfamily \#include "{}Literal.\+hpp"{}}\newline
 {\ttfamily \#include "{}Union\+Find.\+hpp"{}}\newline
-Include dependency graph for Unify.\+hpp\+:\nopagebreak
+Include dependency graph for Unify.\+hpp\+:
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[width=350pt]{Unify_8hpp__incl}
 \end{center}
 \end{figure}
-This graph shows which files directly or indirectly include this file\+:\nopagebreak
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -25,24 +27,20 @@ This graph shows which files directly or indirectly include this file\+:\nopageb
 \begin{DoxyCompactItemize}
 \item 
 namespace \mbox{\hyperlink{namespacebdi}{bdi}}
-\begin{DoxyCompactList}\small\item\em Namespace per il framework Belief-\/\+Desire-\/\+Intention. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\begin{DoxyCompactList}\small\item\em Namespace that encloses all the classes and structures of the BDI framework. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Functions}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73}\label{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73} 
-const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*} {\bfseries bdi\+::find\+\_\+root\+\_\+ptr} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*}t, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
-\begin{DoxyCompactList}\small\item\em Risolve ricorsivamente i puntatori logici di un termine fino a trovare il valore reale o la variabile radice libera. \end{DoxyCompactList}\item 
-\Hypertarget{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}\label{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d} 
-\mbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries bdi\+::find\+\_\+root} (\mbox{\hyperlink{structbdi_1_1Term}{Term}} t, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
-\item 
-\Hypertarget{namespacebdi_aecee4edb318df5946c0404a402cb51af}\label{namespacebdi_aecee4edb318df5946c0404a402cb51af} 
-bool {\bfseries bdi\+::unify} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t1, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t2, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
-\begin{DoxyCompactList}\small\item\em Esegue l\textquotesingle{}unificazione logica standard (MGU) tra due termini, aggiornando le sostituzioni. \end{DoxyCompactList}\item 
-\Hypertarget{namespacebdi_a0deeec9ac7571828ab12046d377d88fb}\label{namespacebdi_a0deeec9ac7571828ab12046d377d88fb} 
-bool {\bfseries bdi\+::unify\+\_\+list\+\_\+cons} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&pattern, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&other, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
-\end{DoxyCompactItemize}
+const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73}{bdi\+::find\+\_\+root\+\_\+ptr}} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*}t, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+\begin{DoxyCompactList}\small\item\em Recursively traverses variable bindings until the concrete value or free root variable is found. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{structbdi_1_1Term}{Term}} \mbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi\+::find\+\_\+root}} (\mbox{\hyperlink{structbdi_1_1Term}{Term}} t, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+\begin{DoxyCompactList}\small\item\em Finds the free root of a term by value. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{namespacebdi_aecee4edb318df5946c0404a402cb51af}{bdi\+::unify}} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t1, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t2, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+\begin{DoxyCompactList}\small\item\em Performs standard logical unification (MGU) between two terms, updating substitutions. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{namespacebdi_a0deeec9ac7571828ab12046d377d88fb}{bdi\+::unify\+\_\+list\+\_\+cons}} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&pattern, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&other, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+\begin{DoxyCompactList}\small\item\em Unifies a list (or equivalent structure) with a list or list-\/cons pattern. \end{DoxyCompactList}\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
-Algoritmi di unificazione logica (MGU) per Term e Literal. 
+Logical unification algorithms (MGU) for Term and Literal. 
 

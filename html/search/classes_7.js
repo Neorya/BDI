@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['resolutionengine_0',['ResolutionEngine',['../classbdi_1_1ResolutionEngine.html',1,'bdi']]]
+  ['listcons_0',['ListCons',['../structbdi_1_1ListCons.html',1,'bdi']]],
+  ['literal_1',['Literal',['../structbdi_1_1Literal.html',1,'bdi']]]
 ];

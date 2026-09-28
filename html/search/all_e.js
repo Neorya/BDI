@@ -1,15 +1,21 @@
 var searchData=
 [
-  ['reasoningcycle_0',['reasoningCycle',['../classbdi_1_1Agent.html#aac976d08581b41623c225a255dcd7957',1,'bdi::Agent']]],
-  ['registercustomaction_1',['registerCustomAction',['../classbdi_1_1Agent.html#a35f3211ce8831a325272ecb3fcf17c7f',1,'bdi::Agent']]],
-  ['registerplan_2',['registerPlan',['../classbdi_1_1Agent.html#a85531ffb6aeede12b850389443b7781f',1,'bdi::Agent']]],
-  ['remove_3',['remove',['../classbdi_1_1BeliefBase.html#aa398bb9a448202093eddafbbd80a8a49',1,'bdi::BeliefBase']]],
-  ['remove_5fbelief_4',['remove_belief',['../classbdi_1_1AgentContext.html#ac810f511bf9936dbe4943fe4543a5945',1,'bdi::AgentContext::remove_belief()'],['../classbdi_1_1Intention.html#a846123ca650cbdaa143a6d47bcce83a5',1,'bdi::Intention::remove_belief()']]],
-  ['rename_5fliteral_5fvars_5',['rename_literal_vars',['../namespacebdi.html#aa881fd9ac9885fefa2a9a3bacd185c22',1,'bdi']]],
-  ['rename_5fterm_5fvars_6',['rename_term_vars',['../namespacebdi.html#a3f94113082b0eb15c0b36a8c1a49722b',1,'bdi']]],
-  ['reset_5faction_5fstatus_7',['reset_action_status',['../classbdi_1_1AgentContext.html#a2c36dae6f93f7918558b34801d2ec5d4',1,'bdi::AgentContext::reset_action_status()'],['../classbdi_1_1Intention.html#ad3c2f393bc1205cce15efff782ceef06',1,'bdi::Intention::reset_action_status()']]],
-  ['resolutionengine_8',['resolutionengine',['../classbdi_1_1ResolutionEngine.html',1,'bdi::ResolutionEngine'],['../classbdi_1_1ResolutionEngine.html#ae605173d8e90140b003f8132eb398824',1,'bdi::ResolutionEngine::ResolutionEngine()'],['../classbdi_1_1ResolutionEngine.html#ae0333f4326470a85e9e3dd8ea8382fa1',1,'bdi::ResolutionEngine::ResolutionEngine(std::vector&lt; Clause &gt; base)']]],
-  ['resolve_5fnum_9',['resolve_num',['../namespacebdi.html#a91674c1ae0af4aa61b5d8b5eaa6faca1',1,'bdi']]],
-  ['run_5fall_5fmas_5ftests_10',['run_all_mas_tests',['../namespacerun__all__mas__tests.html',1,'']]],
-  ['run_5fstep_11',['run_step',['../classbdi_1_1Intention.html#ab14ab4a42dd387335e8ded42aeba0109',1,'bdi::Intention']]]
+  ['library_0',['BDI Agent Core Library',['../index.html',1,'']]],
+  ['link_5flogic_5fnodes_1',['link_logic_nodes',['../namespaceTranspiler.html#a97a6c6fe71fcb288ee26a513b0562063',1,'Transpiler']]],
+  ['list_5fappend_2',['list_append',['../namespacebdi.html#aa24d29767906253aa803f372fb63b4f3',1,'bdi']]],
+  ['list_5fdelete_3',['list_delete',['../namespacebdi.html#a5b41ec13263ba9c025b3b4c0b6dfe9ba',1,'bdi']]],
+  ['list_5fempty_4',['list_empty',['../namespacebdi.html#a97e211d0929b7c87a9db25a6d77d6557',1,'bdi']]],
+  ['list_5fhead_5',['list_head',['../structbdi_1_1Term.html#a47f07c1114695ff9d7315e6e25e2ccbb',1,'bdi::Term']]],
+  ['list_5fintersection_6',['list_intersection',['../namespacebdi.html#ad28d27aba6fb852f1e7e9cf321d87d3c',1,'bdi']]],
+  ['list_5flength_7',['list_length',['../namespacebdi.html#a863068f85028cf8dc60516524dc28630',1,'bdi']]],
+  ['list_5fmember_8',['list_member',['../namespacebdi.html#a6e70a48ba12ca2d6bbe503f2d32108da',1,'bdi']]],
+  ['list_5fnth_9',['list_nth',['../namespacebdi.html#a8d326c62287a93c1ec3fca8b03bc0c8f',1,'bdi']]],
+  ['list_5freverse_10',['list_reverse',['../namespacebdi.html#a9a349e6a155a0ede6638366546ceec3b',1,'bdi']]],
+  ['list_5fsort_11',['list_sort',['../namespacebdi.html#ad3d28b525f59792f80a95f196575c0a9',1,'bdi']]],
+  ['list_5ftail_12',['list_tail',['../structbdi_1_1Term.html#afbf08abaf378143993fd44ba5fb37500',1,'bdi::Term']]],
+  ['list_5funion_13',['list_union',['../namespacebdi.html#a2014b6fd2d0938b8b93db9e972df4d3c',1,'bdi']]],
+  ['listcons_14',['ListCons',['../structbdi_1_1ListCons.html',1,'bdi']]],
+  ['listcons_2ehpp_15',['ListCons.hpp',['../ListCons_8hpp.html',1,'']]],
+  ['literal_16',['literal',['../structbdi_1_1Event.html#a07fdc1f06a855edf9a4be3b4b6ef3715',1,'bdi::Event::literal'],['../structbdi_1_1Literal.html#a2d39927bda0c1bc6964d31f30a5a986e',1,'bdi::Literal::Literal()'],['../structbdi_1_1Literal.html',1,'bdi::Literal']]],
+  ['literal_2ehpp_17',['Literal.hpp',['../Literal_8hpp.html',1,'']]]
 ];

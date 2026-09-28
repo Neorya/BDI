@@ -1,14 +1,14 @@
 // Contractor 1
-distanza(40).
-carico_lavoro(5).
+distance(40).
+workload(5).
 
-+!cfp(TaskName, MaxBudget) : distanza(D) & carico_lavoro(C) <-
-    .print("Contractor1: Valutazione CFP per", TaskName);
++!cfp(TaskName, MaxBudget) : distance(D) & workload(C) <-
+    .print("Contractor1: Evaluating CFP for", TaskName);
     .send("manager", "achieve", propose(TaskName, 45)).
 
 +!accept_proposal(TaskName) : true <-
-    .print("Contractor1: Aggiudicato task", TaskName, "- Inizio lavoro!");
-    !esegui_task(TaskName).
+    .print("Contractor1: Awarded task", TaskName, "- Starting work!");
+    !execute_task(TaskName).
 
-+!esegui_task(TaskName) : true <-
-    .print("Contractor1: Task", TaskName, "COMPLETATO con successo.").
++!execute_task(TaskName) : true <-
+    .print("Contractor1: Task", TaskName, "COMPLETED successfully.").

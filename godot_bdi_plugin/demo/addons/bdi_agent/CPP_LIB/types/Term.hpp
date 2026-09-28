@@ -1,6 +1,6 @@
 /**
  * @file Term.hpp
- * @brief Mattoncino logico fondamentale dell'agente BDI.
+ * @brief Fundamental logical building block for the BDI agent.
  */
 
 #ifndef BDI_TERM_HPP
@@ -18,28 +18,23 @@ namespace bdi {
 
 /**
  * @struct Term
- * @brief  Serve come tipo principale per poter rapprensentare 
- * i vari termini presenti all'interno di AgentSpeak.  
- * Un `Term` è l'unità base di informazione. Può rappresentare:
- * - Variabili non ancora assegnate (`X`, `Y`)
- * - Costanti stringa (`"ciao"`) o numeriche (`42.0`)
- * - Liste (`[1, 2, 3]`) e pattern di destrutturazione liste Prolog-style (`[Head|Tail]`)
- * - Composti/Funtori (rappresentati internamente come un `Literal`)
- * -> Per le implementazioni di alcuni metodi presenti in questa classe 
- *    fare riferimento a TermImpl.hpp
+ * @brief Serves as the primary type to represent various terms in AgentSpeak.
+ * A `Term` is the basic unit of information. It can represent:
+ * - Unbound/bound variables (`X`, `Y`)
+ * - String constants (`"hello"`) or numbers (`42.0`)
+ * - Complete lists (`[1, 2, 3]`) and Prolog-style destructuring patterns (`[Head|Tail]`)
+ * - Compounds/functors (represented internally as a `Literal`)
+ * -> For implementations of member methods, refer to TermImpl.hpp
  */
 struct Term {
     /**
-     * @brief Valore che può contenere un `Term`:
-     * @li std::string: Per costanti stringa e nomi di variabili
-     * @li double: Per valori numerici (supporto nativo per real)
-     * @li std::vector<Term>: Per liste complete (es: `[1, 2, 3]`)
-     * @li std::shared_ptr<ListCons>: Per liste Prolog costruite nodo per nodo (`[Head|Tail]`)
-     * @li std::shared_ptr<Literal>: Per funtori/predicati strutturati
+     * @brief Value stored in a `Term`:
+     * @li std::string: For string constants and variable names
+     * @li double: For numerical values (native real support)
+     * @li std::vector<Term>: For complete lists (e.g. `[1, 2, 3]`)
+     * @li std::shared_ptr<ListCons>: For Prolog lists built node-by-node (`[Head|Tail]`)
+     * @li std::shared_ptr<Literal>: For structured predicates/functors
      */
-    // std::variant a differenza di any crea un buffer con la 
-    // dimensione del tipo più grande messo all'interno delle 
-    // parentesi triangolari
     using Value = std::variant<
         std::string,
         double,
@@ -50,55 +45,55 @@ struct Term {
 
     /** 
      * @var type 
-     * @brief Il tipo concreto del termine (STRING, NUMBER, VARIABLE, LIST, LIST_CONS, COMPOUND)
-    */
-    Type  type;
+     * @brief Concrete type of the term (STRING, NUMBER, VARIABLE, LIST, LIST_CONS, COMPOUND)
+     */
+    Type type;
 
     /** 
      * @var value 
-     * @brief Il valore effettivo del termine contenuto in una std::variant
-    */
+     * @brief Actual value of the term stored inside a std::variant
+     */
     Value value;
 
     /**
-     * @brief Costruttore di default usato solo quando serve creare un termine vuoto
+     * @brief Default constructor used when creating an empty term
      */
     Term();
 
     /**
-     * @brief Costruttore esplicito per le variabili
-     * @param var_name Nome della variabile.
-     * @param is_var True se il termine è una variabile.
+     * @brief Explicit constructor for variables
+     * @param var_name Variable name.
+     * @param is_var True if term is a variable.
      */
     explicit Term(std::string var_name, bool is_var);
 
     /**
-     * @brief Costruttore esplicito per le stringhe
-     * @param str Stringa da memorizzare
+     * @brief Explicit constructor for strings
+     * @param str String to store
      */
     explicit Term(std::string str);
 
     /**
-     * @brief Costruttore esplicito per i numeri
-     * @param num Numero da memorizzare
+     * @brief Explicit constructor for numbers
+     * @param num Number to store
      */
     explicit Term(double num);
 
     /**
-     * @brief Costruttore esplicito per le liste
-     * @param lst Lista da memorizzare
+     * @brief Explicit constructor for lists
+     * @param lst List to store
      */
     explicit Term(std::vector<Term> lst);
 
     /**
-     * @brief Costruttore esplicito per le liste Prolog-style
-     * @param lc Lista Prolog da memorizzare
+     * @brief Explicit constructor for Prolog-style lists
+     * @param lc Prolog list to store
      */
     explicit Term(ListCons lc);
 
     /**
-     * @brief Costruttore esplicito per i letterali
-     * @param comp Letterale da memorizzare
+     * @brief Explicit constructor for literals
+     * @param comp Literal to store
      */
     explicit Term(Literal comp);
 
@@ -120,10 +115,10 @@ struct Term {
     const Literal&           as_compound()  const { return *std::get<std::shared_ptr<Literal>>(value); }
     const Literal&           as_literal()   const { return *std::get<std::shared_ptr<Literal>>(value); }
 
-    /** @brief Restituisce la testa di una lista Prolog-style */
+    /** @brief Returns head of Prolog-style list */
     const Term& list_head() const;
 
-    /** @brief Restituisce la coda di una lista Prolog-style */
+    /** @brief Returns tail of Prolog-style list */
     const Term& list_tail() const;
 
     static Term create_variable(std::string name) { return Term(std::move(name), true); }
@@ -131,7 +126,7 @@ struct Term {
     static Term create_number(double num)         { return Term(num); }
     static Term create_list(std::vector<Term> l)  { return Term(std::move(l)); }
 
-    /** @brief Converte il termine in una rappresentazione stringa leggibile (per debug o .print). */
+    /** @brief Converts the term to readable string representation (for debug or .print). */
     std::string to_string() const;
 
     bool operator==(const Term& other) const;

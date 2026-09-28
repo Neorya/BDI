@@ -31,14 +31,14 @@ def ensure_generated_plans():
     plans_file = out_dir / "generated_agent_plans.cpp"
     
     if not plans_file.exists():
-        print("[*] Generazione piani per benchmark da smart_robot.asl e cleaner_robot.asl...")
+        print("[*] Generating plans for benchmarks from smart_robot.asl and cleaner_robot.asl...")
         compile_mas([str(asl_cleaner), str(asl_smart)], output_dir=str(out_dir), mode="standalone")
     else:
-        print("[*] Piani C++ trovati in:", plans_file)
+        print("[*] C++ plans found in:", plans_file)
 
 def run_latency_benchmark() -> bool:
     print("\n" + "=" * 70)
-    print(" [BENCHMARK 1/2] TEMPI DI RAGIONAMENTO & FRAME BUDGET (60/120 FPS)")
+    print(" [BENCHMARK 1/2] REASONING LATENCY & FRAME BUDGET (60/120 FPS)")
     print("=" * 70)
 
     src_file = BENCHMARKS_DIR / "benchmark_reasoning_cycle.cpp"
@@ -55,20 +55,20 @@ def run_latency_benchmark() -> bool:
         "-o", str(out_bin)
     ]
 
-    print(f"[*] Compilazione con ottimizzazione -O3: {src_file.name}")
+    print(f"[*] Compiling with -O3 optimization: {src_file.name}")
     res = subprocess.run(cmd_compile, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if res.returncode != 0:
-        print(f"[-] [ERRORE] Compilazione fallita:\n{res.stderr}")
+        print(f"[-] [ERROR] Compilation failed:\n{res.stderr}")
         return False
 
-    print("[*] Esecuzione benchmark del ciclo di ragionamento...")
+    print("[*] Executing reasoning cycle benchmark...")
     res_run = subprocess.run([str(out_bin)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     print(res_run.stdout)
     return res_run.returncode == 0
 
 def run_memory_benchmark() -> bool:
     print("\n" + "=" * 70)
-    print(" [BENCHMARK 2/2] CONSUMO MEMORIA HEAP, ALLOCAZIONI & SCALABILITÀ")
+    print(" [BENCHMARK 2/2] HEAP CONSUMPTION, ALLOCATIONS & SCALABILITY")
     print("=" * 70)
 
     src_file = BENCHMARKS_DIR / "benchmark_memory.cpp"
@@ -85,20 +85,20 @@ def run_memory_benchmark() -> bool:
         "-o", str(out_bin)
     ]
 
-    print(f"[*] Compilazione con ottimizzazione -O3: {src_file.name}")
+    print(f"[*] Compiling with -O3 optimization: {src_file.name}")
     res = subprocess.run(cmd_compile, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if res.returncode != 0:
-        print(f"[-] [ERRORE] Compilazione fallita:\n{res.stderr}")
+        print(f"[-] [ERROR] Compilation failed:\n{res.stderr}")
         return False
 
-    print("[*] Esecuzione benchmark di memoria heap...")
+    print("[*] Executing heap memory benchmark...")
     res_run = subprocess.run([str(out_bin)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     print(res_run.stdout)
     return res_run.returncode == 0
 
 def run_stress_benchmark() -> bool:
     print("\n" + "=" * 70)
-    print(" [BENCHMARK 3/3] STRESS TEST COMPLESSI: SCALABILITÀ, GRAFI SLD & FLOODING")
+    print(" [BENCHMARK 3/3] COMPLEX STRESS TESTS: SCALABILITY, SLD GRAPHS & FLOODING")
     print("=" * 70)
 
     src_file = BENCHMARKS_DIR / "benchmark_complex_stress.cpp"
@@ -115,13 +115,13 @@ def run_stress_benchmark() -> bool:
         "-o", str(out_bin)
     ]
 
-    print(f"[*] Compilazione con ottimizzazione -O3: {src_file.name}")
+    print(f"[*] Compiling with -O3 optimization: {src_file.name}")
     res = subprocess.run(cmd_compile, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if res.returncode != 0:
-        print(f"[-] [ERRORE] Compilazione fallita:\n{res.stderr}")
+        print(f"[-] [ERROR] Compilation failed:\n{res.stderr}")
         return False
 
-    print("[*] Esecuzione suite di stress-test complessi...")
+    print("[*] Executing complex stress test suite...")
     res_run = subprocess.run([str(out_bin)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     print(res_run.stdout)
     return res_run.returncode == 0
@@ -131,7 +131,7 @@ def main():
     BUILD_TMP_DIR.mkdir(parents=True, exist_ok=True)
 
     print("=" * 70)
-    print(" SUITE GLOBALE DI BENCHMARK ENGINE BDI C++")
+    print(" GLOBAL BDI C++ ENGINE BENCHMARK SUITE")
     print("=" * 70)
 
     ensure_generated_plans()
@@ -153,21 +153,21 @@ def main():
     elapsed = time.time() - start_time
 
     print("\n" + "=" * 70)
-    print(" RIEPILOGO FINALE BENCHMARK")
+    print(" FINAL BENCHMARK SUMMARY")
     print("=" * 70)
     if run_basic:
-        print(f"  1. Benchmark Latenza & Frame Budget: {'COMPLETATO CON SUCCESSO' if b1 else 'FALLITO'}")
-        print(f"  2. Benchmark Allocazioni & Memoria:   {'COMPLETATO CON SUCCESSO' if b2 else 'FALLITO'}")
+        print(f"  1. Latency & Frame Budget Benchmark: {'COMPLETED SUCCESSFULLY' if b1 else 'FAILED'}")
+        print(f"  2. Memory & Allocations Benchmark:   {'COMPLETED SUCCESSFULLY' if b2 else 'FAILED'}")
     if run_stress:
-        print(f"  3. Stress Test Complessi (Big Data): {'COMPLETATO CON SUCCESSO' if b3 else 'FALLITO'}")
-    print(f"  Tempo Totale Esecuzione:             {elapsed:.2f} secondi")
+        print(f"  3. Complex Stress Tests (Big Data):  {'COMPLETED SUCCESSFULLY' if b3 else 'FAILED'}")
+    print(f"  Total Execution Time:                {elapsed:.2f} seconds")
     print("=" * 70)
 
     if b1 and b2 and b3:
-        print("\n>>> TUTTI I BENCHMARK SONO STATI COMPLETATI CON SUCCESSO! <<<\n")
+        print("\n>>> ALL BENCHMARKS COMPLETED SUCCESSFULLY! <<<\n")
         sys.exit(0)
     else:
-        print("\n>>> ERRORE DURANTE L'ESECUZIONE DEI BENCHMARK. <<<\n")
+        print("\n>>> ERROR OCCURRED DURING BENCHMARK EXECUTION. <<<\n")
         sys.exit(1)
 
 if __name__ == "__main__":

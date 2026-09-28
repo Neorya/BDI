@@ -1,31 +1,31 @@
-// Fatti di base (Credenze esplicite)
+// Base facts (explicit beliefs)
 battery_level(15).
 dirt_detected("cucina").
 dirt_detected("salotto").
 
-// REGOLA 1: Deduce se l'agente è in stato di "low_battery" in base al livello numerico
+// RULE 1: Deduces if the agent is in "low_battery" state based on numerical level
 low_battery :- battery_level(B) & B <= 20 .
 
-// REGOLA 2: Una stanza necessita pulizia se c'è sporco E se NON siamo in low_battery
-// Questa regola interroga un fatto (dirt_detected) e una regola (low_battery)
+// RULE 2: A room needs cleaning if dirt is detected AND we are NOT in low_battery
+// This rule queries a fact (dirt_detected) and a rule (low_battery)
 needs_cleaning(Room) :- dirt_detected(Room) & not low_battery.
 
-// PIANI
+// PLANS
 +!start : true <-
-    .print("Avvio dell'agente intelligente.");
+    .print("Starting intelligent agent.");
     !clean_rooms.
 
-// Se c'è una stanza che necessita pulizia, la puliamo
+// If a room needs cleaning, clean it
 +!clean_rooms : needs_cleaning(R) <-
-    .print("Vado a pulire la stanza: ", R);
-    -dirt_detected(R); // Rimuovo il fatto "c'è sporco"
-    !clean_rooms.      // Cerco la prossima stanza
+    .print("Going to clean room: ", R);
+    -dirt_detected(R); // Remove fact "dirt detected"
+    !clean_rooms.      // Search for next room
 
-// Se siamo in low_battery, la regola 'needs_cleaning' fallirà, 
-// e il motore di risoluzione valuterà questa condizione.
+// If in low_battery, the 'needs_cleaning' rule will fail,
+// and the resolution engine will evaluate this condition.
 +!clean_rooms : low_battery <-
-    .print("Attenzione! La batteria e' troppo bassa. Ritorno alla base di ricarica.").
+    .print("Warning! Battery is too low. Returning to recharge base.").
 
-// Se non ci sono né stanze da pulire né la batteria è scarica
+// If no rooms need cleaning and battery is not low
 +!clean_rooms : true <-
-    .print("Nessuna azione richiesta. Mi metto in standby.").
+    .print("No action required. Going into standby.").

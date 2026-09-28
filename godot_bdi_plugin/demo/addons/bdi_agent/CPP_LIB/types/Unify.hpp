@@ -1,6 +1,6 @@
 /**
  * @file Unify.hpp
- * @brief Algoritmi di unificazione logica (MGU) per Term e Literal.
+ * @brief Logical unification algorithms (MGU) for Term and Literal.
  */
 
 #ifndef BDI_UNIFY_HPP
@@ -12,24 +12,16 @@
 namespace bdi {
 
 /**
- * @brief Risolve ricorsivamente i puntatori logici di un termine fino a trovare il valore reale o la variabile radice libera.
- * @param t Puntatore al termine di cui trovare la radice
- * @param uf Riferimento alla Substitution che contiene i legami delle variabili
- * @return Puntatore alla radice del termine
+ * @brief Recursively traverses variable bindings until the concrete value or free root variable is found.
+ * @param t Pointer to the term to resolve
+ * @param uf Reference to the Substitution tracking variable bindings
+ * @return Pointer to the root term
  */
 inline const Term* find_root_ptr(const Term* t, Substitution& uf) {
-    // finche il termine è una variabile
     while (t->is_variable()) {
-        // se la variabile non è associata, fermati
         if (!uf.has_var(t->get_name())) break;
-        
-        // ottieni l'id della variabile
         int id = uf.get_id(t->get_name());
-        
-        // recupera il termine associato alla variabile
         const auto& val = uf.get_bound_value(id);
-        
-        // se non c'è un valore associato, fermati
         if (!val) break;
         t = val.get();
     }
@@ -37,11 +29,10 @@ inline const Term* find_root_ptr(const Term* t, Substitution& uf) {
 }
 
 /**
- * @brief Trova la radice libera di un termine passando 
-       una copia del termine invece di un puntatore.
- * @param t Termine da analizzare
- * @param uf Riferimento alla Substitution
- * @return Termine radice
+ * @brief Finds the free root of a term by value.
+ * @param t Term to inspect
+ * @param uf Reference to the Substitution
+ * @return Resolved root Term
  */
 inline Term find_root(Term t, Substitution& uf) {
     const Term* root = find_root_ptr(&t, uf);
@@ -51,33 +42,26 @@ inline Term find_root(Term t, Substitution& uf) {
 bool unify(const Term& t1, const Term& t2, Substitution& uf);
 
 /**
- * @brief Esegue l'unificazione tra una lista (o struttura equivalente) e un pattern che può essere una lista o una lista-cons.
- * @param pattern Pattern da unificare (potrebbe essere una lista o una lista-cons)
- * @param other Struttura da confrontare (deve essere una lista)
- * @param uf Riferimento alla Substitution
- * @return true se l'unificazione ha successo, false altrimenti
+ * @brief Unifies a list (or equivalent structure) with a list or list-cons pattern.
+ * @param pattern Pattern to unify (list or list-cons)
+ * @param other Target structure to match (must be a list)
+ * @param uf Reference to the Substitution
+ * @return true if unification succeeds, false otherwise
  */
 inline bool unify_list_cons(const Term& pattern, const Term& other, Substitution& uf) {
-
-    // Se other è una lista normale
     if (other.is_list()) {
         const auto& lst = other.get_list();
-        
-        // se la lista è vuota, l'unificazione fallisce
         if (lst.empty()) return false;
         
-        // Unifica la testa della lista (Head) con il primo elemento
+        // Unify head with first element
         if (!unify(pattern.list_head(), lst[0], uf)) return false;
 
-        // Costruisce la coda come lista normale per l'unificazione ricorsiva
+        // Construct tail as a regular list for recursive unification
         std::vector<Term> rest(lst.begin() + 1, lst.end());
         return unify(pattern.list_tail(), Term(rest), uf);
     }
 
-    // Se other è una lista-cons, cioè una 
-    // lista costruita con la notazione [head | tail]
     if (other.is_list_cons()) {
-        // unifica la testa e la coda delle due liste passate in input
         return unify(pattern.list_head(), other.list_head(), uf) &&
                unify(pattern.list_tail(), other.list_tail(), uf);
     }
@@ -85,44 +69,38 @@ inline bool unify_list_cons(const Term& pattern, const Term& other, Substitution
 }
 
 /**
- * @brief Esegue l'unificazione logica standard (MGU) tra due termini, aggiornando le sostituzioni.
- * @param t1 Primo termine da unificare
- * @param t2 Secondo termine da unificare
- * @param uf Riferimento alla Substitution
- * @return true se l'unificazione ha successo, false altrimenti
+ * @brief Performs standard logical unification (MGU) between two terms, updating substitutions.
+ * @param t1 First term
+ * @param t2 Second term
+ * @param uf Reference to the Substitution
+ * @return true if terms unify, false otherwise
  */
 inline bool unify(const Term& t1, const Term& t2, Substitution& uf) {
-    // si prenodono i termini passati come parametro
     const Term* r1 = find_root_ptr(&t1, uf);
     const Term* r2 = find_root_ptr(&t2, uf);
 
-    // se i due termini sono uguali si restituisce true
     if (*r1 == *r2) return true;
 
-    // se i due termini sono variabili si uniscono
+    // Both are variables: unify in DSU
     if (r1->is_variable() && r2->is_variable()) {
         uf.unite(uf.get_or_create(r1->as_variable()), uf.get_or_create(r2->as_variable()));
         return true;
     }
 
-    // Se r1 è una variabile e r2 no viene unito r1 a r2 
-    // il termine r2 in questo caso non può essere una variabile 
-    // altrimenti sarebbe stato unito con r1 poco prima 
+    // Bind variable r1 to term r2
     if (r1->is_variable()) {
         uf.bind(uf.get_or_create(r1->as_variable()), *r2);
         return true;
     }
 
-    // Se r2 è una variabile allora collega 
-    // r2 a r1
+    // Bind variable r2 to term r1
     if (r2->is_variable()) {
         uf.bind(uf.get_or_create(r2->as_variable()), *r1);
         return true;
     }
 
-    // se i due termini sono liste normali
+    // Destructuring list cons
     if (r1->is_list_cons() || r2->is_list_cons()) {
-        // prendi il termine pattern e il termine da confrontare
         const Term& pattern = r1->is_list_cons() ? *r1 : *r2;
         const Term& other   = r1->is_list_cons() ? *r2 : *r1;
         return unify_list_cons(pattern, other, uf);
@@ -136,24 +114,19 @@ inline bool unify(const Term& t1, const Term& t2, Substitution& uf) {
 }
 
 /**
- * @brief Esegue l'unificazione tra due letterali, aggiornando le sostituzioni.
- * @param other Altro letterale da unificare con il letterale corrente
- * @param uf Riferimento alla Substitution
- * @return true se l'unificazione ha successo, false altrimenti
+ * @brief Unifies two literals, updating substitutions.
+ * @param other Literal to match against
+ * @param uf Reference to the Substitution
+ * @return true if literals unify, false otherwise
  */
 inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
-    // Controllo del funtore ed arità degli argomenti posizionali (args)
+    // Check functor and arity of positional arguments
     if (functor != other.functor || args.size() != other.args.size()) return false;
     for (size_t i = 0; i < args.size(); ++i) {
         if (!unify(args[i], other.args[i], uf)) return false;
     }
 
-    /*
-    if (annotations.size() != other.annotations.size()) return false;
-    for (size_t i = 0; i < annotations.size(); ++i) {
-        if (!unify(annotations[i], other.annotations[i], uf)) return false;
-    }
-    */
+    // Subset matching for epistemic annotations (Jason compliant)
     for (const auto& req_ann : annotations) {
         bool matched = false;
         for (const auto& evt_ann : other.annotations) {
@@ -164,7 +137,7 @@ inline bool Literal::unify_with(const Literal& other, Substitution& uf) const {
                 break;
             }
         }
-        if (!matched) return false; // L'annotazione richiesta dal piano non è presente nell'evento
+        if (!matched) return false; // Required annotation was not matched
     }
 
     return true;

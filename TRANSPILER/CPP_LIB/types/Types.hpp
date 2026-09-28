@@ -1,10 +1,10 @@
 /**
  * @file Types.hpp
- * @brief Tipi base per il ragionamento logico dell'agente BDI.
+ * @brief Base types for BDI agent logical reasoning.
  *
- * Header umbrella: include tutti i tipi logici modulari.
- * Per dipendenze mirate, includere direttamente i singoli header
- * (es. types/Term.hpp, types/Literal.hpp, types/UnionFind.hpp, types/Unify.hpp).
+ * Umbrella header: includes all modular logical types.
+ * For targeted dependencies, include individual headers directly
+ * (e.g. types/Term.hpp, types/Literal.hpp, types/UnionFind.hpp, types/Unify.hpp).
  */
 
 #ifndef BDI_TYPES_HPP

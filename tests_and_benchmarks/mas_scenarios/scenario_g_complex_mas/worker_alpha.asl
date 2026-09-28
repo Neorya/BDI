@@ -1,8 +1,8 @@
 // Worker Alpha ASL
 +team_member[source(M)] : true <-
-    .print("WorkerAlpha: Registrato segnale team dal coordinator: ", M).
+    .print("WorkerAlpha: Registered team signal from coordinator: ", M).
 
-+!esegui_task(T) : true <-
-    .print("WorkerAlpha: Ricevuto task cons: ", T);
-    .add_annot(T, completato, TAnnotato);
-    .print("WorkerAlpha: Applicata annotazione al task: ", TAnnotato).
++!execute_task(T) : true <-
+    .print("WorkerAlpha: Received cons task: ", T);
+    .add_annot(T, completed, TAnnotated);
+    .print("WorkerAlpha: Applied annotation to task: ", TAnnotated).

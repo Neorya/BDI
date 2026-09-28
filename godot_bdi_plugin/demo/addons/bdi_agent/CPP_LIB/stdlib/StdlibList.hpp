@@ -7,7 +7,7 @@
 namespace bdi {
 
 /**
- * Esempio azione interna AgentSpeak: .list_length(Lista, Lunghezza)
+ * AgentSpeak internal action: .list_length(List, Length)
  */
 inline bool list_length(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -16,7 +16,7 @@ inline bool list_length(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .list_nth(Indice, Lista, Elemento)
+ * AgentSpeak internal action: .list_nth(Index, List, Element)
  */
 inline bool list_nth(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -27,7 +27,7 @@ inline bool list_nth(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .list_append(Lista, Elemento, Lista Risultante)
+ * AgentSpeak internal action: .list_append(List, Element, ResultList)
  */
 inline bool list_append(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -38,7 +38,7 @@ inline bool list_append(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .member(Elemento, Lista)
+ * AgentSpeak internal action: .member(Element, List)
  */
 inline bool list_member(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -49,7 +49,7 @@ inline bool list_member(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .delete(Elemento da rimuovere, Lista originale, Lista risultante)
+ * AgentSpeak internal action: .delete(ElementToRemove, OriginalList, ResultList)
  */
 inline bool list_delete(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -60,7 +60,7 @@ inline bool list_delete(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .reverse(Lista originale, Lista invertita)
+ * AgentSpeak internal action: .reverse(OriginalList, ReversedList)
  */
 inline bool list_reverse(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -70,7 +70,7 @@ inline bool list_reverse(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .empty(Lista)
+ * AgentSpeak internal action: .empty(List)
  */
 inline bool list_empty(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -79,7 +79,7 @@ inline bool list_empty(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .sort(Lista originale, Lista ordinata)
+ * AgentSpeak internal action: .sort(OriginalList, SortedList)
  */
 inline bool list_sort(const std::vector<Term>& args, Substitution& subst) {
     if (args.empty()) return false;
@@ -91,7 +91,7 @@ inline bool list_sort(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .union(Lista 1, Lista 2, Lista risultante)
+ * AgentSpeak internal action: .union(List1, List2, ResultList)
  */
 inline bool list_union(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;
@@ -108,7 +108,7 @@ inline bool list_union(const std::vector<Term>& args, Substitution& subst) {
 }
 
 /**
- * Esempio azione interna AgentSpeak: .intersection(Lista 1, Lista 2, Lista risultante)
+ * AgentSpeak internal action: .intersection(List1, List2, ResultList)
  */
 inline bool list_intersection(const std::vector<Term>& args, Substitution& subst) {
     if (args.size() < 2) return false;

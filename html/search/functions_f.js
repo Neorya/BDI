@@ -1,11 +1,14 @@
 var searchData=
 [
-  ['term_0',['term',['../structbdi_1_1Term.html#a5006bedb669b775df045a6019e536700',1,'bdi::Term::Term(std::string var_name, bool is_var)'],['../structbdi_1_1Term.html#ae974f7abcbbe709076496ab98e54fbe5',1,'bdi::Term::Term(std::string str)'],['../structbdi_1_1Term.html#a12fe96689eed4e8ffbfd9dd60024b715',1,'bdi::Term::Term(double num)'],['../structbdi_1_1Term.html#a9129b2456a84fe4b2d661b740afda777',1,'bdi::Term::Term(std::vector&lt; Term &gt; lst)'],['../structbdi_1_1Term.html#a8608d64522bc9249577a0d0514c09632',1,'bdi::Term::Term(ListCons lc)'],['../structbdi_1_1Term.html#a00c86b961d39fb3a24fe92ca5cad3632',1,'bdi::Term::Term(Literal comp)']]],
-  ['test_5fbelief_5fand_5fannotations_5fparsing_1',['test_belief_and_annotations_parsing',['../classtest__transpiler__suite_1_1TestTranspilerSuite.html#a5dac6c0ae37b40dec8c977346b11381a',1,'test_transpiler_suite::TestTranspilerSuite']]],
-  ['test_5fcomplex_5flogic_5fexpressions_2',['test_complex_logic_expressions',['../classtest__transpiler__suite_1_1TestTranspilerSuite.html#a72478a1c348bd20f642eb37ed0c53edd',1,'test_transpiler_suite::TestTranspilerSuite']]],
-  ['test_5ffull_5fcompilation_5fstandalone_3',['test_full_compilation_standalone',['../classtest__transpiler__suite_1_1TestTranspilerSuite.html#a14ad480645adf0a913e0c06d0efd5640',1,'test_transpiler_suite::TestTranspilerSuite']]],
-  ['test_5finternal_5factions_5fand_5fstdlib_5fparsing_4',['test_internal_actions_and_stdlib_parsing',['../classtest__transpiler__suite_1_1TestTranspilerSuite.html#aed453f597de7843628240584b1af9ddc',1,'test_transpiler_suite::TestTranspilerSuite']]],
-  ['test_5flist_5fhead_5ftail_5fparsing_5',['test_list_head_tail_parsing',['../classtest__transpiler__suite_1_1TestTranspilerSuite.html#afb0eaa8428ac28d56cfc7a569ae285b2',1,'test_transpiler_suite::TestTranspilerSuite']]],
-  ['test_5fprolog_5frule_5fparsing_6',['test_prolog_rule_parsing',['../classtest__transpiler__suite_1_1TestTranspilerSuite.html#ab8ed0dd33a4df9fa39fe2c47a331887c',1,'test_transpiler_suite::TestTranspilerSuite']]],
-  ['to_5fstring_7',['to_string',['../structbdi_1_1Literal.html#a802080e56ba2a8457ecc4ae279b28fb2',1,'bdi::Literal::to_string()'],['../structbdi_1_1Term.html#a0337ad57591f6a83c0644633ee1a3131',1,'bdi::Term::to_string()']]]
+  ['reasoningcycle_0',['reasoningCycle',['../classbdi_1_1Agent.html#aac976d08581b41623c225a255dcd7957',1,'bdi::Agent']]],
+  ['registercustomaction_1',['registerCustomAction',['../classbdi_1_1Agent.html#a35f3211ce8831a325272ecb3fcf17c7f',1,'bdi::Agent']]],
+  ['registerplan_2',['registerPlan',['../classbdi_1_1Agent.html#a85531ffb6aeede12b850389443b7781f',1,'bdi::Agent']]],
+  ['remove_3',['remove',['../classbdi_1_1BeliefBase.html#aa398bb9a448202093eddafbbd80a8a49',1,'bdi::BeliefBase']]],
+  ['remove_5fbelief_4',['remove_belief',['../classbdi_1_1AgentContext.html#a9328e8664ed05def34b9afb13f78349c',1,'bdi::AgentContext::remove_belief()'],['../classbdi_1_1Intention.html#a6948f1bc48c7983580f8d636973f5624',1,'bdi::Intention::remove_belief()']]],
+  ['rename_5fliteral_5fvars_5',['rename_literal_vars',['../namespacebdi.html#aa881fd9ac9885fefa2a9a3bacd185c22',1,'bdi']]],
+  ['rename_5fterm_5fvars_6',['rename_term_vars',['../namespacebdi.html#a3f94113082b0eb15c0b36a8c1a49722b',1,'bdi']]],
+  ['reset_5faction_5fstatus_7',['reset_action_status',['../classbdi_1_1AgentContext.html#a2c36dae6f93f7918558b34801d2ec5d4',1,'bdi::AgentContext::reset_action_status()'],['../classbdi_1_1Intention.html#ad3c2f393bc1205cce15efff782ceef06',1,'bdi::Intention::reset_action_status()']]],
+  ['resolutionengine_8',['resolutionengine',['../classbdi_1_1ResolutionEngine.html#ae605173d8e90140b003f8132eb398824',1,'bdi::ResolutionEngine::ResolutionEngine()'],['../classbdi_1_1ResolutionEngine.html#ae0333f4326470a85e9e3dd8ea8382fa1',1,'bdi::ResolutionEngine::ResolutionEngine(std::vector&lt; Clause &gt; base)']]],
+  ['resolve_5fnum_9',['resolve_num',['../namespacebdi.html#a91674c1ae0af4aa61b5d8b5eaa6faca1',1,'bdi']]],
+  ['run_5fstep_10',['run_step',['../classbdi_1_1Intention.html#ab14ab4a42dd387335e8ded42aeba0109',1,'bdi::Intention']]]
 ];

@@ -1,37 +1,37 @@
-# REPORT SPERIMENTALE: CONFRONTO DIRETTO JASON 3.3.0 (JAVA) VS TRANSPILER C++17
+# EXPERIMENTAL REPORT: DIRECT COMPARISON JASON 3.3.0 (JAVA) VS C++17 TRANSPILER
 
-## 1. Obiettivo dell'Esperimento
-Questo benchmark mette a confronto in maniera rigorosa le prestazioni della piattaforma di riferimento accademica **Jason 3.3.0** (in esecuzione su OpenJDK 21) e l'architettura di transpilazione **AgentSpeak -> C++17** sviluppata per questa Tesi.
+## 1. Experiment Objective
+This benchmark rigorously compares the performance of the academic reference platform **Jason 3.3.0** (running on OpenJDK 21) and the **AgentSpeak -> C++17** transpilation architecture developed for this thesis.
 
-Entrambi i test valutano le medesime strutture semantiche:
-- **Unificazione logica** con annotazioni epistemiche `[source(self)]`.
-- **Interrogazione e inserimento massivo** nella BeliefBase (10.000 fatti).
-- **Ciclo di ragionamento BDI** (`reasoningCycle`) su `cleaner_robot.asl`.
-- **Risoluzione deduttiva SLD** su regole Horn e transitività.
-- **Occupazione di memoria Heap** per singolo agente e a vuoto.
+Both test suites evaluate identical semantic structures:
+- **Logical unification** with epistemic annotations `[source(self)]`.
+- **Massive query and insertion** in the BeliefBase (10,000 facts).
+- **BDI reasoning cycle** (`reasoningCycle`) on `cleaner_robot.asl`.
+- **Deductive SLD resolution** on Horn rules and transitivity.
+- **Heap memory footprint** per active agent and at baseline.
 
 ---
 
-## 2. Tabella Sinottica delle Prestazioni
+## 2. Performance Summary Table
 
-| Metrica / Operazione | Jason 3.3.0 (Java 21) | Transpiler C++17 (Nostro) | Guadagno / Speedup C++ |
+| Metric / Operation | Jason 3.3.0 (Java 21) | C++17 Transpiler (Ours) | C++ Speedup / Advantage |
 | :--- | :---: | :---: | :---: |
-| **Unificazione Termini (`bdi::unify`)** | `0.9799 µs` | `0.1830 µs` | **5.4× più veloce** |
-| **Ciclo di Ragionamento BDI (`reasoningCycle`)** | `14.2858 µs` | `1.2770 µs` | **11.2× più veloce** |
-| **Inserimento 10.000 Fatti nella BeliefBase** | `135.47 ms` | `4.57 ms` | **29.6× più veloce** |
-| **Risoluzione Deduttiva SLD (Horn Rules)** | `10.8741 µs` | `3.3400 µs` | **3.3× più veloce** |
-| **RAM per Singolo Agente Attivo** | `~85.0 KB` | `~3.45 KB` | **24.6× meno memoria** |
-| **Baseline Runtime (Memoria Iniziale)** | `~150 - 300 MB` (JVM) | `0 MB` (Nativo) | **Azzeramento totale** |
+| **Term Unification (`bdi::unify`)** | `0.8774 µs` | `0.0845 µs` | **10.4× faster** |
+| **BDI Reasoning Cycle (`reasoningCycle`)** | `15.8271 µs` | `1.3448 µs` | **11.8× faster** |
+| **Insertion of 10,000 Facts into BeliefBase** | `133.67 ms` | `4.57 ms` | **29.2× faster** |
+| **Deductive SLD Resolution (Horn Rules)** | `13.6823 µs` | `3.3400 µs` | **4.1× faster** |
+| **RAM per Single Active Agent** | `~85.0 KB` | `~3.45 KB` | **24.6× less memory** |
+| **Runtime Baseline (Initial Memory)** | `~150 - 300 MB` (JVM) | `0 MB` (Native) | **Zero baseline overhead** |
 
 ---
 
-## 3. Analisi dei Risultati per la Tesi
+## 3. Analysis of Results for the Thesis
 
-1. **Ciclo di Ragionamento:**
-   Il transpiler C++ completa il reasoning cycle in appena **1.277 microsecondi**, risultando **11.2 volte più rapido di Jason Java**. Questo permette al motore BDI di occupare una frazione impercettibile (< 0.01%) di un frame di gioco a 60 o 120 FPS.
+1. **Reasoning Cycle:**
+   The C++ transpiler completes the reasoning cycle in just **1.345 microseconds**, running **11.8 times faster than Jason Java**. This allows the BDI engine to occupy a negligible fraction (< 0.01%) of a 60 or 120 FPS game frame budget.
 
-2. **Gestione della Conoscenza (BeliefBase):**
-   L'inserimento di 10.000 fatti è **29.6 volte più veloce in C++** grazie all'indicizzazione efficiente in memoria contigua (`std::multimap` e `std::variant`), evitando l'allocazione massiva di oggetti puntati che in Java appesantisce il Garbage Collector.
+2. **Knowledge Base Management (BeliefBase):**
+   Inserting 10,000 facts is **29.2 times faster in C++** thanks to contiguous-memory indexing (`std::multimap` and `std::variant`), avoiding the heap-scattered object allocations that burden the Java Garbage Collector.
 
-3. **Impronta di Memoria:**
-   In Jason, ogni agente richiede circa **85 KB** di memoria, oltre alla baseline pesante della JVM (150-300 MB). In C++, ogni agente attivo richiede solo **3.45 KB**, consentendo di simulare **1.000 agenti in appena 3.4 MB di RAM**, rendendo l'approccio ideale per motori grafici real-time (Godot Engine).
+3. **Memory Footprint:**
+   In Jason, each agent requires approximately **85 KB** of memory in addition to the heavy JVM baseline (150-300 MB). In C++, each active agent requires only **3.45 KB**, allowing simulations of **1,000 agents in just 3.4 MB of RAM**, making this architecture ideal for real-time game engines (Godot Engine).

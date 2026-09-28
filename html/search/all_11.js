@@ -1,11 +1,6 @@
 var searchData=
 [
-  ['uml_0',['Architettura delle Classi e Diagramma UML',['../index.html#architecture_sec',1,'']]],
-  ['unify_1',['unify',['../namespacebdi.html#aecee4edb318df5946c0404a402cb51af',1,'bdi']]],
-  ['unify_2ehpp_2',['Unify.hpp',['../Unify_8hpp.html',1,'']]],
-  ['unify_5fresult_3',['unify_result',['../namespacebdi.html#a3699f67122ad442d3d65d7848013363c',1,'bdi']]],
-  ['unify_5fwith_4',['unify_with',['../structbdi_1_1Literal.html#a7c483479170224090222467564e6c410',1,'bdi::Literal']]],
-  ['unionfind_5',['UnionFind',['../classbdi_1_1UnionFind.html',1,'bdi']]],
-  ['unionfind_2ehpp_6',['UnionFind.hpp',['../UnionFind_8hpp.html',1,'']]],
-  ['unite_7',['unite',['../classbdi_1_1UnionFind.html#a00ad5cdf341a04c02f895ccf5bf4c692',1,'bdi::UnionFind']]]
+  ['objective_0',['1. Experiment Objective',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html#autotoc_md1',1,'']]],
+  ['of_20results_20for_20the_20thesis_1',['3. Analysis of Results for the Thesis',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html#autotoc_md5',1,'']]],
+  ['operator_3d_3d_2',['operator==',['../structbdi_1_1Literal.html#a869d936d6648e06b8952d528a375c4dc',1,'bdi::Literal']]]
 ];

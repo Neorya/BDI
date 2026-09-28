@@ -1,24 +1,24 @@
 // Coordinator ASL
 +!start : true <-
-    .print("Coordinator: Avvio sistema complesso MAS...");
+    .print("Coordinator: Starting complex MAS system...");
     .broadcast(tell, team_member);
     .length([10, 20, 30, 40], N);
-    .print("Coordinator: Calcolata lunghezza lista input: ", N);
-    .list_reverse([10, 20, 30, 40], RisInvertito);
-    .print("Coordinator: Lista invertita tramite internal action: ", RisInvertito);
-    !!supervisiona;
-    !assegna_gruppo(["task_pesante", "task_leggero"]).
+    .print("Coordinator: Calculated input list length: ", N);
+    .list_reverse([10, 20, 30, 40], RevResult);
+    .print("Coordinator: Reversed list via internal action: ", RevResult);
+    !!supervise;
+    !assign_group(["heavy_task", "light_task"]).
 
-+!assegna_gruppo([H|T]) : true <-
-    .print("Coordinator: Assegno task da testa lista cons: ", H);
-    .send(worker_alpha, achieve, esegui_task(H));
-    !assegna_gruppo(T).
++!assign_group([H|T]) : true <-
+    .print("Coordinator: Assigning task from head of cons list: ", H);
+    .send(worker_alpha, achieve, execute_task(H));
+    !assign_group(T).
 
-+!assegna_gruppo([]) : true <-
-    .print("Coordinator: Tutti i task della lista cons sono stati distribuiti!").
++!assign_group([]) : true <-
+    .print("Coordinator: All tasks in the cons list have been distributed!").
 
-+!supervisiona : true <-
-    .print("Coordinator: Supervisione in background attivata (parallel goal)!");
-    .findall(W, team_member[source(W)], Membri);
-    .length(Membri, Conteggio);
-    .print("Coordinator: Trovati membri del gruppo tramite findall: ", Membri, " totale: ", Conteggio).
++!supervise : true <-
+    .print("Coordinator: Background supervision activated (parallel goal)!");
+    .findall(W, team_member[source(W)], Members);
+    .length(Members, Count);
+    .print("Coordinator: Found group members via findall: ", Members, " total: ", Count).

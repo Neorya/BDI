@@ -82,6 +82,8 @@ Functions</h2></td></tr>
 <tr class="separator:ad1af8a58e7fba7534a69bfccfabf692f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a97a6c6fe71fcb288ee26a513b0562063" id="r_a97a6c6fe71fcb288ee26a513b0562063"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceTranspiler.html#a97a6c6fe71fcb288ee26a513b0562063">link_logic_nodes</a> (expr, parent_and=None)</td></tr>
 <tr class="separator:a97a6c6fe71fcb288ee26a513b0562063"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5e69465fdc97c25580c0fbb634162e78" id="r_a5e69465fdc97c25580c0fbb634162e78"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceTranspiler.html#a5e69465fdc97c25580c0fbb634162e78">ensure_source_annotation</a> (target, default_source=&quot;self&quot;)</td></tr>
+<tr class="separator:a5e69465fdc97c25580c0fbb634162e78"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af03060608e7cebd1c7c65ca4b26e9a38" id="r_af03060608e7cebd1c7c65ca4b26e9a38"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceTranspiler.html#af03060608e7cebd1c7c65ca4b26e9a38">compile_mas</a> (file_paths, output_dir=&quot;generated_cpp_file&quot;, mode=&quot;standalone&quot;)</td></tr>
 <tr class="separator:af03060608e7cebd1c7c65ca4b26e9a38"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -104,8 +106,12 @@ str&#160;</td><td class="memItemRight" valign="bottom"><b>output_dir</b> = &quot
 <tr class="separator:a1c1e5554db9a572565bad4d87984020e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><pre class="fragment">@file transpiler.py
-@brief Pipeline AgentSpeak (.asl) → codice C++ via Lark + Jinja2.
+<div class="textblock"><pre class="fragment">@file Transpiler.py
+@brief Transpilation pipeline from AgentSpeak (.asl) sources to native C++ code for Godot and Standalone.
+
+This script represents the core of the Python transpiler. It uses the Lark library to parse 
+the AgentSpeak grammar, transform the .asl source code into an Abstract Syntax Tree (AST), 
+and finally generate the corresponding C++ code using Jinja2 templates.
 </pre> </div><h2 class="groupheader">Function Documentation</h2>
 <a id="af03060608e7cebd1c7c65ca4b26e9a38" name="af03060608e7cebd1c7c65ca4b26e9a38"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af03060608e7cebd1c7c65ca4b26e9a38">&#9670;&#160;</a></span>compile_mas()</h2>
@@ -138,10 +144,44 @@ str&#160;</td><td class="memItemRight" valign="bottom"><b>output_dir</b> = &quot
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">@brief Compila i file sorgenti AgentSpeak in codice C++.
-@param file_paths Lista dei percorsi dei file `.asl` da compilare. Valore di default: []
-@param output_dir Cartella di destinazione per i file C++ generati. Valore di default: "generated_cpp_file"
-@param mode Modalità di output ("standalone" o "godot"). Valore di default: "standalone"
+<pre class="fragment">@brief Compiles AgentSpeak (.asl) source files into native C++ implementations.
+
+Parses .asl files using Lark, extracts facts, rules, and plans for each agent, 
+normalizes logical contexts, and renders C++ sources and headers for Godot or Standalone.
+@param file_paths List of `.asl` file paths to compile.
+@param output_dir Destination directory for generated C++ files (default: "generated_cpp_file").
+@param mode Output mode ("standalone" or "godot").
+</pre> 
+</div>
+</div>
+<a id="a5e69465fdc97c25580c0fbb634162e78" name="a5e69465fdc97c25580c0fbb634162e78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5e69465fdc97c25580c0fbb634162e78">&#9670;&#160;</a></span>ensure_source_annotation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Transpiler.ensure_source_annotation </td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname"><em>target</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname"><em>default_source</em> = <code>&quot;self&quot;</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">@brief Ensures that a belief or list of annotations contains an epistemic [source(...)] annotation.
+If no source annotation is present, implicitly adds [source(default_source)] (default: 'self').
+Supports passing either a belief AST dictionary or an annotations list.
 </pre> 
 </div>
 </div>
@@ -170,9 +210,12 @@ str&#160;</td><td class="memItemRight" valign="bottom"><b>output_dir</b> = &quot
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">@brief Aggiunge il riferimento al nodo padre per gestire correttamente il backtracking.
-@param expr L'espressione logica corrente.
-@param parent_and Riferimento al nodo `logical_and` padre, se presente.
+<pre class="fragment">@brief Adds a reference to the parent node to properly handle backtracking.
+
+Recursively links nodes in the logical expression tree, saving a reference 
+to the parent AND node to enable correct execution of C++ context evaluation.
+@param expr The current logical expression.
+@param parent_and Reference to the parent `logical_and` node, if present.
 </pre> 
 </div>
 </div>
@@ -191,9 +234,12 @@ str&#160;</td><td class="memItemRight" valign="bottom"><b>output_dir</b> = &quot
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">@brief Converte i letterali usati come condizioni booleane in controlli espliciti sulle credenze (`belief_check`).
-@param expr L'espressione logica da normalizzare.
-@return L'espressione logica normalizzata.
+<pre class="fragment">@brief Converts literals used as boolean conditions into explicit belief checks (`belief_check`).
+
+Traverses the logical expression tree and transforms each literal into a node of type 
+belief_check, recursively handling conjunctions (AND), disjunctions (OR), and negations (NOT).
+@param expr The logical expression to normalize.
+@return The normalized logical expression.
 </pre> 
 </div>
 </div>

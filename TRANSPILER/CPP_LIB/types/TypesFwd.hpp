@@ -1,6 +1,6 @@
 /**
  * @file TypesFwd.hpp
- * @brief Forward declarations per i tipi logici dell'agente BDI.
+ * @brief Forward declarations for BDI agent logical types.
  */
 
 #ifndef BDI_TYPES_FWD_HPP

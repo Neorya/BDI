@@ -1,18 +1,18 @@
 // Manager Agent (Contract Net Protocol)
-task("trasporto_pesante", 100).
+task("heavy_transport", 100).
 
 +!start : task(TaskName, MaxBudget) <-
-    .print("Manager: Avvio Call For Proposal (CFP) per:", TaskName);
+    .print("Manager: Starting Call For Proposal (CFP) for:", TaskName);
     .broadcast("achieve", cfp(TaskName, MaxBudget)).
 
 +!propose(TaskName, BidAmount) : true <-
-    .print("Manager: Ricevuta proposta con costo:", BidAmount);
-    +offerta(TaskName, BidAmount);
-    !controlla_offerte.
+    .print("Manager: Received proposal with cost:", BidAmount);
+    +offer(TaskName, BidAmount);
+    !check_offers.
 
-+!controlla_offerte : offerta(TaskName, Cost) & Cost <= 50 <-
-    .print("Manager: Offerta eccellente ricevuta (", Cost, ") - Assegnazione immediata.");
++!check_offers : offer(TaskName, Cost) & Cost <= 50 <-
+    .print("Manager: Excellent offer received (", Cost, ") - Immediate assignment.");
     .broadcast("achieve", accept_proposal(TaskName)).
 
-+!controlla_offerte : true <-
-    .print("Manager: In attesa di ulteriori offerte...").
++!check_offers : true <-
+    .print("Manager: Waiting for further offers...").

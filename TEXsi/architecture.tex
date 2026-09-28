@@ -2,12 +2,16 @@
 \label{ch:architecture}
 This chapter presents the system architecture of the \emph{VESNAPRO C++} framework. 
 It details the fundamental design choices guiding the two core components of the project: the algorithmic reasoning logic and the structural organization of the native data structures and classes. 
-For each major architectural decision, we provide a comprehensive rationale, explaining the motivation behind the choice and highlighting the specific performance, deterministic predictability, and memory advantages it introduces to the overall system.
+For each major architectural decision, a comprehensive rationale will be provided, explaining the motivation behind the choice and highlighting 
+the specific performance, deterministic predictability, and memory advantages it introduces to the overall system.
 
 This chapter is organized into five main sections: 
 \begin{itemize}
-    \item \textbf{The Transpilation Pipeline:} Details the end-to-end source-to-source compilation process, tracing the transformation of declarative AgentSpeak source files (\texttt{.asl}) into a native C++17 library.
-    \item \textbf{VESNAPRO C++ Engine Architecture:} Illustrates the macro-components of the native runtime environment, detailing the core class hierarchy, the applied software design patterns (Prototype, Coroutine/State Machine, Action Handle, Mediator), and the algorithmic foundations of First-Order Logic Unification and SLD Resolution.
+    \item \textbf{The Transpilation Pipeline:} Details the end-to-end source-to-source compilation process, tracing the transformation 
+    of declarative AgentSpeak source files (\texttt{.asl}) into a native C++17 library.
+    \item \textbf{VESNAPRO C++ Engine Architecture:} Illustrates the macro-components of the native runtime environment, detailing the 
+    core class hierarchy, the applied software design patterns (Prototype, Coroutine/State Machine, Action Handle, Mediator), and the 
+    algorithmic foundations of First-Order Logic Unification and SLD Resolution.
     \item \textbf{Reasoning Cycle Design:} Outlines the operational execution loop of the cognitive agent, formalizing mailbox communication, event dispatching, plan context verification, and round-robin intention scheduling.
     \item \textbf{Memory Management:} Explains the zero-overhead memory strategies—including Resource Acquisition Is Initialization (RAII), explicit ownership semantics via smart pointers, and in-place tagged unions (\texttt{std::variant})—designed to completely eliminate Garbage Collection latency spikes.
     \item \textbf{Game Loop Integration:} Examines how the agent's deliberative reasoning cycle is cooperatively synchronized with the deterministic tick rate of a real-time game engine to maintain a stable 60 FPS frame budget.
@@ -73,18 +77,42 @@ To achieve complete BDI deliberation without external interpreter dependencies, 
 
 \begin{itemize}
     \item \textbf{\texttt{bdi::Agent}:} Acts as the top-level cognitive container. It encapsulates the agent's identity, the message inbox, the perceptual event queue, the static procedural plan library, and the dynamic pool of active intentions. It exposes the deterministic \texttt{reasoningCycle()} function executed on each frame tick.
+    It is the main class of the library and also the core/bridge class that put all the other core in class in comunication between each
+    other.
     
-    \item \textbf{\texttt{bdi::BeliefBase}:} Represents the dynamic epistemic state of the agent. Rather than maintaining an unindexed linear sequence of ground literals, the belief base organizes asserted facts using an associative multimap (\texttt{std::multimap<std::string, Literal>}) indexed by predicate functor name and arity. This structural indexing reduces candidate retrieval during context evaluation from a linear scan $\mathcal{O}(N)$ to $\mathcal{O}(\log K + M)$, where $K$ is the number of distinct predicate symbols and $M$ is the cardinality of candidate matches.
+    \item \textbf{\texttt{bdi::BeliefBase}:} Represents the dynamic epistemic state of the agent. 
+    Rather than maintaining an unindexed linear sequence of ground literals, the belief base organizes asserted 
+    facts using an associative multimap (\texttt{std::multimap<std::string, Literal>}) indexed by predicate functor 
+    name and arity. This structural indexing reduces candidate retrieval during context evaluation from a linear 
+    scan $\mathcal{O}(N)$ to $\mathcal{O}(\log K + M)$, where $K$ is the number of distinct predicate symbols and 
+    $M$ is the cardinality of candidate matches.
     
-    \item \textbf{\texttt{bdi::Plan} and \texttt{bdi::PlanLibrary}:} \texttt{bdi::Plan} serves as the abstract base class for all procedural behaviors. Transpiled plans inherit from this abstraction, implementing trigger matching (\texttt{match}), logical context verification (\texttt{check\_context}), and atomic step execution (\texttt{execute\_step}). The \texttt{bdi::PlanLibrary} acts as an immutable catalog holding pre-compiled plan templates organized by trigger type.
+    \item \textbf{\texttt{bdi::Plan} and \texttt{bdi::PlanLibrary}:} \texttt{bdi::Plan} serves as the abstract base class 
+    for all procedural behaviors.
+    All the plans will inherit from this abstraction, implementing trigger matching (\texttt{match}), logical 
+    context verification (\texttt{check\_context}), and atomic step execution (\texttt{execute\_step}). 
+    The \texttt{bdi::PlanLibrary} acts as an immutable catalog holding pre-compiled plan templates organized by trigger type.
     
-    \item \textbf{\texttt{bdi::Intention} and \texttt{bdi::IntentionStack}:} An intention embodies a committed, partially executed course of action. It maintains an execution stack of active plan instances to support hierarchical sub-goaling, an isolated variable substitution environment, and a finite-state step counter. Active intentions transition through formal operational lifecycle states: \texttt{READY}, \texttt{RUNNING}, \texttt{SUSPENDED}, \texttt{SUCCESS}, and \texttt{FAILED}.
+    \item \textbf{\texttt{bdi::Intention} and \texttt{bdi::IntentionStack}:} An intention embodies a committed, partially 
+    executed course of action. It maintains an execution stack of active plan instances to support hierarchical 
+    sub-goaling, an isolated variable substitution environment, and a finite-state step counter. 
+    Active intentions transition through formal operational lifecycle states: \texttt{READY}, \texttt{RUNNING}, 
+    \texttt{SUSPENDED}, \texttt{SUCCESS}, and \texttt{FAILED}.
     
-    \item \textbf{\texttt{bdi::Event} and \texttt{EventQueue}:} Encapsulates mental stimuli originating from either environmental perception or internal goal adoption. Events record their trigger type (belief addition \texttt{+}, belief deletion \texttt{-}, achievement goal \texttt{+!}, or goal failure \texttt{-!}) and their payload literal. The \texttt{EventQueue} manages pending stimuli via thread-safe double-ended buffers protected by mutexes, enabling external game threads to post sensory events asynchronously.
+    \item \textbf{\texttt{bdi::Event} and \texttt{EventQueue}:} Encapsulates mental stimuli originating from either 
+    environmental perception or internal goal adoption. Events record their trigger type (belief addition \texttt{+}, 
+    belief deletion \texttt{-}, achievement goal \texttt{+!}, or goal failure \texttt{-!}) and their payload literal. 
+    The \texttt{EventQueue} manages pending stimuli via thread-safe double-ended buffers protected by mutexes, enabling 
+    external game threads to post sensory events asynchronously.
     
-    \item \textbf{\texttt{bdi::AgentContext}:} Represents the operational interface passed to each plan step during execution. It exposes safe accessor methods for inspecting and mutating beliefs, generating internal sub-goals, dispatching inter-agent communications, and invoking external gameplay behaviors.
+    \item \textbf{\texttt{bdi::AgentContext}:} Represents the operational interface passed to each plan step during execution.
+    It exposes safe accessor methods for inspecting and mutating beliefs, generating internal sub-goals, dispatching 
+    inter-agent communications, and invoking external gameplay behaviors.
     
-    \item \textbf{\texttt{bdi::Term}, \texttt{bdi::Literal}, and \texttt{bdi::Substitution}:} Define the algebraic structure of First-Order Logic (FOL) terms. A \texttt{Term} encapsulates numeric constants, atomic symbols, logic variables, and compound structures using in-place tagged unions (\texttt{std::variant}). \texttt{Substitution} encapsulates variable bindings backed by a disjoint-set data structure to facilitate ultra-fast unification.
+    \item \textbf{\texttt{bdi::Term}, \texttt{bdi::Literal}, and \texttt{bdi::Substitution}:} Define the algebraic 
+    structure of First-Order Logic (FOL) terms. A \texttt{Term} encapsulates numeric constants, atomic symbols, logic 
+    variables, and compound structures using in-place tagged unions (\texttt{std::variant}). 
+    \texttt{Substitution} is a 
 \end{itemize}
 
 \subsection{Architectural Design Patterns}

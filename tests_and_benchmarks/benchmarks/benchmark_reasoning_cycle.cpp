@@ -24,26 +24,26 @@ struct BenchmarkStats {
     void print() const {
         std::cout << "\n=======================================================\n";
         std::cout << " BENCHMARK: " << name << "\n";
-        std::cout << " (Campioni: " << count << " cicli)\n";
+        std::cout << " (Samples: " << count << " cycles)\n";
         std::cout << "=======================================================\n";
         std::cout << std::fixed << std::setprecision(4);
-        std::cout << "  - Media:               " << std::setw(10) << mean_us << " us (" << mean_us / 1000.0 << " ms)\n";
-        std::cout << "  - Mediana (50%):       " << std::setw(10) << median_us << " us\n";
-        std::cout << "  - Minimo:              " << std::setw(10) << min_us << " us\n";
-        std::cout << "  - Massimo (Peak):      " << std::setw(10) << max_us << " us (" << max_us / 1000.0 << " ms)\n";
-        std::cout << "  - 95° Percentile:      " << std::setw(10) << p95_us << " us\n";
-        std::cout << "  - 99° Percentile:      " << std::setw(10) << p99_us << " us\n";
-        std::cout << "  - Deviazione Standard: " << std::setw(10) << stddev_us << " us\n";
+        std::cout << "  - Mean:                " << std::setw(10) << mean_us << " us (" << mean_us / 1000.0 << " ms)\n";
+        std::cout << "  - Median (50%):        " << std::setw(10) << median_us << " us\n";
+        std::cout << "  - Minimum:             " << std::setw(10) << min_us << " us\n";
+        std::cout << "  - Maximum (Peak):      " << std::setw(10) << max_us << " us (" << max_us / 1000.0 << " ms)\n";
+        std::cout << "  - 95th Percentile:     " << std::setw(10) << p95_us << " us\n";
+        std::cout << "  - 99th Percentile:     " << std::setw(10) << p99_us << " us\n";
+        std::cout << "  - Standard Deviation:  " << std::setw(10) << stddev_us << " us\n";
         
-        // Confronto con Frame Budget 60 FPS (16.66 ms) e 120 FPS (8.33 ms)
+        // Frame Budget comparison with 60 FPS (16.66 ms) and 120 FPS (8.33 ms)
         double pct_60fps = (mean_us / 16666.67) * 100.0;
         double pct_120fps = (mean_us / 8333.33) * 100.0;
-        double pct_ai_budget = (mean_us / 1500.0) * 100.0; // 1.5ms budget consigliato per l'AI
+        double pct_ai_budget = (mean_us / 1500.0) * 100.0; // 1.5ms recommended AI budget
         
         std::cout << "  [FRAME RATE ANALYSIS]\n";
-        std::cout << "    * Impatto su Frame a 60 FPS (16.6 ms): " << std::setprecision(3) << pct_60fps << " %\n";
-        std::cout << "    * Impatto su Frame a 120 FPS (8.3 ms): " << std::setprecision(3) << pct_120fps << " %\n";
-        std::cout << "    * Impatto su Budget AI (1.5 ms):        " << std::setprecision(3) << pct_ai_budget << " %\n";
+        std::cout << "    * 60 FPS Frame Impact (16.6 ms): " << std::setprecision(3) << pct_60fps << " %\n";
+        std::cout << "    * 120 FPS Frame Impact (8.3 ms): " << std::setprecision(3) << pct_120fps << " %\n";
+        std::cout << "    * AI Budget Impact (1.5 ms):     " << std::setprecision(3) << pct_ai_budget << " %\n";
     }
 };
 
@@ -72,8 +72,8 @@ BenchmarkStats compute_stats(const std::string& name, std::vector<double>& times
     return s;
 }
 
-// Mock dell'ambiente di gioco (Godot Engine)
-// Simula il completamento delle azioni ambientali (es. muoviti, pulisci)
+// Mock of the game environment (Godot Engine)
+// Simulates completion of environment actions (e.g., move, clean)
 struct GameEnvironmentMock {
     void on_action(const std::string& act, const std::vector<bdi::Term>& args, bdi::Intention* intention) {
         if (intention) {
@@ -84,7 +84,7 @@ struct GameEnvironmentMock {
 
 static GameEnvironmentMock g_env_mock;
 
-// Funzione di utilità per creare cleaner_robot configurato
+// Utility function to create a configured cleaner_robot
 std::unique_ptr<bdi::Agent> create_cleaner_robot() {
     auto a = std::make_unique<bdi::Agent>("cleaner_robot");
     a->registerPlan(new Plan_Static_cleaner_robot_0());
@@ -101,7 +101,7 @@ std::unique_ptr<bdi::Agent> create_cleaner_robot() {
     a->getBeliefBase().add("stanza", { bdi::Term("soggiorno") });
     a->getBeliefBase().add("sporco", { bdi::Term("soggiorno") });
 
-    // Collega la callback ambientale reale:
+    // Connect real environment callback:
     a->setEnvActionCallback([](const std::string& act, const std::vector<bdi::Term>& args, bdi::Intention* intention) {
         g_env_mock.on_action(act, args, intention);
     });
@@ -109,7 +109,7 @@ std::unique_ptr<bdi::Agent> create_cleaner_robot() {
     return a;
 }
 
-// Funzione di utilità per creare smart_robot con regole Horn
+// Utility function to create a smart_robot with Horn rules
 std::unique_ptr<bdi::Agent> create_smart_robot() {
     auto a = std::make_unique<bdi::Agent>("smart_robot");
     a->registerPlan(new Plan_Static_smart_robot_0());
@@ -140,8 +140,8 @@ int main() {
     std::stringstream dummy_stream;
 
     std::cout << "===============================================================\n";
-    std::cout << "   BENCHMARK SCIENTIFICO: TEMPI DI RAGIONAMENTO BDI (VESNAPRO) \n";
-    std::cout << "   Verifica di adeguatezza per Game Loop a 60 FPS e 120 FPS     \n";
+    std::cout << "   SCIENTIFIC BENCHMARK: BDI REASONING LATENCY (VESNAPRO)      \n";
+    std::cout << "   Suitability Verification for 60 FPS and 120 FPS Game Loops  \n";
     std::cout << "===============================================================\n";
 
     {
@@ -160,7 +160,7 @@ int main() {
         }
         std::cout.rdbuf(orig_cout);
 
-        auto stats = compute_stats("1. Ciclo a Vuoto (Idle Tick / Zero Carico)", times_us);
+        auto stats = compute_stats("1. Idle Cycle (Zero Load Tick)", times_us);
         stats.print();
     }
 
@@ -175,7 +175,7 @@ int main() {
             agent->postEvent(bdi::Event("+!", "ispeziona", {}));
 
             auto t0 = std::chrono::high_resolution_clock::now();
-            agent->reasoningCycle(); // Esegue matching, unificazione contesto e creazione intenzione
+            agent->reasoningCycle(); // Executes matching, context unification, and intention creation
             auto t1 = std::chrono::high_resolution_clock::now();
 
             double dur_us = std::chrono::duration<double, std::micro>(t1 - t0).count();
@@ -183,7 +183,7 @@ int main() {
         }
         std::cout.rdbuf(orig_cout);
 
-        auto stats = compute_stats("2. Plan Trigger Matching + Unificazione + Context Check", times_us);
+        auto stats = compute_stats("2. Plan Trigger Matching + Unification + Context Check", times_us);
         stats.print();
     }
 
@@ -207,7 +207,7 @@ int main() {
         }
         std::cout.rdbuf(orig_cout);
 
-        auto stats = compute_stats("3. Esecuzione Step di Piano (run_step + Belief Mutation)", times_us);
+        auto stats = compute_stats("3. Plan Step Execution (run_step + Belief Mutation)", times_us);
         stats.print();
     }
 
@@ -230,7 +230,7 @@ int main() {
         }
         std::cout.rdbuf(orig_cout);
 
-        auto stats = compute_stats("4. Risoluzione Deduttiva SLD (Horn Rules + NAF)", times_us);
+        auto stats = compute_stats("4. Deductive SLD Resolution (Horn Rules + NAF)", times_us);
         stats.print();
     }
 
@@ -254,19 +254,19 @@ int main() {
         }
         std::cout.rdbuf(orig_cout);
 
-        auto stats = compute_stats("5. Simulazione Completa Agente (Tutti i cicli misti)", all_cycles_us);
+        auto stats = compute_stats("5. Full Agent Simulation (Mixed Cycles)", all_cycles_us);
         stats.print();
     }
 
     std::cout << "\n=======================================================\n";
-    std::cout << " 6. SCALABILITÀ MULTI-AGENTE NELLO STESSO FRAME TICK\n";
-    std::cout << " (Verifica quanti agenti possono girare in un frame)\n";
+    std::cout << " 6. MULTI-AGENT SCALABILITY IN THE SAME FRAME TICK\n";
+    std::cout << " (Verifies how many agents can run within a single frame)\n";
     std::cout << "=======================================================\n";
-    std::cout << std::left << std::setw(15) << "Num Agenti"
-              << std::setw(20) << "Tempo Frame (us)"
-              << std::setw(20) << "Tempo Frame (ms)"
-              << std::setw(20) << "% su 16.6ms (60 FPS)"
-              << std::setw(20) << "Entro Frame Budget?" << "\n";
+    std::cout << std::left << std::setw(15) << "Agent Count"
+              << std::setw(20) << "Frame Time (us)"
+              << std::setw(20) << "Frame Time (ms)"
+              << std::setw(20) << "% of 16.6ms (60 FPS)"
+              << std::setw(20) << "Within Budget?" << "\n";
     std::cout << "---------------------------------------------------------------------------------------\n";
 
     std::vector<int> agent_counts = {1, 5, 10, 25, 50, 100, 200, 500, 1000};
@@ -310,13 +310,13 @@ int main() {
                   << std::setw(20) << avg_frame_us
                   << std::setw(20) << avg_frame_ms
                   << std::setw(20) << pct_60fps
-                  << (ok ? "SI (Ottimo)" : (avg_frame_ms <= 16.6 ? "SI (Carico elevato)" : "NO (Supera Frame)")) << "\n";
+                  << (ok ? "YES (Optimal)" : (avg_frame_ms <= 16.6 ? "YES (High Load)" : "NO (Exceeds Frame)")) << "\n";
         std::cout.rdbuf(dummy_stream.rdbuf());
     }
     std::cout.rdbuf(orig_cout);
 
     std::cout << "\n=======================================================\n";
-    std::cout << " CONCLUSIONE DEL BENCHMARK COMPLETATA CON SUCCESSO.\n";
+    std::cout << " BENCHMARK EXECUTION COMPLETED SUCCESSFULLY.\n";
     std::cout << "=======================================================\n";
 
     return 0;

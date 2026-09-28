@@ -1,4 +1,4 @@
 // Worker2 Agent
 +!task(TaskType) : true <-
-    .print("Worker2: Esecuzione del task broadcast:", TaskType);
-    +stato("completo").
+    .print("Worker2: Executing broadcast task:", TaskType);
+    +status("complete").

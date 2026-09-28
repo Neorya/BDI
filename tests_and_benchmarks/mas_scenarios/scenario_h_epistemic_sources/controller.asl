@@ -1,30 +1,30 @@
-// Agente Controller per la verifica delle sorgenti epistemiche Jason-style:
-// 1. Credenza iniziale 'stato(attivo).' -> riceve implicitamente [source(self)]
-// 2. Credenza 'ostacolo(D)[source(Mittente)]' -> unifica la sorgente 'Mittente' dal messaggio tell
-// 3. Credenza 'temperatura(T)' -> verifica il matching asimmetrico (senza annotazione richiesta)
-//    e il context check con query esplicita su 'stato(S)[source(self)]'
-// 4. Goal 'avvia_monitoraggio[source(Mittente)]' -> traccia la sorgente di performative achieve
+// Controller Agent for Jason-style epistemic source verification:
+// 1. Initial belief 'status(active).' -> implicitly receives [source(self)]
+// 2. Belief 'obstacle(D)[source(Sender)]' -> unifies 'Sender' source from tell message
+// 3. Belief 'temperature(T)' -> verifies asymmetric matching (no annotation required)
+//    and context check with explicit query on 'status(S)[source(self)]'
+// 4. Goal 'start_monitoring[source(Sender)]' -> tracks sender source for achieve performatives
 
-// Credenza iniziale implicita (diventerà stato(attivo)[source(self)])
-stato(attivo).
+// Implicit initial belief (will become status(active)[source(self)])
+status(active).
 
 +!start : true <-
-    .print("Controller: Sistema attivo e in attesa di segnali dai sensori...").
+    .print("Controller: System active and awaiting sensor signals...").
 
-// Piano per credenza ricevuta con sorgente unificata nella variabile M
-+ostacolo(D)[source(M)] : true <-
-    .print("Controller: Rilevato ostacolo in direzione: ", D);
-    .print("Controller: Sorgente epistemica unificata per ostacolo: ", M);
-    .print("Controller: [TEST PASSED 1] Unificazione sorgente dinamica da tell riuscita!").
+// Plan for belief received with source unified into variable M
++obstacle(D)[source(M)] : true <-
+    .print("Controller: Detected obstacle in direction: ", D);
+    .print("Controller: Epistemic source unified for obstacle: ", M);
+    .print("Controller: [TEST PASSED 1] Dynamic source unification from tell succeeded!").
 
-// Piano per temperatura: dimostra il subset matching asimmetrico e il check context con source(self)
-+temperatura(T) : stato(S)[source(self)] <-
-    .print("Controller: Ricevuta lettura temperatura: ", T);
-    .print("Controller: Verificato stato interno con source(self): ", S);
-    .print("Controller: [TEST PASSED 2] Subset matching asimmetrico e query source(self) riusciti!").
+// Plan for temperature: demonstrates asymmetric subset matching and context check with source(self)
++temperature(T) : status(S)[source(self)] <-
+    .print("Controller: Received temperature reading: ", T);
+    .print("Controller: Verified internal status with source(self): ", S);
+    .print("Controller: [TEST PASSED 2] Asymmetric subset matching and source(self) query succeeded!").
 
-// Piano per goal achieve con tracciamento sorgente del mittente
-+!avvia_monitoraggio[source(M)] : true <-
-    .print("Controller: Ricevuto obiettivo di monitoraggio inviato da: ", M);
-    .print("Controller: [TEST PASSED 3] Tracciamento epistemico in goal achieve riuscito!");
-    .print("Controller: TUTTE LE VERIFICHE EPISTEMICHE SCENARIO H COMPLETATE CON SUCCESSO.").
+// Plan for achieve goal with sender source tracking
++!start_monitoring[source(M)] : true <-
+    .print("Controller: Received monitoring goal sent by: ", M);
+    .print("Controller: [TEST PASSED 3] Epistemic tracking in achieve goal succeeded!");
+    .print("Controller: ALL EPISTEMIC VERIFICATIONS SCENARIO H COMPLETED SUCCESSFULLY.").

@@ -145,10 +145,10 @@ std::unique_ptr<bdi::Agent> create_smart_robot(const std::string& name = "smart_
 
 int main() {
     std::cout << "=========================================================================\n";
-    std::cout << " BENCHMARK COMPLETO DI OCCUPAZIONE DI MEMORIA (BDI ENGINE IN C++)\n";
+    std::cout << " COMPREHENSIVE MEMORY FOOTPRINT BENCHMARK (C++ BDI ENGINE)\n";
     std::cout << "=========================================================================\n\n";
 
-    std::cout << "--- 1. IMPRONTA DEI TIPI BASE C++ (sizeof sullo Stack) ---\n";
+    std::cout << "--- 1. C++ BASE TYPE FOOTPRINT (sizeof on Stack) ---\n";
     std::cout << std::left << std::setw(38) << "  bdi::Term:" 
               << std::right << std::setw(6) << sizeof(bdi::Term) << " Bytes\n";
     std::cout << std::left << std::setw(38) << "  bdi::Literal:" 
@@ -161,16 +161,16 @@ int main() {
               << std::right << std::setw(6) << sizeof(bdi::Substitution) << " Bytes\n";
     std::cout << std::left << std::setw(38) << "  bdi::BeliefBase:" 
               << std::right << std::setw(6) << sizeof(bdi::BeliefBase) << " Bytes\n";
-    std::cout << std::left << std::setw(38) << "  bdi::Plan (Classe Base):" 
+    std::cout << std::left << std::setw(38) << "  bdi::Plan (Base Class):" 
               << std::right << std::setw(6) << sizeof(bdi::Plan) << " Bytes\n";
     std::cout << std::left << std::setw(38) << "  bdi::ResolutionEngine:" 
               << std::right << std::setw(6) << sizeof(bdi::ResolutionEngine) << " Bytes\n";
     std::cout << std::left << std::setw(38) << "  bdi::Intention:" 
               << std::right << std::setw(6) << sizeof(bdi::Intention) << " Bytes\n";
-    std::cout << std::left << std::setw(38) << "  bdi::Agent (Classe Radice):" 
+    std::cout << std::left << std::setw(38) << "  bdi::Agent (Root Class):" 
               << std::right << std::setw(6) << sizeof(bdi::Agent) << " Bytes\n\n";
 
-    std::cout << "--- 2. OCCUPAZIONE HEAP PER SINGOLO AGENTE REALE ---\n";
+    std::cout << "--- 2. HEAP ALLOCATION FOR A SINGLE REAL AGENT ---\n";
     g_tracker.reset();
     g_tracker.tracking_enabled = true;
 
@@ -178,36 +178,36 @@ int main() {
     {
         auto empty_agent = std::make_unique<bdi::Agent>("empty_agent");
         size_t heap_empty = g_tracker.current_allocated - before_empty;
-        std::cout << "  Agente vuoto (solo runtime, senza piani/credenze):\n";
-        std::cout << "    - Heap allocata:   " << heap_empty << " Bytes (" 
+        std::cout << "  Empty agent (runtime only, without plans/beliefs):\n";
+        std::cout << "    - Allocated heap:   " << heap_empty << " Bytes (" 
                   << (heap_empty / 1024.0) << " KB)\n";
     }
-    std::cout << "    - Memoria post-deallocazione: " << (g_tracker.current_allocated - before_empty) 
+    std::cout << "    - Post-deallocation memory: " << (g_tracker.current_allocated - before_empty) 
               << " Bytes (Zero memory leak!)\n\n";
 
     size_t before_cleaner = g_tracker.current_allocated;
     {
         auto cleaner = create_cleaner_robot();
         size_t heap_cleaner = g_tracker.current_allocated - before_cleaner;
-        std::cout << "  cleaner_robot (7 Piani, 5 Credenze nella BeliefBase):\n";
-        std::cout << "    - Heap allocata:   " << heap_cleaner << " Bytes (" 
+        std::cout << "  cleaner_robot (7 Plans, 5 Beliefs in BeliefBase):\n";
+        std::cout << "    - Allocated heap:   " << heap_cleaner << " Bytes (" 
                   << (heap_cleaner / 1024.0) << " KB)\n";
     }
-    std::cout << "    - Memoria post-deallocazione: " << (g_tracker.current_allocated - before_cleaner) 
+    std::cout << "    - Post-deallocation memory: " << (g_tracker.current_allocated - before_cleaner) 
               << " Bytes (Zero memory leak!)\n\n";
 
     size_t before_smart = g_tracker.current_allocated;
     {
         auto smart = create_smart_robot();
         size_t heap_smart = g_tracker.current_allocated - before_smart;
-        std::cout << "  smart_robot (4 Piani, 3 Credenze, Regole Horn + NAF):\n";
-        std::cout << "    - Heap allocata:   " << heap_smart << " Bytes (" 
+        std::cout << "  smart_robot (4 Plans, 3 Beliefs, Horn Rules + NAF):\n";
+        std::cout << "    - Allocated heap:   " << heap_smart << " Bytes (" 
                   << (heap_smart / 1024.0) << " KB)\n";
     }
-    std::cout << "    - Memoria post-deallocazione: " << (g_tracker.current_allocated - before_smart) 
+    std::cout << "    - Post-deallocation memory: " << (g_tracker.current_allocated - before_smart) 
               << " Bytes (Zero memory leak!)\n\n";
 
-    std::cout << "--- 3. PROFILING DINAMICO: PICCO DI MEMORIA DURANTE IL CICLO ---\n";
+    std::cout << "--- 3. DYNAMIC PROFILING: PEAK MEMORY DURING CYCLE ---\n";
     g_tracker.reset();
     {
         size_t init_alloc = g_tracker.current_allocated;
@@ -233,19 +233,19 @@ int main() {
         size_t peak_during_execution = g_tracker.peak_allocated;
         size_t final_alloc = g_tracker.current_allocated;
 
-        std::cout << "  cleaner_robot durante l'intera missione (start -> ispeziona -> pulisci):\n";
-        std::cout << "    - Memoria statica agente:  " << base_alloc << " Bytes (" << base_alloc / 1024.0 << " KB)\n";
-        std::cout << "    - Picco massimo (Peak):    " << peak_during_execution << " Bytes (" << peak_during_execution / 1024.0 << " KB)\n";
-        std::cout << "    - Overhead di esecuzione:  " << (peak_during_execution - base_alloc) << " Bytes (" 
+        std::cout << "  cleaner_robot across entire mission (start -> inspect -> clean):\n";
+        std::cout << "    - Static agent memory:  " << base_alloc << " Bytes (" << base_alloc / 1024.0 << " KB)\n";
+        std::cout << "    - Peak memory (Peak):   " << peak_during_execution << " Bytes (" << peak_during_execution / 1024.0 << " KB)\n";
+        std::cout << "    - Execution overhead:   " << (peak_during_execution - base_alloc) << " Bytes (" 
                   << (peak_during_execution - base_alloc) / 1024.0 << " KB)\n";
-        std::cout << "    - Memoria finale a riposo: " << final_alloc << " Bytes (" << final_alloc / 1024.0 << " KB)\n";
-        std::cout << "    (L'overhead dinamico per intenzioni, unificatori e sub-goal e' inferiore a 1.5 KB!)\n\n";
+        std::cout << "    - Final idle memory:    " << final_alloc << " Bytes (" << final_alloc / 1024.0 << " KB)\n";
+        std::cout << "    (Dynamic overhead for intentions, unifiers, and sub-goals is under 1.5 KB!)\n\n";
     }
 
-    std::cout << "--- 4. SCALABILITÀ DELLA MEMORIA PER SIMULAZIONI AD ALTA DENSITÀ ---\n";
-    std::cout << std::left << std::setw(15) << "Numero Agenti"
-              << std::setw(18) << "Heap Totale (MB)"
-              << std::setw(20) << "Media / Agente (KB)"
+    std::cout << "--- 4. MEMORY SCALABILITY FOR HIGH-DENSITY SIMULATIONS ---\n";
+    std::cout << std::left << std::setw(15) << "Agent Count"
+              << std::setw(18) << "Total Heap (MB)"
+              << std::setw(20) << "Mean / Agent (KB)"
               << std::setw(18) << "OS VmRSS (MB)"
               << std::setw(18) << "OS VmData (MB)" << "\n";
     std::cout << std::string(85, '-') << "\n";
@@ -279,14 +279,14 @@ int main() {
     }
 
     std::cout << "\n=========================================================================\n";
-    std::cout << " CONFRONTO CON ARCHITETTURE BDI ESISTENTI (JASON / PYTHON)\n";
+    std::cout << " COMPARISON WITH EXISTING BDI ARCHITECTURES (JASON / PYTHON)\n";
     std::cout << "=========================================================================\n";
     std::cout << "  - Jason (Java BDI Engine):    ~150 - 300 MB (overhead baseline JVM)\n";
-    std::cout << "                                ~50 - 200 KB per singolo agente\n";
+    std::cout << "                                ~50 - 200 KB per single agent\n";
     std::cout << "  - SPADE / Python BDI:         ~30 - 80 MB (runtime Python CPython)\n";
-    std::cout << "                                ~20 - 80 KB per singolo agente\n";
-    std::cout << "  - NOSTRO MOTORE C++ NATIVO:   0 MB baseline (niente VM/interprete)\n";
-    std::cout << "                                ~2.0 - 2.8 KB per agente attivo!\n";
+    std::cout << "                                ~20 - 80 KB per single agent\n";
+    std::cout << "  - OUR NATIVE C++ ENGINE:      0 MB baseline (no VM or interpreter)\n";
+    std::cout << "                                ~2.0 - 2.8 KB per active agent!\n";
     std::cout << "=========================================================================\n";
 
     return 0;

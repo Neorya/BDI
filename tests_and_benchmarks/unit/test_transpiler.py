@@ -132,7 +132,7 @@ test_belief("hello").
         self.assertTrue(os.path.exists(os.path.join(self.test_dir, "generated_agent_plans.cpp")))
 
     def test_implicit_source_annotation(self):
-        """Verifica che le credenze iniziali ricevano implicitamente [source(self)]."""
+        """Verify that initial beliefs implicitly receive [source(self)]."""
         code = '''
 credenza_semplice.
 credenza_con_arg("dati").

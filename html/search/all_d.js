@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['query_0',['query',['../classbdi_1_1BeliefBase.html#ab35a6c47d378aa85c03c61a81b487572',1,'bdi::BeliefBase::query()'],['../classbdi_1_1ResolutionEngine.html#a61b6856f347741fb43582cd71f96f1fe',1,'bdi::ResolutionEngine::query()']]],
-  ['query_5fbeliefs_1',['query_beliefs',['../classbdi_1_1AgentContext.html#a345178c3a1f8c8088f8ec026814d31d3',1,'bdi::AgentContext::query_beliefs()'],['../classbdi_1_1Intention.html#a4e27ca6d3dbfb89e1737c225bb440670',1,'bdi::Intention::query_beliefs()']]],
-  ['query_5ffacts_2',['query_facts',['../classbdi_1_1BeliefBase.html#a055af0831d13bd2520f74e60ce7f52c2',1,'bdi::BeliefBase']]]
+  ['jason_203_203_200_20java_20vs_20c_2017_20transpiler_0',['EXPERIMENTAL REPORT: DIRECT COMPARISON JASON 3.3.0 (JAVA) VS C++17 TRANSPILER',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html',1,'']]],
+  ['jasonmicrobenchmark_1',['JasonMicroBenchmark',['../classjason__comparison_1_1JasonMicroBenchmark.html',1,'jason_comparison']]],
+  ['java_20vs_20c_2017_20transpiler_2',['EXPERIMENTAL REPORT: DIRECT COMPARISON JASON 3.3.0 (JAVA) VS C++17 TRANSPILER',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html',1,'']]]
 ];
