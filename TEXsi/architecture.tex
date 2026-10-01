@@ -1,17 +1,14 @@
 \chapter{Architecture}
 \label{ch:architecture}
-This chapter presents the system architecture of the \emph{VESNAPRO C++} framework. 
-It details the fundamental design choices guiding the two core components of the project: the algorithmic reasoning logic and the structural organization of the native data structures and classes. 
-For each major architectural decision, a comprehensive rationale will be provided, explaining the motivation behind the choice and highlighting 
-the specific performance, deterministic predictability, and memory advantages it introduces to the overall system.
+
+This chapter presents the system architecture of the \emph{VESNAPRO C++} framework. It details the fundamental design choices guiding the two core components of the project: the algorithmic reasoning logic and the structural organization of the native data structures and classes. 
+
+For each major architectural decision, a comprehensive technical rationale is provided, explaining the motivations behind the design and highlighting the specific advantages in execution performance, deterministic predictability, and memory safety.
 
 This chapter is organized into five main sections: 
 \begin{itemize}
-    \item \textbf{The Transpilation Pipeline:} Details the end-to-end source-to-source compilation process, tracing the transformation 
-    of declarative AgentSpeak source files (\texttt{.asl}) into a native C++17 library.
-    \item \textbf{VESNAPRO C++ Engine Architecture:} Illustrates the macro-components of the native runtime environment, detailing the 
-    core class hierarchy, the applied software design patterns (Prototype, Coroutine/State Machine, Action Handle, Mediator), and the 
-    algorithmic foundations of First-Order Logic Unification and SLD Resolution.
+    \item \textbf{The Transpilation Pipeline:} Details the end-to-end source-to-source compilation process, tracing the transformation of declarative AgentSpeak source files (\texttt{.asl}) into a native C++17 library.
+    \item \textbf{VESNAPRO C++ Engine Architecture:} Illustrates the macro-components of the native runtime environment, detailing the core class hierarchy, the applied software design patterns (Prototype, State Machine, Action Handle, Mediator, Observer), and the formal algorithms powering First-Order Logic Unification and SLD Resolution.
     \item \textbf{Reasoning Cycle Design:} Outlines the operational execution loop of the cognitive agent, formalizing mailbox communication, event dispatching, plan context verification, and round-robin intention scheduling.
     \item \textbf{Memory Management:} Explains the zero-overhead memory strategies—including Resource Acquisition Is Initialization (RAII), explicit ownership semantics via smart pointers, and in-place tagged unions (\texttt{std::variant})—designed to completely eliminate Garbage Collection latency spikes.
     \item \textbf{Game Loop Integration:} Examines how the agent's deliberative reasoning cycle is cooperatively synchronized with the deterministic tick rate of a real-time game engine to maintain a stable 60 FPS frame budget.
@@ -19,10 +16,10 @@ This chapter is organized into five main sections:
 
 \section{The Transpilation Pipeline}
 \label{sec:arc:traspipe}
+
 This section details the end-to-end transpilation pipeline responsible for converting declarative AgentSpeak source files (\texttt{.asl}) into optimized, native C++17 code. 
 
-Operating as an offline source-to-source compiler, the transpiler is implemented in Python and relies on a three-phase architecture to bridge the semantic gap between high-level BDI logic and high-performance native execution. 
-All three phases are illustrated in Figure~\ref{fig:transpilation_flow}:
+Operating as an offline source-to-source compiler, the transpiler is implemented in Python and relies on a three-phase architecture to bridge the semantic gap between high-level BDI logic and high-performance native execution. All three phases are illustrated in Figure~\ref{fig:transpilation_flow}:
 
 \begin{figure}[htbp]
     \centering
@@ -47,220 +44,287 @@ All three phases are illustrated in Figure~\ref{fig:transpilation_flow}:
     \label{fig:transpilation_flow}
 \end{figure}
 
-\begin{itemize}
-    \item \textbf{Lexical and Syntactic Analysis:} The pipeline initiates by processing the raw \texttt{.asl} source scripts. Utilizing the \emph{Lark} parsing library (we adopt 
-    that parser algorithm because it is faster than Earley's parser algorithm that is typicalli the default choice), the transpiler tokenizes the input stream according to formal EBNF rules. 
-    It then constructs a concrete Abstract Syntax Tree (AST) that hierarchically represents the agent's beliefs, initial goals, Horn rules, and procedural plans.
-    \item \textbf{Semantic Analysis and Intermediate Representation (IR):} The raw AST is subsequently traversed to enforce logical consistency. Variables, context conditions, 
-    and plan triggers are validated and transformed into a strongly-typed Intermediate Representation (IR). 
-    This phase strips away AgentSpeak syntactic peculiarities, translating declarative cognitive structures into an intermediate object 
-    model structurally aligned with C++ class abstractions.
-    \item \textbf{Template-Driven Code Generation:} In the final phase, the processed IR is rendered into native C++17 source and header files using the \emph{Jinja2} templating engine. 
-    Plans are converted into concrete C++ classes featuring deterministic step-by-step state machines. 
-    By resolving structural dispatching and syntactic validation at compile time, the generated code eliminates runtime interpretation overhead, allowing the agent 
-    logic to execute within strict real-time deadlines.
-\end{itemize}
+The pipeline operates in three distinct stages:
+\begin{enumerate}
+    \item \textbf{Lexical and Syntactic Analysis:} The pipeline begins by processing the raw \texttt{.asl} source scripts. Using the \emph{Lark} parsing library configured with its optimized \textbf{LALR(1)} engine (which guarantees deterministic $\mathcal{O}(n)$ linear-time parsing, outperforming general dynamic Earley parsers), the transpiler tokenizes the input stream according to formal EBNF grammatical specifications. It then constructs a concrete Abstract Syntax Tree (AST) representing the agent's initial beliefs, goals, deductive Horn rules, and procedural plans.
+    
+    \item \textbf{Semantic Analysis and Intermediate Representation (IR):} The raw AST is traversed to enforce logical consistency and type safety. Free logic variables, context guard conditions, and plan trigger expressions are validated and normalized into a strongly typed \textbf{Intermediate Representation} (IR). This phase strips away declarative syntactic sugar, restructuring cognitive rules into an intermediate object model directly aligned with C++ class abstractions.
+    
+    \item \textbf{Template-Driven Code Generation:} In the final phase, the normalized IR is rendered into native C++17 source and header files using the \emph{Jinja2} templating engine. Each declarative plan is synthesized into a dedicated C++ class encapsulating a deterministic, discrete step-by-step state machine. By resolving pattern-matching dispatch and AST traversal at compile time, the generated code eliminates runtime interpretation overhead, allowing the agent logic to execute within microsecond deadlines.
+\end{enumerate}
 
 \section{VESNAPRO C++ Engine Architecture}
 \label{sec:arc:engine}
-The runtime engine of \emph{VESNAPRO C++} is designed as an autonomous, header-first C++17 library structured through an object-oriented class hierarchy. 
-Unlike classical cognitive architectures that require a Java Virtual Machine (JVM) or an interpreted scripting runtime, the engine compiles directly into native machine code.
-This native design guarantees deterministic memory layouts, predictable instruction pipelines, and zero-overhead interoperation with high-performance game engines.
 
-To provide both architectural clarity and rigorous engineering foundations, this section breaks down the engine across three structural pillars:
-the core class hierarchy and domain responsibilities, the fundamental software design patterns governing agent state and concurrency, and the formal deductive algorithms powering First-Order Logic Unification and SLD Resolution.
+The runtime engine of \emph{VESNAPRO C++} is designed as an autonomous, header-first C++17 library organized around an object-oriented class hierarchy. Unlike classical cognitive architectures that require a Java Virtual Machine (JVM) or an interpreted scripting runtime, the engine compiles directly into native machine code. This native design guarantees deterministic memory layouts, predictable instruction pipelines, and zero-overhead interoperation with modern game engines.
+
+To establish both architectural clarity and rigorous engineering foundations, this section breaks down the engine across three structural pillars:
+\begin{itemize}
+    \item The core class hierarchy and domain responsibilities;
+    \item The software design patterns governing agent state and concurrency;
+    \item The formal deductive algorithms powering First-Order Logic Unification and SLD Resolution.
+\end{itemize}
 
 \subsection{Core Class Hierarchy and Structural Responsibilities}
 \label{subsec:arc:classes}
-The central orchestrator of the runtime is the \texttt{bdi::Agent} class, which manages the agent's internal cognitive state, coordinates sensory inputs, and schedules the execution of active intentions. 
-To achieve complete BDI deliberation without external interpreter dependencies, \texttt{bdi::Agent} interacts with a cohesive suite of core abstractions:
+
+The central orchestrator of the runtime is the \texttt{bdi::Agent} class, which manages the agent's cognitive state, coordinates incoming sensory inputs, and schedules active intentions. To achieve full BDI deliberation without external interpreter dependencies, \texttt{bdi::Agent} interacts with a cohesive suite of core abstractions:
 
 \begin{itemize}
-    \item \textbf{\texttt{bdi::Agent}:} Acts as the top-level cognitive container. It encapsulates the agent's identity, the message inbox, the perceptual event queue, the static procedural plan library, and the dynamic pool of active intentions. It exposes the deterministic \texttt{reasoningCycle()} function executed on each frame tick.
-    It is the main class of the library and also the core/bridge class that put all the other core in class in comunication between each
-    other.
+    \item \textbf{\texttt{bdi::Agent}:} Acts as the top-level cognitive container. It encapsulates:
+    \begin{itemize}
+        \item The agent's identity and operational circumstance;
+        \item The thread-safe message mailbox (\texttt{std::deque<Message>});
+        \item The perceptual event queue (\texttt{std::deque<Event>});
+        \item The immutable procedural plan catalog (\texttt{std::vector} of \texttt{unique\_ptr<Plan>});
+        \item The dynamic intention pool (\texttt{std::vector} of \texttt{unique\_ptr<Intention>}).
+    \end{itemize}
+    It exposes the deterministic \texttt{reasoningCycle()} function executed on each frame tick, serving as the central coordinator between all cognitive subsystems and the host simulation.
     
-    \item \textbf{\texttt{bdi::BeliefBase}:} Represents the dynamic epistemic state of the agent. 
-    Rather than maintaining an unindexed linear sequence of ground literals, the belief base organizes asserted 
-    facts using an associative multimap (\texttt{std::multimap<std::string, Literal>}) indexed by predicate functor 
-    name and arity. This structural indexing reduces candidate retrieval during context evaluation from a linear 
-    scan $\mathcal{O}(N)$ to $\mathcal{O}(\log K + M)$, where $K$ is the number of distinct predicate symbols and 
-    $M$ is the cardinality of candidate matches.
+    \item \textbf{\texttt{bdi::BeliefBase}:} Represents the dynamic epistemic state of the agent. Rather than maintaining an unindexed linear list of literals, the belief base organizes asserted facts using an associative multimap (\texttt{std::multimap<}\allowbreak\texttt{std::string, Literal>}) indexed by predicate functor name. This indexing reduces candidate retrieval during context evaluation from a linear scan $\mathcal{O}(N)$ to $\mathcal{O}(\log K + M)$, where $K$ is the number of distinct predicate symbols and $M$ is the cardinality of candidate matches.
     
-    \item \textbf{\texttt{bdi::Plan} and \texttt{bdi::PlanLibrary}:} \texttt{bdi::Plan} serves as the abstract base class 
-    for all procedural behaviors.
-    All the plans will inherit from this abstraction, implementing trigger matching (\texttt{match}), logical 
-    context verification (\texttt{check\_context}), and atomic step execution (\texttt{execute\_step}). 
-    The \texttt{bdi::PlanLibrary} acts as an immutable catalog holding pre-compiled plan templates organized by trigger type.
+    \item \textbf{\texttt{bdi::Plan}:} Serves as the polymorphic base class for all procedural behaviors. Every plan generated by the transpiler inherits from this abstraction, implementing:
+    \begin{itemize}
+        \item Trigger pattern matching (\texttt{match});
+        \item Logical context precondition verification (\texttt{check\_context});
+        \item Atomic step execution (\texttt{execute\_step});
+        \item Polymorphic cloning (\texttt{clone}).
+    \end{itemize}
+    Within the agent, plans are pre-registered and maintained inside an immutable catalog (\texttt{std::vector<}\allowbreak\texttt{std::unique\_ptr<Plan>>}).
     
-    \item \textbf{\texttt{bdi::Intention} and \texttt{bdi::IntentionStack}:} An intention embodies a committed, partially 
-    executed course of action. It maintains an execution stack of active plan instances to support hierarchical 
-    sub-goaling, an isolated variable substitution environment, and a finite-state step counter. 
-    Active intentions transition through formal operational lifecycle states: \texttt{READY}, \texttt{RUNNING}, 
-    \texttt{SUSPENDED}, \texttt{SUCCESS}, and \texttt{FAILED}.
+    \item \textbf{\texttt{bdi::Intention}:} An intention embodies an active, committed course of action in the execution phase. It encapsulates:
+    \begin{itemize}
+        \item A single instantiated plan instance (\texttt{std::unique\_ptr<Plan>});
+        \item The triggering event that motivated the goal;
+        \item An isolated variable substitution environment (\texttt{Substitution});
+        \item Asynchronous action completion handles.
+    \end{itemize}
+    The intention implements the \texttt{bdi::AgentContext} interface to expose safe interactions back to the agent. Active intentions transition through formal operational lifecycle states defined by \texttt{bdi::ExecutionStatus}: \texttt{RUNNING}, \texttt{SUSPENDED}, \texttt{SUCCESS}, and \texttt{FAILED}.
     
-    \item \textbf{\texttt{bdi::Event} and \texttt{EventQueue}:} Encapsulates mental stimuli originating from either 
-    environmental perception or internal goal adoption. Events record their trigger type (belief addition \texttt{+}, 
-    belief deletion \texttt{-}, achievement goal \texttt{+!}, or goal failure \texttt{-!}) and their payload literal. 
-    The \texttt{EventQueue} manages pending stimuli via thread-safe double-ended buffers protected by mutexes, enabling 
-    external game threads to post sensory events asynchronously.
+    \item \textbf{\texttt{bdi::Event}:} Encapsulates mental stimuli originating from either environmental perception or internal goal adoption. Events record their trigger type:
+    \begin{itemize}
+        \item Belief addition (\texttt{+}) and belief deletion (\texttt{-});
+        \item Achievement goal adoption (\texttt{+!}) and goal failure (\texttt{-!}).
+    \end{itemize}
+    The agent stores pending stimuli within a double-ended queue (\texttt{std::deque<Event>}) protected by mutexes, enabling external game threads to post sensory events safely and asynchronously.
+
+    \item \textbf{\texttt{bdi::Message}:} Implements structured inter-agent communication adhering to the \textbf{FIPA-ACL} standard. A message encapsulates the sender identifier, receiver identifier, communicative performative (\texttt{tell}, \texttt{untell}, \texttt{achieve}, \texttt{askOne}), and the payload content represented as a First-Order Logic \texttt{bdi::Term}. Incoming messages are buffered in the agent's thread-safe mailbox (\texttt{std::deque<Message>}).
     
-    \item \textbf{\texttt{bdi::AgentContext}:} Represents the operational interface passed to each plan step during execution.
-    It exposes safe accessor methods for inspecting and mutating beliefs, generating internal sub-goals, dispatching 
-    inter-agent communications, and invoking external gameplay behaviors.
+    \item \textbf{\texttt{bdi::AgentContext}:} Represents the operational interface passed to each plan step during execution. It exposes safe accessor methods for querying and updating beliefs, posting sub-goals, dispatching inter-agent communications, and invoking external gameplay behaviors.
     
-    \item \textbf{\texttt{bdi::Term}, \texttt{bdi::Literal}, and \texttt{bdi::Substitution}:} Define the algebraic 
-    structure of First-Order Logic (FOL) terms. A \texttt{Term} encapsulates numeric constants, atomic symbols, logic 
-    variables, and compound structures using in-place tagged unions (\texttt{std::variant}). 
-    \texttt{Substitution} is a 
+    \item \textbf{\texttt{bdi::Term}:} Represents the fundamental algebraic building block of First-Order Logic (FOL) expressions. It models:
+    \begin{itemize}
+        \item Scalar constants (integers, floating-point numbers, booleans);
+        \item Atomic string symbols;
+        \item Unbound and bound logic variables;
+        \item Compound terms (functor with nested argument terms);
+        \item Inductive list structures (\texttt{[Head | Tail]}).
+    \end{itemize}
+    To guarantee strict real-time performance and prevent heap allocations during matching, \texttt{bdi::Term} is implemented as an in-place tagged union (\texttt{std::variant}), leveraging Small String Optimization (SSO) for short symbols.
+    
+    \item \textbf{\texttt{bdi::Literal}:} Represents a formal first-order predicate atom, serving as the foundational semantic unit for beliefs in the \texttt{BeliefBase}, trigger events in the event queue, and sub-goals within plans. A \texttt{Literal} encapsulates a predicate functor name (\texttt{std::string}), an ordered vector of argument terms (\texttt{std::vector<Term>}), and an optional list of bracketed annotations (\texttt{std::vector<Term>}). These annotations enable epistemic meta-knowledge, such as tracking knowledge provenance (e.g., \texttt{[source(percept)]}) or confidence degrees, without altering the predicate's formal arity.
+    
+    \item \textbf{\texttt{bdi::Substitution} (\texttt{bdi::UnionFind}):} Encapsulates the variable binding environment and equivalence classes produced during First-Order Logic unification and SLD resolution. Unlike classical symbolic interpreters that recursively duplicate deep associative mapping tables across derivation steps, \emph{VESNAPRO C++} aliases \texttt{Substitution} to \texttt{bdi::UnionFind}, a Disjoint-Set data structure implementing two-pass iterative path compression. By mapping logic variables to integer indices within a contiguous vector and performing in-place dereferencing, it resolves variable equivalence chains in near constant time $\mathcal{O}(1)$ in practice, drastically reducing allocation churn and memory fragmentation compared to traditional AST interpreters.
 \end{itemize}
 
 \subsection{Architectural Design Patterns}
 \label{subsec:arc:patterns}
-To meet the stringent performance and deterministic constraints of real-time virtual simulations, \emph{VESNAPRO C++} incorporates some classical software design patterns into its core architecture:
+
+To satisfy the stringent performance and determinism requirements of real-time virtual simulations, \emph{VESNAPRO C++} incorporates several classic software design patterns into its core architecture:
 
 \begin{enumerate}
-    \item \textbf{The Prototype Pattern (\texttt{Plan::clone}):}
-    In declarative BDI systems, multiple concurrent intentions may execute the same procedural plan simultaneously. 
+    \item \textbf{The Prototype Pattern:}
+    In declarative BDI architectures, multiple concurrent intentions may execute instances of the same procedural plan simultaneously. If active intentions directly referenced shared plan instances stored within the agent's plan library (\texttt{plan\_library}), concurrent executions would corrupt the plan's internal state machine step counter and overwrite local variable binding environments.
     
-    If active intentions directly referenced shared plan instances stored in the \texttt{PlanLibrary}, concurrent executions 
-    would corrupt the plan's internal step pointer and overwrite local variable environments.
-    
-    To guarantee complete isolation without recompiling at runtime, is applied the \emph{Prototype Pattern}. 
-    The \texttt{Plan.hpp} class stores an interface with only virtual methods for matching, context checking, and step execution and also
-    an abstract clone method. 
-    The class Plan is shown in the following snippet:
-    \begin{lstlisting}[language=C++, caption={Plan.hpp file}]
-class Plan {
-    public:
-        virtual ~Plan() = default;
+    To guarantee complete isolation without incurring the performance penalty of runtime dynamic recompilation or AST interpretation, \emph{VESNAPRO C++} adopts the \textbf{Prototype Pattern}. The abstract base class \texttt{bdi::Plan} specifies an abstract cloning method alongside its procedural execution hooks:
 
-        virtual bool match(const Event& event, Substitution& subst) = 0;
-        virtual bool check_context(Substitution& subst, const BeliefBase& bb) = 0;
+\begin{lstlisting}[language=C++, caption={Abstract plan interface with prototype cloning in \texttt{Plan.hpp}.}]
+class Plan {
+public:
+    virtual ~Plan() = default;
+
+    virtual bool match(const Event& event, Substitution& subst) = 0;
+    virtual bool check_context(Substitution& subst, const BeliefBase& bb) = 0;
     virtual ExecutionStatus execute_step(Substitution& subst, AgentContext& ctx) = 0;
 
     virtual std::unique_ptr<Plan> clone() const = 0;
 };
-    \end{lstlisting}
-    When an event triggers a relevant plan whose context evaluates to true, the agent invokes the virtual method:
-    \begin{equation}
-        \texttt{virtual std::unique\_ptr<Plan> clone() const = 0;}
-    \end{equation}
-    And that method was implemented in the generated cpp file as (in this example we take the clone method generated for a plan inside the 
-    agent Cleaner_Robot called Plan_Static_cleaner_robot_0):
-    \begin{lstlisting}[language=C++, caption={Plan_Static_cleaner_robot_0.cpp file}]
+\end{lstlisting}
+
+    When a trigger event matches a candidate plan whose context precondition evaluates to true, the runtime instantiates an isolated execution instance by invoking the virtual factory method:
+    \lstinline[language=C++]{virtual std::unique_ptr<Plan> clone() const = 0;}.
+    In the transpiled C++ code, each concrete plan class implements this method via covariant copy construction, as illustrated below for an initial plan of the virtual agent \texttt{Cleaner\_Robot}:
+
+\begin{lstlisting}[language=C++, caption={Prototype clone implementation in generated plan class \texttt{Plan\_Static\_cleaner\_robot\_0}.}]
 class Plan_Static_cleaner_robot_0 : public bdi::Plan {
-    public:
+public:
     std::unique_ptr<bdi::Plan> clone() const override {
         return std::make_unique<Plan_Static_cleaner_robot_0>(*this);
     }
 };
-    \end{lstlisting}
-    This produces an independent, deep-copied instance of the plan featuring its own dedicated step index and variable scope. 
-    The cloned instance is immediately wrapped within a \texttt{std::unique\_ptr} and transferred via move semantics into a newly allocated \texttt{Intention}, enforcing complete thread-safe isolation.
+\end{lstlisting}
 
-    \item \textbf{The State and Coroutine Pattern (Time-Sliced Plan Slicing):}
-    Traditional multi-agent frameworks assign a distinct operating system thread to each active intention. 
-    In virtual environments containing hundreds of concurrent agents, operating system threads introduce severe scheduling jitter, high stack memory footprints (typically megabytes per thread), and cache invalidation.
-    
-    \emph{VESNAPRO C++} models plan execution using the \emph{State Pattern}, realizing lightweight, stackless cooperative coroutines. 
-    The body of each generated plan is transformed by the transpiler into a deterministic discrete finite-state machine (FSM). 
+    This produces an independent, deep-copied instance of the plan featuring its own dedicated step index and variable scope. The cloned instance is immediately wrapped within a \texttt{std::unique\_ptr} and transferred via move semantics into a newly allocated \texttt{Intention}, enforcing complete thread-safe isolation.
+
+    \item \textbf{The Finite State Machine (Coroutine) Pattern:}
+    \emph{VESNAPRO C++} models plan execution using the \textbf{State Pattern}, realizing lightweight, stackless cooperative coroutines. The body of each generated plan is transformed by the transpiler into a deterministic discrete finite-state machine (FSM). On each deliberative tick, the active plan advances by a single step and returns an explicit execution status code:
+    \begin{itemize}
+        \item \texttt{RUNNING}: The step was executed successfully; the plan requires further execution steps in future ticks.
+        \item \texttt{SUCCESS}: The final step executed successfully; the plan is fully completed.
+        \item \texttt{FAILED}: An action or sub-goal failed; the plan terminates abnormally.
+    \end{itemize}
+
+    The following listing shows a concrete plan class (\texttt{Plan\_\allowbreak Static\_\allowbreak cleaner\_\allowbreak robot\_0}) generated by the transpiler to coordinate the initialization of \texttt{Cleaner\_Robot}:
+
+\begin{lstlisting}[language=C++, caption={Generated C++ finite-state machine plan (\texttt{Plan\_Static\_cleaner\_robot\_0}).}]
+class Plan_Static_cleaner_robot_0 : public bdi::Plan {
+private:
+    int current_step = 0;
+public:
+    bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
+        switch (current_step) {
+            case 0: {
+                std::vector<bdi::Term> args;
+                args.push_back(bdi::Term("Robot Cleaner pronto per le pulizie"));
+                if (!bdi::execute_internal_action("print", args, subst, ctx))
+                    return bdi::ExecutionStatus::FAILED;
+                current_step = 1;
+                return bdi::ExecutionStatus::RUNNING;
+            }
+            case 1: {
+                std::vector<bdi::Term> args;
+                ctx.post_event(bdi::Event("+!", "ispeziona", args));
+                current_step = 2;
+                return bdi::ExecutionStatus::RUNNING;
+            }
+            default: return bdi::ExecutionStatus::SUCCESS;
+        }
+    }
+};
+\end{lstlisting}
+
+    This C++ state machine corresponds directly to the declarative AgentSpeak(L) plan definition:
+
+\begin{lstlisting}[language=Prolog, caption={Original AgentSpeak(L) code corresponding to the generated C++ plan.}]
++!start : true <-
+    .print("Robot Cleaner pronto per le pulizie");
+    !ispeziona.
+\end{lstlisting}
+
     The plan overrides \texttt{execute\_step(AgentContext\&)}, which routes execution through an explicit \texttt{switch(current\_step)} branching block:
     \begin{itemize}
         \item Each plan step executes an atomic cognitive or physical operation (such as adding a belief or triggering a sub-goal).
-        \item Upon executing the step, \texttt{current\_step} increments, and the method immediately returns control with an execution status code.
+        \item Upon executing the step, \texttt{current\_step} increments, and the method immediately yields control with an execution status code.
         \item If a step initiates a long-running durative action, the state machine suspends execution at the current step index until the external environment signals completion.
     \end{itemize}
-    This pattern ensures that all active intentions within an agent can be scheduled sequentially on a single thread using round-robin cooperative slicing, completely eliminating OS context-switch overhead.
+    This pattern ensures that all active intentions within an agent can be scheduled sequentially using round-robin cooperative slicing without blocking the main game thread.
 
-    \item \textbf{The Action Handle Pattern (Future-Promise Synchronization):}
-    A fundamental challenge in coupling symbolic BDI architectures with continuous game engines is the temporal mismatch between instantaneous deliberative logic and long-running durative actions (e.g., pathfinding navigation or physical animations).
-    To bridge this gap without blocking the reasoning thread, the architecture implements the \emph{Action Handle Pattern} (a specialized variant of the Future-Promise asynchronous pattern). 
-    When an intention executes an external action, it instantiates an action handle (\texttt{BDIActionHandle}) carrying a unique identifier, emits an asynchronous signal to the game engine, and transitions its own status to \texttt{SUSPENDED}. 
-    When the physical task finishes, the engine invokes the handle's completion callback, synchronously transitioning the intention back to \texttt{RUNNING} for resumption on the next frame.
-
-    \item \textbf{The Mediator and Façade Pattern (\texttt{AgentContext}):}
-    During the execution of plan steps, procedural logic requires access to various runtime subsystems: querying the belief base, pushing new events, sending communicative messages, and interfacing with the game engine bridge. 
-    Allowing plans to directly access the global \texttt{bdi::Agent} object would create tight coupling, violate the Law of Demeter, and compromise encapsulation.
+    \item \textbf{The Action Handle Pattern:}
+    A fundamental challenge in real-time agent design is reconciling \emph{cognitive logic time} (which computes instantaneous decisions in microseconds) with \emph{physical game time} (where actions such as navigation mesh path traversal or attack animations span seconds and hundreds of graphical frames).
     
-    To resolve this, \texttt{bdi::AgentContext} functions simultaneously as a \emph{Mediator} and a \emph{Façade}. 
-    It presents an expressive, restricted procedural interface through which plan steps interact with the agent's subsystems:
-    \begin{lstlisting}[language=C++, caption={The \texttt{AgentContext} interface mediating plan interactions.}, label={lst:agent_context_facade}]
+    If an agent were to block while waiting for an external physical action to conclude, the entire host game loop would freeze. Conversely, simply dropping the plan would lose the agent's intentional commitment.
+    
+    To solve this temporal mismatch, \emph{VESNAPRO C++} implements the \textbf{Action Handle Pattern}:
+    \begin{itemize}
+        \item When an intention step requests an external gameplay action, the agent issues an asynchronous request to the host game engine and receives an associated \emph{Action Handle}.
+        \item The intention is set to the \texttt{SUSPENDED} state, releasing CPU execution time back to the scheduler.
+        \item On subsequent frames, the scheduler checks whether the requested action is still ongoing. If pending, the scheduler skips that intention and advances other concurrent intentions.
+        \item Once the game engine signals that the physical action has concluded (either with \emph{success} or \emph{failure}), the handle triggers a callback that restores the intention to \texttt{RUNNING}, allowing it to advance to the next step or initiate failure recovery.
+    \end{itemize}
+
+    \item \textbf{The Mediator and Façade Patterns:}
+    To prevent generated C++ plans from depending directly on the internal implementation details of individual cognitive subsystems (such as the belief base, event queue, or engine IPC channels), the framework applies the \textbf{Façade} and \textbf{Mediator} design patterns through the unified abstract interface \texttt{AgentContext}.
+
+\begin{lstlisting}[language=C++, caption={\texttt{AgentContext} interface definition in \texttt{AgentContext.hpp}.}]
 class AgentContext {
 public:
-    virtual bool add_belief(const Literal& belief) = 0;
-    virtual bool remove_belief(const Literal& belief) = 0;
-    virtual bool query(const Literal& query, Substitution& out_subst) = 0;
-    virtual void post_event(Event event) = 0;
-    virtual void send_message(const Message& msg) = 0;
-    virtual BDIActionHandle request_action(const std::string& action_name, 
-                                          const std::vector<Term>& args) = 0;
+    virtual ~AgentContext() = default;
+    virtual void act_on_environment(const std::string& action, const std::vector<Term>& args) = 0;
+    virtual bool is_action_started() const = 0;
+    virtual bool is_action_completed() const = 0;
+    virtual bool environment_action_failed() const = 0;
+    virtual void reset_action_status() = 0;
+    virtual std::string get_agent_name() const = 0;
+    virtual void post_event(const Event& e) = 0;
+    virtual bool check_belief(const Literal& query) const = 0;
+    virtual std::vector<Substitution> query_beliefs(const Literal& query) const = 0;
+    virtual void add_belief(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots = {}) = 0;
+    virtual void remove_belief(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots = {}) = 0;
+    virtual bool execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) = 0;
+    virtual void suspend_for(long long ms) = 0;
+    virtual bool drop_event(const std::string& functor) = 0;
+    virtual bool drop_desire(const std::string& functor) = 0;
+    virtual bool has_active_goal(const std::string& functor, const void* self = nullptr) const = 0;
+    virtual bool has_failed_goal(const std::string& functor) const = 0;
 };
-    \end{lstlisting}
-    This separation decouples procedural behaviors from the concrete storage layout of the belief base and the low-level signal mechanics of the host game engine.
+\end{lstlisting}
 
-    \item \textbf{The Observer Pattern (Push-Based Perception):}
-    Rather than performing active polling of the simulation environment—which scales quadratically $\mathcal{O}(A \cdot E)$ with the number of agents $A$ and scene entities $E$—the sensory architecture implements the \emph{Observer Pattern}. 
-    Environmental triggers (such as spatial raycasts and volume trigger overlaps) publish notifications that the agent observes via registered callback slots, converting raw engine signals into declarative \texttt{bdi::Event} instances pushed into the event buffer.
+    The dual roles of \texttt{AgentContext} provide two clear benefits:
+    \begin{itemize}
+        \item \textbf{Mediator Role:} It centralizes communication and decouples interdependent subsystems (\texttt{BeliefBase}, \texttt{Intention}, \texttt{Event}, and the host game engine), preventing circular dependencies.
+        \item \textbf{Façade Role:} It provides a clean, high-level API for generated C++ plan classes, ensuring that transpiled code remains concise, portable, and shielded from low-level runtime internals.
+    \end{itemize}
+
+    \item \textbf{The Observer Pattern:}
+    To optimize perceptual awareness without wasting CPU cycles on continuous state polling, the framework integrates the \textbf{Observer Pattern}. Rather than having the agent query the game world exhaustively every frame to detect environment changes, game engine spatial sensors (such as trigger volumes, collision areas, and line-of-sight detectors) act as \emph{subjects} that push state updates directly to the agent's event queue as \emph{observers}.
 \end{enumerate}
 
 \subsection{Deductive Reasoning and Unification Algorithms}
 \label{subsec:arc:algorithms}
-At the core of the BDI deliberative cycle lies the requirement to test incoming environmental events against plan triggers and evaluate context precondition guards against the current belief base. 
-These cognitive operations require robust symbolic manipulation governed by two formal algorithms: First-Order Logic Unification and SLD Resolution.
+At the core of the BDI deliberative cycle lies the requirement to test incoming environmental events against plan triggers 
+and evaluate context precondition guards against the current belief base. 
+These cognitive operations require robust symbolic manipulation governed by two formal algorithms: 
+First-Order Logic Unification and SLD Resolution.
 
 \subsubsection{First-Order Term Unification via Tarjan's Disjoint-Set Union-Find}
-Unification is the computational process of finding a variable substitution $\theta$ that makes two first-order expressions syntactically identical ($t_1\theta = t_2\theta$). 
-The substitution $\theta$ is termed the \emph{Most General Unifier} (MGU) if any other unifying substitution $\sigma$ can be expressed as a composition $\sigma = \theta \circ \gamma$.
+Unification is the computational process of finding a variable substitution $\theta$ that makes two first-order 
+expressions syntactically identical ($t_1\theta = t_2\theta$). 
+The substitution $\theta$ is termed the \emph{Most General Unifier} (MGU) if any other unifying 
+substitution $\sigma$ can be expressed as a composition $\sigma = \theta \circ \gamma$.
 
 \paragraph{The Heap-Allocation Bottleneck in Classical Unification:}
-Classical symbolic interpreters (such as Jason in Java or Prolog engines) represent variable bindings through associative mapping tables. 
-When unifying deep compound terms, these engines recursively duplicate term structures and instantiate new substitution objects on the heap. 
+Classical symbolic interpreters (such as Jason in Java or Prolog engines) represent variable bindings through associative 
+mapping tables. 
+When unifying deep compound terms, these engines recursively duplicate term structures and instantiate new substitution 
+objects on the heap. 
 In a real-time game simulation running at 60 FPS, continuously allocating and discarding substitution maps triggers frequent memory fragmentation and catastrophic Garbage Collection latency spikes.
 
 \paragraph{The Disjoint-Set Union-Find Architecture:}
-To overcome this bottleneck, \emph{VESNAPRO C++} implements first-order unification using an adapted version of \emph{Tarjan's Disjoint-Set Union-Find algorithm} with path compression (\texttt{bdi::UnionFind}).
+To overcome this bottleneck, \emph{VESNAPRO C++} implements first-order unification using an adapted version of \textbf{Tarjan's Disjoint-Set Union-Find algorithm} with path compression (\texttt{bdi::UnionFind}).
+
 Within this structure, logic variables are represented as discrete integer node identifiers within a contiguous vector:
 \begin{equation}
     \mathcal{N} = \{ v_0, v_1, \dots, v_{k-1} \}
 \end{equation}
 Each node maintains a parent index and an optional pointer to a bound concrete ground term (\texttt{bound\_value}):
 \begin{itemize}
-    \item When two unbound logic variables $X$ and $Y$ are unified, their respective equivalence classes are merged using \texttt{unite(i, j)}, pointing the root of one variable to the other.
+    \item When two unbound logic variables $X$ and $Y$ are unified, their respective equivalence classes are merged using \texttt{unite(i, j)}, pointing the root of one variable to the other. To ensure binding consistency, if one of the roots holds an assigned \texttt{bound\_value}, it is preserved as the canonical parent root of the merged set.
     \item When an unbound variable $X$ is unified with a ground term $t$, the root representative of $X$'s equivalence set receives a reference to $t$ via \texttt{bind(root, t)}.
-    \item During dereferencing, the algorithm navigates the parent chain to find the canonical representative using \texttt{find\_set(i)}. 
-    Critically, \texttt{find\_set} performs \emph{iterative path compression}: as the path from node $i$ to its root is traversed, the parent pointer of every visited node is directly updated to point to the root:
+    \item During dereferencing, the algorithm navigates the parent chain to find the canonical representative using \texttt{find\_set(i)}. Critically, \texttt{find\_set} performs \textbf{iterative two-pass path compression}: as the path from node $i$ to its root is traversed, the parent pointer of every visited node is directly updated to point to the root:
     \begin{equation}
         \forall u \in \text{path}(i, \text{root}), \quad \text{parent}[u] \leftarrow \text{root}
     \end{equation}
 \end{itemize}
 
 \paragraph{Algorithmic Complexity and Real-Time Benefits:}
-By virtue of path compression, any sequence of $m$ operations on $n$ variables executes in amortized time:
-\begin{equation}
-    \mathcal{O}(m \cdot \alpha(n))
-\end{equation}
-where $\alpha$ is the extremely slow-growing \emph{inverse Ackermann function}. 
-For all conceivable data sizes in multi-agent simulations ($n < 10^{80}$), $\alpha(n) \le 4$, rendering variable dereferencing and binding effectively $\mathcal{O}(1)$ constant time.
-Furthermore, because variable nodes are indexed within pre-reserved contiguous memory buffers, the unification process executes with \textbf{zero dynamic heap allocations} during frame updates.
+By virtue of iterative two-pass path compression, variable dereferencing chains are flattened immediately upon inspection. In practical multi-agent logic scripts where the number of variables $n$ per clause is bounded ($n \ll 100$), dereferencing and binding execution behaves in near constant time $\mathcal{O}(1)$.
 
-Compound terms and lists are unified structurally: predicate functors and arities must match identically, after which argument vectors are unified pairwise. 
-For Prolog-style head-tail list patterns (\texttt{[Head | Tail]}), the engine provides specialized tail-recursive list decomposition (\texttt{unify\_list\_cons}) that unifies list elements sequentially without intermediate vector cloning.
+Furthermore, because variable nodes are stored in a contiguous \texttt{std::vector} rather than nested AST maps, the unification engine achieves optimal CPU cache locality and avoids the recursive cloning of entire substitution tables on each choice point.
+
+Compound terms and lists are unified structurally: predicate functors and arities must match identically, after which argument vectors are unified pairwise. For Prolog-style head-tail list patterns (\texttt{[Head | Tail]}), the engine provides specialized tail-recursive list decomposition (\texttt{unify\_list\_cons}) that unifies list elements sequentially without intermediate vector cloning.
 
 \subsubsection{Iterative SLD Resolution with Backtracking and Negation as Failure}
 While ground facts in the \texttt{bdi::BeliefBase} can be checked directly through index lookups, AgentSpeak programs frequently define complex deductive domain rules expressed as definite Horn clauses:
 \begin{equation}
     \text{Head} \leftarrow \text{Body}_1 \wedge \text{Body}_2 \wedge \dots \wedge \text{Body}_m
 \end{equation}
-Evaluating plan context guards (e.g., in triggers such as \texttt{+!patrol : \textasciitilde not\textasciitilde danger(Z) \& ready(G)}) requires a deductive inference engine capable of deriving truth through logical resolution.
+Evaluating plan context guards (e.g., in triggers such as \texttt{+!patrol : not danger(Z) \& ready(G)}) requires a deductive inference engine capable of deriving truth through logical resolution.
 
 \paragraph{The Call-Stack Risk of Recursive Resolution:}
-Standard implementations of \emph{SLD Resolution} (Selective Linear Definite clause resolution) rely on recursive function calls in the host language. 
-However, in real-time embedded software and game engines, the execution thread operates under a strict, finite stack allocation. 
-If an AgentSpeak script contains recursive deductive rules (e.g., transitive path reachability), recursive SLD resolution can exhaust the C++ call stack, leading to unrecoverable segmentation faults.
+Standard implementations of \textbf{SLD Resolution} (\emph{Selective Linear Definite clause resolution}) rely on recursive function calls in the host language. However, in real-time game engines, the main execution thread operates under a strict, finite stack allocation. If an AgentSpeak script contains recursive deductive rules (e.g., transitive path reachability), recursive SLD resolution can exhaust the C++ call stack, leading to unrecoverable segmentation faults.
 
 \paragraph{Iterative Resolution Engine with Explicit Choice Points:}
-To guarantee robust, bounded execution, \texttt{bdi::ResolutionEngine} implements SLD resolution as an \emph{iterative state machine} utilizing an explicit stack of \texttt{ChoicePoint} records:
+To guarantee robust, bounded execution, \texttt{bdi::ResolutionEngine} implements SLD resolution as an \textbf{iterative state machine} utilizing an explicit stack of \texttt{ChoicePoint} records:
 \begin{lstlisting}[language=C++, caption={Structure of a deductive choice point in \texttt{ResolutionEngine}.}, label={lst:choice_point}]
 struct ChoicePoint {
     size_t               next_clause_idx; // Next clause candidate to evaluate
@@ -276,7 +340,7 @@ The operational execution of the iterative resolution engine proceeds as follows
     \item \textbf{Standardization Apart:} To prevent variable name collisions between independent clause evaluations, the variables of the candidate rule are uniquely renamed (*standardized apart*) by offsetting their internal identifiers based on the derivation depth.
     \item \textbf{Unification and Branching:} The engine attempts to unify $G_1$ with the clause's $\text{Head}$. 
     \begin{itemize}
-        \item If unification succeeds and alternative candidate clauses remain for $G_1$, a \texttt{ChoicePoint} recording the alternative clause index, the current goal list, and a copy of the substitution state is pushed onto the choice-point stack.
+        \item If unification succeeds and alternative candidate clauses remain for $G_1$, a choice-point record (\texttt{ChoicePoint}) capturing the alternative clause index, the current goal list, and a snapshot of the substitution state is pushed onto the choice stack.
         \item The resolved goal $G_1$ is replaced in the goal list by the clause's body literals ($\text{Body}_1, \dots, \text{Body}_m$), and the substitution environment is updated.
     \end{itemize}
     \item \textbf{Deterministic Backtracking:} If $G_1$ fails to unify with any candidate clause, the engine pops the most recent \texttt{ChoicePoint} from the stack, restoring the prior goal sequence and variable bindings, and resumes search from \texttt{next\_clause\_idx}.
@@ -284,162 +348,164 @@ The operational execution of the iterative resolution engine proceeds as follows
 \end{enumerate}
 
 \paragraph{Negation as Failure (NAF):}
-The engine provides native support for default negation via the \emph{Negation as Failure} (NAF) rule, denoted by the \texttt{\textasciitilde not\textasciitilde} operator. 
-When a negated literal $\sim \text{not } P$ is encountered:
+The engine provides native support for default negation via the \textbf{Negation as Failure} (NAF) rule, denoted by the \texttt{not} operator. When a negated literal $\text{not } P$ is encountered:
 \begin{itemize}
     \item The engine initiates an isolated sub-proof attempting to derive $P$.
-    \item Under the Closed-World Assumption (CWA), if the sub-proof of $P$ finitely fails (exhausting all resolution paths without finding a substitution), the premise $\sim \text{not } P$ succeeds with the current substitution unmodified.
+    \item Under the Closed-World Assumption (CWA), if the sub-proof of $P$ finitely fails (exhausting all resolution paths without finding a substitution), the premise $\text{not } P$ succeeds with the current substitution unmodified.
     \item Conversely, if $P$ succeeds, the negated branch fails immediately, triggering backtracking.
 \end{itemize}
 By coupling iterative SLD resolution with Union-Find unification, \emph{VESNAPRO C++} achieves complete First-Order logical expressiveness with deterministic memory consumption and sub-millisecond execution times.
 
 \section{Reasoning Cycle Design}
 \label{sec:arc:reasoning_cycle}
-The reasoning cycle of the agent is structured into three main sequential phases executed on each deliberative tick.
-Each iteration is computed into three sequential stages, and before we dig into details of each stage, we need to describe 
-the deliberative cycle skeleton (the real code is more complex and contain more things, this is only the high-level skeleton 
-for understand the logic and structure of the reasoning cycle):
+
+The deliberative reasoning cycle of the agent is structured into three sequential phases executed on each deliberative tick. To illustrate the coordination among these subsystems before detailing their operational semantics, Listing~\ref{lst:reasoning_cycle_skeleton} outlines the algorithmic skeleton of \texttt{bdi::Agent::reasoningCycle()}:
+
 \begin{lstlisting}[language=C++, caption={High-level execution skeleton of the BDI reasoning cycle.}, label={lst:reasoning_cycle_skeleton}]
 void Agent::reasoningCycle() {
 
-    // Pop the oldest message inside the FIFO message queue
-    // and parse it and process it according to the performative it contains
-    if (auto msg = popMessage()) { processPerformative(); }
+    // 1. Mailbox processing: extract oldest message and process performatives
+    Message msg;
+    bool has_msg = false;
+    {
+        std::lock_guard<std::mutex> lock(mailbox_mutex);
+        if (!mailbox.empty()) {
+            msg = std::move(mailbox.front());
+            mailbox.pop_front();
+            has_msg = true;
+        }
+    }
+    if (has_msg) {
+        processMessage(msg); // handles tell, untell, achieve, askOne
+    }
 
-    // Pop the oldest event inside the LIFO event queue
-    // and try to find a plan that matches with event trigger 
-    // type and event and name  
-    if (auto event = popEvent()) {
-        for (const auto& plan : plan_library) {
+    // 2. Event processing: extract oldest event from the FIFO queue
+    Event e;
+    bool has_event = false;
+    {
+        std::lock_guard<std::mutex> lock(event_queue_mutex);
+        if (!event_queue.empty()) {
+            e = std::move(event_queue.front());
+            event_queue.pop_front();
+            has_event = true;
+        }
+    }
+
+    if (has_event) {
+        std::vector<std::pair<Plan*, Substitution>> rel_plans;
+        
+        // Find relevant plans whose trigger matches the event
+        for (const auto& p : plan_library) {
             Substitution subst;
-
-            // Check if the plan match with the event and if it 
-            // satisfies the context conditions
-            if (plan->match(*event, subst)) {
-                rel_plan.push_back(std::make_unique<Intention>(plan->clone(), std::move(subst), *event));
+            if (p->match(e, subst)) {
+                rel_plans.push_back({p.get(), std::move(subst)});
             }
         }
 
-        // Now that we have a list of relative plans 
-        // we need to check if they satisfy the context conditions
-        // and if they do, we add them to the intention list
-        for (auto& rel_plan : rel_plan) {
-            if (rel_plan->check_context(subst, belief_base)) {
-                intentions.push_back(std::move(rel_plan));
+        // Evaluate context guards and instantiate the first applicable plan
+        for (auto& pair : rel_plans) {
+            Plan* p = pair.first;
+            Substitution subst = pair.second;
+            if (p->check_context(subst, belief_base)) {
+                intentions.push_back(std::make_unique<Intention>(name, p->clone(), std::move(subst), this, e));
+                break;
             }
         }
     }
 
-    // Now we execute the intentions using a round robin policy
-    // To give a chance to all the intentions to run
+    // 3. Intention execution: advance active intentions in round-robin order
     if (!intentions.empty()) {
+        if (next_intention_idx >= intentions.size()) next_intention_idx = 0;
         auto& intention = intentions[next_intention_idx];
+        
         ExecutionStatus status = intention->run_step();
 
         if (status == ExecutionStatus::SUCCESS || status == ExecutionStatus::FAILED) {
+            if (status == ExecutionStatus::FAILED && intention->triggering_event.trigger_type == "+!") {
+                postEvent(Event("-!", intention->triggering_event.literal));
+            }
             intentions.erase(intentions.begin() + next_intention_idx);
         } else {
-            next_intention_idx = (next_intention_idx + 1) % intentions.size();
+            next_intention_idx++;
         }
     }
 }
 \end{lstlisting}
-\begin{itemize}
-    \item \textbf{Mailbox Processing:} The engine inspects the agent's message queue, extracting incoming inter-agent 
-    communications in FIFO order. Each message is validated, decoded according to its communicative performative 
-    (e.g., \texttt{tell}, \texttt{achieve}), and mapped to internal belief updates or event postings.
-    \item \textbf{Event Handling:} The engine extracts the next pending event from the event queue. The event is matched 
-    against the agent's procedural plan library. In the first phase we find all the plans that match with the event. 
-    In the second phase we check and find the first plan that satisfies the context conditions. 
-    Once an applicable plan is selected, it is instantiated and pushed onto the intention stack as a committed course of action.
-    \item \textbf{Intention Execution:} In this phase, active intentions are scheduled using a round-robin policy. To ensure 
-    fairness and prevent starving concurrent goals, each active intention executes exactly one atomic operational step per 
-    cycle. Upon step completion, variable substitutions and execution counters are updated, and completed intentions 
-    are reclaimed.
-\end{itemize}
-\noindent
-These three phases are executed cyclically by each agent, ensuring a deterministic balance between social communication, reactive environmental perception, and continuous goal deliberation.
+
+The three sequential stages perform the following operations:
+\begin{enumerate}
+    \item \textbf{Mailbox Processing:} The engine inspects the agent's message queue, extracting incoming inter-agent communications in FIFO order. Each message is validated, decoded according to its communicative performative (\texttt{tell}, \texttt{untell}, \texttt{achieve}, \texttt{askOne}), and mapped directly to internal belief updates or event postings.
+    
+    \item \textbf{Event Handling and Plan Selection:} The engine extracts the next pending event from the event queue in FIFO order. The event is matched against the agent's procedural plan catalog:
+    \begin{itemize}
+        \item In the first phase, all candidate plans whose trigger unifies with the event are gathered into a \emph{relevant plan set} alongside their initial variable substitutions.
+        \item In the second phase, their context preconditions are evaluated against the \texttt{BeliefBase}. The first applicable plan is cloned and instantiated into a newly allocated \texttt{bdi::Intention}.
+    \end{itemize}
+    
+    \item \textbf{Intention Scheduling and Step Execution:} Active intentions are scheduled cooperatively using a fair round-robin policy. Each active intention advances by at most one atomic operational step per cycle. Upon step completion, if an intention finishes or fails, it is pruned from the active pool, deterministically releasing its resources.
+\end{enumerate}
+
+These three phases execute cyclically, ensuring a deterministic balance between communicative interaction, reactive environmental perception, and continuous goal deliberation.
 
 \section{Memory Management}
 \label{sec:arc:mm}
-Memory management represents a core architectural pillar of the \emph{VESNAPRO C++} framework.
-In interactive real-time simulations, unconstrained dynamic heap allocations and non-deterministic memory reclamation 
-introduce severe frame latency spikes and memory fragmentation.
-To guarantee deterministic execution and sustained high throughput across hundreds of concurrent agents, the engine 
-adopts strict modern C++ memory practices:
+
+Memory management represents a core architectural pillar of \emph{VESNAPRO C++}. In interactive real-time simulations, unconstrained heap allocations and non-deterministic reclamation introduce severe frame latency spikes and memory fragmentation. To guarantee deterministic execution and sustained high throughput across hundreds of concurrent agents, the engine adopts strict modern C++ memory practices:
 
 \subsection{Deterministic Lifetime Management and RAII}
-All dynamically allocated entities adhere strictly to the \emph{Resource Acquisition Is Initialization} (RAII) idiom. 
-Under RAII, resource lifecycles are explicitly bound to the scope and lifetime of stack- or container-allocated objects. 
-In modern C++, manual memory management via raw pointers (\texttt{new} and \texttt{delete}) is completely superseded by smart pointers that enforce clear ownership semantics:
+
+All dynamically allocated entities adhere strictly to the \textbf{Resource Acquisition Is Initialization} (RAII) idiom. Under RAII, resource lifecycles are explicitly bound to the scope and lifetime of stack- or container-allocated objects. Manual memory management via raw pointers (\texttt{new} and \texttt{delete}) is completely superseded by smart pointers that enforce clear ownership semantics:
 \begin{itemize}
-    \item \textbf{\texttt{std::unique\_ptr}:} Implements strict exclusive ownership with zero runtime memory overhead compared to a raw pointer. 
-    It ensures that exactly one owner holds the allocated resource. 
-    When the \texttt{std::unique\_ptr} instance goes out of scope or is explicitly erased, its managed resource is immediately 
-    and deterministically destroyed. 
-    Exclusive ownership prevents accidental aliasing; resources cannot be copied, but can be efficiently transferred 
-    using move semantics (\texttt{std::move}).
-    \item \textbf{\texttt{std::shared\_ptr}:} Implements shared ownership among multiple references using an atomic reference-counting control block. 
-    The managed resource is automatically deallocated as soon as the reference count reaches zero.
+    \item \textbf{\texttt{std::unique\_ptr}:} Implements strict exclusive ownership with zero runtime memory overhead compared to a raw pointer. It ensures that exactly one owner holds the allocated resource. When the smart pointer goes out of scope or is explicitly erased, its managed resource is immediately and deterministically destroyed. Exclusive ownership prevents accidental aliasing; resources cannot be copied, but can be efficiently transferred using move semantics (\texttt{std::move}).
+    \item \textbf{\texttt{std::shared\_ptr}:} Implements shared ownership among multiple references using an atomic reference-counting control block. The managed resource is automatically deallocated as soon as the reference count reaches zero.
 \end{itemize}
 
 Within \texttt{bdi::Agent}, procedural plans in the library and active intentions in the execution pool are managed through exclusive ownership via \texttt{std::unique\_ptr<Plan>} and \texttt{std::unique\_ptr<Intention>}.
 
-When an intention completes execution (reaching either \texttt{ExecutionStatus::SUCCESS} or \texttt{ExecutionStatus::FAILED}), it is immediately pruned from the agent's active vector via \texttt{intentions.erase()}. 
-This deterministic operation invokes the destructor chain synchronously, releasing the intention instance, its plan stack, and its associated variable substitutions in the exact frame the action finishes, bypassing the unpredictable latency spikes typical of asynchronous garbage collectors.
+When an intention completes execution (reaching either \texttt{ExecutionStatus::SUCCESS} or \texttt{ExecutionStatus::FAILED}), it is immediately pruned from the agent's active vector via \texttt{intentions.erase()}. This deterministic operation invokes the destructor chain synchronously, releasing the intention instance, its plan stack, and its associated variable substitutions in the exact frame the action finishes, bypassing the unpredictable latency spikes typical of asynchronous garbage collectors.
 
 \subsection{In-Place Tagged Unions (\texttt{std::variant})}
-Within declarative frameworks, terms can dynamically represent distinct types such as integers, floating-point values, strings, or unbound logical variables. 
-Traditional symbolic interpreters frequently allocate these variants as individual polymorphic nodes on the heap, triggering continuous allocation overhead.
 
-In contrast, \emph{VESNAPRO C++} encapsulates all term representations within \texttt{bdi::Term} using \texttt{std::variant}. 
-An \texttt{std::variant} acts as a type-safe tagged union that reserves a contiguous stack-allocated buffer sized to accommodate its largest alternative type. 
-Scalar types (integers, floats, booleans) and short string symbols are stored directly in-place without dynamic heap calls, significantly improving data locality and CPU cache utilization during unification and resolution.
+Within declarative frameworks, terms can dynamically represent distinct types such as integers, floating-point values, strings, or unbound logical variables. Traditional symbolic interpreters frequently allocate these variants as individual polymorphic nodes on the heap, triggering continuous allocation overhead.
+
+In contrast, \emph{VESNAPRO C++} encapsulates all term representations within \texttt{bdi::Term} using \texttt{std::variant}. An \texttt{std::variant} acts as a type-safe tagged union that reserves a contiguous stack-allocated buffer sized to accommodate its largest alternative type. Scalar types (integers, floats, booleans) and short string symbols are stored directly in-place without dynamic heap calls, significantly improving data locality and CPU cache utilization during unification and resolution.
 
 \subsubsection{Small String Optimization (SSO)}
-The SSO (Small String Optimization) technique is the last advantage that the C++17 standards offers it to improve the performance of the agent. 
-This technique allows to store short strings in-place within the variant buffer, avoiding dynamic 
-memory allocation and improving cache efficiency. Only when the string exceeds a certain size threshold, 
-a separate heap allocation is triggered automatically by the standard library. This hybrid strategy ensures 
-that if the user doesn't uses long strings for plan's and belief's terms the performance will be optimal. 
 
+A further performance advantage in modern C++17 implementations is \textbf{Small String Optimization} (SSO). Standard string implementations reserve an internal inline buffer (typically 15 to 22 bytes on 64-bit architectures) directly within the \texttt{std::string} memory footprint. 
+
+When an atomic symbol or functor name fits within this capacity, no heap allocation is performed. In typical AgentSpeak programs, where predicate functors and constants are concise identifiers (e.g., \texttt{patrol}, \texttt{target}, \texttt{enemy}), SSO guarantees that term manipulation remains entirely cache-resident and heap-allocation-free.
 
 \section{Game Loop Integration}
 \label{sec:arc:game_loop}
-A critical requirement for cognitive architectures operating inside interactive virtual environments is strict adherence to the host engine's frame budget. 
-In modern video games targeting 60 frames per second (FPS), the complete frame processing pipeline—encompassing physics, scene updates, scripts, and graphical rendering—must complete within approximately $16.66\,\text{ms}$.
+
+A critical requirement for cognitive architectures operating inside interactive virtual environments is strict adherence to the host engine's frame budget. In modern video games targeting 60 frames per second (FPS), the complete frame processing pipeline—encompassing physics, scene updates, scripts, and graphical rendering—must complete within approximately $16.66\,\text{ms}$.
+
 Traditional BDI platforms (such as standalone JVM-based engines) run reasoning loops in unmanaged background threads or rely on blocking calls, which introduce thread contention, non-deterministic scheduling latency, and visual stuttering.
 
-To ensure deterministic real-time compatibility, \emph{VESNAPRO C++} integrates natively with game engines (such as Godot) through three core architectural mechanisms:
+To ensure deterministic real-time compatibility, \emph{VESNAPRO C++} integrates natively with game engines through three core architectural mechanisms:
 
 \subsection{Tick Synchronization and Cooperative Slicing}
-Rather than executing an autonomous infinite loop in a background thread, the agent's reasoning cycle is organized as a cooperative, non-blocking step. 
-When embedded inside Godot, the cognitive agent is wrapped by a native node (\texttt{BDIAgentNode}) that hooks into the engine's main frame loop through the \texttt{\_process(double delta)} callback.
 
-During each frame tick, the node delegates execution to \texttt{bdi::Agent::reasoningCycle()}. 
-Deliberation is strictly bounded: each active intention advances by at most a single atomic operational step per tick. 
-By cooperatively slicing plan execution across successive game frames, cognitive processing naturally coexists with rendering, 
-guaranteeing that agent deliberation never monopolizes CPU time or breaches the $16.66\,\text{ms}$ frame deadline.
+Rather than executing an autonomous infinite loop in a background thread, the agent's reasoning cycle is organized as a cooperative, non-blocking step. When embedded inside Godot, the cognitive agent is wrapped by a native node (\texttt{BDIAgentNode}) that hooks into the engine's main frame loop through the \texttt{\_process(double delta)} callback.
+
+During each frame tick, the node delegates execution to \texttt{bdi::Agent::reasoningCycle()}. Deliberation is strictly bounded: each active intention advances by at most a single atomic operational step per tick. By cooperatively slicing plan execution across successive game frames, cognitive processing naturally coexists with rendering, guaranteeing that agent deliberation never monopolizes CPU time or breaches the $16.66\,\text{ms}$ frame deadline.
 
 \subsection{Asynchronous Durative Actions and the Action Handle Pattern}
-In classical BDI logic, actions are formalized as instantaneous state transitions. 
-In video games, however, most external actions are \emph{durative} and span across multiple frames or seconds (e.g., walking along a navigation path, playing an animation, or awaiting a collision trigger). 
-If an agent blocked its execution thread waiting for an in-game action to complete, the entire game engine would freeze.
+
+In classical BDI logic, actions are formalized as instantaneous state transitions. In video games, however, most external actions are \emph{durative} and span across multiple frames or seconds (e.g., walking along a navigation path, playing an animation, or awaiting a collision trigger). If an agent blocked its execution thread waiting for an in-game action to complete, the entire game engine would freeze.
 
 To resolve this impedance mismatch, \emph{VESNAPRO C++} introduces the \textbf{Action Handle Pattern}:
 \begin{enumerate}
-    \item When an intention step executes an external gameplay action (e.g., \texttt{moveTo(X, Y)}), the native engine instantiates a \texttt{BDIActionHandle} object and transitions the intention's state to \texttt{ExecutionStatus::}\-\texttt{SUSPENDED}.
+    \item When an intention step executes an external gameplay action (e.g., \texttt{moveTo(X, Y)}), the native engine instantiates a \texttt{BDIActionHandle} object and transitions the intention's state to \texttt{ExecutionStatus::SUSPENDED}.
     \item The agent emits a deferred Godot signal (\texttt{action\_requested}) carrying the action functor, parameters, and the handle reference, immediately returning control to the game loop.
     \item The host game engine receives the signal and initiates the long-running physical behavior asynchronously.
     \item During subsequent frames, the reasoning cycle skips the suspended intention, allowing other concurrent intentions, internal sub-goals, and reactive events to continue processing without blockage.
-    \item When the gameplay action concludes, the engine invokes \texttt{handle.complete()} or \texttt{handle.fail()}. This callback automatically restores the intention's state to \texttt{ExecutionStatus::}\-\texttt{RUNNING}, allowing it to resume execution from the subsequent step on the next frame tick.
+    \item When the gameplay action concludes, the engine invokes \texttt{handle.complete()} or \texttt{handle.fail()}. This callback automatically restores the intention's status to \texttt{RUNNING}, allowing it to resume execution from the subsequent step on the next frame tick.
 \end{enumerate}
 
 \subsection{Signal-Driven Reactive Perception}
-Traditional agent systems often poll the global environmental state at the beginning of each cycle to refresh their beliefs. 
-In complex game scenes with hundreds of entities, global polling incurs quadratic computational overhead and causes continuous cache thrashing.
 
-\emph{VESNAPRO C++} substitutes polling with a \emph{signal-driven, push-based perception model}. 
-Game engine spatial sensors (such as \texttt{Area3D} collision zones or line-of-sight raycasts) connect their native signals directly to the agent node. 
-Environmental changes are converted into strongly-typed \texttt{bdi::Event} instances only when physical state transitions occur. 
-These events are placed into the agent's thread-safe event queue, ensuring that the belief base remains synchronized with the physical game state with zero overhead during idle frames.
+Traditional agent systems often poll the global environmental state at the beginning of each cycle to refresh their beliefs. In complex game scenes with hundreds of entities, global polling incurs quadratic computational overhead and causes continuous cache thrashing.
+
+\emph{VESNAPRO C++} substitutes polling with a \textbf{signal-driven, push-based perception model}. Game engine spatial sensors (such as \texttt{Area3D} collision zones or line-of-sight raycasts) connect their native signals directly to the agent node. Environmental changes are converted into strongly typed \texttt{bdi::Event} instances only when physical state transitions occur. These events are placed into the agent's thread-safe event queue, ensuring that the belief base remains synchronized with the physical game state with zero overhead during idle frames.

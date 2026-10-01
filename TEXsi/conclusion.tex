@@ -1,18 +1,25 @@
 \chapter{Conclusions and Future Work}
 \label{ch:conclusion}
 
-This thesis presented the design, implementation, and evaluation of a high-performance Belief-Desire-Intention (\ac{BDI}) framework tailored for modern video game engines.
-By combining an Ahead-of-Time (\ac{AOT}) transpiler with a lightweight, native C++ runtime library, this work bridges the long-standing divide between the high-level cognitive expressiveness of declarative agent programming and the strict real-time performance constraints of the gaming industry.
+This thesis presented the design, implementation, and evaluation of a high-performance \textbf{Belief-Desire-Intention} (\ac{BDI}) framework tailored for modern video game engines.
+
+By combining an \textbf{Ahead-of-Time} (\ac{AOT}) transpiler with a lightweight, native \textbf{C++17} runtime library, this work bridges the long-standing divide between the high-level cognitive expressiveness of declarative agent programming \autocite{rao1996agentspeak,bordini2007jason} and the strict real-time performance constraints of the gaming industry \autocite{millington2019game}.
 
 \section{Summary of Contributions}
 \label{sec:conclusion:contributions}
 
 The primary contributions accomplished in this work are summarized as follows:
 \begin{enumerate}
-    \item \textbf{AgentSpeak to Native C++ Transpiler:} We developed a modular compilation pipeline using Lark that translates declarative AgentSpeak (\texttt{.asl}) scripts into clean, strongly typed C++ classes. This compiles away the overhead of dynamic parsing and runtime interpretation, enabling static optimizations by native compilers (GCC, Clang, MSVC).
-    \item \textbf{High-Performance Native BDI Engine (\texttt{bdi\_core}):} We implemented a standalone C++ cognitive runtime supporting the complete operational semantics of AgentSpeak. The engine incorporates the Martelli-Montanari unification algorithm backed by Disjoint-Set (Union-Find) data structures with path compression and union-by-rank, an embedded SLD resolution engine for Horn clauses, an indexed Belief Base, and a cooperative intention execution scheduler.
-    \item \textbf{Zero-Overhead Game Engine Integration via GDExtension:} By integrating the C++ engine directly into Godot 4.x as a native GDExtension plugin, we eliminated the inter-process communication (IPC) latencies, serialization costs, and JVM garbage collection pauses that previously hindered the adoption of academic BDI platforms in commercial game development.
-    \item \textbf{Deterministic Real-Time Execution:} Experimental benchmarking confirmed that agent reasoning cycles execute well within sub-millisecond thresholds ($\le 0.05$ ms per cycle), maintaining solid 60+ FPS frame rates even when orchestrating hundreds of concurrent autonomous entities.
+    \item \textbf{AgentSpeak to Native C++ Transpiler:} We developed a modular compilation pipeline using Lark \autocite{aho2006compilers} that translates declarative AgentSpeak (\texttt{.asl}) scripts into clean, strongly typed C++ classes. This completely compiles away the runtime overhead of dynamic parsing and interpretation, unlocking static optimizations by modern native compilers (\emph{GCC}, \emph{Clang}, \emph{MSVC}).
+    \item \textbf{High-Performance Native BDI Engine (\texttt{bdi\_core}):} We implemented an autonomous C++ cognitive runtime supporting the complete operational semantics of AgentSpeak \autocite{rao1996agentspeak}. The engine incorporates:
+    \begin{itemize}
+        \item The \emph{Martelli-Montanari} unification algorithm \autocite{martelli1982unification} backed by Disjoint-Set (\emph{Union-Find}) data structures \autocite{tarjan1975unionfind} with path compression and union-by-rank;
+        \item An embedded \emph{SLD resolution} engine for Horn clause inference \autocite{kowalski1974predicate,vanemden1976semantics};
+        \item An indexed \emph{Belief Base} with fast predicate filtering;
+        \item A cooperative, round-robin \emph{intention execution scheduler}.
+    \end{itemize}
+    \item \textbf{Zero-Overhead Game Engine Integration via GDExtension:} By integrating the C++ engine directly into \textbf{Godot 4.x} as a native GDExtension plugin, we eliminated inter-process communication (IPC) latencies, serialization bottlenecks, and JVM garbage collection pauses that historically hindered academic BDI platforms \autocite{bordini2007jason,braubach2004jadex} in commercial game development.
+    \item \textbf{Deterministic Real-Time Execution:} Comprehensive benchmarking confirmed that agent reasoning cycles execute well within sub-millisecond thresholds ($\le \mathbf{0.05\,\text{ms}}$ per cycle), maintaining a stable \textbf{60+ FPS} frame rate even when orchestrating hundreds of concurrent autonomous entities.
 \end{enumerate}
 
 \section{Critical Analysis and Limitations}
@@ -20,20 +27,20 @@ The primary contributions accomplished in this work are summarized as follows:
 
 While the proposed framework successfully achieves its core objectives, several engineering trade-offs and operational limitations warrant discussion:
 \begin{itemize}
-    \item \textbf{Asynchronous Sub-Goal and Durative Action Suspension:} In the current implementation, when a plan initiates a durative external action (such as traversing a navigation mesh) or awaits the completion of a sub-goal, the calling intention is held in a waiting state. Although round-robin scheduling skips non-runnable intentions, evaluating state conditions on every cycle can consume unnecessary reasoning ticks. A more formal reactive wake-up mechanism is desirable to eliminate redundant state checks during prolonged actions.
-    \item \textbf{Sensory Trade-Offs (Push vs. Pull):} The framework favors a reactive, signal-driven perception model pushed from Godot's spatial collision structures. While highly efficient for 3D game scenes, this deviates from the pure BDI theory of an autonomous \textbf{SENSE} phase wherein the agent actively interrogates its environment. For certain perceptual modalities (such as complex line-of-sight checks or audio occlusion), an active epistemic polling phase remains computationally demanding.
-    \item \textbf{Failure Recovery and Plan Revision:} The current runtime implements basic plan failure handling by posting negative goal events (\texttt{-!goal}). However, sophisticated goal reconsideration policies—such as dropping desires dynamically when beliefs invalidate their rational preconditions—require developers to define explicit contingency plans.
+    \item \textbf{Asynchronous Sub-Goal and Durative Action Suspension:} In the current runtime, when a plan initiates a durative external action (such as traversing a 3D navigation mesh) or awaits the completion of an asynchronous sub-goal, the calling intention remains in a suspended waiting state. Although round-robin scheduling skips non-runnable intentions, evaluating state conditions on every cycle still incurs unnecessary reasoning ticks. A dedicated, event-driven reactive wake-up mechanism would eliminate redundant state checks.
+    \item \textbf{Sensory Trade-Offs (Push vs.\ Pull Perception):} The framework favors a reactive, signal-driven perception model pushed directly from Godot's spatial collision and area nodes. While computationally optimal for 3D environments, this departs from the theoretical BDI model \autocite{rao1995bdi} where an autonomous \textbf{SENSE} phase actively queries the environment. For certain sensory modalities—such as complex raycast line-of-sight or acoustic occlusion checks—active epistemic polling remains demanding.
+    \item \textbf{Failure Recovery and Plan Revision:} The current engine implements foundational plan failure handling by posting negative goal events (\texttt{-!goal}). However, more elaborate goal reconsideration policies—such as dynamically dropping desires when beliefs invalidate their rational preconditions—currently require developers to author explicit contingency recovery plans.
 \end{itemize}
 
 \section{Future Research Directions}
 \label{sec:conclusion:future_work}
 
-Several promising avenues for future exploration emerge from this work:
+Several promising avenues for future exploration emerge from this research:
 \begin{enumerate}
-    \item \textbf{C++20 Coroutines for Intention Execution:} Migrating the intention execution engine to native C++20 coroutines would allow plan steps to suspend and resume seamlessly using \texttt{co\_await}. An intention awaiting the completion of a game action or sub-goal could suspend its coroutine frame with zero memory overhead and resume immediately upon signal reception, eliminating step-polling entirely.
-    \item \textbf{Multi-Threaded Job System Integration:} Modern game engines utilize task-based multi-threading (job systems) across multiple CPU cores. Decomposing agent reasoning cycles into independent tasks would allow belief queries, unification, and plan selection across thousands of crowd agents to execute concurrently across all available hardware threads.
-    \item \textbf{Advanced Multi-Agent Protocols and Networking:} Expanding the in-process FIPA-ACL messaging layer to support standardized interaction protocols (e.g., the Contract Net Protocol for task allocation and negotiation) across networked multiplayer sessions via Godot's high-level multiplayer API.
-    \item \textbf{Cross-Engine Portability:} While Godot 4 was chosen as the primary target due to its modern C++ GDExtension architecture, the modular design of \texttt{bdi\_core} allows straightforward integration into Unreal Engine (as a native C++ plugin) and Unity (via native C++ dynamic libraries accessed through C\# P/Invoke).
+    \item \textbf{C++20 Coroutines for Intention Execution:} Migrating the intention execution engine to native \textbf{C++20 coroutines} would allow plan steps to suspend and resume seamlessly via \texttt{co\_await}. An intention awaiting the completion of an action could suspend its coroutine frame with zero memory overhead and resume upon signal reception, entirely eliminating step-polling.
+    \item \textbf{Multi-Threaded Job System Integration:} Modern game engines utilize task-based job systems across multiple CPU cores. Decomposing agent reasoning cycles into independent parallel tasks would allow belief queries, unification, and plan selection across thousands of crowd agents to execute concurrently across all available hardware threads.
+    \item \textbf{Advanced Multi-Agent Protocols and Networking:} Expanding the in-process \textbf{FIPA-ACL} messaging layer \autocite{fipa2002spec} to support standardized interaction protocols (such as the \emph{Contract Net Protocol} for task allocation) across networked multiplayer sessions via Godot's high-level multiplayer replication API.
+    \item \textbf{Cross-Engine Portability:} While Godot 4 was chosen as the primary target due to its modern C++ GDExtension architecture, the modular design of \texttt{bdi\_core} facilitates direct porting to \textbf{Unreal Engine} (as a native C++ plugin) and \textbf{Unity} (via native dynamic libraries accessed through C\# P/Invoke).
 \end{enumerate}
 
-In conclusion, this thesis demonstrates that the rich cognitive reasoning capabilities of the BDI paradigm can be reconciled with the demanding performance requirements of modern interactive entertainment, paving the way for more believable, autonomous, and adaptive Non-Player Characters in next-generation video games.
+In conclusion, this thesis demonstrates that the rich cognitive reasoning capabilities of the BDI paradigm \autocite{bratman1987intention,rao1995bdi} can be successfully reconciled with the demanding performance requirements of modern interactive entertainment, paving the way for more believable, autonomous, and adaptive Non-Player Characters in next-generation video games.

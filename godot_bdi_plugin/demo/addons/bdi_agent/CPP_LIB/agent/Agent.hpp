@@ -507,7 +507,19 @@ inline bool Intention::has_failed_goal(const std::string& functor) const {
     return false; 
 }
 
+/** 
+ * @brief This function is used for interact with the environment from 
+ * the agent 
+ * @param action The action to execute 
+ * @param args The arguments of the action 
+*/
 inline void Intention::act_on_environment(const std::string& action, const std::vector<Term>& args) {
+    // call the callback function for environment actions
+    // The callback is a function pointer that is set by the user
+    // it handles the actual interaction with the environment
+    // If that exists we execute it and set the action as not completed
+    // and set the action status as started but not failed or completed
+    // Otherwise we print a message and set the action as completed
     if (owner && owner->env_action_callback) {
         action_started = true;
         action_completed = false;

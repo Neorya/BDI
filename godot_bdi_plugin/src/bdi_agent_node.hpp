@@ -1,6 +1,7 @@
 /**
  * @file bdi_agent_node.hpp
- * @brief C++ definitions for the Godot GDExtension native node 'BDIAgentNative' and action handling ('BDIActionHandle').
+ * @brief C++ definitions for the Godot GDExtension native node 'BDIAgentNative' 
+ * and action handling ('BDIActionHandle').
  */
 
 #ifndef BDI_AGENT_NODE_HPP
@@ -27,7 +28,8 @@ class BDIAgentNative;
  * @brief Manages the comunication between the BDI agent and the game engine.
  * When a BDI plan requires an external action in the game world (e.g. move or clean), the agent's 
  * intention is suspended and an instance of BDIActionHandle is forwarded via signal to GDScript.
- * Once the 2D/3D animation is completed in Godot, GDScript calls `complete()`, allowing the agent to resume the BDI cycle.
+ * Once the 2D/3D animation is completed in Godot, GDScript calls `complete()`, allowing the 
+ * agent to resume the BDI cycle.
  */
 class BDIActionHandle : public RefCounted {
     GDCLASS(BDIActionHandle, RefCounted)
