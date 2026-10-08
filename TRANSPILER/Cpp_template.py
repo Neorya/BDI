@@ -8,28 +8,28 @@ entrypoint, and Godot Engine GDExtension bindings (`GDAgent_template.j2`, `GDReg
 
 import os
 
-# 1 - Determine transpiler base directory path
+# Determine transpiler base directory path
 _DIR = os.path.dirname(os.path.abspath(__file__))
 
-# 2 - Load Jinja2 template for C++ plan execution logic
+# Load Jinja2 template for C++ plan execution logic
 with open(os.path.join(_DIR, "templates", "Plan_template.j2"), "r") as f:
     ## @var cpp_plan_template_logic
     #  @brief Jinja2 template for generating C++ plan classes and execution bodies.
     cpp_plan_template_logic = f.read()
 
-# 3 - Load Jinja2 template for standalone executable entrypoint (main.cpp)
+# Load Jinja2 template for standalone executable entrypoint (main.cpp)
 with open(os.path.join(_DIR, "templates", "Main_template.j2"), "r") as f:
     ## @var cpp_main_template
     #  @brief Jinja2 template for generating main() function and agent initialization.
     cpp_main_template = f.read()
 
-# 4 - Load Jinja2 template for Godot Engine integration (GDAgent class wrapper)
+# Load Jinja2 template for Godot Engine integration (GDAgent class wrapper)
 with open(os.path.join(_DIR, "templates", "GDAgent_template.j2"), "r") as f:
     ## @var gd_agent_template
     #  @brief Jinja2 template for Godot node wrapper classes.
     gd_agent_template = f.read()
 
-# 5 - Load Jinja2 template for Godot class registration
+# Load Jinja2 template for Godot class registration
 with open(os.path.join(_DIR, "templates", "GDRegister_template.j2"), "r") as f:
     ## @var gd_register_template
     #  @brief Jinja2 template for GDExtension type registration.

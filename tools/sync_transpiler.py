@@ -39,18 +39,18 @@ def get_mappings():
     """
     mappings = []
     
-    # 1. Transpiler python and lark files
+    # Transpiler python and lark files
     for fname in TRANSPILER_PYTHON_FILES:
         t_file = TRANSPILER_DIR / fname
         g_file = GODOT_ADDON_DIR / "transpiler" / fname
         mappings.append((t_file, g_file, False))
         
-    # 2. Templates directory
+    # Templates directory
     t_tpl = TRANSPILER_DIR / "templates"
     g_tpl = GODOT_ADDON_DIR / "transpiler" / "templates"
     mappings.append((t_tpl, g_tpl, True))
     
-    # 3. CPP_LIB directory
+    # CPP_LIB directory
     t_cpp = TRANSPILER_DIR / "CPP_LIB"
     g_cpp = GODOT_ADDON_DIR / "CPP_LIB"
     mappings.append((t_cpp, g_cpp, True))

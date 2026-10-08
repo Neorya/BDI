@@ -35,19 +35,19 @@ namespace bdi {
  * @return true always, indicating success.
  */
 inline bool action_print(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Acquire global I/O mutex to prevent interleaved console prints
+    // Acquire global I/O mutex to prevent interleaved console prints
     std::lock_guard<std::mutex> lock(global_io_mutex);
     
-    // 2 - Iterate over all provided arguments
+    // Iterate over all provided arguments
     for (size_t i = 0; i < args.size(); ++i) {
-        // 2.1 - Resolve root term by dereferencing bound variables
+        // Resolve root term by dereferencing bound variables
         Term r = find_root(args[i], subst);
         
-        // 2.2 - Output term string representation with whitespace separator
+        // Output term string representation with whitespace separator
         std::cout << r.to_string() << (i + 1 == args.size() ? "" : " ");
     }
     
-    // 3 - Output trailing newline with stream flush
+    // Output trailing newline with stream flush
     std::cout << std::endl;
     return true;
 }
@@ -65,30 +65,30 @@ inline bool action_print(AgentContext& ctx, const std::vector<Term>& args, Subst
  * @return true if output succeeds; false if arguments are empty.
  */
 inline bool action_printf(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument list: format string must be present
+    // Validate argument list: format string must be present
     if (args.empty()) return false;
     
-    // 2 - Acquire global I/O mutex
+    // Acquire global I/O mutex
     std::lock_guard<std::mutex> lock(global_io_mutex);
     
-    // 3 - Extract and dereference format string
+    // Extract and dereference format string
     std::string fmt = find_root(args[0], subst).as_string();
     size_t arg_idx = 1;
     
-    // 4 - Sequentially process format string characters
+    // Sequentially process format string characters
     for (size_t i = 0; i < fmt.length(); ++i) {
-        // 4.1 - When encountering '%' and more arguments remain
+        // When encountering '%' and more arguments remain
         if (fmt[i] == '%' && i + 1 < fmt.length() && arg_idx < args.size()) {
             Term r = find_root(args[arg_idx++], subst);
             std::cout << r.to_string();
             i++; // Skip placeholder character
         } else {
-            // 4.2 - Standard character output
+            // Standard character output
             std::cout << fmt[i];
         }
     }
     
-    // 5 - Output final newline
+    // Output final newline
     std::cout << std::endl;
     return true;
 }
@@ -107,27 +107,27 @@ inline bool action_printf(AgentContext& ctx, const std::vector<Term>& args, Subs
  * @return true if wait/condition is satisfied; false if intention must be retried.
  */
 inline bool action_wait(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Check argument presence
+    // Check argument presence
     if (args.empty()) return false;
 
-    // 2 - Resolve argument root term
+    // Resolve argument root term
     Term t = find_root(args[0], subst);
     
-    // 3 - Branch 1: Time-based millisecond suspension
+    // Branch 1: Time-based millisecond suspension
     if (t.is_number()) {
         long long ms = static_cast<long long>(t.as_double());
         ctx.suspend_for(ms);
         return true;
     }
 
-    // 4 - Branch 2: Belief-based logical guard check
+    // Branch 2: Belief-based logical guard check
     if (t.is_literal()) {
         Literal query = t.as_literal();
-        // 4.1 - If belief is already present in BeliefBase, resume immediately
+        // If belief is already present in BeliefBase, resume immediately
         if (ctx.check_belief(query)) {
             return true;
         } else {
-            // 4.2 - Otherwise suspend briefly for 10ms polling before rechecking BDI cycle
+            // Otherwise suspend briefly for 10ms polling before rechecking BDI cycle
             ctx.suspend_for(10); 
             return false;
         }
@@ -147,14 +147,14 @@ inline bool action_wait(AgentContext& ctx, const std::vector<Term>& args, Substi
  * @return true if unification succeeds; false otherwise.
  */
 inline bool action_random(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Check argument presence
+    // Check argument presence
     if (args.empty()) return false;
     
-    // 2 - Thread-local Mersenne Twister RNG initialization
+    // Thread-local Mersenne Twister RNG initialization
     thread_local std::mt19937 gen(std::random_device{}());
     std::uniform_real_distribution<double> dis(0.0, 1.0);
     
-    // 3 - Generate random value and unify with first argument
+    // Generate random value and unify with first argument
     return unify_result(args, 0, Term::create_number(dis(gen)), subst);
 }
 
@@ -169,15 +169,15 @@ inline bool action_random(const std::vector<Term>& args, Substitution& subst) {
  * @return true if unification succeeds; false otherwise.
  */
 inline bool action_time(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Query current system clock timestamp
+    // Query current system clock timestamp
     auto now = std::chrono::system_clock::now();
     auto in_time_t = std::chrono::system_clock::to_time_t(now);
     
-    // 2 - Format local time string as HH:MM:SS
+    // Format local time string as HH:MM:SS
     std::stringstream ss;
     ss << std::put_time(std::localtime(&in_time_t), "%H:%M:%S");
     
-    // 3 - Unify formatted string with destination argument
+    // Unify formatted string with destination argument
     return unify_result(args, 0, Term::create_string(ss.str()), subst);
 }
 
@@ -192,15 +192,15 @@ inline bool action_time(const std::vector<Term>& args, Substitution& subst) {
  * @return true if unification succeeds; false otherwise.
  */
 inline bool action_date(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Query current system clock timestamp
+    // Query current system clock timestamp
     auto now = std::chrono::system_clock::now();
     auto in_time_t = std::chrono::system_clock::to_time_t(now);
     
-    // 2 - Format local date string as YYYY/MM/DD
+    // Format local date string as YYYY/MM/DD
     std::stringstream ss;
     ss << std::put_time(std::localtime(&in_time_t), "%Y/%m/%d");
     
-    // 3 - Unify formatted string with destination argument
+    // Unify formatted string with destination argument
     return unify_result(args, 0, Term::create_string(ss.str()), subst);
 }
 
@@ -216,7 +216,7 @@ inline bool action_date(const std::vector<Term>& args, Substitution& subst) {
  * @return true if unification succeeds; false otherwise.
  */
 inline bool action_my_name(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Query agent name from context and perform unification
+    // Query agent name from context and perform unification
     return unify_result(args, 0, Term::create_string(ctx.get_agent_name()), subst);
 }
 
@@ -231,13 +231,13 @@ inline bool action_my_name(AgentContext& ctx, const std::vector<Term>& args, Sub
  * @return true if sleep completed; false if arguments are missing.
  */
 inline bool action_wait_legacy(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Check argument presence
+    // Check argument presence
     if (args.empty()) return false;
     
-    // 2 - Resolve numeric delay value
+    // Resolve numeric delay value
     double seconds = resolve_num(args[0], subst);
     
-    // 3 - Blocking POSIX sleep converted to microseconds
+    // Blocking POSIX sleep converted to microseconds
     usleep(static_cast<useconds_t>(seconds * 1000000.0));
     return true;
 }
@@ -253,9 +253,9 @@ inline bool action_wait_legacy(const std::vector<Term>& args, Substitution& subs
  * @return false always, triggering controlled failure and terminating active plan.
  */
 inline bool action_drop_intention(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Log intention drop notification
+    // Log intention drop notification
     std::cout << "[BDI Core] .drop_intention executed for agent " << ctx.get_agent_name() << std::endl;
-    // 2 - Return false to abort current plan execution and drop intention
+    // Return false to abort current plan execution and drop intention
     return false; 
 }
 
@@ -271,16 +271,16 @@ inline bool action_drop_intention(AgentContext& ctx, const std::vector<Term>& ar
  * @return true if drop request succeeded; false if arguments are missing.
  */
 inline bool action_drop_event(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Check argument presence
+    // Check argument presence
     if (args.empty()) return false;
     
-    // 2 - Resolve root target term
+    // Resolve root target term
     Term target = find_root(args[0], subst);
     
-    // 3 - Extract event functor name
+    // Extract event functor name
     std::string functor = target.is_literal() ? target.as_literal().functor : target.to_string();
     
-    // 4 - Forward drop request to agent context
+    // Forward drop request to agent context
     return ctx.drop_event(functor);
 }
 
@@ -295,16 +295,16 @@ inline bool action_drop_event(AgentContext& ctx, const std::vector<Term>& args, 
  * @return true if drop request succeeded; false if arguments are missing.
  */
 inline bool action_drop_desire(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Check argument presence
+    // Check argument presence
     if (args.empty()) return false;
     
-    // 2 - Resolve root target term
+    // Resolve root target term
     Term target = find_root(args[0], subst);
     
-    // 3 - Extract goal functor name
+    // Extract goal functor name
     std::string functor = target.is_literal() ? target.as_literal().functor : target.to_string();
     
-    // 4 - Forward desire drop request to agent context
+    // Forward desire drop request to agent context
     return ctx.drop_desire(functor);
 }
 
@@ -320,7 +320,7 @@ inline bool action_drop_desire(AgentContext& ctx, const std::vector<Term>& args,
  * @return true always, confirming intention suspension.
  */
 inline bool action_suspend(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - If explicit millisecond timeout parameter is provided
+    // If explicit millisecond timeout parameter is provided
     if (!args.empty()) {
         Term t = find_root(args[0], subst);
         if (t.is_number()) {
@@ -329,7 +329,7 @@ inline bool action_suspend(AgentContext& ctx, const std::vector<Term>& args, Sub
             return true;
         }
     }
-    // 2 - Indefinite suspension with high timeout value
+    // Indefinite suspension with high timeout value
     ctx.suspend_for(999999999);
     return true;
 }
@@ -345,7 +345,7 @@ inline bool action_suspend(AgentContext& ctx, const std::vector<Term>& args, Sub
  * @return true always, confirming intention resumption.
  */
 inline bool action_resume(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Reset suspension duration to 0 to resume intention immediately
+    // Reset suspension duration to 0 to resume intention immediately
     ctx.suspend_for(0);
     return true;
 }
@@ -361,10 +361,10 @@ inline bool action_resume(AgentContext& ctx, const std::vector<Term>& args, Subs
  * @return true if unification succeeds; false if arguments are missing.
  */
 inline bool action_current_intention(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate destination argument presence
+    // Validate destination argument presence
     if (args.empty()) return false;
     
-    // 2 - Unify with current agent / intention identifier string
+    // Unify with current agent / intention identifier string
     return unify_result(args, 0, Term::create_string(ctx.get_agent_name()), subst);
 }
 

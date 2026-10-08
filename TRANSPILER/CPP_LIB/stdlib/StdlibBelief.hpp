@@ -27,19 +27,19 @@ namespace bdi {
  * @return true if the query executes and the result successfully unifies with List; false on error.
  */
 inline bool action_findall(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate minimum argument count: Template, Query, ResultList
+    // Validate minimum argument count: Template, Query, ResultList
     if (args.size() < 3) return false;
     Term template_term = args[0];
     
-    // 2 - Resolve root term of Query pattern and verify it is a literal
+    // Resolve root term of Query pattern and verify it is a literal
     Term query_term = find_root(args[1], subst);
     if (!query_term.is_literal()) return false;
 
-    // 3 - Query the agent's BeliefBase for all matching substitutions
+    // Query the agent's BeliefBase for all matching substitutions
     auto solutions = ctx.query_beliefs(query_term.as_literal());
     std::vector<Term> output_list;
 
-    // 4 - For each solution substitution, instantiate the Template term
+    // For each solution substitution, instantiate the Template term
     for (auto& s : solutions) {
         Substitution combined = subst;
         for (auto& pair : s.get_bindings()) {
@@ -49,7 +49,7 @@ inline bool action_findall(AgentContext& ctx, const std::vector<Term>& args, Sub
         output_list.push_back(find_root(template_term, combined));
     }
 
-    // 5 - Unify instantiated list of results with destination list variable
+    // Unify instantiated list of results with destination list variable
     return unify_result(args, 2, Term::create_list(output_list), subst);
 }
 
@@ -65,13 +65,13 @@ inline bool action_findall(AgentContext& ctx, const std::vector<Term>& args, Sub
  * @return true if the pattern is a valid literal and deletion succeeds, false otherwise.
  */
 inline bool action_abolish(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate that a pattern argument is supplied
+    // Validate that a pattern argument is supplied
     if (args.empty()) return false;
 
-    // 2 - Resolve root term of the pattern
+    // Resolve root term of the pattern
     Term pattern = find_root(args[0], subst);
 
-    // 3 - Verify literal type and remove matching facts from the BeliefBase
+    // Verify literal type and remove matching facts from the BeliefBase
     if (pattern.is_literal()) {
         Literal lit = pattern.as_literal();
         ctx.remove_belief(lit.functor, lit.args);
@@ -92,20 +92,20 @@ inline bool action_abolish(AgentContext& ctx, const std::vector<Term>& args, Sub
  * @return true if the count is computed and unifies with Counter; false otherwise.
  */
 inline bool action_count(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count (requires Pattern and Counter)
+    // Validate argument count (requires Pattern and Counter)
     if (args.size() < 2) return false;
 
-    // 2 - Resolve query pattern
+    // Resolve query pattern
     Term pattern = find_root(args[0], subst);
     double counter = 0;
 
-    // 3 - Query the BeliefBase and count the number of matching instances
+    // Query the BeliefBase and count the number of matching instances
     if (pattern.is_literal()) {
         auto solutions = ctx.query_beliefs(pattern.as_literal());
         counter = static_cast<double>(solutions.size());
     }
 
-    // 4 - Unify the numeric count with the destination term (args[1])
+    // Unify the numeric count with the destination term (args[1])
     return unify_result(args, 1, Term::create_number(counter), subst);
 }
 

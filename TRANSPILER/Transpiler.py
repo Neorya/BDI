@@ -10,7 +10,7 @@ C++ source code (for standalone execution or Godot Engine GDExtension module) us
 import os
 import sys
 
-# 1 - Configure path insertion to allow importing sibling transpiler modules
+# Configure path insertion to allow importing sibling transpiler modules
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from jinja2 import Template
@@ -88,7 +88,7 @@ def ensure_source_annotation(target, default_source="self"):
     @param default_source Default source identifier string ("self").
     @return Updated list of annotations with guaranteed epistemic source.
     """
-    # 1 - Case where target is a full belief AST dictionary
+    # Case where target is a full belief AST dictionary
     if isinstance(target, dict):
         annotations = target.get("annotations", [])
         for ann in annotations:
@@ -102,7 +102,7 @@ def ensure_source_annotation(target, default_source="self"):
         }
         target["annotations"] = list(annotations) + [new_ann]
         return target["annotations"]
-    # 2 - Case where target is directly a list of annotation terms
+    # Case where target is directly a list of annotation terms
     elif isinstance(target, list):
         for ann in target:
             if isinstance(ann, dict) and ann.get("functor") == "source":
@@ -216,7 +216,7 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
                 f.write(plan_tpl.render(plan_id=f"{agent['name']}_{i}", data=plan))
                 f.write("\n\n")
 
-    # 5 - Generate headers for Godot Engine or standalone main.cpp
+    # Generate headers for Godot Engine or standalone main.cpp
     if mode == "godot":
         with open(os.path.join(output_dir, "generated_agent_setup.hpp"), "w", encoding="utf-8") as f:
             f.write(Template(gd_agent_template).render(agents=agents))
@@ -230,7 +230,7 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
 
 
 if __name__ == "__main__":
-    # 1 - Parse command-line arguments when invoked as main script
+    # Parse command-line arguments when invoked as main script
     if len(sys.argv) < 2:
         print("Usage: python3 Transpiler.py [--godot] <file1.asl> [file2.asl ...]")
     else:
@@ -238,7 +238,7 @@ if __name__ == "__main__":
         mode = "standalone"
         output_dir = "generated_cpp_file"
         
-        # 2 - Recognize optional --godot flag to redirect output to Godot plugin folder
+        # Recognize optional --godot flag to redirect output to Godot plugin folder
         if "--godot" in args:
             mode = "godot"
             args.remove("--godot")
@@ -249,7 +249,7 @@ if __name__ == "__main__":
             else:
                 output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "godot_bdi_plugin", "generated")
         
-        # 3 - Run compilation across specified AgentSpeak source files
+        # Run compilation across specified AgentSpeak source files
         compile_mas(args, output_dir=output_dir, mode=mode)
 
 

@@ -25,13 +25,13 @@ namespace bdi {
  * @return true if the list is valid and length unifies with Length; false otherwise.
  */
 inline bool list_length(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument list
+    // Validate argument list
     if (args.empty()) return false;
 
-    // 2 - Extract constituent elements from the list term
+    // Extract constituent elements from the list term
     auto l = get_list_elements(args[0], subst);
 
-    // 3 - Unify numeric size with the destination argument (args[1])
+    // Unify numeric size with the destination argument (args[1])
     return unify_result(args, 1, Term::create_number(static_cast<double>(l.size())), subst);
 }
 
@@ -46,17 +46,17 @@ inline bool list_length(const std::vector<Term>& args, Substitution& subst) {
  * @return true if the index is within bounds and element unifies; false otherwise.
  */
 inline bool list_nth(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate required parameter count
+    // Validate required parameter count
     if (args.size() < 2) return false;
 
-    // 2 - Resolve index as a non-negative integer
+    // Resolve index as a non-negative integer
     size_t idx = static_cast<size_t>(resolve_num(args[0], subst));
     auto l = get_list_elements(args[1], subst);
 
-    // 3 - Check boundary condition
+    // Check boundary condition
     if (idx >= l.size()) return false;
 
-    // 4 - Unify selected element with destination term (args[2])
+    // Unify selected element with destination term (args[2])
     return unify_result(args, 2, l[idx], subst);
 }
 
@@ -71,15 +71,15 @@ inline bool list_nth(const std::vector<Term>& args, Substitution& subst) {
  * @return true if addition succeeds and unifies with ResultList; false otherwise.
  */
 inline bool list_append(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count
+    // Validate argument count
     if (args.size() < 2) return false;
 
-    // 2 - Clone list elements and resolve element to append
+    // Clone list elements and resolve element to append
     auto l = get_list_elements(args[0], subst);
     Term to_add = find_root(args[1], subst);
     l.push_back(to_add);
 
-    // 3 - Unify constructed list with destination term (args[2])
+    // Unify constructed list with destination term (args[2])
     return unify_result(args, 2, make_list_term(l), subst);
 }
 
@@ -93,14 +93,14 @@ inline bool list_append(const std::vector<Term>& args, Substitution& subst) {
  * @return true if Element exists within List; false otherwise.
  */
 inline bool list_member(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count
+    // Validate argument count
     if (args.size() < 2) return false;
 
-    // 2 - Resolve root element to find
+    // Resolve root element to find
     Term elem = find_root(args[0], subst);
     auto l = get_list_elements(args[1], subst);
 
-    // 3 - Perform linear search over list items
+    // Perform linear search over list items
     auto it = std::find(l.begin(), l.end(), elem);
     return it != l.end();
 }
@@ -116,17 +116,17 @@ inline bool list_member(const std::vector<Term>& args, Substitution& subst) {
  * @return true if removal succeeds and unifies with ResultList; false otherwise.
  */
 inline bool list_delete(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count
+    // Validate argument count
     if (args.size() < 2) return false;
 
-    // 2 - Resolve element to erase and extract elements
+    // Resolve element to erase and extract elements
     Term target = find_root(args[0], subst);
     auto l = get_list_elements(args[1], subst);
 
-    // 3 - Erase matching occurrences via standard erase-remove idiom
+    // Erase matching occurrences via standard erase-remove idiom
     l.erase(std::remove(l.begin(), l.end(), target), l.end());
 
-    // 4 - Unify resulting list with destination term (args[2])
+    // Unify resulting list with destination term (args[2])
     return unify_result(args, 2, make_list_term(l), subst);
 }
 
@@ -141,14 +141,14 @@ inline bool list_delete(const std::vector<Term>& args, Substitution& subst) {
  * @return true if reversal succeeds and unifies with ReversedList; false otherwise.
  */
 inline bool list_reverse(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count
+    // Validate argument count
     if (args.empty()) return false;
 
-    // 2 - Extract elements and reverse order in-place
+    // Extract elements and reverse order in-place
     auto l = get_list_elements(args[0], subst);
     std::reverse(l.begin(), l.end());
 
-    // 3 - Unify with destination term (args[1])
+    // Unify with destination term (args[1])
     return unify_result(args, 1, make_list_term(l), subst);
 }
 
@@ -162,10 +162,10 @@ inline bool list_reverse(const std::vector<Term>& args, Substitution& subst) {
  * @return true if List is empty; false if it contains elements or is not a list.
  */
 inline bool list_empty(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count
+    // Validate argument count
     if (args.empty()) return false;
 
-    // 2 - Extract elements and check emptiness
+    // Extract elements and check emptiness
     auto l = get_list_elements(args[0], subst);
     return l.empty();
 }
@@ -181,16 +181,16 @@ inline bool list_empty(const std::vector<Term>& args, Substitution& subst) {
  * @return true if sorting succeeds and unifies with SortedList; false otherwise.
  */
 inline bool list_sort(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count
+    // Validate argument count
     if (args.empty()) return false;
 
-    // 2 - Extract elements and sort using lexicographical comparator
+    // Extract elements and sort using lexicographical comparator
     auto l = get_list_elements(args[0], subst);
     std::sort(l.begin(), l.end(), [](const Term& a, const Term& b) {
         return a.to_string() < b.to_string();
     });
 
-    // 3 - Unify sorted result with destination term (args[1])
+    // Unify sorted result with destination term (args[1])
     return unify_result(args, 1, make_list_term(l), subst);
 }
 
@@ -205,14 +205,14 @@ inline bool list_sort(const std::vector<Term>& args, Substitution& subst) {
  * @return true if union succeeds and unifies with ResultList; false otherwise.
  */
 inline bool list_union(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count
+    // Validate argument count
     if (args.size() < 2) return false;
 
-    // 2 - Extract elements from both lists
+    // Extract elements from both lists
     auto l1 = get_list_elements(args[0], subst);
     auto l2 = get_list_elements(args[1], subst);
     
-    // 3 - Combine unique elements without duplicates
+    // Combine unique elements without duplicates
     std::vector<Term> res = l1;
     for (const auto& item : l2) {
         if (std::find(res.begin(), res.end(), item) == res.end()) {
@@ -220,7 +220,7 @@ inline bool list_union(const std::vector<Term>& args, Substitution& subst) {
         }
     }
 
-    // 4 - Unify union list with destination term (args[2])
+    // Unify union list with destination term (args[2])
     return unify_result(args, 2, make_list_term(res), subst);
 }
 
@@ -235,14 +235,14 @@ inline bool list_union(const std::vector<Term>& args, Substitution& subst) {
  * @return true if intersection succeeds and unifies with ResultList; false otherwise.
  */
 inline bool list_intersection(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count
+    // Validate argument count
     if (args.size() < 2) return false;
 
-    // 2 - Extract elements from both lists
+    // Extract elements from both lists
     auto l1 = get_list_elements(args[0], subst);
     auto l2 = get_list_elements(args[1], subst);
     
-    // 3 - Filter elements present in both sets
+    // Filter elements present in both sets
     std::vector<Term> res;
     for (const auto& item : l1) {
         if (std::find(l2.begin(), l2.end(), item) != l2.end()) {
@@ -250,7 +250,7 @@ inline bool list_intersection(const std::vector<Term>& args, Substitution& subst
         }
     }
 
-    // 4 - Unify intersection list with destination term (args[2])
+    // Unify intersection list with destination term (args[2])
     return unify_result(args, 2, make_list_term(res), subst);
 }
 

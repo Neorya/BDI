@@ -41,20 +41,20 @@ inline double resolve_num(const Term& t, Substitution& subst) {
  * @return true if the result successfully unifies or equals the destination; false on mismatch or out of bounds.
  */
 inline bool unify_result(const std::vector<Term>& args, size_t res_idx, const Term& res_val, Substitution& subst) {
-    // 1 - Validate argument boundary constraints
+    // Validate argument boundary constraints
     if (res_idx >= args.size() || args.empty()) return false;
 
-    // 2 - Find root value of destination term through current substitutions
+    // Find root value of destination term through current substitutions
     Term root_target = find_root(args[res_idx], subst);
 
-    // 3 - If the destination is an unbound variable, bind it to the computed value
+    // If the destination is an unbound variable, bind it to the computed value
     if (root_target.is_variable()) {
         int var_id = subst.get_or_create(root_target.as_variable());
         subst.bind(var_id, res_val);
         return true;
     }
 
-    // 4 - Otherwise, require exact logical equality between the ground terms
+    // Otherwise, require exact logical equality between the ground terms
     return root_target == res_val;
 }
 
@@ -83,13 +83,13 @@ inline std::string normalize_op_name(const std::string& name) {
  * @return Vector of Terms containing the list elements, or an empty vector if not a list.
  */
 inline std::vector<Term> get_list_elements(const Term& list_term, Substitution& subst) {
-    // 1 - Resolve root term across substitution bindings
+    // Resolve root term across substitution bindings
     Term root = find_root(list_term, subst);
 
-    // 2 - Extract vector if the root is confirmed to be a list
+    // Extract vector if the root is confirmed to be a list
     if (root.is_list()) return root.as_list();
 
-    // 3 - Return empty vector for non-list terms
+    // Return empty vector for non-list terms
     return {};
 }
 

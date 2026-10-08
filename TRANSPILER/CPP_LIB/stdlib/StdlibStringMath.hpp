@@ -27,14 +27,14 @@ namespace bdi {
  * @return true if concatenation succeeds and unifies with ResultString; false otherwise.
  */
 inline bool string_concat(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument boundary constraints
+    // Validate argument boundary constraints
     if (args.size() < 2) return false;
 
-    // 2 - Resolve string values from root terms
+    // Resolve string values from root terms
     std::string s1 = find_root(args[0], subst).as_string();
     std::string s2 = find_root(args[1], subst).as_string();
 
-    // 3 - Concatenate and unify with destination argument (args[2])
+    // Concatenate and unify with destination argument (args[2])
     return unify_result(args, 2, Term::create_string(s1 + s2), subst);
 }
 
@@ -48,13 +48,13 @@ inline bool string_concat(const std::vector<Term>& args, Substitution& subst) {
  * @return true if computation succeeds and unifies with Length; false otherwise.
  */
 inline bool string_length(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument boundary constraints
+    // Validate argument boundary constraints
     if (args.empty()) return false;
 
-    // 2 - Resolve string value and determine character length
+    // Resolve string value and determine character length
     std::string s = find_root(args[0], subst).as_string();
 
-    // 3 - Unify numeric length with destination argument (args[1])
+    // Unify numeric length with destination argument (args[1])
     return unify_result(args, 1, Term::create_number(static_cast<double>(s.length())), subst);
 }
 
@@ -68,10 +68,10 @@ inline bool string_length(const std::vector<Term>& args, Substitution& subst) {
  * @return true if addition succeeds and unifies; false otherwise.
  */
 inline bool arith_add(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count
+    // Validate argument count
     if (args.size() < 2) return false;
 
-    // 2 - Compute arithmetic sum and unify with destination (args[2])
+    // Compute arithmetic sum and unify with destination (args[2])
     double res = resolve_num(args[0], subst) + resolve_num(args[1], subst);
     return unify_result(args, 2, Term::create_number(res), subst);
 }
@@ -86,10 +86,10 @@ inline bool arith_add(const std::vector<Term>& args, Substitution& subst) {
  * @return true if subtraction succeeds and unifies; false otherwise.
  */
 inline bool arith_sub(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count
+    // Validate argument count
     if (args.size() < 2) return false;
 
-    // 2 - Compute arithmetic difference and unify with destination (args[2])
+    // Compute arithmetic difference and unify with destination (args[2])
     double res = resolve_num(args[0], subst) - resolve_num(args[1], subst);
     return unify_result(args, 2, Term::create_number(res), subst);
 }
@@ -104,10 +104,10 @@ inline bool arith_sub(const std::vector<Term>& args, Substitution& subst) {
  * @return true if multiplication succeeds and unifies; false otherwise.
  */
 inline bool arith_mul(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count
+    // Validate argument count
     if (args.size() < 2) return false;
 
-    // 2 - Compute arithmetic product and unify with destination (args[2])
+    // Compute arithmetic product and unify with destination (args[2])
     double res = resolve_num(args[0], subst) * resolve_num(args[1], subst);
     return unify_result(args, 2, Term::create_number(res), subst);
 }
@@ -122,14 +122,14 @@ inline bool arith_mul(const std::vector<Term>& args, Substitution& subst) {
  * @return true if division is valid and unifies with ResultNumber; false on division by zero.
  */
 inline bool arith_div(const std::vector<Term>& args, Substitution& subst) {
-    // 1 - Validate argument count
+    // Validate argument count
     if (args.size() < 2) return false;
 
-    // 2 - Guard against division by zero (using epsilon comparison threshold)
+    // Guard against division by zero (using epsilon comparison threshold)
     double denominator = resolve_num(args[1], subst);
     if (std::abs(denominator) < 1e-9) return false;
 
-    // 3 - Compute quotient and unify with destination (args[2])
+    // Compute quotient and unify with destination (args[2])
     double res = resolve_num(args[0], subst) / denominator;
     return unify_result(args, 2, Term::create_number(res), subst);
 }
@@ -210,16 +210,16 @@ inline bool action_string2term(const std::vector<Term>& args, Substitution& subs
     if (args.size() < 2) return false;
     std::string s = find_root(args[0], subst).as_string();
 
-    // 1 - Attempt to parse string as floating-point number
+    // Attempt to parse string as floating-point number
     char* end_ptr = nullptr;
     double num = std::strtod(s.c_str(), &end_ptr);
 
-    // 2 - If entire string was consumed, unify as a numerical term
+    // If entire string was consumed, unify as a numerical term
     if (end_ptr != s.c_str() && *end_ptr == '\0') {
         return unify_result(args, 1, Term::create_number(num), subst);
     }
 
-    // 3 - Otherwise, unify as a string constant term
+    // Otherwise, unify as a string constant term
     return unify_result(args, 1, Term::create_string(s), subst);
 }
 
@@ -238,11 +238,11 @@ inline bool action_substring(const std::vector<Term>& args, Substitution& subst)
     std::string sub_str = find_root(args[0], subst).as_string();
     std::string full_str = find_root(args[1], subst).as_string();
     
-    // 1 - Find index of substring inside target string
+    // Find index of substring inside target string
     size_t pos = full_str.find(sub_str);
     if (pos == std::string::npos) return false;
     
-    // 2 - If position parameter is provided, unify zero-based index
+    // If position parameter is provided, unify zero-based index
     if (args.size() >= 3) {
         return unify_result(args, 2, Term::create_number(static_cast<double>(pos)), subst);
     }

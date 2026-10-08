@@ -8,13 +8,13 @@ for consumption by Lark parser instances during AST construction.
 
 import os
 
-# 1 - Determine directory where Grammar.py is located
+# Determine directory where Grammar.py is located
 _DIR = os.path.dirname(os.path.abspath(__file__))
 
-# 2 - Build absolute path to Lark grammar file
+# Build absolute path to Lark grammar file
 _GRAMMAR_FILE = os.path.join(_DIR, "Grammar.lark")
 
-# 3 - Read grammar file content
+# Read grammar file content
 with open(_GRAMMAR_FILE, "r") as f:
     ## @var agentspeak_grammar
     #  @brief String containing the EBNF grammar rules for the AgentSpeak Lark parser.

@@ -39,10 +39,10 @@ inline bool execute_internal_action(
     Substitution& subst,
     AgentContext& ctx)
 {
-    // 1 - Normalize operation name (strip optional leading '.')
+    // Normalize operation name (strip optional leading '.')
     const std::string op = normalize_op_name(name);
 
-    // 2 - Route to I/O, Utility, Time, and System actions
+    // Route to I/O, Utility, Time, and System actions
     if (op == "print")             return action_print(ctx, args, subst);
     if (op == "printf")            return action_printf(ctx, args, subst);
     if (op == "wait")              return action_wait(ctx, args, subst);
@@ -52,7 +52,7 @@ inline bool execute_internal_action(
     if (op == "date")              return action_date(args, subst);
     if (op == "my_name")           return action_my_name(ctx, args, subst);
 
-    // 3 - Route to Communication, Mental State, and BDI Lifecycle actions
+    // Route to Communication, Mental State, and BDI Lifecycle actions
     if (op == "send")              return action_send(ctx, args, subst);
     if (op == "broadcast")         return action_broadcast(ctx, args, subst);
     if (op == "drop_intention")    return action_drop_intention(ctx, args, subst);
@@ -65,7 +65,7 @@ inline bool execute_internal_action(
     if (op == "abolish")           return action_abolish(ctx, args, subst);
     if (op == "count")             return action_count(ctx, args, subst);
 
-    // 4 - Route to term introspection, types, and annotations
+    // Route to term introspection, types, and annotations
     if (op == "ground")            return action_ground(args, subst);
     if (op == "term2string")       return action_term2string(args, subst);
     if (op == "string2term")       return action_string2term(args, subst);
@@ -73,7 +73,7 @@ inline bool execute_internal_action(
     if (op == "add_annot")         return action_add_annot(args, subst);
     if (op == "remove_annot")      return action_remove_annot(args, subst);
 
-    // 5 - Route to Prolog list manipulation operations
+    // Route to Prolog list manipulation operations
     if (op == "length")            return list_length(args, subst);
     if (op == "nth")               return list_nth(args, subst);
     if (op == "append")            return list_append(args, subst);
@@ -85,11 +85,11 @@ inline bool execute_internal_action(
     if (op == "union")             return list_union(args, subst);
     if (op == "intersection")      return list_intersection(args, subst);
 
-    // 6 - Route to string operations
+    // Route to string operations
     if (op == "concat")            return string_concat(args, subst);
     if (op == "str_len")           return string_length(args, subst);
 
-    // 7 - Route to arithmetic and math operations
+    // Route to arithmetic and math operations
     if (op == "add")                  return arith_add(args, subst);
     if (op == "sub")                  return arith_sub(args, subst);
     if (op == "mul" || op == "mult")  return arith_mul(args, subst);
@@ -97,7 +97,7 @@ inline bool execute_internal_action(
     if (op == "min")                  return arith_min(args, subst);
     if (op == "max")                  return arith_max(args, subst);
 
-    // 8 - Dispatch failure for unrecognized internal action
+    // Dispatch failure for unrecognized internal action
     std::cerr << "[Stdlib Error] Unknown internal action: ." << op << std::endl;
     return false;
 }

@@ -377,7 +377,7 @@ public:
             }
         }
 
-        // 2. Event processing and plan selection
+        // Event processing and plan selection
         Event e;
         bool has_event = false;
         {
