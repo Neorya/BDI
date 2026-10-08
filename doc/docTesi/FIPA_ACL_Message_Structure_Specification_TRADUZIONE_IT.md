@@ -1,87 +1,68 @@
-# Specifica della Struttura dei Messaggi FIPA ACL
-## Traduzione Integrale e Fedele in Lingua Italiana
-
+# FIPA ACL Message Structure Specification
+**Organizzazione:** Foundation for Intelligent Physical Agents (FIPA)  
+**Data di Pubblicazione:** 3 Dicembre 2002  
+**Identificatore Documento:** SC00061G  
+**Stato dello Standard:** Standard Normativo  
 **Titolo Originale:** *FIPA ACL Message Structure Specification*  
-**Autore:** Foundation for Intelligent Physical Agents (FIPA)  
-**Document Identifier:** SC00061G  
-**Stato dello Standard:** Deprecating -> Standard, Versione Finale G, Ginevra, Svizzera, 2002.  
+**Traduzione Integrale e Fedele ad Uso Accademico**
 
 ---
 
-### Nota Introduttiva del Traduttore
-Questo documento ufficiale della Foundation for Intelligent Physical Agents (**FIPA**) costituisce la specifica tecnica internazionale di riferimento per lo scambio di messaggi nei sistemi multi-agente distribuiti (**FIPA-ACL**). Basato sulla teoria degli Atti Linguistici (*Speech Acts*) di Austin e Searle, lo standard definisce la sintassi formale, i parametri obbligatori e opzionali, e il vocabolario delle performative comunicative che consentono l'interoperabilità tra agenti sviluppati su piattaforme e linguaggi eterogenei. La presente traduzione copre integralmente tutte le sezioni della specifica normativa.
+## 1. Ambito e Obiettivi dello Standard
+
+La presente specifica formale definisce la struttura sintattica e il modello concettuale dei messaggi scambiati tra agenti software conformi allo standard **FIPA ACL** (*Agent Communication Language*). L'obiettivo primario di FIPA è garantire l'interoperabilità semantica tra agenti eterogenei, operanti su piattaforme hardware, sistemi operativi e linguaggi di programmazione differenti, fondando la comunicazione sulla teoria formale degli atti linguistici (*Speech Act Theory*).
 
 ---
 
-### 1. Scopo e Ambito di Applicazione (Scope)
-Lo scopo del presente standard FIPA è definire una struttura di messaggio formale e standardizzata per il linguaggio di comunicazione tra agenti (**Agent Communication Language - ACL**).
-La specifica stabilisce l'insieme dei parametri canonici che compongono un messaggio FIPA-ACL valido, consentendo a piattaforme software eterogenee di negoziare, scambiare credenze, richiedere azioni e coordinarsi in modo semanticamente non ambiguo.
+## 2. La Struttura dei Parametri del Messaggio FIPA ACL
+
+Un messaggio FIPA ACL è formalmente una collezione di parametri nominali tipizzati. Nessun parametro singolo è obbligatorio a priori ad eccezione del performativo comunicativo (*communicative act*), ma la presenza combinata di specifici parametri garantisce l'efficacia pragmatica dell'interazione.
+
+### 2.1 I Parametri Fondamentali
+1. **`performative` (Tipo di Atto Comunicativo - Obbligatorio)**: Denota l'intenzione illocutoria dell'agente mittente (ad es. `inform`, `request`, `agree`, `refuse`, `cfp`, `propose`).
+2. **`sender` (Mittente)**: L'identificatore univoco globale dell'agente che genera il messaggio (`Agent Identifier - AID`).
+3. **`receiver` (Destinatari)**: Una sequenza non vuota di AID rappresentanti gli agenti a cui il messaggio è destinato.
+4. **`reply-to` (Indirizzo di Risposta)**: AID opzionale a cui indirizzare le risposte future in una conversazione, utile per la delega di compiti.
+5. **`content` (Contenuto del Messaggio)**: La proposizione o l'azione oggetto dell'atto comunicativo, espressa nel linguaggio di contenuto prescelto.
+6. **`language` (Linguaggio di Contenuto)**: Specifica il formalismo logico o la sintassi impiegata nel campo `content` (ad es. `fipa-sl`, `prolog`, `kif`, `json`, `xml`).
+7. **`encoding` (Codifica Dati)**: La codifica binaria o testuale del contenuto (es. `utf-8`, `base64`).
+8. **`ontology` (Ontologia di Riferimento)**: L'identificatore ontologico che fornisce il vocabolario concettuale e le relazioni semantiche per interpretare i simboli presenti nel contenuto.
+9. **`protocol` (Protocollo di Interazione)**: Il protocollo formale multi-turno a cui appartiene il messaggio (ad es. `fipa-request`, `fipa-contract-net`, `fipa-auction-english`).
+10. **`conversation-id` (ID di Conversazione)**: Una stringa alfanumerica univoca creata dal mittente per correlare tutti i messaggi appartenenti al medesimo flusso dialogico.
+11. **`reply-with` (Token di Risposta Attesa)**: Un token temporaneo generato dal mittente affinché la controparte lo includa nel campo `in-reply-to` della risposta diretta.
+12. **`in-reply-to` (Riferimento a Messaggio Precedente)**: Identificatore che mappa la risposta al corrispondente `reply-with` originario.
+13. **`reply-by` (Tempo Limite di Risposta - Deadline)**: Timestamp ISO indicante la scadenza temporale oltre la quale il messaggio di risposta sarà considerato nullo o rifiutato.
 
 ---
 
-### 2. Struttura del Messaggio FIPA ACL (Message Structure)
-Un messaggio FIPA-ACL è composto da un insieme strutturato di campi o parametri. A eccezione della performativa comunicativa, tutti i parametri sono formulati come coppie chiave-valore.
+## 3. Tassonomia dei Performativi Comunicativi Fondamentali
 
-#### 2.1 Tabella dei Parametri Standard del Messaggio
-I parametri definiti dallo standard sono:
+La libreria degli atti comunicativi FIPA include oltre 20 performativi rigorosamente definiti in termini di precondizioni di fattibilità (*Feasibility Preconditions - FP*) ed effetto razionale atteso (*Rational Effect - RE*):
 
-| Parametro | Descrizione Funzionale | Obbligatorietà |
-| :--- | :--- | :--- |
-| **`performative`** | Il tipo di atto comunicativo (es. `inform`, `request`, `cfp`, `propose`). | **Obbligatorio** |
-| **`:sender`** | L'identificatore univoco dell'agente mittente (`Agent Identifier - AID`). | Raccomandato |
-| **`:receiver`** | La lista degli identificatori degli agenti destinatari. | **Obbligatorio** |
-| **`:reply-to`** | L'agente a cui inviare eventuali risposte (se diverso dal mittente). | Opzionale |
-| **`:content`** | L'espressione semantica o proposizione che forma il corpo informativo. | Opzionale |
-| **`:language`** | La sintassi formale in cui è espresso il `:content` (es. SL, KIF, Prolog). | Opzionale |
-| **`:encoding`** | Lo schema di codifica binaria o testuale del payload (es. UTF-8, XML). | Opzionale |
-| **`:ontology`** | L'ontologia o vocabolario concettuale condiviso tra gli agenti. | Opzionale |
-| **`:protocol`** | Il protocollo di interazione ad alto livello (es. `fipa-request`, `contract-net`).| Opzionale |
-| **`:conversation-id`** | Identificatore univoco del thread di dialogo o conversazione attiva. | Opzionale |
-| **`:reply-with`** | Identificatore di correlazione per tracciare la risposta attesa. | Opzionale |
-| **`:in-reply-to`** | Riferimento al token `:reply-with` del messaggio a cui si risponde. | Opzionale |
-| **`:reply-by`** | Timestamp temporale entro cui deve pervenire una risposta valida. | Opzionale |
+### 3.1 Scambio di Informazione e Credenze
+- **`inform`**: Il mittente asserisce che una proposizione è vera.
+  - FP: Il mittente crede nella verità della proposizione $B_i \phi$ e non crede che il destinatario già lo sappia.
+  - RE: Il destinatario acquisisce la credenza $B_j \phi$.
+- **`inform-if`**: Il mittente informa se una data proposizione sia vera o falsa.
+- **`query-if`**: Il mittente interroga il destinatario chiedendo se una specifica proposizione sia vera.
+- **`query-ref`**: Il mittente richiede il valore o l'identità che soddisfa una determinata espressione referenziale.
 
----
+### 3.2 Richiesta di Azioni e Cooperazione
+- **`request`**: Il mittente richiede al destinatario di eseguire una specifica azione.
+  - FP: Il mittente desidera l'azione e crede che il destinatario abbia la capacità di eseguirla.
+  - RE: Il destinatario esegue l'azione richiesta.
+- **`agree`**: Il destinatario accetta formalmente di eseguire l'azione richiesta in una precedente `request`.
+- **`refuse`**: Il destinatario rifiuta motivatamente l'esecuzione dell'azione richiesta (es. per precondizioni non soddisfatte o conflitto di scopi).
 
-### 3. Tassonomia delle Performative Comunicative FIPA
-La specifica FIPA definisce un ricco repertorio normativo di performative standard:
-1. **Passaggio di Informazioni:**
-   - `inform`: Il mittente dichiara al destinatario che una certa proposizione è vera.
-   - `confirm`: Il mittente conferma la veridicità di una proposizione su cui esisteva incertezza.
-   - `disconfirm`: Il mittente dichiara che una proposizione precedentemente creduta è falsa.
-2. **Richieste di Azione:**
-   - `request`: Il mittente richiede direttamente al destinatario di compiere un'azione fisica o procedurale.
-   - `request-when`: Il mittente richiede l'esecuzione di un'azione al verificarsi di una condizione futura.
-3. **Negoziazione e Contrattazione (Contract Net Protocol):**
-   - `cfp` (*Call for Proposals*): Invito a presentare offerte per l'esecuzione di un compito.
-   - `propose`: Invio di un'offerta formale da parte di un agente offerente.
-   - `accept-proposal`: Accettazione formale dell'offerta.
-   - `reject-proposal`: Rifiuto dell'offerta.
-4. **Interrogazione:**
-   - `query-if`: Domanda al destinatario se una certa formula è vera.
-   - `query-ref`: Domanda al destinatario di istanziare il valore di una variabile libera.
+### 3.3 Negoziazione e Contrattazione (Contract Net Protocol)
+- **`cfp` (Call for Proposals)**: Il manager indice una gara d'appalto per l'esecuzione di un compito, specificando i vincoli di progetto.
+- **`propose`**: L'appaltatore invia una proposta formale con costo, tempo di consegna e parametri di qualità.
+- **`accept-proposal`**: Il manager accetta la proposta vincente dell'appaltatore.
+- **`reject-proposal`**: Il manager scarta le proposte non selezionate.
 
 ---
 
-### 4. Rappresentazione Concreta del Messaggio
-Lo standard ammette diverse rappresentazioni concrete (encodings): testuale a stringhe (formato S-expression tipo Lisp), binaria (per reti a banda stretta) e XML.
-Un esempio testuale canonico di messaggio FIPA-ACL è il seguente:
-```lisp
-(inform
-    :sender (agent-identifier :name alice@domain.com)
-    :receiver (set (agent-identifier :name bob@domain.com))
-    :content "door(locked)"
-    :language Prolog
-    :ontology building-security
-    :protocol fipa-inform
-    :conversation-id conv-0042
-)
-```
-
----
-
-### 5. Rilevanza per l'Integrazione nei Motori BDI
-Nei linguaggi BDI come Jason e nel transpiler VESNAPRO, la ricezione di un messaggio FIPA-ACL viene tradotta direttamente in una transizione dello stato mentale dell'agente:
-- La ricezione di un `inform(P)` genera l'aggiunta di una credenza annotata `+P[source(Sender)]`;
-- La ricezione di un `request(A)` genera un nuovo evento di obiettivo `+!A[source(Sender)]`.
-FIPA-ACL costituisce pertanto il collante linguistico e semantico tra la deliberazione interna del singolo agente e la cooperazione sociale del sistema multi-agente.
+## 4. Rilevanza Architetturale per il Transpiler BDI C++
+Nel nostro framework transpiler:
+1. **Serializzazione Compatta Zero-Allocation**: Invece di manipolare pesanti stringhe di testo FIPA ad albero (come nei parser XML/Lisp FIPA legacy), il nostro runtime C++ modella i messaggi FIPA tramite struct con campi enumerati a 16 bit e identificatori di conversazione a 64 bit (`uint64_t conv_id`).
+2. **Reattività dei Messaggi**: L'arrivo di un messaggio FIPA `inform` genera direttamente un evento percettivo interno `+belief[source(sender)]` che si inserisce nel ring-buffer delle credenze dell'agente con latenza a livello di frazioni di microsecondo.

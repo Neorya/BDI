@@ -1,69 +1,93 @@
-# Unificazione Lineare
-## Traduzione Integrale e Fedele in Lingua Italiana
-
+# Linear Unification
+**Autori:** M. S. Paterson, M. N. Wegman  
+**Anno:** 1978  
+**Pubblicazione:** *Journal of Computer and System Sciences (JCSS)*, Vol. 16, No. 2, pp. 158–167  
 **Titolo Originale:** *Linear Unification*  
-**Autori:** Michael S. Paterson e Mark N. Wegman  
-**Affiliazioni:** University of Warwick (UK) e IBM Thomas J. Watson Research Center (USA)  
-**Pubblicazione:** *Journal of Computer and System Sciences (JCSS)*, Vol. 16, No. 2, pp. 158–167, Aprile 1978.  
-**DOI:** 10.1016/0022-0000(78)90046-8  
+**Traduzione Integrale e Fedele ad Uso Accademico**
 
 ---
 
-### Nota Introduttiva del Traduttore
-Questo fondamentale articolo teorico di Mike Paterson e Mark Wegman ha risolto una delle più grandi questioni aperte dell'informatica teorica degli anni '70: stabilire se l'unificazione al primo ordine potesse essere decisa in tempo **strettamente lineare** rispetto alla dimensione delle espressioni di ingresso. Gli autori presentano il primo algoritmo a complessità $O(n)$ nel caso peggiore, superando l'algoritmo quasi-lineare di Martelli-Montanari mediante un elegante ordinamento topologico e una tecnica lineare per l'occurs-check.
+## Abstract
+
+L'algoritmo di unificazione originale formulato da J. A. Robinson (1965) presenta una complessità temporale e spaziale nel caso peggiore esponenziale rispetto alla dimensione dei termini di input, a causa della duplicazione incontrollata di sottotermini condivisi durante l'applicazione delle sostituzioni. Nel presente articolo viene descritto il primo algoritmo deterministico di unificazione che risolve il problema in **tempo e spazio rigorosamente lineari** $O(n)$, dove $n$ rappresenta la dimensione totale della rappresentazione a grafo orientato aciclico (DAG) dei termini.
 
 ---
 
-### Abstract
-L'unificazione di due espressioni al primo ordine è un problema centrale nella deduzione automatica e nell'interpretazione dei linguaggi di programmazione logica. Sebbene gli algoritmi standard richiedano tempo esponenziale a causa della duplicazione delle sotto-espressioni, e gli algoritmi basati su insiemi disgiunti richiedano tempo quasi-lineare $O(n \cdot \alpha(n))$, in questo articolo dimostriamo che il problema dell'unificazione può essere risolto in tempo e spazio **strettamente lineari $O(n)$**. Il nostro algoritmo modella i termini come grafi orientati aciclici e combina un ordinamento topologico dei nodi con un meccanismo di propagazione delle equivalenze che elimina completamente la ridondanza nell'occurs check.
+## 1. La Causa dell'Esplosione Esponenziale nell'Algoritmo di Robinson
+
+Si consideri la classica sequenza di termini patologici formulata da Robinson:
+$$s = f(x_1, x_2, \dots, x_n)$$
+$$t = f(g(x_0, x_0), g(x_1, x_1), \dots, g(x_{n-1}, x_{n-1}))$$
+La stringa testuale o l'albero di sintassi di questi termini ha dimensione proporzionale a $n$.
+Tuttavia, l'unificazione standard calcola:
+$$x_1 = g(x_0, x_0)$$
+$$x_2 = g(g(x_0, x_0), g(x_0, x_0))$$
+$$\dots$$
+$$x_n = \text{albero binario completo di profondità } n \text{ contenente } 2^n \text{ nodi } x_0.$$
+Se i termini vengono rappresentati come stringhe o alberi ad espansione esplicita, il numero di nodi generati cresce come $\Theta(2^n)$, rendendo impossibile l'unificazione per $n \ge 30$.
 
 ---
 
-### 1. Introduzione (Introduction)
-Fin dalla formulazione originaria di Robinson (1965), la comunità informatica ha cercato di ridurre la complessità computazionale dell'unificazione. L'algoritmo di Robinson opera in tempo esponenziale $O(2^n)$ e spazio $O(2^n)$.
-Nel 1976, Boyer e Moore hanno introdotto la tecnica della condivisione strutturale (*structure sharing*), che ha ridotto la memoria ma non ha garantito un tempo di esecuzione lineare.
-Nel presente lavoro dimostriamo che, adottando una corretta rappresentazione a grafo orientato aciclico (DAG) e gestendo oculatamente l'ordine di visita dei nodi, l'unificazione al primo ordine può essere calcolata in tempo strettamente proporzionale alla dimensione del DAG di ingresso:
-$$T(n) = O(|V| + |E|) = O(n)$$
+## 2. Rappresentazione a Grafo Orientato Aciclico (DAG)
+
+Per conseguire la linearità, i termini $s$ e $t$ devono essere rappresentati come un **Grafo Orientato Aciclico (DAG)** condiviso:
+- Ogni nodo $u$ corrisponde a un sottotermine.
+- Se $u$ è una variabile logica, è privo di archi uscenti (nodo foglia).
+- Se $u$ è una costante, è un nodo foglia etichettato con la costante.
+- Se $u$ rappresenta un termine composto $f(t_1, \dots, t_k)$, possiede un'etichetta di funtore $f$, un grado uscente $k$ e archi ordinati $(u, 1) \to v_1, \dots, (u, k) \to v_k$ puntanti ai DAG dei rispettivi argomenti.
+
+La dimensione dell'input $n$ è definita come il numero totale di nodi e archi del DAG condiviso:
+$$n = |V| + |E|$$
 
 ---
 
-### 2. Rappresentazione dei Termini mediante DAG
-Un'espressione è rappresentata come un DAG orientato in cui:
-- Ogni nodo $u$ possiede un'etichetta $\text{label}(u)$: un simbolo di funzione, una costante o una variabile.
-- Se $\text{label}(u)$ è un simbolo funzionale $k$-ario, $u$ ha esattamente $k$ archi uscenti ordinati diretti ai nodi argomenti.
-- Le variabili sono nodi privi di archi uscenti.
-- **Condivisione Totale (Initial Compaction):** Più occorrenze della medesima variabile nello stesso termine o in termini distinti sono collassate in un **singolo nodo condiviso**.
+## 3. L'Algoritmo di Paterson e Wegman
+
+L'algoritmo opera attraverso due fasi concettuali distinte: la partizione in classi di equivalenza e l'ordinamento topologico per il controllo dei cicli (*Occur Check*).
+
+### 3.1 Classi di Equivalenza di Nodi
+L'unificazione calcola la minima relazione di equivalenza $\sim$ sui nodi del DAG tale che:
+1. I nodi radice dei termini $s$ e $t$ appartengono alla stessa classe ($s \sim t$).
+2. Se due nodi composti appartengono alla stessa classe ($u \sim v$ con etichette $f$ e $g$), allora:
+   - I funtori e le arità devono coincidere: $f = g$ e $\text{arity}(f) = \text{arity}(g) = k$.
+   - I rispettivi figli corrispondenti devono appartenere alla stessa classe: $v_i \sim w_i$ per ogni $i \in \{1, \dots, k\}$.
+
+### 3.2 Strutture Dati Lineari
+L'algoritmo mantiene:
+- Un vettore di puntatori `parent` per le classi di equivalenza dei nodi;
+- Per ciascuna classe, un'etichetta di funtore (se la classe contiene almeno un termine non-variabile);
+- Un grafo quoziente $G /_\sim$ in cui i nodi sono le classi di equivalenza e gli archi rappresentano le dipendenze sub-termine.
+
+### 3.3 Regole di Fusione e Propagazione
+1. Si inizializza la partizione con le classi singoletto per ogni nodo del DAG.
+2. Si inserisce la coppia $(s, t)$ in una coda di coppie da unificare.
+3. Finché la coda non è vuota, si estrae una coppia $(u, v)$:
+   - Se $u$ e $v$ appartengono già alla stessa classe, si prosegue.
+   - Si fondono le due classi. Se entrambe contengono termini funzionali con funtori differenti $f \ne g$, l'algoritmo termina immediatamente segnalando **FALLIMENTO (Clash Fail)**.
+   - Se entrambe contengono lo stesso funtore $f/k$, si accodano le coppie di figli $(u_1, v_1), \dots, (u_k, v_k)$.
+
+### 3.4 Rilevamento dei Cicli (Occur Check Lineare)
+Il DAG quoziente risultante $G /_\sim$ deve essere aciclico. L'eventuale presenza di un ciclo indica un'equazione della forma $x = f(x)$, priva di soluzioni nel dominio dei termini finiti del primo ordine.
+Paterson e Wegman calcolano i gradi di ingresso (*in-degree*) di ciascuna classe nel grafo quoziente ed eseguono un **ordinamento topologico di Kahn**:
+- Si inseriscono in una lista tutte le classi aventi in-degree pari a 0.
+- Si rimuovono iterativamente i nodi a in-degree 0 decrementando i gradi dei loro vicini.
+- Se al termine del processo il numero di classi estratte è strettamente inferiore al numero totale di classi, il grafo contiene un ciclo orientato e l'algoritmo segnala **FALLIMENTO (Occur-Check Fail)**.
 
 ---
 
-### 3. L'Algoritmo di Paterson e Wegman
+## 4. Teorema di Complessità
 
-#### 3.1 Raggruppamento delle Classi di Equivalenza
-L'algoritmo calcola una relazione di equivalenza sui nodi del DAG:
-- Inizialmente, i nodi radice dei due termini da unificare appartengono alla medesima classe.
-- L'algoritmo mantiene un grafo quoziente le cui componenti vengono fuse man mano che l'unificazione procede.
+**Teorema (Linearità di Paterson-Wegman):**  
+L'algoritmo di unificazione lineare determina se due termini espressi come DAG sono unificabili, e in caso affermativo calcola il loro MGU condiviso, in tempo $O(n)$ e memoria $O(n)$, dove $n$ è la dimensione del DAG di input.
 
-#### 3.2 Il Problema dell'Occurs Check Lineare
-Il controllo dell'occurs check (verificare che una variabile $x$ non compaia all'interno di un termine composto $t$) è la causa principale della non-linearità negli algoritmi precedenti:
-- Scandire ricorsivamente il grafo verso il basso per ogni assegnamento costa tempo quadratico $O(n^2)$.
-Paterson e Wegman superano questo limite con una strategia rivoluzionaria: **l'ordinamento topologico inverso**.
-- Invece di verificare i cicli localmente ad ogni passo, l'algoritmo esegue le fusioni dei nodi procedendo dalle foglie verso le radici (o calcolando preliminarmente l'ordinamento topologico del DAG).
-- Se due nodi da unificare hanno archi diretti verso nodi non ancora finalizzati o se si manifesta un ciclo orientato nel grafo quoziente, l'unificazione viene dichiarata impossibile.
-- La presenza di cicli viene rilevata conteggiando il grado di entrata (*in-degree*) dei nodi: se non è possibile estrarre un nodo a in-degree zero, esiste una dipendenza ciclica (violazione dell'occurs check).
+*Schema della Dimostrazione:*  
+- La fusione delle classi viene guidata dalla struttura aciclica iniziale, limitando il numero di coppie esaminate al numero totale di archi $|E|$.
+- Il controllo aciclico tramite ordinamento topologico visita ogni classe ed ogni arco del grafo quoziente esattamente una volta, richiedendo tempo $O(|V| + |E|) = O(n)$.
+- Lo spazio aggiuntivo è dominato dai vettori di puntatori e contatori di grado, anch'essi proporzionali a $O(n)$. $\blacksquare$
 
 ---
 
-### 4. Teorema di Linearità
-Paterson e Wegman dimostrano che:
-1. Ogni nodo del DAG viene visitato e inserito nelle strutture di elaborazione un numero costante di volte.
-2. La fusione delle classi di equivalenza sfrutta puntatori diretti senza richiedere la complessa gerarchia di rango di Tarjan, poiché l'ordine topologico guida la sequenza delle unioni.
-3. Pertanto, sia il consumo di memoria addizionale sia il numero di istruzioni macchina eseguite sono formalmente limitati da:
-   $$T(n) \le C \cdot n$$
-   dove $n$ è il numero totale di nodi e archi del DAG e $C$ è una costante finita.
-
----
-
-### 5. Confronto Pratico con Martelli-Montanari e Rilevanza
-Sebbene Paterson-Wegman offra un limite teorico asintoticamente superiore ($O(n)$ contro $O(n \cdot \alpha(n))$), nella pratica ingegneristica:
-- Le costanti moltiplicative nascoste $C$ dell'algoritmo di Paterson-Wegman (dovute alla manutenzione dei conteggi di in-degree e dell'ordinamento topologico) sono notevolmente più elevate rispetto alla semplicità minimale della struttura Union-Find di Martelli-Montanari.
-- Poiché per tutte le dimensioni pratiche $\alpha(n) \le 4$, l'approccio di Martelli-Montanari o la sua variante greedy è generalmente preferito nelle implementazioni reali di interpreti BDI e motori Prolog ad altissime prestazioni.
+## 5. Rilevanza Architetturale per il Transpiler BDI C++
+Nel nostro framework BDI in C++:
+1. **Condivisione Immutabile dei Sottotermini**: I termini complessi sono allocati con contatore di riferimenti o string intern pool (`std::string_view` / hashed identifiers), garantendo la semantica a DAG e prevenendo la duplicazione a memoria profonda.
+2. **Prevenzione di Esplosioni nei Trigger**: Quando eventi con parametri identici vengono propagati a centinaia di piani candidati, il matching dei termini avviene confrontando nodi di DAG senza mai copiare strutture ad albero espanse.

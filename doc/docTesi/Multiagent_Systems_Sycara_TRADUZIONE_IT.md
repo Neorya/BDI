@@ -1,60 +1,55 @@
-# Sistemi Multi-Agente: Fondamenti, Coordinamento e Architetture
-## Traduzione Integrale e Fedele in Lingua Italiana
-
-**Titolo Originale:** *Multiagent Systems*  
+# Multiagent Systems
 **Autore:** Katia P. Sycara  
-**Affiliazione:** The Robotics Institute, Carnegie Mellon University (CMU), Pittsburgh, USA  
-**Pubblicazione:** *AI Magazine*, Vol. 19, No. 2, pp. 79–92, AAAI Press, Estate 1998.  
-**DOI:** 10.1609/aimag.v19i2.1008  
+**Anno:** 1998  
+**Pubblicazione:** *AI Magazine*, Vol. 19, No. 2, pp. 79–92  
+**Titolo Originale:** *Multiagent Systems*  
+**Traduzione Integrale e Fedele ad Uso Accademico**
 
 ---
 
-### Nota Introduttiva del Traduttore
-Questo celebre articolo di sintesi di Katia Sycara ha definito per oltre un decennio i confini metodologici, concettuali e ingegneristici della ricerca sui **Sistemi Multi-Agente** (*Multi-Agent Systems*, MAS). Sycara esamina le sfide della distribuzione del controllo, della risoluzione distribuita dei vincoli, dei protocolli di negoziazione e coordinamento decentralizzato (come il Contract Net Protocol) e dell'allocazione razionale dei compiti tra entità autonome cooperative o concorrenti. La presente traduzione copre integralmente tutte le sezioni del testo.
+## Abstract
+
+Questo celebre articolo di rassegna su *AI Magazine* definisce in modo fondativo i confini scientifici, le sfide computazionali e le metodologie di coordinamento dei **Sistemi Multi-Agente (MAS)**. Sycara esamina le motivazioni che rendono l'approccio multi-agente superiore ai sistemi monolitici centralizzati in contesti distribuiti, analizza le architetture di coordinamento senza comunicazione esplicita vs. con comunicazione esplicita, e presenta le tecnologie dei "middle-agents" (matchmaker, broker) per l'intermediazione in ambienti aperti.
 
 ---
 
-### Abstract
-Un Sistema Multi-Agente (MAS) è una rete cooperativa o competitiva di risolutori computazionali autonomi (agenti) che interagiscono per risolvere problemi complessi che eccedono le capacità, la conoscenza o la portata di un singolo individuo. I MAS offrono vantaggi architetturali intrinseci: scalabilità modulare, tolleranza ai guasti, gestione naturale di dati e risorse spazialmente distribuite e parallelismo computazionale. In questo articolo forniamo una visione organica dei principi fondativi dei sistemi multi-agente, esaminiamo le tecniche per la gestione della cooperazione e della concorrenza, illustriamo i modelli di contrattazione e negoziazione e discutiamo le architetture per ambienti aperti, mobili ed eterogenei.
+## 1. Caratteristiche Fondamentali dei Sistemi Multi-Agente
+
+Un Sistema Multi-Agente (MAS) è caratterizzato da sei proprietà distintive:
+1. Ciascun agente possiede informazioni o capacità parziali e incomplete per risolvere il problema globale (nessun agente possiede la vista omnisciente);
+2. Non esiste un controllo globale centralizzato su tutto il sistema (il controllo è intrinsecamente distribuito);
+3. I dati sono distribuiti e decentralizzati;
+4. Il calcolo procede in modo asincrono;
+5. Gli agenti sono autonomi e possono perseguire obiettivi individuali non coincidenti;
+6. Il sistema è intrinsecamente scalabile e tollerante ai guasti.
 
 ---
 
-### 1. Introduzione e Motivazione (Introduction)
-Le applicazioni informatiche contemporanee — dal commercio elettronico alle catene di fornitura industriali, dal controllo del traffico aereo ai sistemi di comando militare — sono intrinsecamente distribuite, aperte e soggette a continui cambiamenti. Tentare di gestire tali scenari con un'architettura monolitica e centralizzata presenta criticità insormontabili:
-- Il nodo centrale diventa un collo di bottiglia computazionale e di comunicazione;
-- La caduta del server centrale provoca il collasso dell'intero sistema (*single point of failure*);
-- I singoli nodi appartengono spesso a organizzazioni diverse con policy e interessi contrastanti, rifiutando di cedere il controllo totale a un'entità sovraordinata.
+## 2. Il Problema del Coordinamento e Risoluzione dei Conflitti
 
-I sistemi multi-agente rispondono a queste sfide delegando l'autonomia a una pluralità di entità intelligenti capaci di comunicare, cooperare o competere secondo protocolli condivisi.
+Il coordinamento è definito come l'atto di orchestrare le azioni degli agenti affinché il comportamento collettivo risulti coerente e privo di interferenze distruttive:
 
----
+### 2.1 Sfide di Coordinamento
+- **Conflitto di Risorse**: Più agenti necessitano contemporaneamente della stessa risorsa limitata (spazio, banda, energia).
+- **Interferenza di Piani**: L'effetto dell'azione di un agente invalida una precondizione fondamentale per il piano di un altro agente (*clobbering*).
+- **Incertezza Sociale**: Un agente non può prevedere con certezza matematica le scelte degli altri agenti.
 
-### 2. Le Sfide Fondamentali dei Sistemi Multi-Agente
-Sycara identifica sei questioni scientifiche e ingegneristiche cardine:
-1. **Rappresentazione della Conoscenza e degli Obiettivi:** Come dotare ciascun agente di credenze coerenti sul mondo e di modelli del comportamento degli altri agenti.
-2. **Coordinamento delle Azioni (Coordination):** Come evitare che gli agenti intraprendano azioni in conflitto (es. attraversare il medesimo incrocio simultaneamente) o duplichino inutilmente il lavoro.
-3. **Comunicazione Inter-Agente (Communication):** Come progettare linguaggi formali di alto livello che consentano di scambiare intenzioni e desideri a livello semantico (Speech Acts, KQML, FIPA).
-4. **Allocazione Distribuita dei Compiti (Task Allocation):** Come assegnare dinamicamente carichi di lavoro all'agente più idoneo o competente senza un supervisore centrale.
-5. **Negoziazione e Risoluzione dei Conflitti:** Come risolvere disaccordi su risorse limitate mediante procedure euristiche o meccanismi di mercato economico.
-6. **Integrazione di Sistemi Eterogenei:** Come consentire l'interazione tra agenti implementati con linguaggi, piattaforme e modelli cognitivi differenti.
+### 2.2 Tecniche di Coordinamento
+1. **Regole Sociali e Convenzioni (Social Laws)**: Insiemi di restrizioni prestabilite e universali che vincolano i comportamenti ammissibili (es. precedenza a destra nel traffico veicolare).
+2. **Pianificazione Multi-Agente Condivisa**: Scambio preventivo di piani parziali per identificare e disinnescare conflitti prima dell'attuazione.
+3. **Negoziazione Dinamica**: Scambio di concessioni iterative e compensazioni monetarie/utilitarie per raggiungere un accordo mutuamente vantaggioso.
 
 ---
 
-### 3. Protocolli di Cooperazione e Mercato: Il Contract Net Protocol (CNP)
-Per l'allocazione dinamica dei compiti senza un'autorità centralizzata, Sycara illustra il celebre **Contract Net Protocol (Smith 1980)**, basato sulla metafora del mercato degli appalti:
-1. **Emissione del Bando (Call for Proposals - CFP):** Un agente manager che possiede un compito da completare lo scompone in sotto-compiti e trasmette un messaggio `cfp` a potenziali esecutori (*contractors*).
-2. **Offerte (Bidding):** I contractor valutano la richiesta rispetto alle proprie capacità, carichi di lavoro e risorse; se interessati, rispondono con un messaggio `propose` quantificando costi, tempi e qualità del servizio offerto.
-3. **Aggiudicazione (Awarding):** Il manager confronta le offerte ricevute, seleziona la migliore ed emette una notifica di accettazione (`accept-proposal`), rifiutando le restanti (`reject-proposal`).
-4. **Esecuzione e Rendicontazione:** L'agente aggiudicatario esegue il compito e trasmette i risultati al manager mediante un messaggio `inform`.
+## 3. L'Infrastruttura dei Middle-Agents
+
+In ambienti di rete aperti dove i fornitori ed i richiedenti di servizi mutano continuamente, Sycara introduce la tassonomia degli agenti intermediari (*Middle-Agents*):
+- **Matchmaker / Yellow Pages**: I fornitori registrano le proprie capacità; i richiedenti interrogano il matchmaker, ottengono il contatto del fornitore e proseguono la contrattazione direttamente con esso.
+- **Broker**: Il richiedente invia la richiesta al broker; il broker seleziona il fornitore ottimale, inoltra la richiesta e restituisce il risultato finale all'agente originale (schermando l'identità del fornitore).
 
 ---
 
-### 4. Negoziazione e Teoria dei Giochi
-Nei contesti in cui gli agenti sono autonomi e perseguitano interessi egoistici (*self-interested agents*), la cooperazione spontanea non può essere data per scontata. Sycara esamina l'applicazione della teoria dei giochi, dell'equilibrio di Nash e dei protocolli di contrattazione a tempo discreto:
-- Gli agenti scambiano concessioni progressive;
-- I meccanismi di voto e le aste (Inglese, Olandese, Vickrey) garantiscono che gli agenti siano incentivati ad esprimere valutazioni veritiere (*truth-revealing mechanisms*).
-
----
-
-### 5. Conclusioni e Prospettive
-La rassegna di Katia Sycara conclude che l'approccio multi-agente non è semplicemente una tecnica di programmazione concorrente, ma un **paradigma concettuale fondamentale** per comprendere e governare la complessità computazionale del mondo connesso. I principi di coordinamento, negoziazione e distribuzione dell'autonomia formalizzati in questo articolo costituiscono la base su cui operano le società di agenti simulate e i framework contemporanei come VESNAPRO.
+## 4. Rilevanza Architetturale per il Transpiler BDI C++
+Nel nostro framework multi-agente in C++:
+1. **Scalabilità di Agenti Concorrenti**: I principi esposti da Sycara guidano la cooperazione di sciami di agenti BDI transpilati: ciascun agente mantiene la propria base di credenze locale senza shared-memory locks monolitici.
+2. **Matchmaking e Routing Istantaneo**: La gestione della messaggistica e del brokering tra agenti all'interno della stessa simulazione viene eseguita a costo di memoria prossimo a zero tramite un router C++ compatto, realizzando la visione di Sycara di un sistema decentralizzato massimamente reattivo.

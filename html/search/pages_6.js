@@ -1,4 +1,7 @@
 var searchData=
 [
-  ['direct_20comparison_20jason_203_203_200_20java_20vs_20c_2017_20transpiler_0',['EXPERIMENTAL REPORT: DIRECT COMPARISON JASON 3.3.0 (JAVA) VS C++17 TRANSPILER',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html',1,'']]]
+  ['bdi_0',['Architettura Software e Schemi UML del Transpiler BDI',['../architecture_uml.html',1,'']]],
+  ['bdi_20agent_20core_20library_1',['BDI Agent Core Library',['../index.html',1,'']]],
+  ['bdi_20core_20cpp_5flib_2',['2. Diagramma UML delle Classi: C++ BDI Core (&lt;span class=&quot;tt&quot;&gt;CPP_LIB/&lt;/span&gt;)',['../architecture_uml.html#autotoc_md9',1,'']]],
+  ['bdi_20reasoning_5fcycle_3',['3. Diagramma di Sequenza: Ciclo di Ragionamento BDI (&lt;span class=&quot;tt&quot;&gt;reasoning_cycle()&lt;/span&gt;)',['../architecture_uml.html#autotoc_md11',1,'']]]
 ];

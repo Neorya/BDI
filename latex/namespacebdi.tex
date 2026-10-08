@@ -8,488 +8,1465 @@ Namespace that encloses all the classes and structures of the BDI framework.
 \doxysubsubsection*{Classes}
 \begin{DoxyCompactItemize}
 \item 
-class \mbox{\hyperlink{classbdi_1_1Agent}{Agent}}
+class \doxymbox{\hyperlink{classbdi_1_1Agent}{Agent}}
 \begin{DoxyCompactList}\small\item\em Rapresent a BDI agent into the environment. \end{DoxyCompactList}\item 
-class \mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}}
+class \doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}}
 \begin{DoxyCompactList}\small\item\em Abstract interface that provides access to the agent\textquotesingle{}s internal state and the environment. \end{DoxyCompactList}\item 
-class \mbox{\hyperlink{classbdi_1_1BeliefBase}{Belief\+Base}}
+class \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{Belief\+Base}}
 \begin{DoxyCompactList}\small\item\em Indexed database of the agent\textquotesingle{}s beliefs. \end{DoxyCompactList}\item 
-struct \mbox{\hyperlink{structbdi_1_1Clause}{Clause}}
-\begin{DoxyCompactList}\small\item\em Represents a logical clause (fact or Horn rule) in the Prolog engine. \end{DoxyCompactList}\item 
-struct \mbox{\hyperlink{structbdi_1_1Event}{Event}}
+struct \doxymbox{\hyperlink{structbdi_1_1Event}{Event}}
 \begin{DoxyCompactList}\small\item\em Represents a BDI event (e.\+g., addition of a belief or a goal). \end{DoxyCompactList}\item 
-class \mbox{\hyperlink{classbdi_1_1Intention}{Intention}}
+class \doxymbox{\hyperlink{classbdi_1_1Intention}{Intention}}
 \begin{DoxyCompactList}\small\item\em Represents an active instance of a plan in the execution phase. \end{DoxyCompactList}\item 
-struct \mbox{\hyperlink{structbdi_1_1ListCons}{List\+Cons}}
-\begin{DoxyCompactList}\small\item\em Helper structure for Prolog-\/style cell pairs \mbox{[}Head \texorpdfstring{$\vert$}{|} Tail\mbox{]}. \end{DoxyCompactList}\item 
-struct \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}
-\begin{DoxyCompactList}\small\item\em Complex predicate/logical functor structure. Represents a structured atom (e.\+g. {\ttfamily temperature(room, 22.\+5)}). Contains a name ({\ttfamily functor}), an ordered list of arguments ({\ttfamily args}), and an optional list of epistemic annotations ({\ttfamily annotations}). \end{DoxyCompactList}\item 
-struct \mbox{\hyperlink{structbdi_1_1Message}{Message}}
+struct \doxymbox{\hyperlink{structbdi_1_1Message}{Message}}
 \begin{DoxyCompactList}\small\item\em Represents a message exchanged between agents in the BDI system. \end{DoxyCompactList}\item 
-class \mbox{\hyperlink{classbdi_1_1Plan}{Plan}}
+class \doxymbox{\hyperlink{classbdi_1_1Plan}{Plan}}
 \begin{DoxyCompactList}\small\item\em Abstract base class for an Agent\+Speak plan. \end{DoxyCompactList}\item 
-class \mbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}}
+struct \doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}}
+\begin{DoxyCompactList}\small\item\em Represents a logical clause (fact or Horn rule) in the Prolog engine. \end{DoxyCompactList}\item 
+class \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}}
 \begin{DoxyCompactList}\small\item\em Prolog-\/style logical resolution engine based on the SLD algorithm with backtracking. \end{DoxyCompactList}\item 
-struct \mbox{\hyperlink{structbdi_1_1Term}{Term}}
-\begin{DoxyCompactList}\small\item\em Serves as the primary type to represent various terms in Agent\+Speak. A {\ttfamily \doxylink{structbdi_1_1Term}{Term}} is the basic unit of information. It can represent\+: \end{DoxyCompactList}\item 
-class \mbox{\hyperlink{classbdi_1_1UnionFind}{Union\+Find}}
-\begin{DoxyCompactList}\small\item\em Substitution and equivalence engine for logical agent variables. Implements the Disjoint Set Union (DSU) algorithm with path compression. Tracks which logical variables are unified with each other or bound to concrete \doxylink{structbdi_1_1Term}{Term} values. \end{DoxyCompactList}\end{DoxyCompactItemize}
+struct \doxymbox{\hyperlink{structbdi_1_1ListCons}{List\+Cons}}
+\begin{DoxyCompactList}\small\item\em Encapsulates a Prolog cons cell pair \+[Head \texorpdfstring{$\vert$}{|} Tail]\+. \end{DoxyCompactList}\item 
+struct \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}
+\begin{DoxyCompactList}\small\item\em Complex predicate/\+logical functor structure. Represents a structured atom (e.\+g. {\ttfamily temperature(room, 22.\+5)}). Contains a name ({\ttfamily \doxylink{structbdi_1_1Literal_a4ce944c644b22336d33e5927577d8c8f}{functor}}), an ordered list of arguments ({\ttfamily \doxylink{structbdi_1_1Literal_a573b1ce4fffc85108393acd2293915a4}{args}}), and an optional list of epistemic annotations ({\ttfamily \doxylink{structbdi_1_1Literal_a3ac3a6c178150b808bc93d0ce5496431}{annotations}}). \end{DoxyCompactList}\item 
+struct \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}
+\begin{DoxyCompactList}\small\item\em Serves as the primary type to represent various terms in Agent\+Speak. A {\ttfamily \doxylink{structbdi_1_1Term}{Term}} is the basic unit of information. It can represent:\+ \end{DoxyCompactList}\item 
+class \doxymbox{\hyperlink{classbdi_1_1UnionFind}{Union\+Find}}
+\begin{DoxyCompactList}\small\item\em Forward declaration for disjoint-\/set data structure used in substitution management. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Typedefs}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{namespacebdi_a423a8b4a35c968b0d3b07d901c95fee1}\label{namespacebdi_a423a8b4a35c968b0d3b07d901c95fee1} 
-using {\bfseries Custom\+Action} = std\+::function$<$ bool(\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&)$>$
+\Hypertarget{namespacebdi_a60e3b87865999a7bef548e7065d0e1c1}\label{namespacebdi_a60e3b87865999a7bef548e7065d0e1c1} 
+using {\bfseries Custom\+Action} = std::\+function$<$bool(\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}}\&, const std::\+vector$<$\doxymbox{\hyperlink{structbdi_1_1Term}{Term}}$>$\&, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&)$>$
 \begin{DoxyCompactList}\small\item\em Definition of a custom function for the user. \end{DoxyCompactList}\item 
-\Hypertarget{namespacebdi_a98bc602171618e79bd3a6c293fb27edd}\label{namespacebdi_a98bc602171618e79bd3a6c293fb27edd} 
-using {\bfseries Substitution} = \mbox{\hyperlink{classbdi_1_1UnionFind}{Union\+Find}}
-\end{DoxyCompactItemize}
+\Hypertarget{namespacebdi_aab488e3667d1a819fb170aa403773f18}\label{namespacebdi_aab488e3667d1a819fb170aa403773f18} 
+using {\bfseries Substitution} = \doxymbox{\hyperlink{classbdi_1_1UnionFind}{Union\+Find}}
+\begin{DoxyCompactList}\small\item\em Alias mapping the substitution environment to \doxylink{classbdi_1_1UnionFind}{Union\+Find} for near-\/linear O(alpha(\+N)) efficiency. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Enumerations}
 \begin{DoxyCompactItemize}
 \item 
-enum class \mbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{Execution\+Status}} \{ {\bfseries RUNNING}
+enum class \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{Execution\+Status}} \{ {\bfseries RUNNING}
 , {\bfseries SUCCESS}
 , {\bfseries FAILED}
 , {\bfseries SUSPENDED}
  \}
 \item 
-enum \mbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7dee}{Type}} \{ \newline
-{\bfseries STRING}
-, {\bfseries NUMBER}
-, {\bfseries VARIABLE}
-, {\bfseries LIST}
+enum \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7dee}{Type}} \{ \newline
+\doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deea52d39aa9a9d1df4bd4760c431952a1c8}{STRING}}
+, \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deea9ec993543914a2a3dda7c7d293f67f16}{NUMBER}}
+, \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deeaedabca9d89ee5b3c8afa365525ef6478}{VARIABLE}}
+, \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deea240b9b6b7e62be1577fed55eae693254}{LIST}}
 , \newline
-{\bfseries LIST\+\_\+\+CONS}
-, {\bfseries COMPOUND}
+\doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deeaa41ca240e44c07d56af6fc57e522e4f6}{LIST\+\_\+\+CONS}}
+, \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deeaa012cf6c856a6dc59be6ba51581c8d42}{COMPOUND}}
  \}
-\begin{DoxyCompactList}\small\item\em Data types supported by a {\ttfamily Term} in Agent\+Speak\+: \end{DoxyCompactList}\end{DoxyCompactItemize}
+\begin{DoxyCompactList}\small\item\em Data types and syntactic forms representable within a {\ttfamily \doxylink{structbdi_1_1Term}{Term}} structure:\+ \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Functions}
 \begin{DoxyCompactItemize}
 \item 
-bool \mbox{\hyperlink{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390}{action\+\_\+send}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Executes the internal action {\ttfamily .send} for point-\/to-\/point communication between agents. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa}{action\+\_\+broadcast}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Executes the internal action {\ttfamily .broadcast} for sending a message to all active agents. \end{DoxyCompactList}\item 
-\mbox{\hyperlink{structbdi_1_1Term}{Term}} \mbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\+\_\+term\+\_\+vars}} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t, int suffix)
+bool \doxymbox{\hyperlink{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390}{action\+\_\+send}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Executes the Agent\+Speak internal action:\+ .send(\+Receiver, Performative, Content). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa}{action\+\_\+broadcast}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Executes the Agent\+Speak internal action:\+ .broadcast(\+Performative, Content). \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \doxymbox{\hyperlink{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}{rename\+\_\+term\+\_\+vars}} (const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&t, int suffix)
 \begin{DoxyCompactList}\small\item\em Renames the variables within a logical term by adding a suffix. \end{DoxyCompactList}\item 
-\mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \mbox{\hyperlink{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}{rename\+\_\+literal\+\_\+vars}} (const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&lit, int suffix)
+\doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \doxymbox{\hyperlink{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}{rename\+\_\+literal\+\_\+vars}} (const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&lit, int suffix)
 \begin{DoxyCompactList}\small\item\em Renames variables within the arguments and annotations of a literal. \end{DoxyCompactList}\item 
-\Hypertarget{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}\label{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d} 
-bool {\bfseries execute\+\_\+internal\+\_\+action} (const std\+::string \&name, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst, \mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx)
-\item 
-bool \mbox{\hyperlink{namespacebdi_adc1432050abc31c51f7260168b0fe333}{action\+\_\+print}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Prints to standard output all terms passed as arguments. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_abd55d2919c86194c498f2096b2226d2a}{action\+\_\+printf}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Formatted print to standard output (printf-\/style). \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_a634526c0ab618056600270b8b9239d6d}{action\+\_\+wait}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Suspends current plan execution temporarily. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_ac5d159cd0579228dde82e42af1aab4d9}{action\+\_\+random}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Generates a pseudo-\/random decimal number in the range \mbox{[}0.\+0, 1.\+0\mbox{]}. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_aa2c37e757589cac7a0cb52a0a9ab8ff1}{action\+\_\+time}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Retrieves current system time formatted as string HH\+:\+MM\+:SS. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_afcef29e38f6ce70008a7af992b2ec0ad}{action\+\_\+date}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Retrieves current system date formatted as string YYYY/\+MM/\+DD. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_a997e97cbf40010606dc56417cee6d9fc}{action\+\_\+my\+\_\+name}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Unifies first argument with the current agent\textquotesingle{}s name string. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_ab947e55ce57881f63f9c3679198e6baf}{action\+\_\+wait\+\_\+legacy}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Legacy action for suspending current plan execution. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_a13ed1e6ee846283424195f8d37329ae5}{action\+\_\+drop\+\_\+intention}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Aborts and removes the current BDI intention from execution. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_abe99e61f881269887b5e080d2c5a52bd}{action\+\_\+drop\+\_\+event}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Drops an event from the agent\textquotesingle{}s queue. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_a3cc5d06da746585f294a346b5ec84e0a}{action\+\_\+drop\+\_\+desire}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Drops an achievement goal / desire from the agent. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_a24ae73594c652b9c69ce177bb16afdc0}{action\+\_\+suspend}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Suspends the current intention. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_a76b89bc24eab36d53fd458a6a5eb5a62}{action\+\_\+resume}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Resumes suspended intention. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_a0a70fe87c74ea89d1c226cf506d580c4}{action\+\_\+current\+\_\+intention}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Unifies argument with current intention description. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_aebc61884d0d5826c13a7259e5853947e}{action\+\_\+findall}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Finds all facts unifiable with the query and collects the results into a list. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_a2e35801521d94594a2217554d400d7fe}{action\+\_\+abolish}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Removes all beliefs from the agent\textquotesingle{}s belief base that match the given literal pattern. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75}{action\+\_\+count}} (\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Counts the number of facts in the belief base unifiable with the query pattern. \end{DoxyCompactList}\item 
-double \mbox{\hyperlink{namespacebdi_a91674c1ae0af4aa61b5d8b5eaa6faca1}{resolve\+\_\+num}} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Resolves a term to its numerical root value. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_a3699f67122ad442d3d65d7848013363c}{unify\+\_\+result}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, size\+\_\+t res\+\_\+idx, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&res\+\_\+val, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Unifies an operation result with the destination target term. \end{DoxyCompactList}\item 
-std\+::string \mbox{\hyperlink{namespacebdi_a9b974153c5f0519478fd5a37c346ca44}{normalize\+\_\+op\+\_\+name}} (const std\+::string \&name)
-\begin{DoxyCompactList}\small\item\em Strips leading dot prefix from an action name, if present. \end{DoxyCompactList}\item 
-std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \mbox{\hyperlink{namespacebdi_a6a1e51098573b621f9e1019ca4faf06f}{get\+\_\+list\+\_\+elements}} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&list\+\_\+term, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\begin{DoxyCompactList}\small\item\em Helper to safely extract elements of a list from a native \doxylink{structbdi_1_1Term}{Term}. \end{DoxyCompactList}\item 
-\mbox{\hyperlink{structbdi_1_1Term}{Term}} \mbox{\hyperlink{namespacebdi_a680d763d1258fdc75a49b5c93e2a548b}{make\+\_\+list\+\_\+term}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&elements)
-\begin{DoxyCompactList}\small\item\em Helper to create a list \doxylink{structbdi_1_1Term}{Term} from a vector of Terms. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_a863068f85028cf8dc60516524dc28630}{list\+\_\+length}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a8d326c62287a93c1ec3fca8b03bc0c8f}{list\+\_\+nth}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_aa24d29767906253aa803f372fb63b4f3}{list\+\_\+append}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a6e70a48ba12ca2d6bbe503f2d32108da}{list\+\_\+member}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a5b41ec13263ba9c025b3b4c0b6dfe9ba}{list\+\_\+delete}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a9a349e6a155a0ede6638366546ceec3b}{list\+\_\+reverse}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a97e211d0929b7c87a9db25a6d77d6557}{list\+\_\+empty}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_ad3d28b525f59792f80a95f196575c0a9}{list\+\_\+sort}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a2014b6fd2d0938b8b93db9e972df4d3c}{list\+\_\+union}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_ad28d27aba6fb852f1e7e9cf321d87d3c}{list\+\_\+intersection}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_abd4dbd1399aea0eec226998e08e7abee}{string\+\_\+concat}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_add7ea2cad0e7b8a820f7f6b8beb19115}{string\+\_\+length}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_ada24b2393ac21e678d65fd797563db9a}{arith\+\_\+add}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a5ad147db2c301980bc4d3f9347f5cc04}{arith\+\_\+sub}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_abd7db50a3a8a80d836fdad889d2ddd7f}{arith\+\_\+mul}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_aa43939fcc45a404f96f1cbf872106915}{arith\+\_\+div}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a635842db76b941a6752f68e9e228ded9}{arith\+\_\+min}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a50c13d7736e4f12e138a4aec4478af1f}{arith\+\_\+max}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_aadef684ae18e3a062bda5669bca217aa}{action\+\_\+ground}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a6506f29147eee58018d2917a062fd60d}{action\+\_\+term2string}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a004215305efd414e14958b512fa17fd1}{action\+\_\+string2term}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_acc5998ea4a7ccc716278b6d2327f1d3f}{action\+\_\+substring}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a5148b35d5324595d5e1c27692c1b7e49}{action\+\_\+add\+\_\+annot}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-bool \mbox{\hyperlink{namespacebdi_a4578a03e1a896361237d2d4c4633c416}{action\+\_\+remove\+\_\+annot}} (const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&subst)
-\item 
-const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73}{find\+\_\+root\+\_\+ptr}} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*}t, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+bool \doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{execute\+\_\+internal\+\_\+action}} (const std::\+string \&name, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst, \doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx)
+\begin{DoxyCompactList}\small\item\em Central router responsible for dispatching internal action calls to the appropriate handler. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_adc1432050abc31c51f7260168b0fe333}{action\+\_\+print}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .print(arg1, arg2, ..., arg\+N). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_abd55d2919c86194c498f2096b2226d2a}{action\+\_\+printf}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .printf("{}format"{}, arg1, arg2, ..., argN). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a634526c0ab618056600270b8b9239d6d}{action\+\_\+wait}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .wait(\+Time\+\_\+or\+\_\+\+Belief). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_ac5d159cd0579228dde82e42af1aab4d9}{action\+\_\+random}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .random(\+X). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_aa2c37e757589cac7a0cb52a0a9ab8ff1}{action\+\_\+time}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .time(\+X). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_afcef29e38f6ce70008a7af992b2ec0ad}{action\+\_\+date}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .date(\+X). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a997e97cbf40010606dc56417cee6d9fc}{action\+\_\+my\+\_\+name}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .my\+\_\+name(\+X). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_ab947e55ce57881f63f9c3679198e6baf}{action\+\_\+wait\+\_\+legacy}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Legacy Agent\+Speak internal action:\+ .wait\+\_\+legacy(\+Seconds). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a13ed1e6ee846283424195f8d37329ae5}{action\+\_\+drop\+\_\+intention}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .drop\+\_\+intention(). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_abe99e61f881269887b5e080d2c5a52bd}{action\+\_\+drop\+\_\+event}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .drop\+\_\+event(\+Event). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a3cc5d06da746585f294a346b5ec84e0a}{action\+\_\+drop\+\_\+desire}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .drop\+\_\+desire(\+Goal). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a24ae73594c652b9c69ce177bb16afdc0}{action\+\_\+suspend}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .suspend(\+[\+Time]\+). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a76b89bc24eab36d53fd458a6a5eb5a62}{action\+\_\+resume}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .resume(). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a0a70fe87c74ea89d1c226cf506d580c4}{action\+\_\+current\+\_\+intention}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .current\+\_\+intention(\+Spec). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_aebc61884d0d5826c13a7259e5853947e}{action\+\_\+findall}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .findall(\+Template, Query, List). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a2e35801521d94594a2217554d400d7fe}{action\+\_\+abolish}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .abolish(\+Pattern). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75}{action\+\_\+count}} (\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .count(\+Pattern, Counter). \end{DoxyCompactList}\item 
+double \doxymbox{\hyperlink{namespacebdi_a91674c1ae0af4aa61b5d8b5eaa6faca1}{resolve\+\_\+num}} (const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&t, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Resolves a term through the substitution environment to its numerical double value. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a3699f67122ad442d3d65d7848013363c}{unify\+\_\+result}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, size\+\_\+t res\+\_\+idx, const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&res\+\_\+val, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Unifies a computed operation result with the destination target term in the argument list. \end{DoxyCompactList}\item 
+std::\+string \doxymbox{\hyperlink{namespacebdi_a9b974153c5f0519478fd5a37c346ca44}{normalize\+\_\+op\+\_\+name}} (const std::\+string \&name)
+\begin{DoxyCompactList}\small\item\em Strips the leading dot prefix from an Agent\+Speak action identifier if present. \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \doxymbox{\hyperlink{namespacebdi_a6a1e51098573b621f9e1019ca4faf06f}{get\+\_\+list\+\_\+elements}} (const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&list\+\_\+term, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Safely extracts the elements of a list term after resolving variable bindings. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \doxymbox{\hyperlink{namespacebdi_a680d763d1258fdc75a49b5c93e2a548b}{make\+\_\+list\+\_\+term}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&elements)
+\begin{DoxyCompactList}\small\item\em Constructs a new list \doxylink{structbdi_1_1Term}{Term} from a contiguous vector of element Terms. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a863068f85028cf8dc60516524dc28630}{list\+\_\+length}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .length(\+List, Length). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a8d326c62287a93c1ec3fca8b03bc0c8f}{list\+\_\+nth}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .nth(\+Index, List, Element). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_aa24d29767906253aa803f372fb63b4f3}{list\+\_\+append}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .concat(\+List, Element, Result\+List) or .add. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a6e70a48ba12ca2d6bbe503f2d32108da}{list\+\_\+member}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .member(\+Element, List). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a5b41ec13263ba9c025b3b4c0b6dfe9ba}{list\+\_\+delete}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .delete(\+Element\+To\+Remove, Original\+List, Result\+List). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a9a349e6a155a0ede6638366546ceec3b}{list\+\_\+reverse}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .reverse(\+Original\+List, Reversed\+List). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a97e211d0929b7c87a9db25a6d77d6557}{list\+\_\+empty}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .empty(\+List). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_ad3d28b525f59792f80a95f196575c0a9}{list\+\_\+sort}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .sort(\+Original\+List, Sorted\+List). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a2014b6fd2d0938b8b93db9e972df4d3c}{list\+\_\+union}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .union(\+List1, List2, Result\+List). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_ad28d27aba6fb852f1e7e9cf321d87d3c}{list\+\_\+intersection}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .intersection(\+List1, List2, Result\+List). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_abd4dbd1399aea0eec226998e08e7abee}{string\+\_\+concat}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .concat(\+String1, String2, Result\+String). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_add7ea2cad0e7b8a820f7f6b8beb19115}{string\+\_\+length}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .length(\+String, Length). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_ada24b2393ac21e678d65fd797563db9a}{arith\+\_\+add}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ Arithmetic addition (+). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a5ad147db2c301980bc4d3f9347f5cc04}{arith\+\_\+sub}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ Arithmetic subtraction (-\/). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_abd7db50a3a8a80d836fdad889d2ddd7f}{arith\+\_\+mul}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ Arithmetic multiplication (\texorpdfstring{$\ast$}{*}). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_aa43939fcc45a404f96f1cbf872106915}{arith\+\_\+div}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ Arithmetic division (/\+). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a635842db76b941a6752f68e9e228ded9}{arith\+\_\+min}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .min(\+Number1, Number2, Result\+Number). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a50c13d7736e4f12e138a4aec4478af1f}{arith\+\_\+max}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .max(\+Number1, Number2, Result\+Number). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_aadef684ae18e3a062bda5669bca217aa}{action\+\_\+ground}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .ground(\+Term). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a6506f29147eee58018d2917a062fd60d}{action\+\_\+term2string}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .term2string(\+Source\+Term, Result\+String). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a004215305efd414e14958b512fa17fd1}{action\+\_\+string2term}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .string2term(\+Source\+String, Result\+Term). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_acc5998ea4a7ccc716278b6d2327f1d3f}{action\+\_\+substring}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .substring(\+Substring, Full\+String, \+[\+Result\+Position]\+). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a5148b35d5324595d5e1c27692c1b7e49}{action\+\_\+add\+\_\+annot}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .add\+\_\+annot(\+Original\+Literal, Annotation\+To\+Add, Result\+Literal). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{namespacebdi_a4578a03e1a896361237d2d4c4633c416}{action\+\_\+remove\+\_\+annot}} (const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Agent\+Speak internal action:\+ .remove\+\_\+annot(\+Original\+Literal, Annotation\+To\+Remove, Result\+Literal). \end{DoxyCompactList}\item 
+const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73}{find\+\_\+root\+\_\+ptr}} (const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*}t, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&uf)
 \begin{DoxyCompactList}\small\item\em Recursively traverses variable bindings until the concrete value or free root variable is found. \end{DoxyCompactList}\item 
-\mbox{\hyperlink{structbdi_1_1Term}{Term}} \mbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\+\_\+root}} (\mbox{\hyperlink{structbdi_1_1Term}{Term}} t, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+\doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\+\_\+root}} (\doxymbox{\hyperlink{structbdi_1_1Term}{Term}} t, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&uf)
 \begin{DoxyCompactList}\small\item\em Finds the free root of a term by value. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_aecee4edb318df5946c0404a402cb51af}{unify}} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t1, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&t2, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+bool \doxymbox{\hyperlink{namespacebdi_aecee4edb318df5946c0404a402cb51af}{unify}} (const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&t1, const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&t2, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&uf)
 \begin{DoxyCompactList}\small\item\em Performs standard logical unification (MGU) between two terms, updating substitutions. \end{DoxyCompactList}\item 
-bool \mbox{\hyperlink{namespacebdi_a0deeec9ac7571828ab12046d377d88fb}{unify\+\_\+list\+\_\+cons}} (const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&pattern, const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&other, \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&uf)
+bool \doxymbox{\hyperlink{namespacebdi_a0deeec9ac7571828ab12046d377d88fb}{unify\+\_\+list\+\_\+cons}} (const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&pattern, const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&other, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&uf)
 \begin{DoxyCompactList}\small\item\em Unifies a list (or equivalent structure) with a list or list-\/cons pattern. \end{DoxyCompactList}\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
 Namespace that encloses all the classes and structures of the BDI framework. 
 
+\label{doc-enum-members}
+\Hypertarget{namespacebdi_doc-enum-members}
 \doxysubsection{Enumeration Type Documentation}
-\Hypertarget{namespacebdi_a3dc9281afe37319200e05327c2e361be}\label{namespacebdi_a3dc9281afe37319200e05327c2e361be} 
-\index{bdi@{bdi}!ExecutionStatus@{ExecutionStatus}}
+\Hypertarget{namespacebdi_a3dc9281afe37319200e05327c2e361be}\index{bdi@{bdi}!ExecutionStatus@{ExecutionStatus}}
 \index{ExecutionStatus@{ExecutionStatus}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{ExecutionStatus}{ExecutionStatus}}
-{\footnotesize\ttfamily enum class \mbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi\+::\+Execution\+Status}}\hspace{0.3cm}{\ttfamily [strong]}}
+{\footnotesize\ttfamily \label{namespacebdi_a3dc9281afe37319200e05327c2e361be} 
+enum class \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::\+\+Execution\+Status}}\hspace{0.3cm}{\ttfamily [strong]}}
 
 Represent the execution status of an intention.
 
-RUNNING\+: The plan is still executing its steps. SUCCESS\+: The plan terminated successfully. FAILED\+: The plan failed. SUSPENDED\+: The intention is suspended \Hypertarget{namespacebdi_a9076fa2602616c1a374b7ba8b73c7dee}\label{namespacebdi_a9076fa2602616c1a374b7ba8b73c7dee} 
-\index{bdi@{bdi}!Type@{Type}}
+RUNNING:\+ The plan is still executing its steps. SUCCESS:\+ The plan terminated successfully. FAILED:\+ The plan failed. SUSPENDED:\+ The intention is suspended \Hypertarget{namespacebdi_a9076fa2602616c1a374b7ba8b73c7dee}\index{bdi@{bdi}!Type@{Type}}
 \index{Type@{Type}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{Type}{Type}}
-{\footnotesize\ttfamily enum \mbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7dee}{bdi\+::\+Type}}}
+{\footnotesize\ttfamily \label{namespacebdi_a9076fa2602616c1a374b7ba8b73c7dee} 
+enum \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7dee}{bdi::\+\+Type}}}
 
 
 
-Data types supported by a {\ttfamily \doxylink{structbdi_1_1Term}{Term}} in Agent\+Speak\+: 
+Data types and syntactic forms representable within a {\ttfamily \doxylink{structbdi_1_1Term}{Term}} structure:\+ 
 
-\begin{DoxyItemize}
-\item STRING\+: String constants (e.\+g. {\ttfamily "{}hello"{}}) \item NUMBER\+: Numerical values (e.\+g. {\ttfamily 42.\+0}, {\ttfamily 3.\+14}) \item VARIABLE\+: Unbound or bound variables (e.\+g. {\ttfamily X}, {\ttfamily Y}) \item LIST\+: Complete Prolog-\/style lists (e.\+g. {\ttfamily \mbox{[}1, 2, 3\mbox{]}}) \item LIST\+\_\+\+CONS\+: {\ttfamily Cons} pairs for Prolog lists (e.\+g. {\ttfamily \mbox{[}Head\texorpdfstring{$\vert$}{|}\+Tail\mbox{]}}) \item COMPOUND\+: Structured predicates/functors (e.\+g. {\ttfamily temperature(room, 22.\+5)}) \end{DoxyItemize}
+\begin{DoxyEnumFields}[2]{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{STRING@{STRING}!bdi@{bdi}}
+\index{bdi@{bdi}!STRING@{STRING}}
+}\Hypertarget{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deea52d39aa9a9d1df4bd4760c431952a1c8}\label{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deea52d39aa9a9d1df4bd4760c431952a1c8} 
+STRING&Constant string or atomic functor. Constant strings and zero-\/arity atomic functors (e.\+g., {\ttfamily "{}open\+\_\+door"{}}, {\ttfamily "{}north"{}}). \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{NUMBER@{NUMBER}!bdi@{bdi}}
+\index{bdi@{bdi}!NUMBER@{NUMBER}}
+}\Hypertarget{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deea9ec993543914a2a3dda7c7d293f67f16}\label{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deea9ec993543914a2a3dda7c7d293f67f16} 
+NUMBER&Real number (double). Double-\/precision floating-\/point scalar values (e.\+g., {\ttfamily 42.\+0}, {\ttfamily -\/3.\+14}). \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{VARIABLE@{VARIABLE}!bdi@{bdi}}
+\index{bdi@{bdi}!VARIABLE@{VARIABLE}}
+}\Hypertarget{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deeaedabca9d89ee5b3c8afa365525ef6478}\label{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deeaedabca9d89ee5b3c8afa365525ef6478} 
+VARIABLE&Logical variable. Logical variables identified by an alphanumeric identifier (e.\+g., {\ttfamily "{}X"{}}, {\ttfamily "{}Target"{}}), free or bound. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{LIST@{LIST}!bdi@{bdi}}
+\index{bdi@{bdi}!LIST@{LIST}}
+}\Hypertarget{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deea240b9b6b7e62be1577fed55eae693254}\label{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deea240b9b6b7e62be1577fed55eae693254} 
+LIST&Closed list of terms. Finite Prolog-\/style sequence of terms (e.\+g., {\ttfamily \+[1, 2, 3]\+}), stored in contiguous arrays. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{LIST\_CONS@{LIST\_CONS}!bdi@{bdi}}
+\index{bdi@{bdi}!LIST\_CONS@{LIST\_CONS}}
+}\Hypertarget{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deeaa41ca240e44c07d56af6fc57e522e4f6}\label{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deeaa41ca240e44c07d56af6fc57e522e4f6} 
+LIST\+\_\+\+CONS&Cons pair \+[Head\texorpdfstring{$\vert$}{|}\+Tail]\+. Head-\/tail cons cell pair used for partial list pattern matching (e.\+g., {\ttfamily \+[Head \texorpdfstring{$\vert$}{|} Tail]\+}). \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{COMPOUND@{COMPOUND}!bdi@{bdi}}
+\index{bdi@{bdi}!COMPOUND@{COMPOUND}}
+}\Hypertarget{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deeaa012cf6c856a6dc59be6ba51581c8d42}\label{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deeaa012cf6c856a6dc59be6ba51581c8d42} 
+COMPOUND&Compound term /\+ literal predicate. Compound predicates or functional terms (e.\+g., {\ttfamily temperature(kitchen, 21.\+5)} or {\ttfamily send(agent1, msg)}). \\
+\hline
+
+\end{DoxyEnumFields}
 
 
+\label{doc-func-members}
+\Hypertarget{namespacebdi_doc-func-members}
 \doxysubsection{Function Documentation}
-\Hypertarget{namespacebdi_a2e35801521d94594a2217554d400d7fe}\label{namespacebdi_a2e35801521d94594a2217554d400d7fe} 
-\index{bdi@{bdi}!action\_abolish@{action\_abolish}}
+\Hypertarget{namespacebdi_a2e35801521d94594a2217554d400d7fe}\index{bdi@{bdi}!action\_abolish@{action\_abolish}}
 \index{action\_abolish@{action\_abolish}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{action\_abolish()}{action\_abolish()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+abolish (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a2e35801521d94594a2217554d400d7fe} 
+bool bdi::\+action\+\_\+abolish (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Removes all beliefs from the agent\textquotesingle{}s belief base that match the given literal pattern. 
+Agent\+Speak internal action:\+ .abolish(\+Pattern). 
 
-Agent\+Speak internal action\+: .abolish(\+Pattern) \Hypertarget{namespacebdi_a5148b35d5324595d5e1c27692c1b7e49}\label{namespacebdi_a5148b35d5324595d5e1c27692c1b7e49} 
-\index{bdi@{bdi}!action\_add\_annot@{action\_add\_annot}}
+Retracts and removes all beliefs from the agent\textquotesingle{}s \doxylink{classbdi_1_1BeliefBase}{Belief\+Base} that match the functor and arguments specified by the pattern literal.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & The calling agent context providing access to belief modifications. \\
+\hline
+{\em args} & Vector of terms:\+ \+[Pattern]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if the pattern is a valid literal and deletion succeeds, false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a2e35801521d94594a2217554d400d7fe_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a2e35801521d94594a2217554d400d7fe_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a5148b35d5324595d5e1c27692c1b7e49}\index{bdi@{bdi}!action\_add\_annot@{action\_add\_annot}}
 \index{action\_add\_annot@{action\_add\_annot}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{action\_add\_annot()}{action\_add\_annot()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+add\+\_\+annot (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a5148b35d5324595d5e1c27692c1b7e49} 
+bool bdi::\+action\+\_\+add\+\_\+annot (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .add\+\_\+annot(\+Original\+Literal, Annotation\+To\+Add, Result\+Literal) \Hypertarget{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa}\label{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa} 
-\index{bdi@{bdi}!action\_broadcast@{action\_broadcast}}
+
+
+Agent\+Speak internal action:\+ .add\+\_\+annot(\+Original\+Literal, Annotation\+To\+Add, Result\+Literal). 
+
+Appends an epistemic annotation term to a literal\textquotesingle{}s annotation list, unifying the modified literal with Result\+Literal.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Original\+Literal, Annotation\+To\+Add, Result\+Literal]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if annotation addition succeeds and unifies; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a5148b35d5324595d5e1c27692c1b7e49_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a5148b35d5324595d5e1c27692c1b7e49_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa}\index{bdi@{bdi}!action\_broadcast@{action\_broadcast}}
 \index{action\_broadcast@{action\_broadcast}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{action\_broadcast()}{action\_broadcast()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+broadcast (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa} 
+bool bdi::\+action\+\_\+broadcast (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Executes the internal action {\ttfamily .broadcast} for sending a message to all active agents. 
+Executes the Agent\+Speak internal action:\+ .broadcast(\+Performative, Content). 
+
+Executes the internal action {\ttfamily .broadcast} for sending a message to all active agents.
+
+Implements broadcast communication to all currently registered active agents in the system directory, delivering the message to every peer\textquotesingle{}s mailbox queue.
 
 
 \begin{DoxyParams}{Parameters}
-{\em ctx} & \doxylink{classbdi_1_1AgentContext}{Agent\+Context} \\
+{\em ctx} & The calling agent context identifying the sender. \\
 \hline
-{\em args} & vector of Terms \\
+{\em args} & Vector of terms:\+ \+[Performative, Content]\+. \\
 \hline
-{\em subst} & Substitution \\
+{\em subst} & The current variable substitution environment. \\
 \hline
 \end{DoxyParams}
-\Hypertarget{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75}\label{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75} 
-\index{bdi@{bdi}!action\_count@{action\_count}}
+\begin{DoxyReturn}{Returns}
+true if the arguments are valid and broadcast is dispatched; false otherwise.
+\end{DoxyReturn}
+Broadcasts a FIPA-\/\+ACL communicative message across all peer agents registered in the global directory.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & The calling agent context providing sender identity. \\
+\hline
+{\em args} & Vector of terms:\+ \+[Performative, Content]\+. \\
+\hline
+{\em subst} & Current substitution environment of the calling intention. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if the message is successfully broadcasted; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75}\index{bdi@{bdi}!action\_count@{action\_count}}
 \index{action\_count@{action\_count}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{action\_count()}{action\_count()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+count (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75} 
+bool bdi::\+action\+\_\+count (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Counts the number of facts in the belief base unifiable with the query pattern. 
+Agent\+Speak internal action:\+ .count(\+Pattern, Counter). 
 
-Agent\+Speak internal action\+: .count(\+Pattern, Counter) \Hypertarget{namespacebdi_a0a70fe87c74ea89d1c226cf506d580c4}\label{namespacebdi_a0a70fe87c74ea89d1c226cf506d580c4} 
-\index{bdi@{bdi}!action\_current\_intention@{action\_current\_intention}}
-\index{action\_current\_intention@{action\_current\_intention}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_current\_intention()}{action\_current\_intention()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+current\+\_\+intention (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Unifies argument with current intention description. 
-
-Agent\+Speak internal action\+: .current\+\_\+intention(\+Spec) \Hypertarget{namespacebdi_afcef29e38f6ce70008a7af992b2ec0ad}\label{namespacebdi_afcef29e38f6ce70008a7af992b2ec0ad} 
-\index{bdi@{bdi}!action\_date@{action\_date}}
-\index{action\_date@{action\_date}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_date()}{action\_date()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+date (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Retrieves current system date formatted as string YYYY/\+MM/\+DD. 
-
-Agent\+Speak internal action\+: .date(\+X) \Hypertarget{namespacebdi_a3cc5d06da746585f294a346b5ec84e0a}\label{namespacebdi_a3cc5d06da746585f294a346b5ec84e0a} 
-\index{bdi@{bdi}!action\_drop\_desire@{action\_drop\_desire}}
-\index{action\_drop\_desire@{action\_drop\_desire}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_drop\_desire()}{action\_drop\_desire()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+drop\+\_\+desire (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Drops an achievement goal / desire from the agent. 
-
-Agent\+Speak internal action\+: .drop\+\_\+desire(\+Goal) \Hypertarget{namespacebdi_abe99e61f881269887b5e080d2c5a52bd}\label{namespacebdi_abe99e61f881269887b5e080d2c5a52bd} 
-\index{bdi@{bdi}!action\_drop\_event@{action\_drop\_event}}
-\index{action\_drop\_event@{action\_drop\_event}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_drop\_event()}{action\_drop\_event()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+drop\+\_\+event (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Drops an event from the agent\textquotesingle{}s queue. 
-
-Agent\+Speak internal action\+: .drop\+\_\+event(\+Event) \Hypertarget{namespacebdi_a13ed1e6ee846283424195f8d37329ae5}\label{namespacebdi_a13ed1e6ee846283424195f8d37329ae5} 
-\index{bdi@{bdi}!action\_drop\_intention@{action\_drop\_intention}}
-\index{action\_drop\_intention@{action\_drop\_intention}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_drop\_intention()}{action\_drop\_intention()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+drop\+\_\+intention (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Aborts and removes the current BDI intention from execution. 
-
-Agent\+Speak internal action\+: .drop\+\_\+intention() \Hypertarget{namespacebdi_aebc61884d0d5826c13a7259e5853947e}\label{namespacebdi_aebc61884d0d5826c13a7259e5853947e} 
-\index{bdi@{bdi}!action\_findall@{action\_findall}}
-\index{action\_findall@{action\_findall}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_findall()}{action\_findall()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+findall (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Finds all facts unifiable with the query and collects the results into a list. 
-
-Agent\+Speak internal action\+: .findall(\+Template, Query, List) \Hypertarget{namespacebdi_aadef684ae18e3a062bda5669bca217aa}\label{namespacebdi_aadef684ae18e3a062bda5669bca217aa} 
-\index{bdi@{bdi}!action\_ground@{action\_ground}}
-\index{action\_ground@{action\_ground}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_ground()}{action\_ground()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+ground (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-Agent\+Speak internal action\+: .ground(\+Term) \Hypertarget{namespacebdi_a997e97cbf40010606dc56417cee6d9fc}\label{namespacebdi_a997e97cbf40010606dc56417cee6d9fc} 
-\index{bdi@{bdi}!action\_my\_name@{action\_my\_name}}
-\index{action\_my\_name@{action\_my\_name}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_my\_name()}{action\_my\_name()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+my\+\_\+name (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Unifies first argument with the current agent\textquotesingle{}s name string. 
-
-Agent\+Speak internal action\+: .my\+\_\+name(\+X) \Hypertarget{namespacebdi_adc1432050abc31c51f7260168b0fe333}\label{namespacebdi_adc1432050abc31c51f7260168b0fe333} 
-\index{bdi@{bdi}!action\_print@{action\_print}}
-\index{action\_print@{action\_print}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_print()}{action\_print()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+print (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Prints to standard output all terms passed as arguments. 
-
-Agent\+Speak internal action\+: .print(arg1, arg2, ..., arg\+N) \Hypertarget{namespacebdi_abd55d2919c86194c498f2096b2226d2a}\label{namespacebdi_abd55d2919c86194c498f2096b2226d2a} 
-\index{bdi@{bdi}!action\_printf@{action\_printf}}
-\index{action\_printf@{action\_printf}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_printf()}{action\_printf()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+printf (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Formatted print to standard output (printf-\/style). 
-
-Agent\+Speak internal action\+: .printf("{}format"{}, arg1, arg2, ..., argN) \Hypertarget{namespacebdi_ac5d159cd0579228dde82e42af1aab4d9}\label{namespacebdi_ac5d159cd0579228dde82e42af1aab4d9} 
-\index{bdi@{bdi}!action\_random@{action\_random}}
-\index{action\_random@{action\_random}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_random()}{action\_random()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+random (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Generates a pseudo-\/random decimal number in the range \mbox{[}0.\+0, 1.\+0\mbox{]}. 
-
-Agent\+Speak internal action\+: .random(\+X) \Hypertarget{namespacebdi_a4578a03e1a896361237d2d4c4633c416}\label{namespacebdi_a4578a03e1a896361237d2d4c4633c416} 
-\index{bdi@{bdi}!action\_remove\_annot@{action\_remove\_annot}}
-\index{action\_remove\_annot@{action\_remove\_annot}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_remove\_annot()}{action\_remove\_annot()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+remove\+\_\+annot (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-Agent\+Speak internal action\+: .remove\+\_\+annot(\+Original\+Literal, Annotation\+To\+Remove, Result\+Literal) \Hypertarget{namespacebdi_a76b89bc24eab36d53fd458a6a5eb5a62}\label{namespacebdi_a76b89bc24eab36d53fd458a6a5eb5a62} 
-\index{bdi@{bdi}!action\_resume@{action\_resume}}
-\index{action\_resume@{action\_resume}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_resume()}{action\_resume()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+resume (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Resumes suspended intention. 
-
-Agent\+Speak internal action\+: .resume() \Hypertarget{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390}\label{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390} 
-\index{bdi@{bdi}!action\_send@{action\_send}}
-\index{action\_send@{action\_send}!bdi@{bdi}}
-\doxysubsubsection{\texorpdfstring{action\_send()}{action\_send()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+send (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
-
-
-
-Executes the internal action {\ttfamily .send} for point-\/to-\/point communication between agents. 
+Counts the total number of facts in the \doxylink{classbdi_1_1BeliefBase}{Belief\+Base} that unify with the supplied literal query pattern, and unifies the resulting count with the Counter variable.
 
 
 \begin{DoxyParams}{Parameters}
-{\em ctx} & \doxylink{classbdi_1_1AgentContext}{Agent\+Context} \\
+{\em ctx} & The calling agent context providing access to the belief base. \\
 \hline
-{\em args} & vector of Terms \\
+{\em args} & Vector of terms:\+ \+[Pattern, Counter]\+. \\
 \hline
-{\em subst} & Substitution \\
+{\em subst} & The current variable substitution environment. \\
 \hline
 \end{DoxyParams}
-\Hypertarget{namespacebdi_a004215305efd414e14958b512fa17fd1}\label{namespacebdi_a004215305efd414e14958b512fa17fd1} 
-\index{bdi@{bdi}!action\_string2term@{action\_string2term}}
+\begin{DoxyReturn}{Returns}
+true if the count is computed and unifies with Counter; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a0a70fe87c74ea89d1c226cf506d580c4}\index{bdi@{bdi}!action\_current\_intention@{action\_current\_intention}}
+\index{action\_current\_intention@{action\_current\_intention}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_current\_intention()}{action\_current\_intention()}}
+{\footnotesize\ttfamily \label{namespacebdi_a0a70fe87c74ea89d1c226cf506d580c4} 
+bool bdi::\+action\+\_\+current\+\_\+intention (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .current\+\_\+intention(\+Spec). 
+
+Unifies first argument with an identifier string describing current intention.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & Calling agent execution context. \\
+\hline
+{\em args} & Vector containing destination variable for unification. \\
+\hline
+{\em subst} & Current substitution to record binding. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if unification succeeds; false if arguments are missing. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a0a70fe87c74ea89d1c226cf506d580c4_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a0a70fe87c74ea89d1c226cf506d580c4_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_afcef29e38f6ce70008a7af992b2ec0ad}\index{bdi@{bdi}!action\_date@{action\_date}}
+\index{action\_date@{action\_date}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_date()}{action\_date()}}
+{\footnotesize\ttfamily \label{namespacebdi_afcef29e38f6ce70008a7af992b2ec0ad} 
+bool bdi::\+action\+\_\+date (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .date(\+X). 
+
+Retrieves current system date formatted as string "{}\+YYYY/\+\+MM/\+\+DD"{} and unifies the resulting string with the argument term.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector containing destination term. \\
+\hline
+{\em subst} & Current substitution to record unification. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if unification succeeds; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_afcef29e38f6ce70008a7af992b2ec0ad_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_afcef29e38f6ce70008a7af992b2ec0ad_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a3cc5d06da746585f294a346b5ec84e0a}\index{bdi@{bdi}!action\_drop\_desire@{action\_drop\_desire}}
+\index{action\_drop\_desire@{action\_drop\_desire}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_drop\_desire()}{action\_drop\_desire()}}
+{\footnotesize\ttfamily \label{namespacebdi_a3cc5d06da746585f294a346b5ec84e0a} 
+bool bdi::\+action\+\_\+drop\+\_\+desire (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .drop\+\_\+desire(\+Goal). 
+
+Drops an achievement goal /\+ desire matching the specified functor from the agent.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & Calling agent execution context. \\
+\hline
+{\em args} & Vector containing target desire/\+goal to drop. \\
+\hline
+{\em subst} & Current substitution to dereference argument. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if drop request succeeded; false if arguments are missing. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a3cc5d06da746585f294a346b5ec84e0a_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a3cc5d06da746585f294a346b5ec84e0a_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_abe99e61f881269887b5e080d2c5a52bd}\index{bdi@{bdi}!action\_drop\_event@{action\_drop\_event}}
+\index{action\_drop\_event@{action\_drop\_event}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_drop\_event()}{action\_drop\_event()}}
+{\footnotesize\ttfamily \label{namespacebdi_abe99e61f881269887b5e080d2c5a52bd} 
+bool bdi::\+action\+\_\+drop\+\_\+event (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .drop\+\_\+event(\+Event). 
+
+Removes all pending events matching the specified predicate/\+functor from the agent\textquotesingle{}s event queue.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & Calling agent execution context. \\
+\hline
+{\em args} & Vector containing target event pattern to drop. \\
+\hline
+{\em subst} & Current substitution to dereference event term. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if drop request succeeded; false if arguments are missing. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_abe99e61f881269887b5e080d2c5a52bd_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_abe99e61f881269887b5e080d2c5a52bd_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a13ed1e6ee846283424195f8d37329ae5}\index{bdi@{bdi}!action\_drop\_intention@{action\_drop\_intention}}
+\index{action\_drop\_intention@{action\_drop\_intention}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_drop\_intention()}{action\_drop\_intention()}}
+{\footnotesize\ttfamily \label{namespacebdi_a13ed1e6ee846283424195f8d37329ae5} 
+bool bdi::\+action\+\_\+drop\+\_\+intention (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .drop\+\_\+intention(). 
+
+Aborts and removes the current intention immediately from agent execution stack.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & Calling agent execution context. \\
+\hline
+{\em args} & Argument vector (unused). \\
+\hline
+{\em subst} & Current substitution. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+false always, triggering controlled failure and terminating active plan. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=344pt]{namespacebdi_a13ed1e6ee846283424195f8d37329ae5_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a13ed1e6ee846283424195f8d37329ae5_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_aebc61884d0d5826c13a7259e5853947e}\index{bdi@{bdi}!action\_findall@{action\_findall}}
+\index{action\_findall@{action\_findall}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_findall()}{action\_findall()}}
+{\footnotesize\ttfamily \label{namespacebdi_aebc61884d0d5826c13a7259e5853947e} 
+bool bdi::\+action\+\_\+findall (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .findall(\+Template, Query, List). 
+
+Evaluates the logical Query pattern against the agent\textquotesingle{}s \doxylink{classbdi_1_1BeliefBase}{Belief\+Base}, finding all possible unifications. For each matching solution, the Template term is instantiated using the accumulated substitution bindings, and collected into a result list. Finally, the resulting list of terms is unified with the third argument (List).
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & The calling agent context providing access to the belief base. \\
+\hline
+{\em args} & Vector of terms:\+ \+[Template, Query, Result\+List]\+. \\
+\hline
+{\em subst} & The current variable substitution environment of the intention. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if the query executes and the result successfully unifies with List; false on error. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aebc61884d0d5826c13a7259e5853947e_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aebc61884d0d5826c13a7259e5853947e_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_aadef684ae18e3a062bda5669bca217aa}\index{bdi@{bdi}!action\_ground@{action\_ground}}
+\index{action\_ground@{action\_ground}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_ground()}{action\_ground()}}
+{\footnotesize\ttfamily \label{namespacebdi_aadef684ae18e3a062bda5669bca217aa} 
+bool bdi::\+action\+\_\+ground (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .ground(\+Term). 
+
+Verification predicate that succeeds only if the target term is ground (i.\+e., not an unbound logical variable).
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[\doxylink{structbdi_1_1Term}{Term}]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if the term is ground (constant, number, list, or compound); false if unbound variable. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aadef684ae18e3a062bda5669bca217aa_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aadef684ae18e3a062bda5669bca217aa_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a997e97cbf40010606dc56417cee6d9fc}\index{bdi@{bdi}!action\_my\_name@{action\_my\_name}}
+\index{action\_my\_name@{action\_my\_name}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_my\_name()}{action\_my\_name()}}
+{\footnotesize\ttfamily \label{namespacebdi_a997e97cbf40010606dc56417cee6d9fc} 
+bool bdi::\+action\+\_\+my\+\_\+name (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .my\+\_\+name(\+X). 
+
+Unifies the argument term with a string containing the unique identifier (name) of the currently executing BDI agent.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & Calling agent execution context. \\
+\hline
+{\em args} & Vector containing destination term (typically unbound variable). \\
+\hline
+{\em subst} & Current substitution to record unification. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if unification succeeds; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a997e97cbf40010606dc56417cee6d9fc_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a997e97cbf40010606dc56417cee6d9fc_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_adc1432050abc31c51f7260168b0fe333}\index{bdi@{bdi}!action\_print@{action\_print}}
+\index{action\_print@{action\_print}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_print()}{action\_print()}}
+{\footnotesize\ttfamily \label{namespacebdi_adc1432050abc31c51f7260168b0fe333} 
+bool bdi::\+action\+\_\+print (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .print(arg1, arg2, ..., arg\+N). 
+
+Prints all terms passed as arguments to standard output, separated by spaces, followed by a newline. Each term is dereferenced using the current substitution. Thread-\/safe via global I/\+O mutex.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & Operating context of the calling agent. \\
+\hline
+{\em args} & Vector of terms to print. \\
+\hline
+{\em subst} & Current substitution for variable dereferencing. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true always, indicating success. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_adc1432050abc31c51f7260168b0fe333_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_adc1432050abc31c51f7260168b0fe333_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_abd55d2919c86194c498f2096b2226d2a}\index{bdi@{bdi}!action\_printf@{action\_printf}}
+\index{action\_printf@{action\_printf}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_printf()}{action\_printf()}}
+{\footnotesize\ttfamily \label{namespacebdi_abd55d2919c86194c498f2096b2226d2a} 
+bool bdi::\+action\+\_\+printf (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .printf("{}format"{}, arg1, arg2, ..., argN). 
+
+Formatted print to standard output (printf-\/style). The first argument must be a format string containing \textquotesingle{}\textquotesingle{} placeholders. Each \textquotesingle{}\textquotesingle{} is replaced with the string representation of subsequent arguments.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & Operating context of the calling agent. \\
+\hline
+{\em args} & Vector of terms (first is format string, subsequent are values). \\
+\hline
+{\em subst} & Current substitution for variable dereferencing. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if output succeeds; false if arguments are empty. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_abd55d2919c86194c498f2096b2226d2a_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_abd55d2919c86194c498f2096b2226d2a_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_ac5d159cd0579228dde82e42af1aab4d9}\index{bdi@{bdi}!action\_random@{action\_random}}
+\index{action\_random@{action\_random}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_random()}{action\_random()}}
+{\footnotesize\ttfamily \label{namespacebdi_ac5d159cd0579228dde82e42af1aab4d9} 
+bool bdi::\+action\+\_\+random (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .random(\+X). 
+
+Generates a pseudo-\/random floating-\/point number in the range \+[0.\+0, 1.\+0) and unifies the result with the variable provided as argument. Uses a thread-\/local Mersenne Twister engine (std::\+mt19937).
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector containing destination term (variable) for unification. \\
+\hline
+{\em subst} & Current substitution to record binding. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if unification succeeds; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_ac5d159cd0579228dde82e42af1aab4d9_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_ac5d159cd0579228dde82e42af1aab4d9_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a4578a03e1a896361237d2d4c4633c416}\index{bdi@{bdi}!action\_remove\_annot@{action\_remove\_annot}}
+\index{action\_remove\_annot@{action\_remove\_annot}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_remove\_annot()}{action\_remove\_annot()}}
+{\footnotesize\ttfamily \label{namespacebdi_a4578a03e1a896361237d2d4c4633c416} 
+bool bdi::\+action\+\_\+remove\+\_\+annot (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .remove\+\_\+annot(\+Original\+Literal, Annotation\+To\+Remove, Result\+Literal). 
+
+Removes all instances of a matching annotation from a literal\textquotesingle{}s annotation list, unifying the modified literal with Result\+Literal.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Original\+Literal, Annotation\+To\+Remove, Result\+Literal]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if annotation removal succeeds and unifies; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a4578a03e1a896361237d2d4c4633c416_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a4578a03e1a896361237d2d4c4633c416_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a76b89bc24eab36d53fd458a6a5eb5a62}\index{bdi@{bdi}!action\_resume@{action\_resume}}
+\index{action\_resume@{action\_resume}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_resume()}{action\_resume()}}
+{\footnotesize\ttfamily \label{namespacebdi_a76b89bc24eab36d53fd458a6a5eb5a62} 
+bool bdi::\+action\+\_\+resume (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agent\+Speak internal action:\+ .resume(). 
+
+Resumes previously suspended intention immediately by resetting suspension timer to 0.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & Calling agent execution context. \\
+\hline
+{\em args} & Argument vector (unused). \\
+\hline
+{\em subst} & Current substitution. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true always, confirming intention resumption. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=315pt]{namespacebdi_a76b89bc24eab36d53fd458a6a5eb5a62_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a76b89bc24eab36d53fd458a6a5eb5a62_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390}\index{bdi@{bdi}!action\_send@{action\_send}}
+\index{action\_send@{action\_send}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{action\_send()}{action\_send()}}
+{\footnotesize\ttfamily \label{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390} 
+bool bdi::\+action\+\_\+send (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Executes the Agent\+Speak internal action:\+ .send(\+Receiver, Performative, Content). 
+
+Executes the internal action {\ttfamily .send} for point-\/to-\/point communication between agents.
+
+Implements direct asynchronous point-\/to-\/point communication between agents following the FIPA-\/\+ACL protocol. Queries the global agent directory for the target recipient and pushes the constructed \doxylink{structbdi_1_1Message}{Message} into the target agent\textquotesingle{}s mailbox queue.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & The calling agent context identifying the sender. \\
+\hline
+{\em args} & Vector of terms:\+ \+[Receiver, Performative, Content]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if the arguments are valid and message is dispatched; false otherwise.
+\end{DoxyReturn}
+Dispatches a FIPA-\/\+ACL communicative message to a designated target agent identified by name.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & The calling agent context providing sender identity. \\
+\hline
+{\em args} & Vector of terms:\+ \+[Receiver, Performative, Content]\+. \\
+\hline
+{\em subst} & Current substitution environment of the calling intention. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if the message is successfully enqueued in the receiver\textquotesingle{}s mailbox; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a004215305efd414e14958b512fa17fd1}\index{bdi@{bdi}!action\_string2term@{action\_string2term}}
 \index{action\_string2term@{action\_string2term}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{action\_string2term()}{action\_string2term()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+string2term (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a004215305efd414e14958b512fa17fd1} 
+bool bdi::\+action\+\_\+string2term (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .string2term(\+Source\+String, Result\+Term) \Hypertarget{namespacebdi_acc5998ea4a7ccc716278b6d2327f1d3f}\label{namespacebdi_acc5998ea4a7ccc716278b6d2327f1d3f} 
-\index{bdi@{bdi}!action\_substring@{action\_substring}}
+
+
+Agent\+Speak internal action:\+ .string2term(\+Source\+String, Result\+Term). 
+
+Parses a string constant into a numerical or string term and unifies it with Result\+Term.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Source\+String, Result\+Term]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if conversion succeeds and unifies with Result\+Term; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a004215305efd414e14958b512fa17fd1_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a004215305efd414e14958b512fa17fd1_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_acc5998ea4a7ccc716278b6d2327f1d3f}\index{bdi@{bdi}!action\_substring@{action\_substring}}
 \index{action\_substring@{action\_substring}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{action\_substring()}{action\_substring()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+substring (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_acc5998ea4a7ccc716278b6d2327f1d3f} 
+bool bdi::\+action\+\_\+substring (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .substring(\+Substring, Full\+String, (\+Optional) Result\+Position) \Hypertarget{namespacebdi_a24ae73594c652b9c69ce177bb16afdc0}\label{namespacebdi_a24ae73594c652b9c69ce177bb16afdc0} 
-\index{bdi@{bdi}!action\_suspend@{action\_suspend}}
+
+
+Agent\+Speak internal action:\+ .substring(\+Substring, Full\+String, \+[\+Result\+Position]\+). 
+
+Checks whether Substring is contained within Full\+String. Optionally unifies the zero-\/based index of the first occurrence with Result\+Position.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Substring, Full\+String, (optional) Result\+Position]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if Substring occurs within Full\+String (and position unifies if provided); false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_acc5998ea4a7ccc716278b6d2327f1d3f_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_acc5998ea4a7ccc716278b6d2327f1d3f_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a24ae73594c652b9c69ce177bb16afdc0}\index{bdi@{bdi}!action\_suspend@{action\_suspend}}
 \index{action\_suspend@{action\_suspend}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{action\_suspend()}{action\_suspend()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+suspend (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a24ae73594c652b9c69ce177bb16afdc0} 
+bool bdi::\+action\+\_\+suspend (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Suspends the current intention. 
+Agent\+Speak internal action:\+ .suspend(\+[\+Time]\+). 
 
-Agent\+Speak internal action\+: .suspend(\+Time) \Hypertarget{namespacebdi_a6506f29147eee58018d2917a062fd60d}\label{namespacebdi_a6506f29147eee58018d2917a062fd60d} 
-\index{bdi@{bdi}!action\_term2string@{action\_term2string}}
+Temporarily suspends current intention. If millisecond duration is specified, suspends for that duration; otherwise suspends indefinitely until resumed.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & Calling agent execution context. \\
+\hline
+{\em args} & Optional vector containing suspension duration in milliseconds. \\
+\hline
+{\em subst} & Current substitution. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true always, confirming intention suspension. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a24ae73594c652b9c69ce177bb16afdc0_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a24ae73594c652b9c69ce177bb16afdc0_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a6506f29147eee58018d2917a062fd60d}\index{bdi@{bdi}!action\_term2string@{action\_term2string}}
 \index{action\_term2string@{action\_term2string}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{action\_term2string()}{action\_term2string()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+term2string (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a6506f29147eee58018d2917a062fd60d} 
+bool bdi::\+action\+\_\+term2string (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .term2string(\+Source\+Term, Result\+String) \Hypertarget{namespacebdi_aa2c37e757589cac7a0cb52a0a9ab8ff1}\label{namespacebdi_aa2c37e757589cac7a0cb52a0a9ab8ff1} 
-\index{bdi@{bdi}!action\_time@{action\_time}}
+
+
+Agent\+Speak internal action:\+ .term2string(\+Source\+Term, Result\+String). 
+
+Serializes any logical term into its string representation and unifies it with Result\+String.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Source\+Term, Result\+String]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if serialization succeeds and unifies with Result\+String; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a6506f29147eee58018d2917a062fd60d_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a6506f29147eee58018d2917a062fd60d_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_aa2c37e757589cac7a0cb52a0a9ab8ff1}\index{bdi@{bdi}!action\_time@{action\_time}}
 \index{action\_time@{action\_time}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{action\_time()}{action\_time()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+time (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_aa2c37e757589cac7a0cb52a0a9ab8ff1} 
+bool bdi::\+action\+\_\+time (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Retrieves current system time formatted as string HH\+:\+MM\+:SS. 
+Agent\+Speak internal action:\+ .time(\+X). 
 
-Agent\+Speak internal action\+: .time(\+X) \Hypertarget{namespacebdi_a634526c0ab618056600270b8b9239d6d}\label{namespacebdi_a634526c0ab618056600270b8b9239d6d} 
-\index{bdi@{bdi}!action\_wait@{action\_wait}}
+Retrieves current system time formatted as string "{}\+HH:\+\+MM:\+\+SS"{} and unifies the resulting string with the argument term.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector containing destination term. \\
+\hline
+{\em subst} & Current substitution to record unification. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if unification succeeds; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aa2c37e757589cac7a0cb52a0a9ab8ff1_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aa2c37e757589cac7a0cb52a0a9ab8ff1_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a634526c0ab618056600270b8b9239d6d}\index{bdi@{bdi}!action\_wait@{action\_wait}}
 \index{action\_wait@{action\_wait}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{action\_wait()}{action\_wait()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+wait (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx,  }\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a634526c0ab618056600270b8b9239d6d} 
+bool bdi::\+action\+\_\+wait (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Suspends current plan execution temporarily. 
+Agent\+Speak internal action:\+ .wait(\+Time\+\_\+or\+\_\+\+Belief). 
 
-Agent\+Speak internal action\+: .wait(milliseconds) \Hypertarget{namespacebdi_ab947e55ce57881f63f9c3679198e6baf}\label{namespacebdi_ab947e55ce57881f63f9c3679198e6baf} 
-\index{bdi@{bdi}!action\_wait\_legacy@{action\_wait\_legacy}}
+Temporarily suspends execution of the current plan. If argument is a number, suspends the intention for that many milliseconds. If argument is a belief literal, checks if the belief holds in the \doxylink{classbdi_1_1BeliefBase}{Belief\+Base}:\+ resumes if present, otherwise suspends briefly for polling.
+
+
+\begin{DoxyParams}{Parameters}
+{\em ctx} & Operating context of the calling agent. \\
+\hline
+{\em args} & Vector of terms containing millisecond delay or expected belief query. \\
+\hline
+{\em subst} & Current substitution to dereference argument. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if wait/\+condition is satisfied; false if intention must be retried. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a634526c0ab618056600270b8b9239d6d_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a634526c0ab618056600270b8b9239d6d_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_ab947e55ce57881f63f9c3679198e6baf}\index{bdi@{bdi}!action\_wait\_legacy@{action\_wait\_legacy}}
 \index{action\_wait\_legacy@{action\_wait\_legacy}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{action\_wait\_legacy()}{action\_wait\_legacy()}}
-{\footnotesize\ttfamily bool bdi\+::action\+\_\+wait\+\_\+legacy (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_ab947e55ce57881f63f9c3679198e6baf} 
+bool bdi::\+action\+\_\+wait\+\_\+legacy (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Legacy action for suspending current plan execution. 
+Legacy Agent\+Speak internal action:\+ .wait\+\_\+legacy(\+Seconds). 
 
-Agent\+Speak internal action\+: .wait\+\_\+legacy(milliseconds) \Hypertarget{namespacebdi_ada24b2393ac21e678d65fd797563db9a}\label{namespacebdi_ada24b2393ac21e678d65fd797563db9a} 
-\index{bdi@{bdi}!arith\_add@{arith\_add}}
+Blocks current agent thread for specified floating-\/point seconds. Uses POSIX usleep().
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector containing sleep duration in seconds. \\
+\hline
+{\em subst} & Current substitution to dereference numeric argument. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if sleep completed; false if arguments are missing. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_ab947e55ce57881f63f9c3679198e6baf_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_ab947e55ce57881f63f9c3679198e6baf_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_ada24b2393ac21e678d65fd797563db9a}\index{bdi@{bdi}!arith\_add@{arith\_add}}
 \index{arith\_add@{arith\_add}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{arith\_add()}{arith\_add()}}
-{\footnotesize\ttfamily bool bdi\+::arith\+\_\+add (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_ada24b2393ac21e678d65fd797563db9a} 
+bool bdi::\+arith\+\_\+add (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .arith\+\_\+add(\+Number1, Number2, Result\+Number) \Hypertarget{namespacebdi_aa43939fcc45a404f96f1cbf872106915}\label{namespacebdi_aa43939fcc45a404f96f1cbf872106915} 
-\index{bdi@{bdi}!arith\_div@{arith\_div}}
+
+
+Agent\+Speak internal action:\+ Arithmetic addition (+). 
+
+Evaluates the sum of Number1 and Number2, unifying the result with Result\+Number.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Number1, Number2, Result\+Number]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if addition succeeds and unifies; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_ada24b2393ac21e678d65fd797563db9a_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_ada24b2393ac21e678d65fd797563db9a_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_aa43939fcc45a404f96f1cbf872106915}\index{bdi@{bdi}!arith\_div@{arith\_div}}
 \index{arith\_div@{arith\_div}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{arith\_div()}{arith\_div()}}
-{\footnotesize\ttfamily bool bdi\+::arith\+\_\+div (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_aa43939fcc45a404f96f1cbf872106915} 
+bool bdi::\+arith\+\_\+div (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .arith\+\_\+div(\+Number1, Number2, Result\+Number) \Hypertarget{namespacebdi_a50c13d7736e4f12e138a4aec4478af1f}\label{namespacebdi_a50c13d7736e4f12e138a4aec4478af1f} 
-\index{bdi@{bdi}!arith\_max@{arith\_max}}
+
+
+Agent\+Speak internal action:\+ Arithmetic division (/\+). 
+
+Evaluates the quotient (Number1 /\+ Number2), guarding against division by zero.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Number1, Number2, Result\+Number]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if division is valid and unifies with Result\+Number; false on division by zero. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aa43939fcc45a404f96f1cbf872106915_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aa43939fcc45a404f96f1cbf872106915_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a50c13d7736e4f12e138a4aec4478af1f}\index{bdi@{bdi}!arith\_max@{arith\_max}}
 \index{arith\_max@{arith\_max}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{arith\_max()}{arith\_max()}}
-{\footnotesize\ttfamily bool bdi\+::arith\+\_\+max (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a50c13d7736e4f12e138a4aec4478af1f} 
+bool bdi::\+arith\+\_\+max (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .arith\+\_\+max(\+Number1, Number2, Result\+Number) \Hypertarget{namespacebdi_a635842db76b941a6752f68e9e228ded9}\label{namespacebdi_a635842db76b941a6752f68e9e228ded9} 
-\index{bdi@{bdi}!arith\_min@{arith\_min}}
+
+
+Agent\+Speak internal action:\+ .max(\+Number1, Number2, Result\+Number). 
+
+Computes the maximum of two numbers and unifies the result with Result\+Number.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Number1, Number2, Result\+Number]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if calculation succeeds and unifies; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a50c13d7736e4f12e138a4aec4478af1f_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a50c13d7736e4f12e138a4aec4478af1f_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a635842db76b941a6752f68e9e228ded9}\index{bdi@{bdi}!arith\_min@{arith\_min}}
 \index{arith\_min@{arith\_min}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{arith\_min()}{arith\_min()}}
-{\footnotesize\ttfamily bool bdi\+::arith\+\_\+min (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a635842db76b941a6752f68e9e228ded9} 
+bool bdi::\+arith\+\_\+min (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .arith\+\_\+min(\+Number1, Number2, Result\+Number) \Hypertarget{namespacebdi_abd7db50a3a8a80d836fdad889d2ddd7f}\label{namespacebdi_abd7db50a3a8a80d836fdad889d2ddd7f} 
-\index{bdi@{bdi}!arith\_mul@{arith\_mul}}
+
+
+Agent\+Speak internal action:\+ .min(\+Number1, Number2, Result\+Number). 
+
+Computes the minimum of two numbers and unifies the result with Result\+Number.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Number1, Number2, Result\+Number]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if calculation succeeds and unifies; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a635842db76b941a6752f68e9e228ded9_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a635842db76b941a6752f68e9e228ded9_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_abd7db50a3a8a80d836fdad889d2ddd7f}\index{bdi@{bdi}!arith\_mul@{arith\_mul}}
 \index{arith\_mul@{arith\_mul}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{arith\_mul()}{arith\_mul()}}
-{\footnotesize\ttfamily bool bdi\+::arith\+\_\+mul (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_abd7db50a3a8a80d836fdad889d2ddd7f} 
+bool bdi::\+arith\+\_\+mul (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .arith\+\_\+mul(\+Number1, Number2, Result\+Number) \Hypertarget{namespacebdi_a5ad147db2c301980bc4d3f9347f5cc04}\label{namespacebdi_a5ad147db2c301980bc4d3f9347f5cc04} 
-\index{bdi@{bdi}!arith\_sub@{arith\_sub}}
+
+
+Agent\+Speak internal action:\+ Arithmetic multiplication (\texorpdfstring{$\ast$}{*}). 
+
+Evaluates the product (Number1 \texorpdfstring{$\ast$}{*} Number2), unifying the result with Result\+Number.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Number1, Number2, Result\+Number]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if multiplication succeeds and unifies; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_abd7db50a3a8a80d836fdad889d2ddd7f_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_abd7db50a3a8a80d836fdad889d2ddd7f_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a5ad147db2c301980bc4d3f9347f5cc04}\index{bdi@{bdi}!arith\_sub@{arith\_sub}}
 \index{arith\_sub@{arith\_sub}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{arith\_sub()}{arith\_sub()}}
-{\footnotesize\ttfamily bool bdi\+::arith\+\_\+sub (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a5ad147db2c301980bc4d3f9347f5cc04} 
+bool bdi::\+arith\+\_\+sub (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .arith\+\_\+sub(\+Number1, Number2, Result\+Number) \Hypertarget{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}\label{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d} 
-\index{bdi@{bdi}!find\_root@{find\_root}}
+
+
+Agent\+Speak internal action:\+ Arithmetic subtraction (-\/). 
+
+Evaluates the difference (Number1 -\/ Number2), unifying the result with Result\+Number.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Number1, Number2, Result\+Number]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if subtraction succeeds and unifies; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a5ad147db2c301980bc4d3f9347f5cc04_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a5ad147db2c301980bc4d3f9347f5cc04_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}\index{bdi@{bdi}!execute\_internal\_action@{execute\_internal\_action}}
+\index{execute\_internal\_action@{execute\_internal\_action}!bdi@{bdi}}
+\doxysubsubsection{\texorpdfstring{execute\_internal\_action()}{execute\_internal\_action()}}
+{\footnotesize\ttfamily \label{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d} 
+bool bdi::\+execute\+\_\+internal\+\_\+action (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{, }\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Central router responsible for dispatching internal action calls to the appropriate handler. 
+
+Receives the operation name generated from the AST (e.\+g., "{}.\+print"{}, "{}findall"{}, "{}.\+length"{}), normalizes the name to strip any leading \textquotesingle{}.\textquotesingle{}, and forwards the parameters (args, subst, ctx) to the corresponding C++ handler.
+
+
+\begin{DoxyParams}{Parameters}
+{\em name} & Internal action name passed from the AST (e.\+g., "{}.\+print"{} or "{}print"{}). \\
+\hline
+{\em args} & Vector of terms passed as action arguments. \\
+\hline
+{\em subst} & Current substitution/\+unification map of the \doxylink{classbdi_1_1Intention}{Intention}. \\
+\hline
+{\em ctx} & Operating context (proxy interface to the \doxylink{classbdi_1_1Agent}{Agent}). \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if the action is supported and successfully executed; false on failure or error. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=550pt]{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=345pt]{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}\index{bdi@{bdi}!find\_root@{find\_root}}
 \index{find\_root@{find\_root}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{find\_root()}{find\_root()}}
-{\footnotesize\ttfamily \mbox{\hyperlink{structbdi_1_1Term}{Term}} bdi\+::find\+\_\+root (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structbdi_1_1Term}{Term}}}]{t,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{uf }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d} 
+\doxymbox{\hyperlink{structbdi_1_1Term}{Term}} bdi::\+find\+\_\+root (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{structbdi_1_1Term}{Term}}}]{t}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{uf}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
@@ -499,17 +1476,31 @@ Finds the free root of a term by value.
 \begin{DoxyParams}{Parameters}
 {\em t} & \doxylink{structbdi_1_1Term}{Term} to inspect \\
 \hline
-{\em uf} & Reference to the Substitution \\
+{\em uf} & Reference to the \doxylink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution} \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
 Resolved root \doxylink{structbdi_1_1Term}{Term} 
 \end{DoxyReturn}
-\Hypertarget{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73}\label{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73} 
-\index{bdi@{bdi}!find\_root\_ptr@{find\_root\_ptr}}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=550pt]{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73}\index{bdi@{bdi}!find\_root\_ptr@{find\_root\_ptr}}
 \index{find\_root\_ptr@{find\_root\_ptr}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{find\_root\_ptr()}{find\_root\_ptr()}}
-{\footnotesize\ttfamily const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*} bdi\+::find\+\_\+root\+\_\+ptr (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*}}]{t,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{uf }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73} 
+const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*} bdi::\+find\+\_\+root\+\_\+ptr (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \texorpdfstring{$\ast$}{*}}]{t}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{uf}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
@@ -519,133 +1510,479 @@ Recursively traverses variable bindings until the concrete value or free root va
 \begin{DoxyParams}{Parameters}
 {\em t} & Pointer to the term to resolve \\
 \hline
-{\em uf} & Reference to the Substitution tracking variable bindings \\
+{\em uf} & Reference to the \doxylink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution} tracking variable bindings \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
 Pointer to the root term 
 \end{DoxyReturn}
-\Hypertarget{namespacebdi_a6a1e51098573b621f9e1019ca4faf06f}\label{namespacebdi_a6a1e51098573b621f9e1019ca4faf06f} 
-\index{bdi@{bdi}!get\_list\_elements@{get\_list\_elements}}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=550pt]{namespacebdi_a186f2795f188ad1a97cd2dc9d87a3c73_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a6a1e51098573b621f9e1019ca4faf06f}\index{bdi@{bdi}!get\_list\_elements@{get\_list\_elements}}
 \index{get\_list\_elements@{get\_list\_elements}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{get\_list\_elements()}{get\_list\_elements()}}
-{\footnotesize\ttfamily std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ bdi\+::get\+\_\+list\+\_\+elements (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{list\+\_\+term,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a6a1e51098573b621f9e1019ca4faf06f} 
+std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ bdi::\+get\+\_\+list\+\_\+elements (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{list\+\_\+term}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Helper to safely extract elements of a list from a native \doxylink{structbdi_1_1Term}{Term}. 
+Safely extracts the elements of a list term after resolving variable bindings. 
+
+Resolves the given term to its root in the substitution environment. If the resulting term is a native list, its vector of constituent elements is returned.
 
 
 \begin{DoxyParams}{Parameters}
-{\em list\+\_\+term} & \doxylink{structbdi_1_1Term}{Term} containing the list. \\
+{\em list\+\_\+term} & The term representing the list. \\
 \hline
-{\em subst} & Current substitution to resolve variables. \\
+{\em subst} & Current substitution environment. \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
-Vector of Terms containing list elements. 
+Vector of Terms containing the list elements, or an empty vector if not a list. 
 \end{DoxyReturn}
-\Hypertarget{namespacebdi_aa24d29767906253aa803f372fb63b4f3}\label{namespacebdi_aa24d29767906253aa803f372fb63b4f3} 
-\index{bdi@{bdi}!list\_append@{list\_append}}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a6a1e51098573b621f9e1019ca4faf06f_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a6a1e51098573b621f9e1019ca4faf06f_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_aa24d29767906253aa803f372fb63b4f3}\index{bdi@{bdi}!list\_append@{list\_append}}
 \index{list\_append@{list\_append}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{list\_append()}{list\_append()}}
-{\footnotesize\ttfamily bool bdi\+::list\+\_\+append (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_aa24d29767906253aa803f372fb63b4f3} 
+bool bdi::\+list\+\_\+append (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .list\+\_\+append(\+List, Element, Result\+List) \Hypertarget{namespacebdi_a5b41ec13263ba9c025b3b4c0b6dfe9ba}\label{namespacebdi_a5b41ec13263ba9c025b3b4c0b6dfe9ba} 
-\index{bdi@{bdi}!list\_delete@{list\_delete}}
+
+
+Agent\+Speak internal action:\+ .concat(\+List, Element, Result\+List) or .add. 
+
+Appends an element to the end of an existing list and unifies the resulting new list with Result\+List.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[List, Element, Result\+List]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if addition succeeds and unifies with Result\+List; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aa24d29767906253aa803f372fb63b4f3_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aa24d29767906253aa803f372fb63b4f3_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a5b41ec13263ba9c025b3b4c0b6dfe9ba}\index{bdi@{bdi}!list\_delete@{list\_delete}}
 \index{list\_delete@{list\_delete}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{list\_delete()}{list\_delete()}}
-{\footnotesize\ttfamily bool bdi\+::list\+\_\+delete (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a5b41ec13263ba9c025b3b4c0b6dfe9ba} 
+bool bdi::\+list\+\_\+delete (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .delete(\+Element\+To\+Remove, Original\+List, Result\+List) \Hypertarget{namespacebdi_a97e211d0929b7c87a9db25a6d77d6557}\label{namespacebdi_a97e211d0929b7c87a9db25a6d77d6557} 
-\index{bdi@{bdi}!list\_empty@{list\_empty}}
+
+
+Agent\+Speak internal action:\+ .delete(\+Element\+To\+Remove, Original\+List, Result\+List). 
+
+Removes all occurrences of Element\+To\+Remove from Original\+List and unifies the updated list with Result\+List.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Element\+To\+Remove, Original\+List, Result\+List]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if removal succeeds and unifies with Result\+List; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a5b41ec13263ba9c025b3b4c0b6dfe9ba_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a5b41ec13263ba9c025b3b4c0b6dfe9ba_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a97e211d0929b7c87a9db25a6d77d6557}\index{bdi@{bdi}!list\_empty@{list\_empty}}
 \index{list\_empty@{list\_empty}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{list\_empty()}{list\_empty()}}
-{\footnotesize\ttfamily bool bdi\+::list\+\_\+empty (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a97e211d0929b7c87a9db25a6d77d6557} 
+bool bdi::\+list\+\_\+empty (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .empty(\+List) \Hypertarget{namespacebdi_ad28d27aba6fb852f1e7e9cf321d87d3c}\label{namespacebdi_ad28d27aba6fb852f1e7e9cf321d87d3c} 
-\index{bdi@{bdi}!list\_intersection@{list\_intersection}}
+
+
+Agent\+Speak internal action:\+ .empty(\+List). 
+
+Succeeds if the given list contains zero elements.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[List]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if List is empty; false if it contains elements or is not a list. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a97e211d0929b7c87a9db25a6d77d6557_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a97e211d0929b7c87a9db25a6d77d6557_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_ad28d27aba6fb852f1e7e9cf321d87d3c}\index{bdi@{bdi}!list\_intersection@{list\_intersection}}
 \index{list\_intersection@{list\_intersection}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{list\_intersection()}{list\_intersection()}}
-{\footnotesize\ttfamily bool bdi\+::list\+\_\+intersection (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_ad28d27aba6fb852f1e7e9cf321d87d3c} 
+bool bdi::\+list\+\_\+intersection (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .intersection(\+List1, List2, Result\+List) \Hypertarget{namespacebdi_a863068f85028cf8dc60516524dc28630}\label{namespacebdi_a863068f85028cf8dc60516524dc28630} 
-\index{bdi@{bdi}!list\_length@{list\_length}}
+
+
+Agent\+Speak internal action:\+ .intersection(\+List1, List2, Result\+List). 
+
+Computes the set intersection of two lists (retaining elements present in both), unifying the result with Result\+List.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[List1, List2, Result\+List]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if intersection succeeds and unifies with Result\+List; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_ad28d27aba6fb852f1e7e9cf321d87d3c_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_ad28d27aba6fb852f1e7e9cf321d87d3c_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a863068f85028cf8dc60516524dc28630}\index{bdi@{bdi}!list\_length@{list\_length}}
 \index{list\_length@{list\_length}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{list\_length()}{list\_length()}}
-{\footnotesize\ttfamily bool bdi\+::list\+\_\+length (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a863068f85028cf8dc60516524dc28630} 
+bool bdi::\+list\+\_\+length (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .list\+\_\+length(\+List, Length) \Hypertarget{namespacebdi_a6e70a48ba12ca2d6bbe503f2d32108da}\label{namespacebdi_a6e70a48ba12ca2d6bbe503f2d32108da} 
-\index{bdi@{bdi}!list\_member@{list\_member}}
+
+
+Agent\+Speak internal action:\+ .length(\+List, Length). 
+
+Computes the number of elements contained in the target list and unifies the integer size with the destination Length parameter.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[List, Length]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if the list is valid and length unifies with Length; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a863068f85028cf8dc60516524dc28630_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a863068f85028cf8dc60516524dc28630_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a6e70a48ba12ca2d6bbe503f2d32108da}\index{bdi@{bdi}!list\_member@{list\_member}}
 \index{list\_member@{list\_member}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{list\_member()}{list\_member()}}
-{\footnotesize\ttfamily bool bdi\+::list\+\_\+member (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a6e70a48ba12ca2d6bbe503f2d32108da} 
+bool bdi::\+list\+\_\+member (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .member(\+Element, List) \Hypertarget{namespacebdi_a8d326c62287a93c1ec3fca8b03bc0c8f}\label{namespacebdi_a8d326c62287a93c1ec3fca8b03bc0c8f} 
-\index{bdi@{bdi}!list\_nth@{list\_nth}}
+
+
+Agent\+Speak internal action:\+ .member(\+Element, List). 
+
+Tests whether the given Element is a member of the specified List.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Element, List]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if Element exists within List; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a6e70a48ba12ca2d6bbe503f2d32108da_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a6e70a48ba12ca2d6bbe503f2d32108da_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a8d326c62287a93c1ec3fca8b03bc0c8f}\index{bdi@{bdi}!list\_nth@{list\_nth}}
 \index{list\_nth@{list\_nth}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{list\_nth()}{list\_nth()}}
-{\footnotesize\ttfamily bool bdi\+::list\+\_\+nth (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a8d326c62287a93c1ec3fca8b03bc0c8f} 
+bool bdi::\+list\+\_\+nth (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .list\+\_\+nth(\+Index, List, Element) \Hypertarget{namespacebdi_a9a349e6a155a0ede6638366546ceec3b}\label{namespacebdi_a9a349e6a155a0ede6638366546ceec3b} 
-\index{bdi@{bdi}!list\_reverse@{list\_reverse}}
+
+
+Agent\+Speak internal action:\+ .nth(\+Index, List, Element). 
+
+Retrieves the element at the specified zero-\/based index in the list, unifying it with the destination Element argument.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Index, List, Element]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if the index is within bounds and element unifies; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a8d326c62287a93c1ec3fca8b03bc0c8f_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a8d326c62287a93c1ec3fca8b03bc0c8f_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a9a349e6a155a0ede6638366546ceec3b}\index{bdi@{bdi}!list\_reverse@{list\_reverse}}
 \index{list\_reverse@{list\_reverse}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{list\_reverse()}{list\_reverse()}}
-{\footnotesize\ttfamily bool bdi\+::list\+\_\+reverse (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a9a349e6a155a0ede6638366546ceec3b} 
+bool bdi::\+list\+\_\+reverse (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .reverse(\+Original\+List, Reversed\+List) \Hypertarget{namespacebdi_ad3d28b525f59792f80a95f196575c0a9}\label{namespacebdi_ad3d28b525f59792f80a95f196575c0a9} 
-\index{bdi@{bdi}!list\_sort@{list\_sort}}
+
+
+Agent\+Speak internal action:\+ .reverse(\+Original\+List, Reversed\+List). 
+
+Reverses the order of elements in Original\+List and unifies the reversed list with Reversed\+List.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Original\+List, Reversed\+List]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if reversal succeeds and unifies with Reversed\+List; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a9a349e6a155a0ede6638366546ceec3b_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a9a349e6a155a0ede6638366546ceec3b_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_ad3d28b525f59792f80a95f196575c0a9}\index{bdi@{bdi}!list\_sort@{list\_sort}}
 \index{list\_sort@{list\_sort}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{list\_sort()}{list\_sort()}}
-{\footnotesize\ttfamily bool bdi\+::list\+\_\+sort (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_ad3d28b525f59792f80a95f196575c0a9} 
+bool bdi::\+list\+\_\+sort (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .sort(\+Original\+List, Sorted\+List) \Hypertarget{namespacebdi_a2014b6fd2d0938b8b93db9e972df4d3c}\label{namespacebdi_a2014b6fd2d0938b8b93db9e972df4d3c} 
-\index{bdi@{bdi}!list\_union@{list\_union}}
+
+
+Agent\+Speak internal action:\+ .sort(\+Original\+List, Sorted\+List). 
+
+Sorts the elements of Original\+List in ascending lexicographical string order, unifying the sorted sequence with Sorted\+List.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[Original\+List, Sorted\+List]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if sorting succeeds and unifies with Sorted\+List; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_ad3d28b525f59792f80a95f196575c0a9_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_ad3d28b525f59792f80a95f196575c0a9_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a2014b6fd2d0938b8b93db9e972df4d3c}\index{bdi@{bdi}!list\_union@{list\_union}}
 \index{list\_union@{list\_union}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{list\_union()}{list\_union()}}
-{\footnotesize\ttfamily bool bdi\+::list\+\_\+union (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a2014b6fd2d0938b8b93db9e972df4d3c} 
+bool bdi::\+list\+\_\+union (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .union(\+List1, List2, Result\+List) \Hypertarget{namespacebdi_a680d763d1258fdc75a49b5c93e2a548b}\label{namespacebdi_a680d763d1258fdc75a49b5c93e2a548b} 
-\index{bdi@{bdi}!make\_list\_term@{make\_list\_term}}
+
+
+Agent\+Speak internal action:\+ .union(\+List1, List2, Result\+List). 
+
+Computes the set union of two lists (preserving order of List1 and appending non-\/duplicate elements from List2), unifying the result with Result\+List.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[List1, List2, Result\+List]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if union succeeds and unifies with Result\+List; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a2014b6fd2d0938b8b93db9e972df4d3c_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a2014b6fd2d0938b8b93db9e972df4d3c_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a680d763d1258fdc75a49b5c93e2a548b}\index{bdi@{bdi}!make\_list\_term@{make\_list\_term}}
 \index{make\_list\_term@{make\_list\_term}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{make\_list\_term()}{make\_list\_term()}}
-{\footnotesize\ttfamily \mbox{\hyperlink{structbdi_1_1Term}{Term}} bdi\+::make\+\_\+list\+\_\+term (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{elements }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a680d763d1258fdc75a49b5c93e2a548b} 
+\doxymbox{\hyperlink{structbdi_1_1Term}{Term}} bdi::\+make\+\_\+list\+\_\+term (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{elements}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Helper to create a list \doxylink{structbdi_1_1Term}{Term} from a vector of Terms. 
+Constructs a new list \doxylink{structbdi_1_1Term}{Term} from a contiguous vector of element Terms. 
 
 
 \begin{DoxyParams}{Parameters}
-{\em elements} & Vector of Terms. \\
+{\em elements} & Vector of Terms to encapsulate into a list. \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
-\doxylink{structbdi_1_1Term}{Term} of type list. 
+A new \doxylink{structbdi_1_1Term}{Term} instance of type LIST. 
 \end{DoxyReturn}
-\Hypertarget{namespacebdi_a9b974153c5f0519478fd5a37c346ca44}\label{namespacebdi_a9b974153c5f0519478fd5a37c346ca44} 
-\index{bdi@{bdi}!normalize\_op\_name@{normalize\_op\_name}}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a680d763d1258fdc75a49b5c93e2a548b_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a9b974153c5f0519478fd5a37c346ca44}\index{bdi@{bdi}!normalize\_op\_name@{normalize\_op\_name}}
 \index{normalize\_op\_name@{normalize\_op\_name}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{normalize\_op\_name()}{normalize\_op\_name()}}
-{\footnotesize\ttfamily std\+::string bdi\+::normalize\+\_\+op\+\_\+name (\begin{DoxyParamCaption}\item[{const std\+::string \&}]{name }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a9b974153c5f0519478fd5a37c346ca44} 
+std::\+string bdi::\+normalize\+\_\+op\+\_\+name (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Strips leading dot prefix from an action name, if present. 
+Strips the leading dot prefix from an Agent\+Speak action identifier if present. 
+
+In Agent\+Speak syntax, internal actions begin with a period (e.\+g. {\ttfamily .print}, {\ttfamily .send}). This utility standardizes the functor name (e.\+g. converting {\ttfamily .print} to {\ttfamily print}).
 
 
 \begin{DoxyParams}{Parameters}
-{\em name} & Action name (e.\+g. "{}.\+print"{} or "{}print"{}). \\
+{\em name} & Raw internal action name string. \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
-Normalized action name without leading dot. 
+Normalized action name without the leading dot. 
 \end{DoxyReturn}
-\Hypertarget{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}\label{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22} 
-\index{bdi@{bdi}!rename\_literal\_vars@{rename\_literal\_vars}}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a9b974153c5f0519478fd5a37c346ca44_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22}\index{bdi@{bdi}!rename\_literal\_vars@{rename\_literal\_vars}}
 \index{rename\_literal\_vars@{rename\_literal\_vars}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{rename\_literal\_vars()}{rename\_literal\_vars()}}
-{\footnotesize\ttfamily \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} bdi\+::rename\+\_\+literal\+\_\+vars (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{lit,  }\item[{int}]{suffix }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22} 
+\doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} bdi::\+rename\+\_\+literal\+\_\+vars (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{lit}{, }\item[{int}]{suffix}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
@@ -673,11 +2010,18 @@ A new \doxylink{structbdi_1_1Literal}{Literal} with renamed variables.
 \begin{DoxyReturn}{Returns}
 The renamed literal. 
 \end{DoxyReturn}
-\Hypertarget{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}\label{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b} 
-\index{bdi@{bdi}!rename\_term\_vars@{rename\_term\_vars}}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aa881fd9ac9885fefa2a9a3bacd185c22_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b}\index{bdi@{bdi}!rename\_term\_vars@{rename\_term\_vars}}
 \index{rename\_term\_vars@{rename\_term\_vars}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{rename\_term\_vars()}{rename\_term\_vars()}}
-{\footnotesize\ttfamily \mbox{\hyperlink{structbdi_1_1Term}{Term}} bdi\+::rename\+\_\+term\+\_\+vars (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{t,  }\item[{int}]{suffix }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b} 
+\doxymbox{\hyperlink{structbdi_1_1Term}{Term}} bdi::\+rename\+\_\+term\+\_\+vars (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{t}{, }\item[{int}]{suffix}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
@@ -705,43 +2049,131 @@ A new \doxylink{structbdi_1_1Term}{Term} with renamed variables.
 \begin{DoxyReturn}{Returns}
 The renamed term. 
 \end{DoxyReturn}
-\Hypertarget{namespacebdi_a91674c1ae0af4aa61b5d8b5eaa6faca1}\label{namespacebdi_a91674c1ae0af4aa61b5d8b5eaa6faca1} 
-\index{bdi@{bdi}!resolve\_num@{resolve\_num}}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=196pt]{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a3f94113082b0eb15c0b36a8c1a49722b_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a91674c1ae0af4aa61b5d8b5eaa6faca1}\index{bdi@{bdi}!resolve\_num@{resolve\_num}}
 \index{resolve\_num@{resolve\_num}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{resolve\_num()}{resolve\_num()}}
-{\footnotesize\ttfamily double bdi\+::resolve\+\_\+num (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{t,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a91674c1ae0af4aa61b5d8b5eaa6faca1} 
+double bdi::\+resolve\+\_\+num (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{t}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Resolves a term to its numerical root value. 
+Resolves a term through the substitution environment to its numerical double value. 
 
 
 \begin{DoxyParams}{Parameters}
-{\em t} & The numerical term. \\
+{\em t} & The logical term to resolve (expected to be a number or bound to one). \\
 \hline
-{\em subst} & Current substitution to resolve variables. \\
+{\em subst} & Current substitution environment used to resolve variable bindings. \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
-Resolved double value. 
+Resolved double precision floating-\/point value. 
 \end{DoxyReturn}
-\Hypertarget{namespacebdi_abd4dbd1399aea0eec226998e08e7abee}\label{namespacebdi_abd4dbd1399aea0eec226998e08e7abee} 
-\index{bdi@{bdi}!string\_concat@{string\_concat}}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a91674c1ae0af4aa61b5d8b5eaa6faca1_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a91674c1ae0af4aa61b5d8b5eaa6faca1_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_abd4dbd1399aea0eec226998e08e7abee}\index{bdi@{bdi}!string\_concat@{string\_concat}}
 \index{string\_concat@{string\_concat}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{string\_concat()}{string\_concat()}}
-{\footnotesize\ttfamily bool bdi\+::string\+\_\+concat (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_abd4dbd1399aea0eec226998e08e7abee} 
+bool bdi::\+string\+\_\+concat (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .string\+\_\+concat(\+String1, String2, Result\+String) \Hypertarget{namespacebdi_add7ea2cad0e7b8a820f7f6b8beb19115}\label{namespacebdi_add7ea2cad0e7b8a820f7f6b8beb19115} 
-\index{bdi@{bdi}!string\_length@{string\_length}}
+
+
+Agent\+Speak internal action:\+ .concat(\+String1, String2, Result\+String). 
+
+Concatenates two string representations and unifies the combined result with Result\+String.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[String1, String2, Result\+String]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if concatenation succeeds and unifies with Result\+String; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_abd4dbd1399aea0eec226998e08e7abee_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_abd4dbd1399aea0eec226998e08e7abee_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_add7ea2cad0e7b8a820f7f6b8beb19115}\index{bdi@{bdi}!string\_length@{string\_length}}
 \index{string\_length@{string\_length}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{string\_length()}{string\_length()}}
-{\footnotesize\ttfamily bool bdi\+::string\+\_\+length (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_add7ea2cad0e7b8a820f7f6b8beb19115} 
+bool bdi::\+string\+\_\+length (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
-Agent\+Speak internal action\+: .string\+\_\+length(\+String) \Hypertarget{namespacebdi_aecee4edb318df5946c0404a402cb51af}\label{namespacebdi_aecee4edb318df5946c0404a402cb51af} 
-\index{bdi@{bdi}!unify@{unify}}
+
+
+Agent\+Speak internal action:\+ .length(\+String, Length). 
+
+Computes the character length of the supplied string and unifies the count with Length.
+
+
+\begin{DoxyParams}{Parameters}
+{\em args} & Vector of terms:\+ \+[String, Length]\+. \\
+\hline
+{\em subst} & The current variable substitution environment. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if computation succeeds and unifies with Length; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_add7ea2cad0e7b8a820f7f6b8beb19115_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_add7ea2cad0e7b8a820f7f6b8beb19115_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_aecee4edb318df5946c0404a402cb51af}\index{bdi@{bdi}!unify@{unify}}
 \index{unify@{unify}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{unify()}{unify()}}
-{\footnotesize\ttfamily bool bdi\+::unify (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{t1,  }\item[{const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{t2,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{uf }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_aecee4edb318df5946c0404a402cb51af} 
+bool bdi::\+unify (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{t1}{, }\item[{const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{t2}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{uf}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
@@ -753,17 +2185,31 @@ Performs standard logical unification (MGU) between two terms, updating substitu
 \hline
 {\em t2} & Second term \\
 \hline
-{\em uf} & Reference to the Substitution \\
+{\em uf} & Reference to the \doxylink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution} \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
 true if terms unify, false otherwise 
 \end{DoxyReturn}
-\Hypertarget{namespacebdi_a0deeec9ac7571828ab12046d377d88fb}\label{namespacebdi_a0deeec9ac7571828ab12046d377d88fb} 
-\index{bdi@{bdi}!unify\_list\_cons@{unify\_list\_cons}}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aecee4edb318df5946c0404a402cb51af_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_aecee4edb318df5946c0404a402cb51af_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a0deeec9ac7571828ab12046d377d88fb}\index{bdi@{bdi}!unify\_list\_cons@{unify\_list\_cons}}
 \index{unify\_list\_cons@{unify\_list\_cons}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{unify\_list\_cons()}{unify\_list\_cons()}}
-{\footnotesize\ttfamily bool bdi\+::unify\+\_\+list\+\_\+cons (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{pattern,  }\item[{const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{other,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{uf }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a0deeec9ac7571828ab12046d377d88fb} 
+bool bdi::\+unify\+\_\+list\+\_\+cons (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{pattern}{, }\item[{const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{other}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{uf}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
@@ -775,33 +2221,63 @@ Unifies a list (or equivalent structure) with a list or list-\/cons pattern.
 \hline
 {\em other} & Target structure to match (must be a list) \\
 \hline
-{\em uf} & Reference to the Substitution \\
+{\em uf} & Reference to the \doxylink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution} \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
 true if unification succeeds, false otherwise 
 \end{DoxyReturn}
-\Hypertarget{namespacebdi_a3699f67122ad442d3d65d7848013363c}\label{namespacebdi_a3699f67122ad442d3d65d7848013363c} 
-\index{bdi@{bdi}!unify\_result@{unify\_result}}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a0deeec9ac7571828ab12046d377d88fb_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a0deeec9ac7571828ab12046d377d88fb_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{namespacebdi_a3699f67122ad442d3d65d7848013363c}\index{bdi@{bdi}!unify\_result@{unify\_result}}
 \index{unify\_result@{unify\_result}!bdi@{bdi}}
 \doxysubsubsection{\texorpdfstring{unify\_result()}{unify\_result()}}
-{\footnotesize\ttfamily bool bdi\+::unify\+\_\+result (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args,  }\item[{size\+\_\+t}]{res\+\_\+idx,  }\item[{const \mbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{res\+\_\+val,  }\item[{\mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}} \&}]{subst }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+{\footnotesize\ttfamily \label{namespacebdi_a3699f67122ad442d3d65d7848013363c} 
+bool bdi::\+unify\+\_\+result (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{size\+\_\+t}]{res\+\_\+idx}{, }\item[{const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{res\+\_\+val}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
-Unifies an operation result with the destination target term. 
+Unifies a computed operation result with the destination target term in the argument list. 
+
+If the destination term at index {\ttfamily res\+\_\+idx} is an unbound variable, this function creates or updates the variable binding in the substitution environment. If the destination term is already ground/\+bound, it checks for logical equality with the computed value.
 
 
 \begin{DoxyParams}{Parameters}
-{\em args} & Vector of arguments (result is located at index res\+\_\+idx). \\
+{\em args} & Vector of action arguments containing the target term at index {\ttfamily res\+\_\+idx}. \\
 \hline
-{\em res\+\_\+idx} & Index at which to unify/bind the result. \\
+{\em res\+\_\+idx} & Zero-\/based index within {\ttfamily args} representing the destination return argument. \\
 \hline
-{\em res\+\_\+val} & Computed value to bind. \\
+{\em res\+\_\+val} & Computed \doxylink{structbdi_1_1Term}{Term} value to unify with the target. \\
 \hline
-{\em subst} & Substitution to update when binding free variables. \\
+{\em subst} & Current substitution environment to update upon variable binding. \\
 \hline
 \end{DoxyParams}
 \begin{DoxyReturn}{Returns}
-true if unification succeeds or values match, false otherwise. 
+true if the result successfully unifies or equals the destination; false on mismatch or out of bounds. 
 \end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{namespacebdi_a3699f67122ad442d3d65d7848013363c_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=550pt]{namespacebdi_a3699f67122ad442d3d65d7848013363c_icgraph}
+\end{center}
+\end{figure}

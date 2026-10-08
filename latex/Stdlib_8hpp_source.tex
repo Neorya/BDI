@@ -1,100 +1,94 @@
 \doxysection{Stdlib.\+hpp}
 \hypertarget{Stdlib_8hpp_source}{}\label{Stdlib_8hpp_source}\index{TRANSPILER/CPP\_LIB/stdlib/Stdlib.hpp@{TRANSPILER/CPP\_LIB/stdlib/Stdlib.hpp}}
-
+\doxymbox{\hyperlink{Stdlib_8hpp}{Go to the documentation of this file.}}
 \begin{DoxyCode}{0}
-\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
-\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ @file\ Stdlib.hpp}}
-\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @brief\ Master\ header\ for\ the\ AgentSpeak\ /\ BDI\ standard\ libraries.}}
-\DoxyCodeLine{00004\ \textcolor{comment}{\ */}}
-\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ BDI\_STDLIB\_HPP}}
-\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ BDI\_STDLIB\_HPP}}
-\DoxyCodeLine{00007\ }
-\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ "{}StdlibHelper.hpp"{}}}
-\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ "{}StdlibBasic.hpp"{}}}
-\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ "{}StdlibBelief.hpp"{}}}
-\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ "{}StdlibList.hpp"{}}}
-\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ "{}StdlibStringMath.hpp"{}}}
-\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ "{}../agent/AgentActions.hpp"{}}}
-\DoxyCodeLine{00014\ }
-\DoxyCodeLine{00015\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacebdi}{bdi}}\ \{}
-\DoxyCodeLine{00016\ }
-\DoxyCodeLine{00017\ \textcolor{comment}{/*}}
-\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ @brief\ Central\ router\ responsible\ for\ dispatching\ internal\ action\ calls\ to\ the\ appropriate\ handler.}}
-\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ @param\ name\ Operation\ name\ passed\ from\ the\ AST\ (e.g.,\ "{}.print"{}\ or\ "{}print"{}).}}
-\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ @param\ args\ Vector\ of\ terms\ passed\ as\ arguments\ to\ the\ action.}}
-\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ @param\ subst\ Current\ substitution/unification\ map\ of\ the\ Intention.}}
-\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ @param\ ctx\ Operating\ context\ (proxy\ interface\ to\ the\ Agent).}}
-\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ @return\ True\ if\ the\ action\ is\ supported\ and\ successfully\ executed,\ false\ on\ failure\ or\ error.}}
-\DoxyCodeLine{00024\ \textcolor{comment}{\ */}}
-\DoxyCodeLine{00025\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ execute\_internal\_action(}
-\DoxyCodeLine{00026\ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ name,}
-\DoxyCodeLine{00027\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,}
-\DoxyCodeLine{00028\ \ \ \ \ Substitution\&\ subst,}
-\DoxyCodeLine{00029\ \ \ \ \ AgentContext\&\ ctx)}
-\DoxyCodeLine{00030\ \{}
-\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keyword}{const}\ std::string\ op\ =\ \mbox{\hyperlink{namespacebdi_a9b974153c5f0519478fd5a37c346ca44}{normalize\_op\_name}}(name);}
-\DoxyCodeLine{00032\ }
-\DoxyCodeLine{00033\ \ \ \ \ \textcolor{comment}{//\ I/O,\ Utility,\ Time,\ and\ System\ Logic}}
-\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}print"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_adc1432050abc31c51f7260168b0fe333}{action\_print}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}printf"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_abd55d2919c86194c498f2096b2226d2a}{action\_printf}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00036\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}wait"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a634526c0ab618056600270b8b9239d6d}{action\_wait}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}wait\_legacy"{}})\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_ab947e55ce57881f63f9c3679198e6baf}{action\_wait\_legacy}}(args,\ subst);}
-\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}random"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_ac5d159cd0579228dde82e42af1aab4d9}{action\_random}}(args,\ subst);}
-\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}time"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_aa2c37e757589cac7a0cb52a0a9ab8ff1}{action\_time}}(args,\ subst);}
-\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}date"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_afcef29e38f6ce70008a7af992b2ec0ad}{action\_date}}(args,\ subst);}
-\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}my\_name"{}})\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a997e97cbf40010606dc56417cee6d9fc}{action\_my\_name}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00042\ }
-\DoxyCodeLine{00043\ \ \ \ \ \textcolor{comment}{//\ Communication,\ Mental\ State,\ and\ BDI\ Control}}
-\DoxyCodeLine{00044\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}send"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390}{action\_send}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}broadcast"{}})\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa}{action\_broadcast}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}drop\_intention"{}})\ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a13ed1e6ee846283424195f8d37329ae5}{action\_drop\_intention}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}drop\_desire"{}})\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a3cc5d06da746585f294a346b5ec84e0a}{action\_drop\_desire}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}drop\_event"{}})\ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_abe99e61f881269887b5e080d2c5a52bd}{action\_drop\_event}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}suspend"{}})\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a24ae73594c652b9c69ce177bb16afdc0}{action\_suspend}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}resume"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a76b89bc24eab36d53fd458a6a5eb5a62}{action\_resume}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}current\_intention"{}})\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a0a70fe87c74ea89d1c226cf506d580c4}{action\_current\_intention}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}findall"{}})\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_aebc61884d0d5826c13a7259e5853947e}{action\_findall}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}abolish"{}})\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a2e35801521d94594a2217554d400d7fe}{action\_abolish}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00054\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}count"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75}{action\_count}}(ctx,\ args,\ subst);}
-\DoxyCodeLine{00055\ }
-\DoxyCodeLine{00056\ \ \ \ \ \textcolor{comment}{//\ Reflection,\ Types,\ and\ Annotations}}
-\DoxyCodeLine{00057\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}ground"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_aadef684ae18e3a062bda5669bca217aa}{action\_ground}}(args,\ subst);}
-\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}term2string"{}})\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a6506f29147eee58018d2917a062fd60d}{action\_term2string}}(args,\ subst);}
-\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}string2term"{}})\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a004215305efd414e14958b512fa17fd1}{action\_string2term}}(args,\ subst);}
-\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}substring"{}})\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_acc5998ea4a7ccc716278b6d2327f1d3f}{action\_substring}}(args,\ subst);}
-\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}add\_annot"{}})\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a5148b35d5324595d5e1c27692c1b7e49}{action\_add\_annot}}(args,\ subst);}
-\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}remove\_annot"{}})\ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a4578a03e1a896361237d2d4c4633c416}{action\_remove\_annot}}(args,\ subst);}
-\DoxyCodeLine{00063\ }
-\DoxyCodeLine{00064\ \ \ \ \ \textcolor{comment}{//\ List\ Operations}}
-\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}length"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a863068f85028cf8dc60516524dc28630}{list\_length}}(args,\ subst);}
-\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}nth"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a8d326c62287a93c1ec3fca8b03bc0c8f}{list\_nth}}(args,\ subst);}
-\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}append"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_aa24d29767906253aa803f372fb63b4f3}{list\_append}}(args,\ subst);}
-\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}member"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a6e70a48ba12ca2d6bbe503f2d32108da}{list\_member}}(args,\ subst);}
-\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}delete"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a5b41ec13263ba9c025b3b4c0b6dfe9ba}{list\_delete}}(args,\ subst);}
-\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}reverse"{}}\ ||\ op\ ==\ \textcolor{stringliteral}{"{}list\_reverse"{}})\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a9a349e6a155a0ede6638366546ceec3b}{list\_reverse}}(args,\ subst);}
-\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}empty"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a97e211d0929b7c87a9db25a6d77d6557}{list\_empty}}(args,\ subst);}
-\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}sort"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_ad3d28b525f59792f80a95f196575c0a9}{list\_sort}}(args,\ subst);}
-\DoxyCodeLine{00073\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}union"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a2014b6fd2d0938b8b93db9e972df4d3c}{list\_union}}(args,\ subst);}
-\DoxyCodeLine{00074\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}intersection"{}})\ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_ad28d27aba6fb852f1e7e9cf321d87d3c}{list\_intersection}}(args,\ subst);}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#ifndef\ BDI\_STDLIB\_HPP}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#define\ BDI\_STDLIB\_HPP}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{StdlibHelper_8hpp}{StdlibHelper.hpp}}"{}}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{StdlibBasic_8hpp}{StdlibBasic.hpp}}"{}}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{StdlibBelief_8hpp}{StdlibBelief.hpp}}"{}}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{StdlibList_8hpp}{StdlibList.hpp}}"{}}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{StdlibStringMath_8hpp}{StdlibStringMath.hpp}}"{}}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{AgentActions_8hpp}{../agent/AgentActions.hpp}}"{}}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{keyword}{namespace\ }\doxymbox{\hyperlink{namespacebdi}{bdi}}\ \{}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00036\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{execute\_internal\_action}}(}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ name,}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,}
+\DoxyCodeLine{00039\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ subst,}
+\DoxyCodeLine{00040\ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx)}
+\DoxyCodeLine{00041\ \{}
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{comment}{//\ 1\ -\/\ Normalize\ operation\ name\ (strip\ optional\ leading\ '.')}}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keyword}{const}\ std::string\ op\ =\ \doxymbox{\hyperlink{namespacebdi_a9b974153c5f0519478fd5a37c346ca44}{normalize\_op\_name}}(name);}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{comment}{//\ 2\ -\/\ Route\ to\ I/O,\ Utility,\ Time,\ and\ System\ actions}}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}print"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_adc1432050abc31c51f7260168b0fe333}{action\_print}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}printf"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_abd55d2919c86194c498f2096b2226d2a}{action\_printf}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}wait"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a634526c0ab618056600270b8b9239d6d}{action\_wait}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}wait\_legacy"{}})\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_ab947e55ce57881f63f9c3679198e6baf}{action\_wait\_legacy}}(args,\ subst);}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}random"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_ac5d159cd0579228dde82e42af1aab4d9}{action\_random}}(args,\ subst);}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}time"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_aa2c37e757589cac7a0cb52a0a9ab8ff1}{action\_time}}(args,\ subst);}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}date"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_afcef29e38f6ce70008a7af992b2ec0ad}{action\_date}}(args,\ subst);}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}my\_name"{}})\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a997e97cbf40010606dc56417cee6d9fc}{action\_my\_name}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{comment}{//\ 3\ -\/\ Route\ to\ Communication,\ Mental\ State,\ and\ BDI\ Lifecycle\ actions}}
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}send"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390}{action\_send}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}broadcast"{}})\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa}{action\_broadcast}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}drop\_intention"{}})\ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a13ed1e6ee846283424195f8d37329ae5}{action\_drop\_intention}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}drop\_desire"{}})\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3cc5d06da746585f294a346b5ec84e0a}{action\_drop\_desire}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}drop\_event"{}})\ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_abe99e61f881269887b5e080d2c5a52bd}{action\_drop\_event}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}suspend"{}})\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a24ae73594c652b9c69ce177bb16afdc0}{action\_suspend}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}resume"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a76b89bc24eab36d53fd458a6a5eb5a62}{action\_resume}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}current\_intention"{}})\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a0a70fe87c74ea89d1c226cf506d580c4}{action\_current\_intention}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}findall"{}})\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_aebc61884d0d5826c13a7259e5853947e}{action\_findall}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}abolish"{}})\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a2e35801521d94594a2217554d400d7fe}{action\_abolish}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}count"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75}{action\_count}}(ctx,\ args,\ subst);}
+\DoxyCodeLine{00067\ }
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{comment}{//\ 4\ -\/\ Route\ to\ term\ introspection,\ types,\ and\ annotations}}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}ground"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_aadef684ae18e3a062bda5669bca217aa}{action\_ground}}(args,\ subst);}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}term2string"{}})\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a6506f29147eee58018d2917a062fd60d}{action\_term2string}}(args,\ subst);}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}string2term"{}})\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a004215305efd414e14958b512fa17fd1}{action\_string2term}}(args,\ subst);}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}substring"{}})\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_acc5998ea4a7ccc716278b6d2327f1d3f}{action\_substring}}(args,\ subst);}
+\DoxyCodeLine{00073\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}add\_annot"{}})\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a5148b35d5324595d5e1c27692c1b7e49}{action\_add\_annot}}(args,\ subst);}
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}remove\_annot"{}})\ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a4578a03e1a896361237d2d4c4633c416}{action\_remove\_annot}}(args,\ subst);}
 \DoxyCodeLine{00075\ }
-\DoxyCodeLine{00076\ \ \ \ \ \textcolor{comment}{//\ String\ Operations}}
-\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}concat"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_abd4dbd1399aea0eec226998e08e7abee}{string\_concat}}(args,\ subst);}
-\DoxyCodeLine{00078\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}str\_len"{}})\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_add7ea2cad0e7b8a820f7f6b8beb19115}{string\_length}}(args,\ subst);}
-\DoxyCodeLine{00079\ }
-\DoxyCodeLine{00080\ \ \ \ \ \textcolor{comment}{//\ Basic\ Arithmetic\ Operations}}
-\DoxyCodeLine{00081\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}add"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_ada24b2393ac21e678d65fd797563db9a}{arith\_add}}(args,\ subst);}
-\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}sub"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a5ad147db2c301980bc4d3f9347f5cc04}{arith\_sub}}(args,\ subst);}
-\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}mul"{}}\ ||\ op\ ==\ \textcolor{stringliteral}{"{}mult"{}})\ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_abd7db50a3a8a80d836fdad889d2ddd7f}{arith\_mul}}(args,\ subst);}
-\DoxyCodeLine{00084\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}div"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_aa43939fcc45a404f96f1cbf872106915}{arith\_div}}(args,\ subst);}
-\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}min"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a635842db76b941a6752f68e9e228ded9}{arith\_min}}(args,\ subst);}
-\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}max"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacebdi_a50c13d7736e4f12e138a4aec4478af1f}{arith\_max}}(args,\ subst);}
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{comment}{//\ 5\ -\/\ Route\ to\ Prolog\ list\ manipulation\ operations}}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}length"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a863068f85028cf8dc60516524dc28630}{list\_length}}(args,\ subst);}
+\DoxyCodeLine{00078\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}nth"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a8d326c62287a93c1ec3fca8b03bc0c8f}{list\_nth}}(args,\ subst);}
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}append"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_aa24d29767906253aa803f372fb63b4f3}{list\_append}}(args,\ subst);}
+\DoxyCodeLine{00080\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}member"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a6e70a48ba12ca2d6bbe503f2d32108da}{list\_member}}(args,\ subst);}
+\DoxyCodeLine{00081\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}delete"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a5b41ec13263ba9c025b3b4c0b6dfe9ba}{list\_delete}}(args,\ subst);}
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}reverse"{}}\ ||\ op\ ==\ \textcolor{stringliteral}{"{}list\_reverse"{}})\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a9a349e6a155a0ede6638366546ceec3b}{list\_reverse}}(args,\ subst);}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}empty"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a97e211d0929b7c87a9db25a6d77d6557}{list\_empty}}(args,\ subst);}
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}sort"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_ad3d28b525f59792f80a95f196575c0a9}{list\_sort}}(args,\ subst);}
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}union"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a2014b6fd2d0938b8b93db9e972df4d3c}{list\_union}}(args,\ subst);}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}intersection"{}})\ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_ad28d27aba6fb852f1e7e9cf321d87d3c}{list\_intersection}}(args,\ subst);}
 \DoxyCodeLine{00087\ }
-\DoxyCodeLine{00088\ \ \ \ \ std::cerr\ <<\ \textcolor{stringliteral}{"{}[Stdlib\ Error]\ Unknown\ internal\ action:\ ."{}}\ <<\ op\ <<\ std::endl;}
-\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00090\ \}}
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{comment}{//\ 6\ -\/\ Route\ to\ string\ operations}}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}concat"{}})\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_abd4dbd1399aea0eec226998e08e7abee}{string\_concat}}(args,\ subst);}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}str\_len"{}})\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_add7ea2cad0e7b8a820f7f6b8beb19115}{string\_length}}(args,\ subst);}
 \DoxyCodeLine{00091\ }
-\DoxyCodeLine{00092\ \}\ }
-\DoxyCodeLine{00093\ }
-\DoxyCodeLine{00094\ \textcolor{preprocessor}{\#endif\ }}
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{comment}{//\ 7\ -\/\ Route\ to\ arithmetic\ and\ math\ operations}}
+\DoxyCodeLine{00093\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}add"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_ada24b2393ac21e678d65fd797563db9a}{arith\_add}}(args,\ subst);}
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}sub"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a5ad147db2c301980bc4d3f9347f5cc04}{arith\_sub}}(args,\ subst);}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}mul"{}}\ ||\ op\ ==\ \textcolor{stringliteral}{"{}mult"{}})\ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_abd7db50a3a8a80d836fdad889d2ddd7f}{arith\_mul}}(args,\ subst);}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}div"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_aa43939fcc45a404f96f1cbf872106915}{arith\_div}}(args,\ subst);}
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}min"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a635842db76b941a6752f68e9e228ded9}{arith\_min}}(args,\ subst);}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordflow}{if}\ (op\ ==\ \textcolor{stringliteral}{"{}max"{}})\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a50c13d7736e4f12e138a4aec4478af1f}{arith\_max}}(args,\ subst);}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{comment}{//\ 8\ -\/\ Dispatch\ failure\ for\ unrecognized\ internal\ action}}
+\DoxyCodeLine{00101\ \ \ \ \ std::cerr\ <<\ \textcolor{stringliteral}{"{}[Stdlib\ Error]\ Unknown\ internal\ action:\ ."{}}\ <<\ op\ <<\ std::endl;}
+\DoxyCodeLine{00102\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00103\ \}}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ \}}
+\DoxyCodeLine{00106\ }
+\DoxyCodeLine{00107\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ BDI\_STDLIB\_HPP}}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \ }
 
 \end{DoxyCode}

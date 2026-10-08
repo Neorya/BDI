@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['value_0',['Value',['../structbdi_1_1Term.html#a55a9e94d027a768e27971a952e7a5a5b',1,'bdi::Term']]]
+  ['substitution_0',['Substitution',['../namespacebdi.html#aab488e3667d1a819fb170aa403773f18',1,'bdi']]]
 ];

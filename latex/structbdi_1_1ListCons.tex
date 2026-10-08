@@ -1,18 +1,17 @@
-\doxysection{bdi\+::List\+Cons Struct Reference}
+\doxysection{bdi::\+List\+Cons Struct Reference}
 \hypertarget{structbdi_1_1ListCons}{}\label{structbdi_1_1ListCons}\index{bdi::ListCons@{bdi::ListCons}}
 
 
-Helper structure for Prolog-\/style cell pairs \mbox{[}Head \texorpdfstring{$\vert$}{|} Tail\mbox{]}.  
+Encapsulates a Prolog cons cell pair \+[Head \texorpdfstring{$\vert$}{|} Tail]\+.  
 
 
 
 
-{\ttfamily \#include $<$List\+Cons.\+hpp$>$}
+{\ttfamily \+\#include $<$List\+Cons.\+hpp$>$}
 
 
 
-Collaboration diagram for bdi\+::List\+Cons\+:
-\nopagebreak
+Collaboration diagram for bdi::\+List\+Cons:\+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -22,27 +21,104 @@ Collaboration diagram for bdi\+::List\+Cons\+:
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{structbdi_1_1ListCons_aa870a292fe507ff3a3042776358f05ea}\label{structbdi_1_1ListCons_aa870a292fe507ff3a3042776358f05ea} 
-{\bfseries List\+Cons} (\mbox{\hyperlink{structbdi_1_1Term}{Term}} h, \mbox{\hyperlink{structbdi_1_1Term}{Term}} t)
-\item 
-\Hypertarget{structbdi_1_1ListCons_ad4accfe871ef2b50b43d9e43cd1cbe97}\label{structbdi_1_1ListCons_ad4accfe871ef2b50b43d9e43cd1cbe97} 
-bool {\bfseries operator==} (const \mbox{\hyperlink{structbdi_1_1ListCons}{List\+Cons}} \&other) const
-\end{DoxyCompactItemize}
+\doxymbox{\hyperlink{structbdi_1_1ListCons_aa870a292fe507ff3a3042776358f05ea}{List\+Cons}} (\doxymbox{\hyperlink{structbdi_1_1Term}{Term}} h, \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} t)
+\begin{DoxyCompactList}\small\item\em Constructor for the \doxylink{structbdi_1_1ListCons}{List\+Cons} structure. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{structbdi_1_1ListCons_ad4accfe871ef2b50b43d9e43cd1cbe97}{operator==}} (const \doxymbox{\hyperlink{structbdi_1_1ListCons_aa870a292fe507ff3a3042776358f05ea}{List\+Cons}} \&other) const
+\begin{DoxyCompactList}\small\item\em Structural equality operator between two cons cell pairs. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Public Attributes}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{structbdi_1_1ListCons_abbc8ebab5ca1f0445019fcbc6545620d}\label{structbdi_1_1ListCons_abbc8ebab5ca1f0445019fcbc6545620d} 
-\mbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries head}
-\begin{DoxyCompactList}\small\item\em The head of the list (first element) \end{DoxyCompactList}\item 
-\Hypertarget{structbdi_1_1ListCons_a4a2b4e09353489882dca8c6287731a6d}\label{structbdi_1_1ListCons_a4a2b4e09353489882dca8c6287731a6d} 
-\mbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries tail}
-\begin{DoxyCompactList}\small\item\em The tail of the list (remaining elements) \end{DoxyCompactList}\end{DoxyCompactItemize}
+\Hypertarget{structbdi_1_1ListCons_a368d1709105ba7d8361cd7f02e06251b}\label{structbdi_1_1ListCons_a368d1709105ba7d8361cd7f02e06251b} 
+\doxymbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries head}
+\begin{DoxyCompactList}\small\item\em The head of the list, corresponding to the first element (single {\ttfamily \doxylink{structbdi_1_1Term}{Term}}). \end{DoxyCompactList}\item 
+\Hypertarget{structbdi_1_1ListCons_a4c36245e9d0c803fb64e18ca80f39b7c}\label{structbdi_1_1ListCons_a4c36245e9d0c803fb64e18ca80f39b7c} 
+\doxymbox{\hyperlink{structbdi_1_1Term}{Term}} {\bfseries tail}
+\begin{DoxyCompactList}\small\item\em The tail of the list, corresponding to the remaining elements (list term or variable). \end{DoxyCompactList}\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
-Helper structure for Prolog-\/style cell pairs \mbox{[}Head \texorpdfstring{$\vert$}{|} Tail\mbox{]}. 
+Encapsulates a Prolog cons cell pair \+[Head \texorpdfstring{$\vert$}{|} Tail]\+. 
 
-The documentation for this struct was generated from the following files\+:\begin{DoxyCompactItemize}
+Forward declaration for Prolog-\/style \+[Head \texorpdfstring{$\vert$}{|} Tail]\+ cons cell pair.
+
+Used during parsing and unification to support pattern matching on lists of the form {\ttfamily \+[H\texorpdfstring{$\vert$}{|}T]\+} or constructing concatenated lists dynamically at runtime. 
+
+\label{doc-constructors}
+\Hypertarget{structbdi_1_1ListCons_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{structbdi_1_1ListCons_aa870a292fe507ff3a3042776358f05ea}\index{bdi::ListCons@{bdi::ListCons}!ListCons@{ListCons}}
+\index{ListCons@{ListCons}!bdi::ListCons@{bdi::ListCons}}
+\doxysubsubsection{\texorpdfstring{ListCons()}{ListCons()}}
+{\footnotesize\ttfamily \label{structbdi_1_1ListCons_aa870a292fe507ff3a3042776358f05ea} 
+bdi::\+\+List\+Cons::\+\+List\+Cons (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{structbdi_1_1Term}{Term}}}]{h}{, }\item[{\doxymbox{\hyperlink{structbdi_1_1Term}{Term}}}]{t}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Constructor for the \doxylink{structbdi_1_1ListCons}{List\+Cons} structure. 
+
+Constructs a Prolog-\/style list cell pair \+[Head \texorpdfstring{$\vert$}{|} Tail]\+.
+
+
+\begin{DoxyParams}{Parameters}
+{\em h} & Head term. \\
+\hline
+{\em t} & Tail term.\\
+\hline
+{\em h} & Head term representing the first element. \\
+\hline
+{\em t} & Tail term representing the remaining list. \\
+\hline
+\end{DoxyParams}
+Here is the caller graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{structbdi_1_1ListCons_aa870a292fe507ff3a3042776358f05ea_icgraph}
+\end{center}
+\end{figure}
+
+
+\label{doc-func-members}
+\Hypertarget{structbdi_1_1ListCons_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{structbdi_1_1ListCons_ad4accfe871ef2b50b43d9e43cd1cbe97}\index{bdi::ListCons@{bdi::ListCons}!operator==@{operator==}}
+\index{operator==@{operator==}!bdi::ListCons@{bdi::ListCons}}
+\doxysubsubsection{\texorpdfstring{operator==()}{operator==()}}
+{\footnotesize\ttfamily \label{structbdi_1_1ListCons_ad4accfe871ef2b50b43d9e43cd1cbe97} 
+bool bdi::\+\+List\+Cons::\+operator== (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1ListCons_aa870a292fe507ff3a3042776358f05ea}{List\+Cons}} \&}]{other}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Structural equality operator between two cons cell pairs. 
+
+Checks equality between two \doxylink{structbdi_1_1ListCons}{List\+Cons} pairs.
+
+
+\begin{DoxyParams}{Parameters}
+{\em other} & The other \doxylink{structbdi_1_1ListCons}{List\+Cons} to compare against. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if both head and tail are structurally identical, false otherwise.
+\end{DoxyReturn}
+
+\begin{DoxyParams}{Parameters}
+{\em other} & The other \doxylink{structbdi_1_1ListCons}{List\+Cons} pair to compare against. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if both heads and tails are logically identical; false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{structbdi_1_1ListCons_ad4accfe871ef2b50b43d9e43cd1cbe97_cgraph}
+\end{center}
+\end{figure}
+
+
+The documentation for this struct was generated from the following files:\+\begin{DoxyCompactItemize}
 \item 
-TRANSPILER/\+CPP\+\_\+\+LIB/types/\mbox{\hyperlink{ListCons_8hpp}{List\+Cons.\+hpp}}\item 
-TRANSPILER/\+CPP\+\_\+\+LIB/types/\mbox{\hyperlink{TermImpl_8hpp}{Term\+Impl.\+hpp}}\end{DoxyCompactItemize}
+TRANSPILER/\+\+CPP\+\_\+\+LIB/\+types/\+\doxymbox{\hyperlink{ListCons_8hpp}{List\+Cons.\+hpp}}\item 
+TRANSPILER/\+\+CPP\+\_\+\+LIB/\+types/\+\doxymbox{\hyperlink{TermImpl_8hpp}{Term\+Impl.\+hpp}}\end{DoxyCompactItemize}

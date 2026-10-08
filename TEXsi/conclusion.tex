@@ -98,11 +98,11 @@ In declarative AgentSpeak(L), action execution is formalized as an instantaneous
 In the current implementation of \emph{VESNAPRO C++}, when a plan step triggers an external action via \texttt{ctx.execute\_action()}, the intention's status transitions to \texttt{ExecutionStatus::SUSPENDED}, registering an asynchronous \texttt{BDIActionHandle} with the Godot engine. During each frame tick, the agent's round-robin scheduler iterates through the active intention pool (\texttt{intentions}):
 \begin{lstlisting}[language=C++, caption={Suspension check inside round-robin intention loop.}]
 if (intentions[idx]->status == ExecutionStatus::SUSPENDED) {
-    // Check if the external engine handle signaled completion
+
     if (intentions[idx]->is_action_completed()) {
         intentions[idx]->status = ExecutionStatus::RUNNING;
     } else {
-        // Intention remains suspended; skip to next intention
+
         idx = (idx + 1) % intentions.size();
         return;
     }
@@ -162,17 +162,14 @@ struct PlanCoroutine {
     std::coroutine_handle<promise_type> handle;
 };
 
-// Synthesized C++20 Plan Body
 PlanCoroutine plan_clean_patrol(bdi::AgentContext& ctx, bdi::Substitution& subst) {
-    // Step 1: Print diagnostic banner
+
     ctx.print("Starting autonomous patrol route");
-    co_await std::suspend_always{}; // Cooperative yield to game tick
+    co_await std::suspend_always{};
 
-    // Step 2: Asynchronous navigation action
     auto action_handle = ctx.async_execute("moveTo", {bdi::Term(100), bdi::Term(200)});
-    co_await bdi::ActionAwaiter(action_handle); // Suspends until handle.complete()
+    co_await bdi::ActionAwaiter(action_handle);
 
-    // Step 3: Assert updated location
     ctx.assert_belief(bdi::Literal("at", {bdi::Term("waypoint_1")}));
 }
 \end{lstlisting}

@@ -340,9 +340,9 @@ Standard implementations of \textbf{SLD Resolution} (\emph{Selective Linear Defi
 To guarantee robust, bounded execution, \texttt{bdi::ResolutionEngine} implements SLD resolution as an \textbf{iterative state machine} utilizing an explicit stack of \texttt{ChoicePoint} records:
 \begin{lstlisting}[language=C++, caption={Structure of a deductive choice point in \texttt{ResolutionEngine}.}, label={lst:choice_point}]
 struct ChoicePoint {
-    size_t               next_clause_idx; // Next clause candidate to evaluate
-    std::vector<Literal> goals;           // Remaining sub-goals to prove
-    Substitution         subst;           // Snapshot of variable bindings
+    size_t               next_clause_idx;
+    std::vector<Literal> goals;
+    Substitution         subst;
 };
 \end{lstlisting}
 
@@ -376,29 +376,9 @@ The deliberative reasoning cycle of the agent is structured into three sequentia
 
 \begin{lstlisting}[language=C++, caption={High-level execution skeleton of the BDI reasoning cycle.}, label={lst:reasoning_cycle_skeleton}]
 void Agent::reasoningCycle() {
-    /* 
-      * INSPECT MAILBOX AND PROCESS IT:
-      * 1 - Check if there is something 
-      * inside the message queue
-      * 2 - Check the performative of the message
-      * 3 - Execute the appropriate action
-    */
-
-    /* 
-      * EVENT HANDLING AND PLAN SELECTION
-      * 1 - Check if there is something 
-      * inside the event queue
-      * 2 - Get the event
-      * 3 - Find the best plan for the event
-    */
-
-    /* 
-      * INTENTION SCHEDULING AND STEP EXECUTION
-      * 1 - check if the executed plan can be execute or 
-      *     if it is in RUNNING status
-      * 2 - If it can be executed, run the next step, if not 
-      *     go to the next one check it and execute it 
-    */
+    processMailbox();
+    processEvents();
+    executeIntentions();
 }
 \end{lstlisting}
 

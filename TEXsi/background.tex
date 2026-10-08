@@ -361,15 +361,13 @@ In Jason, an individual agent's mental state and deliberation primitives are enc
 package jason.asSemantics;
 
 public class Agent implements Serializable {
-    // Primary mental components
-    protected BeliefBase       bb; // Belief Base (BB)
-    protected PlanLibrary      pl; // Plan Library (PL)
-    protected TransitionSystem ts; // Transition System (TS)
 
-    // Belief Update Function (BUF): updates BB from sensor percepts
+    protected BeliefBase       bb;
+    protected PlanLibrary      pl;
+    protected TransitionSystem ts;
+
     public int buf(Collection<Literal> percepts) { ... }
 
-    // Formal selection functions (S_E, S_O, S_I, S_M)
     public Event     selectEvent(Queue<Event> events) { ... }
     public Option    selectOption(List<Option> options) { ... }
     public Intention selectIntention(Queue<Intention> intentions) { ... }
@@ -397,15 +395,14 @@ Listing~\ref{lst:jason_circumstance} shows how this formal tuple directly corres
 package jason.asSemantics;
 
 public class Circumstance implements Serializable {
-    private Queue<Event>             E;   // Event Queue (E)
-    private Queue<Intention>         I;   // Active Intentions set/queue (I)
-    private Queue<Message>           MB;  // Mailbox (M)
-    protected ActionExec             A;   // Action selected for current cycle (A)
+    private Queue<Event>             E;
+    private Queue<Intention>         I;
+    private Queue<Message>           MB;
+    protected ActionExec             A;
 
-    // Suspended intentions (I_A and I_M)
-    private Map<Integer, ActionExec> PA;  // Pending Actions (waiting for environment completion)
-    private Map<String, Intention>   PI;  // Pending Intentions (waiting for messages or signals)
-    private Queue<ActionExec>        FA;  // Feedback Actions (completed by environment)
+    private Map<Integer, ActionExec> PA;
+    private Map<String, Intention>   PI;
+    private Queue<ActionExec>        FA;
 }
 \end{lstlisting}
 
@@ -425,16 +422,15 @@ The execution semantics of AgentSpeak are implemented by the \texttt{TransitionS
 package jason.asSemantics;
 
 public class TransitionSystem {
-    // Formal transition states of the AgentSpeak interpreter
-    public enum State { 
-        StartRC, SelEv, RelPl, ApplPl, SelAppl, FindOp, AddIM, ProcAct, SelInt, ExecInt, ClrInt 
+
+    public enum State {
+        StartRC, SelEv, RelPl, ApplPl, SelAppl, FindOp, AddIM, ProcAct, SelInt, ExecInt, ClrInt
     }
 
-    // Main reasoning cycle loop
     public void reasoningCycle() {
-        sense();      // ProcAgPercepts (BUF) & RecMsg (mailbox processing)
-        deliberate(); // SelEv -> RelPl -> ApplPl -> SelAppl -> AddIM
-        act();        // SelInt -> ExecInt -> ClrInt -> AgArch.act()
+        sense();
+        deliberate();
+        act();
     }
 }
 \end{lstlisting}
@@ -459,12 +455,11 @@ To ensure strict decoupling between BDI reasoning and external infrastructure, J
 package jason.architecture;
 
 public class AgArch {
-    // Sensory and communication interception
+
     public Collection<Literal> perceive() { ... }
     public void                checkMail() { ... }
     public void                sendMsg(Message m) throws Exception { ... }
 
-    // Physical action dispatch and execution feedback
     public void act(ActionExec action) { ... }
     public void actionExecuted(ActionExec act) {
         getTS().getC().addFeedbackAction(act);
@@ -483,12 +478,11 @@ External physical or simulated worlds are modeled by subclassing \texttt{Environ
 package jason.environment;
 
 public class Environment {
-    // Supplies sensor data to requesting agents
+
     public Collection<Literal> getPercepts(String agName) { ... }
 
-    // Callback executed when an agent performs a physical action
     public boolean executeAction(String agName, Structure act) {
-        // Overridden by developer to update external state
+
         return false;
     }
 }

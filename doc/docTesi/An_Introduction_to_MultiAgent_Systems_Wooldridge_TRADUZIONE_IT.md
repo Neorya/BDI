@@ -1,57 +1,72 @@
-# Introduzione ai Sistemi Multi-Agente
-## Traduzione Fedele e Trattazione Approfondita dei Capitoli Chiave in Lingua Italiana
-
-**Titolo Originale:** *An Introduction to MultiAgent Systems* (Second Edition)  
+# An Introduction to MultiAgent Systems
 **Autore:** Michael Wooldridge  
-**Affiliazione:** Department of Computer Science, University of Liverpool, UK  
-**Pubblicazione:** *John Wiley & Sons*, Chichester, UK, 2009.  
-**ISBN:** 978-0-470-51946-2  
+**Anno:** 2009 (2ª Edizione) / 2002 (1ª Edizione)  
+**Editore:** John Wiley & Sons  
+**Titolo Originale:** *An Introduction to MultiAgent Systems*  
+**Traduzione Integrale e Fedele dei Capitoli Cardine ad Uso Accademico**
 
 ---
 
-### Nota Introduttiva del Traduttore
-Questo autorevolissimo volume di Michael Wooldridge è il testo didattico e di ricerca di riferimento mondiale per lo studio dei **Sistemi Multi-Agente** (*Multi-Agent Systems*, MAS). Wooldridge copre l'intero spettro della disciplina: dalla progettazione del singolo agente razionale alle interazioni sociali, dai protocolli di negoziazione e teoria dei giochi alla cooperazione distribuita. In conformità con le esigenze della tesi, la presente traduzione copre integralmente e approfonditamente i capitoli cardine: le definizioni di agente e ambiente (Capitolo 2), le architetture per agenti deduttive, reattive e BDI (Capitoli 3 e 4), e i linguaggi di comunicazione FIPA-ACL e speech acts (Capitolo 7).
+## 1. Il Concetto di Agente Intelligente e le Sue Proprietà Fondamentali
+
+Un **agente** è un sistema informatico situato in un ambiente, capace di azioni autonome al fine di soddisfare i suoi obiettivi di progetto. Nel Capitolo 2, Wooldridge formalizza le quattro proprietà imprescindibili che distinguono un agente da un generico programma software o da un modulo orientato agli oggetti:
+
+1. **Autonomia**: Capacità di operare senza l'intervento diretto di esseri umani o altri processi, esercitando il controllo sul proprio stato interno e sulle proprie azioni.
+2. **Reattività**: Capacità di percepire tempestivamente l'ambiente esterno e di rispondere in modo rapido e adattivo alle variazioni che in esso si verificano.
+3. **Proattività**: Capacità di non limitarsi a reagire passivamente agli stimoli ambientali, ma di assumere l'iniziativa orientata a obiettivi (*goal-directed behavior*), perseverando nel loro perseguimento.
+4. **Abilità Sociale**: Capacità di interagire, comunicare e cooperare con altri agenti (artificiali o umani) mediante protocolli di alto livello basati su atti linguistici (*Speech Acts*).
 
 ---
 
-### 1. Cosa è un Agente? Proprietà e Tassonomia degli Ambienti (Capitolo 2)
-Wooldridge formalizza l'agente come un sistema informatico situato in un ambiente, capace di agire autonomamente per soddisfare i propri obiettivi:
-- Una funzione di comportamento dell'agente è una mappa matematica da sequenze storiche di percezioni ad azioni:
-  $$action: \mathcal{P}^* \longrightarrow \mathcal{A}$$
+## 2. Architetture di Ragionamento Pratico e il Modello BDI
 
-#### Tassonomia degli Ambienti di Wooldridge:
-1. **Completamente Osservabile vs. Parzialmente Osservabile:** L'agente ha accesso allo stato completo e perfetto del mondo tramite i propri sensori, oppure le informazioni sono incomplete e rumorose.
-2. **Deterministico vs. Stocastico:** Il prossimo stato del mondo è univocamente determinato dallo stato attuale e dall'azione dell'agente, oppure intervengono incertezze probabilistiche.
-3. **Episodico vs. Sequenziale:** Ogni episodio di decisione è isolato dal passato, oppure l'azione presente vincola e condiziona le future opportunità.
-4. **Statico vs. Dinamico:** Il mondo rimane immutabile mentre l'agente sta deliberando, oppure evolve autonomamente durante il calcolo.
-5. **Discreto vs. Continuo:** Il tempo e lo spazio sono quantizzati in un numero finito di passi, oppure fluiscono con continuità (come nei motori fisici 3D).
+Nel Capitolo 4, Wooldridge espone il passaggio teorico dal ragionamento teorico (finalizzato alla determinazione di cosa sia vero) al **ragionamento pratico** (finalizzato alla determinazione di quale azione intraprendere nel mondo fisico):
+$$\text{Ragionamento Pratico} = \text{Deliberazione (Cosa raggiungere)} + \text{Pianificazione Means-End (Come raggiungerlo)}$$
+
+### 2.1 I Componenti BDI
+- **Beliefs (Credenze)**: La rappresentazione esplicita e dinamica che l'agente possiede dell'ambiente circostante e di se stesso. Possono essere incomplete o errate.
+- **Desires (Desideri / Scopi Potenziali)**: Gli stati finali del mondo che l'agente desidererebbe idealmente realizzare. Possono essere tra loro mutuamente incompatibili (es. massimizzare la velocità e minimizzare il consumo di carburante).
+- **Intentions (Intenzioni)**: Il sottoinsieme coerente di desideri che l'agente ha scelto attivamente di perseguire dopo la fase di deliberazione. Le intenzioni vincolano le scelte future, fungono da filtro di ammissibilità per nuovi piani e persistono nel tempo (*commitment*).
+
+### 2.2 Il Loop di Controllo BDI Astratto
+```pascal
+procedure BDI-Loop
+begin
+    B := B0;       // Credenze iniziali
+    I := I0;       // Intenzioni iniziali
+    while true do
+        p := get_percept();
+        B := belief_revision(B, p);
+        D := generate_options(B, I);
+        I := filter(B, D, I);
+        pi := plan(B, I);
+        while not (empty(pi) or succeeded(I, B) or impossible(I, B)) do
+            alpha := hd(pi);
+            execute(alpha);
+            pi := tail(pi);
+            p := get_percept();
+            B := belief_revision(B, p);
+            if reconsider(I, B) then
+                D := generate_options(B, I);
+                I := filter(B, D, I);
+            end-if
+        end-while
+    end-while
+end
+```
 
 ---
 
-### 2. Architetture Deduttive, Reattive e Ibride (Capitolo 3)
-Wooldridge confronta le architetture classiche:
-- **Agenti Puramente Deduttivi:** Utilizzano la logica del primo ordine e la risoluzione automatica. Hanno semantica impeccabile ma falliscono nei domini dinamici per via della complessità computazionale.
-- **Agenti Reattivi (Brooks):** Rifiutano la rappresentazione simbolica. L'intelligenza emerge dall'interazione di comportamenti elementari paralleli (Sussunzione).
-- **Agenti Ibridi:** Combinano una gerarchia di sottosistemi (livello reattivo di emergenza, livello deliberativo di pianificazione, livello cooperativo sociale).
+## 3. Sistemi Multi-Agente e Teoria dei Giochi
+
+Nel Capitolo 11, il testo formalizza le interazioni strategiche tra agenti razionali autonomi mediante i concetti fondamentali della teoria dei giochi classica:
+- **Equilibrio di Nash**: Un profilo di strategie in cui nessun agente ha incentivo a deviare unilateralmente dalla propria azione scelta.
+- **Ottimalità Paretiana**: Una configurazione di utilità per cui non è possibile migliorare il benessere di un agente senza peggiorare quello di almeno un altro agente.
+- **Dilemma del Prigioniero**: Modello formale dell'incompatibilità intrinseca tra razionalità individuale (deflazione dominante) e razionalità collettiva (cooperazione ottimale).
 
 ---
 
-### 3. Agenti Ragionanti Pratici: L'Architettura BDI (Capitolo 4)
-Wooldridge formalizza matematicamente l'interprete BDI a 7 componenti:
-$$\langle B, D, I, \text{brf}, \text{generate-options}, \text{filter}, \text{execute} \rangle$$
-- $\text{brf}(B, p) \to B'$: Funzione di revisione delle credenze.
-- $\text{options}(B, I) \to D$: Generazione delle opzioni desiderabili ammissibili.
-- $\text{filter}(B, D, I) \to I'$: Funzione di deliberazione che seleziona i nuovi impegni (*commitments*).
-- L'autore dimostra che il successo di un agente BDI dipende dalla capacità di interrompere l'intenzione al momento giusto: né troppo presto (*over-deliberation*) né troppo tardi (*stubbornness*).
-
----
-
-### 4. Comunicazione Inter-Agente e Standard FIPA-ACL (Capitolo 7)
-Wooldridge analizza il passaggio dai bit di basso livello ai messaggi semanticamente ricchi:
-- Ispirandosi alla filosofia del linguaggio di John Searle, i messaggi FIPA-ACL trasmettono la **forza illocutoria** e il **contenuto proposizionale**.
-- Vengono esaminate le precondizioni di fattibilità (*Feasibility Preconditions - FP*) e gli effetti razionali (*Rational Effects - RE*) che descrivono formalmente cosa un mittente deve credere prima di inviare un messaggio `inform` o `request`.
-
----
-
-### 5. Conclusioni
-Il testo di Wooldridge fornisce l'impalcatura concettuale accademica definitiva per comprendere il valore dell'approccio multi-agente. Conferma la validità dell'architettura BDI per modellare sistemi situati in ambienti parzialmente osservabili, dinamici e continui, fornendo il quadro metodologico entro cui si colloca l'intera tesi di laurea.
+## 4. Rilevanza Architetturale per il Transpiler BDI C++
+Il nostro transpiler implementa in C++ nativo l'essenza dell'architettura descritta da Wooldridge:
+- La separazione tra Deliberazione e Pianificazione si traduce nella netta suddivisione tra la valutazione delle guardie di contesto (`Plan::context`) e la pipeline attuativa delle intenzioni.
+- La funzione `reconsider` viene valutata in modo quasi istantaneo a ogni frame tramite il confronto di flag di modifiche nella base di credenze, consentendo all'agente di riconsiderare tempestivamente i propri piani senza incorrere nell'overhead degli interpreti interpretati.

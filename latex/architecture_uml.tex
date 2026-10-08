@@ -1,0 +1,47 @@
+\chapter{Architettura Software e Schemi UML del Transpiler BDI }
+\hypertarget{architecture_uml}{}\label{architecture_uml}\index{Architettura Software e Schemi UML del Transpiler BDI@{Architettura Software e Schemi UML del Transpiler BDI}}
+\label{architecture_uml_md_TRANSPILER_2ARCHITECTURE__UML}%
+\Hypertarget{architecture_uml_md_TRANSPILER_2ARCHITECTURE__UML}%
+
+
+Questo documento descrive formalmente l\textquotesingle{}architettura software del progetto {\bfseries{VESNAPRO C++ /\+ BDI\+\_\+\+AGENT}}, integrando diagrammi UML dei componenti, diagrammi delle classi, diagrammi di sequenza del ciclo di ragionamento e il modello di memoria Data-\/\+Oriented.
+
+\DoxyHorRuler{0}
+\hypertarget{architecture_uml_autotoc_md7}{}\doxysection{\texorpdfstring{1. Diagramma dei Componenti:\+ Pipeline del Transpiler}{1. Diagramma dei Componenti:\+ Pipeline del Transpiler}}\label{architecture_uml_autotoc_md7}
+La pipeline trasforma programmi dichiarativi scritti in {\bfseries{Agent\+Speak (.asl)}} in codice nativo {\bfseries{C++20}} ad alte prestazioni, eliminando l\textquotesingle{}interprete a runtime.
+
+
+\begin{DoxyImageNoCaption}%
+  \doxymbox{\includegraphics[width=\textwidth,height=\textheight/2,keepaspectratio=true]{dot_inline_dotgraph_168f01172e2a1e17acddefe68c8cd1c6}}%
+\end{DoxyImageNoCaption}
+
+
+\DoxyHorRuler{0}
+\hypertarget{architecture_uml_autotoc_md9}{}\doxysection{\texorpdfstring{2. Diagramma UML delle Classi:\+ C++ BDI Core ({\ttfamily CPP\+\_\+\+LIB/\+})}{2. Diagramma UML delle Classi:\+ C++ BDI Core ({\ttfamily CPP\+\_\+\+LIB/\+})}}\label{architecture_uml_autotoc_md9}
+Il runtime C++ è strutturato secondo il paradigma {\bfseries{Data-\/\+Oriented}}, minimizzando le allocazioni sull\textquotesingle{}heap e garantendo navigazione ad accesso \$\+O(1)\$ mediante indici hash e vettori contigui.
+
+
+\begin{DoxyImageNoCaption}%
+  \doxymbox{\includegraphics[width=\textwidth,height=\textheight/2,keepaspectratio=true]{dot_inline_dotgraph_ae86d0bfd13202c0ef9ed95ad5541253}}%
+\end{DoxyImageNoCaption}
+
+
+\DoxyHorRuler{0}
+\hypertarget{architecture_uml_autotoc_md11}{}\doxysection{\texorpdfstring{3. Diagramma di Sequenza:\+ Ciclo di Ragionamento BDI ({\ttfamily reasoning\+\_\+cycle()})}{3. Diagramma di Sequenza:\+ Ciclo di Ragionamento BDI ({\ttfamily reasoning\+\_\+cycle()})}}\label{architecture_uml_autotoc_md11}
+La sequenza illustra le 10 fasi formali di elaborazione del ciclo operativo dell\textquotesingle{}agente:\+
+
+
+\begin{DoxyImageNoCaption}%
+  \doxymbox{\includegraphics[width=\textwidth,height=\textheight/2,keepaspectratio=true]{dot_inline_dotgraph_aa150419b82e03e702d1fc826830c045}}%
+\end{DoxyImageNoCaption}
+
+
+\DoxyHorRuler{0}
+\hypertarget{architecture_uml_autotoc_md13}{}\doxysection{\texorpdfstring{4. Modello di Memoria Data-\/\+Oriented (AoS vs SoA)}{4. Modello di Memoria Data-\/\+Oriented (AoS vs SoA)}}\label{architecture_uml_autotoc_md13}
+Nel transpiler VESNAPRO, il layout di memoria evita l\textquotesingle{}inseguimento di puntatori sparsi ({\itshape pointer chasing}) favorendo l\textquotesingle{}accesso contiguo alle linee di cache da 64 byte:\+
+
+
+\begin{DoxyImageNoCaption}%
+  \doxymbox{\includegraphics[width=\textwidth,height=\textheight/2,keepaspectratio=true]{dot_inline_dotgraph_ede3be81c8293e814553a7d9ea489cf8}}%
+\end{DoxyImageNoCaption}
+ 

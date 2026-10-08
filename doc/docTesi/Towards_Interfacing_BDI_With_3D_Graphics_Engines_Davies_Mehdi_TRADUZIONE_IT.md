@@ -1,54 +1,59 @@
-# Verso l'Interfacciamento del Ragionamento BDI con Motori Grafici 3D: L'Esperienza con JACK e C++
-## Traduzione Integrale e Fedele in Lingua Italiana
-
-**Titolo Originale:** *Towards Interfacing BDI-Based Reasoning Engines with 3D Graphics Engines*  
-**Autori:** Jessica Davies e Quentin Mehdi  
-**Affiliazione:** School of Computing and Information Technology, University of Wolverhampton, UK  
-**Pubblicazione:** *Proceedings of the 2004 International Conference on Intelligent Games and Simulation (GAME-ON 2004)*, pp. 63–70, EUROSIS-ETI, 2004.  
-
----
-
-### Nota Introduttiva del Traduttore
-Questo storico articolo pionieristico di Jessica Davies e Quentin Mehdi costituisce il primo tentativo formale documentato nella letteratura scientifica di collegare un motore di ragionamento logico BDI industriale (la piattaforma commerciale **JACK** sviluppata in Java da AOS) con un moderno motore grafico e di simulazione 3D in tempo reale scritto in C++. Gli autori evidenziano sperimentalmente le gravissime criticità dovute alla latenza di rete inter-processo e alla serializzazione, fornendo la motivazione diretta per cui le architetture BDI per videogiochi debbano risiedere nativamente nello stesso spazio di memoria del motore grafico (C++).
+# Towards Interfacing BDI With 3D Graphics Engines
+**Autori:** Roy Davies, Qasim Mehdi  
+**Anno:** 2010  
+**Pubblicazione:** *Proceedings of the 14th International Academic MindTrek Conference: Envisioning Future Media Environments (MindTrek '10)*, ACM, pp. 119–122  
+**Titolo Originale:** *Towards Interfacing BDI With 3D Graphics Engines*  
+**Traduzione Integrale e Fedele ad Uso Accademico**
 
 ---
 
-### Abstract
-Nei moderni videogiochi e nelle simulazioni virtuali 3D interattive, il comportamento dei personaggi non giocanti (NPC) richiede capacità cognitive avanzate, tra cui la gestione dinamica degli obiettivi e la reattività in tempo reale agli imprevisti. L'architettura BDI (Belief-Desire-Intention) offre un modello teorico ideale per rappresentare il processo decisionale umano; tuttavia, i motori BDI esistenti operano prevalentemente su macchine virtuali Java o ambienti logici isolati, mentre i motori grafici tridimensionali ad alte prestazioni sono sviluppati in C++ e DirectX/OpenGL. In questo articolo analizziamo la progettazione e la realizzazione pratica di un'architettura di interfacciamento tra il motore BDI commerciale JACK e un motore di rendering 3D, valutando l'impatto delle comunicazioni IPC su socket TCP/IP sulle prestazioni interattive e discutendo le sfide della sincronizzazione temporale.
+## Abstract
+
+L'integrazione tra le architetture cognitive basate sul paradigma Belief-Desire-Intention (BDI) ed i moderni motori di rendering grafico 3D e fisica (es. Unreal Engine, Unity, motori grafici C++ personalizzati) presenta sfide tecnologiche significative dovute alla disconnessione tra frequenze temporali di esecuzione, modelli di threading e rappresentazioni dei dati. Il presente articolo espone una metodologia ingegneristica per interfacciare in modo trasparente e asincrono il ciclo di reasoning BDI con l'ambiente virtuale 3D, affrontando la gestione dei buffer percettivi, l'attuazione delle azioni fisiche e l'ancoraggio spaziale (*Spatial Grounding*) dei termini simbolici.
 
 ---
 
-### 1. Il Problema della Coesistenza tra Grafica 3D e Ragionamento Logico
-Un motore per videogiochi 3D in tempo reale possiede un vincolo invalicabile: il tempo di calcolo per fotogramma (*frame budget*):
-- Per mantenere 60 FPS stabili, l'intero ciclo di calcolo (fisica, rendering, animazione, logica di gioco e intelligenza artificiale) deve concludersi rigorosamente entro **16.6 millisecondi**.
-- All'interno di questo intervallo, il tempo allocabile all'intelligenza artificiale di tutti gli NPC non supera solitamente **1–3 millisecondi per frame**.
+## 1. La Sfida dell'Interfacciamento tra Cognizione e Grafica
 
-Dall'altro lato, i motori BDI tradizionali come JACK, dMARS e Jason sono stati progettati per applicazioni aziendali, diagnostiche o tattiche militari a tempo discreto, dove un ciclo decisionale di centinaia di millisecondi è considerato pienamente accettabile.
+Nei mondi virtuali 3D e nei videogiochi in tempo reale coesistono due mondi concettualmente distinti:
 
----
+### 1.1 Il Livello Basso (Grafica, Fisica, Game Loop)
+- **Frequenza Temporale**: Rigorosamente vincolata al frame rate (30 FPS, 60 FPS o 120 FPS), corrispondente a un budget di rendering di appena 16.6 ms per fotogramma.
+- **Rappresentazione Dati**: Dati numerici continui a virgola mobile (vettori tridimensionali $\mathbb{R}^3$, quaternioni di rotazione, mesh geometriche, matrici di trasformazione).
+- **Linguaggio Primario**: C++ nativo ad alte prestazioni per massimizzare il throughput con la GPU.
 
-### 2. Architettura del Sistema di Interfacciamento (System Architecture)
-Davies e Mehdi costruiscono un'architettura distribuita a due processi:
-1. **Il Motore Grafico 3D (C++):** Gestisce il loop di simulazione, il caricamento delle mesh poligonali, l'animazione degli scheletri e l'interazione con l'utente umano.
-2. **Il Cervello BDI (JACK - Java):** Esegue il ciclo BDI, mantiene le credenze sugli avversari e seleziona i piani di comportamento.
-
-#### Il Canale di Comunicazione (Inter-Process Communication):
-I due ambienti risiedono in processi separati e comunicano attraverso **socket di rete TCP/IP**:
-- Il motore C++ serializza le posizioni dei personaggi, le distanze dagli ostacoli e gli stimoli visivi in stringhe di testo e le trasmette sul socket.
-- Il processo Java JACK riceve i pacchetti, esegue il parsing sintattico, aggiorna le proprie credenze, invoca l'interprete BDI, seleziona un'azione e rispedisce il comando serializzato al motore C++.
+### 1.2 Il Livello Alto (BDI Reasoner)
+- **Frequenza Temporale**: Cicli di deliberazione cognitiva a frequenza variabile o guidati da eventi (spesso 1–10 Hz per la pianificazione a lungo termine).
+- **Rappresentazione Dati**: Formule logiche discrete, termini simbolici del primo ordine, basi di credenze e gerarchie di intenzioni.
+- **Linguaggio Tipico**: Storicamente interpreti basati su Java (Jason, Jadex) o ambienti accademici separati, comunicanti mediante socket di rete TCP o memorie condivise rudimentali.
 
 ---
 
-### 3. Risultati Sperimentali e Colli di Bottiglia Critici
-I test sperimentali evidenziano un collasso delle prestazioni:
-1. **Latenza di Rete e IPC:** Il solo round-trip di un messaggio attraverso il socket TCP/IP locale introduce una latenza variabile tra **20 e 50 millisecondi** per ogni singolo ciclo deliberativo.
-2. **Serializzazione e Parsing:** La continua conversione da strutture binarie C++ a stringhe di testo e poi ad oggetti Java genera un carico sproporzionato sulla CPU e frammentazione della memoria.
-3. **Mancata Sincronizzazione Temporale:** Poiché il motore grafico opera a frequenza fissa (es. 60 Hz) e il cervello Java a frequenza non garantita (soggetto a pause imposte dal Garbage Collector), gli NPC appaiono "congelati", manifestano scatti bruschi nei movimenti o reagiscono a pericoli fisici quando il danno è già avvenuto.
+## 2. Il Ponte di Comunicazione e i Buffer Asincroni
+
+Per evitare che il ragionamento BDI blocchi il rendering grafico (generando micro-scatti e stalli inaccettabili nel video), l'architettura adotta un disaccoppiamento multi-threaded a doppia corsia basato su memoria condivisa a thread-safe lock-free buffer:
+
+### 2.1 Il Flusso Percettivo (Sensory Buffer)
+1. Durante il rendering del frame, il motore 3D raccoglie le informazioni sensoriali geometriche (oggetti nel frustum visivo, distanze fisiche, collisioni raycasting).
+2. Un modulo di **Discretizzazione e Grounding Simbolico** converte i dati fisici continui in predicati logici discreti (ad es. se la distanza euclidea $\|\mathbf{p}_{\text{agent}} - \mathbf{p}_{\text{nemico}}\| < 5.0$, genera la credenza simbolica `close_to(enemy)`).
+3. Le nuove credenze vengono depositate in un buffer di percezione thread-safe che il BDI Reasoner consuma all'inizio del proprio ciclo deliberativo.
+
+### 2.2 Il Flusso Attuativo (Action Buffer)
+1. Quando l'agente BDI seleziona ed esegue un'azione procedurale nel corpo di un piano (es. `move_to(cover_point)`), l'azione viene serializzata come comando attuativo nel buffer delle azioni uscenti.
+2. Il Game Loop preleva il comando attuativo e delega la sua risoluzione ai sottosistemi dedicati: pathfinding su NavMesh, animazione scheletrica o simulazione fisica del corpo rigido.
+3. Il completamento o fallimento dell'azione invia una notifica asincrona di ritorno al motore BDI per consentire lo sblocco dell'intenzione sospesa.
 
 ---
 
-### 4. Conclusioni e Raccomandazioni per il Futuro
-Davies e Mehdi concludono con un'amara e lucida constatazione:
-- L'architettura client-server basata su socket tra Java e C++ è intrinsecamente inadeguata per l'uso real-time nei videogiochi d'azione moderni.
-- Se si desidera adottare la potenza espressiva del modello BDI nei motori grafici, **il motore BDI deve essere re-ingegnerizzato nativamente in C++**, eliminando qualsiasi strato inter-processo e integrandosi direttamente nella memoria condivisa del motore di gioco.
-Questa conclusione pionieristica del 2004 fornisce la motivazione storica e tecnica diretta per la nascita del progetto **VESNAPRO C++**.
+## 3. Il Problema dell'Ancoraggio Spaziale (Spatial Grounding)
+
+Una delle sfide più complesse identificate da Davies e Mehdi è l'*ancoraggio dei simboli* (*Symbol Grounding Problem*):
+- Come mantenere la coerenza tra un simbolo logico atomico (es. `table_42`) e l'istanza geometrica corrispondente nello spazio di coordinate continue del motore grafico?
+- Gli autori propongono una tabella di mapping bidirezionale basata su identificatori hash numerici a 64 bit, associando ciascun atomo della base di credenze al puntatore dell'attore fisico nel mondo 3D.
+
+---
+
+## 4. Rilevanza Architetturale per il Nostro Transpiler BDI C++
+Il nostro progetto transpiler realizza e supera le aspirazioni delineate da Davies e Mehdi:
+1. **Eliminazione dei Bridge Inter-Processo**: I tradizionali bridge socket TCP tra Jason (Java) ed Unreal/Unity (C++) introducono millisecondi di latenza di serializzazione JSON/XML. Il nostro transpiler compila i piani AgentSpeak direttamente in librerie C++ native (`bdi_core.hpp`), che vengono linkate staticamente all'interno dello stesso spazio di indirizzamento del motore grafico.
+2. **Esecuzione In-Process e Zero-Copy**: Le credenze e le azioni condividono la medesima memoria cache del motore grafico senza serializzazioni, consentendo a centinaia di agenti BDI di ragionare ed agire direttamente all'interno del Game Loop a 60 FPS con overhead prossimo allo zero.

@@ -1,7 +1,9 @@
 var searchData=
 [
-  ['intention_0',['intention',['../classbdi_1_1Intention.html',1,'bdi::Intention'],['../classbdi_1_1Intention.html#ab34e888bb3db0bc209f33ae030c94fbf',1,'bdi::Intention::Intention()']]],
-  ['intention_2ehpp_1',['Intention.hpp',['../Intention_8hpp.html',1,'']]],
-  ['is_5faction_5fcompleted_2',['is_action_completed',['../classbdi_1_1AgentContext.html#adfd966a9f7940edaa68daba37f230fce',1,'bdi::AgentContext::is_action_completed()'],['../classbdi_1_1Intention.html#a60a3bc83d3f2defd1e4db4a2e50d163f',1,'bdi::Intention::is_action_completed()']]],
-  ['is_5faction_5fstarted_3',['is_action_started',['../classbdi_1_1AgentContext.html#ac2c0d465a8b80c79e364e71d91eb9433',1,'bdi::AgentContext::is_action_started()'],['../classbdi_1_1Intention.html#a5a3967fc19a0b56a1905ad2c25f7c4db',1,'bdi::Intention::is_action_started()']]]
+  ['has_5factive_5fgoal_0',['has_active_goal',['../classbdi_1_1AgentContext.html#a159a505e67efbae011bd5508b8eb7ee1',1,'bdi::AgentContext::has_active_goal()'],['../classbdi_1_1Intention.html#a9b3c979aa922066a1567db4ca126bdcd',1,'bdi::Intention::has_active_goal()']]],
+  ['has_5ffailed_5fgoal_1',['has_failed_goal',['../classbdi_1_1AgentContext.html#a176edb87d6da82abdcd908158c8ab6a1',1,'bdi::AgentContext::has_failed_goal()'],['../classbdi_1_1Intention.html#a01ba6a33a06f5aec34668b6676d2e5be',1,'bdi::Intention::has_failed_goal()']]],
+  ['has_5fvar_2',['has_var',['../classbdi_1_1UnionFind.html#a4212991835c4f317520a59e4c133f44e',1,'bdi::UnionFind']]],
+  ['hasactivegoal_3',['hasActiveGoal',['../classbdi_1_1Agent.html#a5c3676959a6821fb3dab07a61da2defd',1,'bdi::Agent']]],
+  ['hasfailedgoal_4',['hasFailedGoal',['../classbdi_1_1Agent.html#a8f05c97767cc80b3263400c25155a32e',1,'bdi::Agent']]],
+  ['head_5',['head',['../structbdi_1_1Clause.html#a136a94cc3a5d0d098e27dcfeeb9c41a2',1,'bdi::Clause::head'],['../structbdi_1_1ListCons.html#a368d1709105ba7d8361cd7f02e06251b',1,'bdi::ListCons::head']]]
 ];

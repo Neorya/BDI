@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['body_0',['body',['../structbdi_1_1Clause.html#a216d37368eb989bc8a0ae82b3ed782e4',1,'bdi::Clause']]]
+  ['body_0',['body',['../structbdi_1_1Clause.html#a95648675437f4cfe19a8a77980910f67',1,'bdi::Clause']]]
 ];

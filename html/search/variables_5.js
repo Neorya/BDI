@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['head_0',['head',['../structbdi_1_1Clause.html#a15193634bef8549c7580fd61db1f0076',1,'bdi::Clause::head'],['../structbdi_1_1ListCons.html#abbc8ebab5ca1f0445019fcbc6545620d',1,'bdi::ListCons::head']]]
+  ['head_0',['head',['../structbdi_1_1Clause.html#a136a94cc3a5d0d098e27dcfeeb9c41a2',1,'bdi::Clause::head'],['../structbdi_1_1ListCons.html#a368d1709105ba7d8361cd7f02e06251b',1,'bdi::ListCons::head']]]
 ];

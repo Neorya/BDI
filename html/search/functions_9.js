@@ -13,5 +13,6 @@ var searchData=
   ['list_5fsort_10',['list_sort',['../namespacebdi.html#ad3d28b525f59792f80a95f196575c0a9',1,'bdi']]],
   ['list_5ftail_11',['list_tail',['../structbdi_1_1Term.html#afbf08abaf378143993fd44ba5fb37500',1,'bdi::Term']]],
   ['list_5funion_12',['list_union',['../namespacebdi.html#a2014b6fd2d0938b8b93db9e972df4d3c',1,'bdi']]],
-  ['literal_13',['Literal',['../structbdi_1_1Literal.html#a2d39927bda0c1bc6964d31f30a5a986e',1,'bdi::Literal']]]
+  ['listcons_13',['ListCons',['../structbdi_1_1ListCons.html#aa870a292fe507ff3a3042776358f05ea',1,'bdi::ListCons']]],
+  ['literal_14',['Literal',['../structbdi_1_1Literal.html#a2d39927bda0c1bc6964d31f30a5a986e',1,'bdi::Literal']]]
 ];

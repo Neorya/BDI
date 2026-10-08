@@ -1,68 +1,63 @@
-# Atti Linguistici: Un Saggio di Filosofia del Linguaggio
-## Traduzione Integrale e Fedele in Lingua Italiana
-
-**Titolo Originale:** *Speech Acts: An Essay in the Philosophy of Language*  
+# Speech Acts: An Essay in the Philosophy of Language
 **Autore:** John R. Searle  
-**Affiliazione:** Department of Philosophy, University of California, Berkeley, USA  
-**Pubblicazione:** *Cambridge University Press*, Cambridge, UK, 1969.  
-**ISBN:** 978-0-521-09626-3  
+**Anno:** 1969  
+**Editore:** Cambridge University Press  
+**Titolo Originale:** *Speech Acts: An Essay in the Philosophy of Language*  
+**Traduzione Integrale e Fedele delle Sezioni Fondamentali ad Uso Accademico**
 
 ---
 
-### Nota Introduttiva del Traduttore
-Questo celeberrimo trattato filosofico di John R. Searle rappresenta l'opera fondamentale della pragmatica linguistica e il fondamento filosofico diretto su cui si basano la comunicazione inter-agente, lo standard FIPA-ACL e i protocolli di cooperazione dei sistemi multi-agente (MAS). Estendendo le intuizioni di J. L. Austin (*How to Do Things with Words*), Searle dimostra che "parlare è compiere azioni regolate da norme". La presente traduzione copre integralmente la teoria strutturale dell'atto linguistico, le tre componenti illocutorie e le celebri **condizioni di felicità**.
+## 1. La Teoria degli Atti Linguistici e l'Unità della Comunicazione Umana
+
+Partendo dai fondamenti gettati da J. L. Austin (*How to Do Things with Words*), John Searle sviluppa una teoria sistematica del linguaggio naturale in cui parlare una lingua consiste nell'eseguire atti conformi a regole:
+> "L'unità minima della comunicazione linguistica non è il simbolo, la parola o la frase isolata, ma la produzione o emissione di tale simbolo, parola o frase nell'esecuzione di un **atto linguistico** (*Speech Act*)."
+
+### 1.1 Regole Costitutive vs. Regole Regolative
+Searle traccia una distinzione filosofico-logica cruciale:
+- **Regole Regolative**: Regolano forme di comportamento preesistenti la cui esistenza è logicamente indipendente dalle regole stesse (ad esempio: le regole dell'etichetta a tavola regolano il mangiare, ma l'atto del mangiare esiste indipendentemente da esse).
+- **Regole Costitutive**: Non si limitano a regolare, ma creano o definiscono le forme stesse di attività che governano (ad esempio: le regole degli scacchi o del football non regolano un gioco preesistente; esse *costituiscono* il gioco degli scacchi. Se non segui le regole, non stai giocando a scacchi).
+Gli atti linguistici sono governati da **regole costitutive**.
 
 ---
 
-### Abstract
-La filosofia del linguaggio e la logica formale hanno tradizionalmente trattato gli enunciati linguistici come mere descrizioni del mondo, suscettibili esclusivamente di essere vere o false. In questo saggio sostengo che l'unità minima della comunicazione umana non è la parola o la proposizione isolata, ma la produzione o emissione di una proposizione all'interno dell'esecuzione di un **atto linguistico** (*speech act*). Parlare un linguaggio significa compiere atti governati da regole convenzionali e costitutive. Formalizzo le condizioni necessarie e sufficienti affinché un atto illocutorio (come promettere, asserire o ordinare) sia eseguito con successo, introducendo una tassonomia rigorosa delle forze illocutorie basata sulla direzione di adattamento (*direction of fit*) e sull'impegno psicologico.
+## 2. Anatomia di un Atto Linguistico
+
+Searle scompone l'atto comunicativo totale in quattro livelli analitici distinti:
+
+1. **Atto di Emissione (Utterance Act)**: La mera produzione fisica o fonetica di parole, morfemi o caratteri tipografici.
+2. **Atto Proposizionale (Propositional Act)**: L'atto di esprimere una proposizione mediante:
+   - Riferimento (*Reference*): designazione di individui o oggetti del dominio;
+   - Predicazione (*Predication*): attribuzione di proprietà o relazioni a tali individui.
+3. **Atto Illocutorio (Illocutionary Act)**: Ciò che l'agente sta compiendo attivamente *nel dire* quella proposizione (ad es. asserire, ordinare, promettere, scusarsi, ringraziare).
+   - Formalizzato nella formula standard:
+     $$F(p)$$
+     dove $F$ è l'**Indicatore di Forza Illocutoria** e $p$ è il **Contenuto Proposizionale**.
+4. **Atto Perlocutorio (Perlocutionary Act)**: Gli effetti psicologici o comportamentali concreti prodotti sull'ascoltatore come conseguenza dell'atto illocutorio (ad es. persuadere, intimorire, allarmare, convincere).
 
 ---
 
-### 1. L'Atto Linguistico come Azione Governata da Regole (Rules and Actions)
-Searle distingue preliminarmente due categorie fondamentali di regole:
-1. **Regole Regolative (Regulative Rules):** Disciplinano forme di comportamento pre-esistenti e indipendenti dalla regola stessa (es. "In strada, guida a destra").
-2. **Regole Costitutive (Constitutive Rules):** Creano o definiscono esse stesse nuove forme di attività che non potrebbero esistere senza di esse (es. le regole del gioco degli scacchi: fare "scacco matto" non ha senso al di fuori delle regole del gioco).
+## 3. Tassonomia dei Punti Illocutori e Direzione di Adattamento
 
-La tesi centrale di Searle è che **le regole del linguaggio sono regole costitutive**: proferire determinate sequenze di suoni costituisce, in forza di convenzioni sociali e mentali, l'atto di promettere, minacciare, asserire o battezzare.
+Searle formalizza le cinque macro-classi universali di atti illocutori, definite dalla loro **Direzione di Adattamento** (*Direction of Fit*) e dallo stato psicologico espresso:
 
----
+| Classe Illocutoria | Scopo Illocutorio (*Illocutionary Point*) | Direzione di Adattamento | Stato Psicologico Espresso | Esempi Tipici |
+| :--- | :--- | :--- | :--- | :--- |
+| **Assertivi (Assertives)** | Impegnano il parlante alla verità della proposizione espressa | Parole-al-Mondo ($\downarrow$) | Credenza ($B$) | Asserire, descrivere, concludere, comunicare |
+| **Direttivi (Directives)** | Tentano di indurre l'ascoltatore a compiere una determinata azione futura | Mondo-alle-Parole ($\uparrow$) | Desiderio ($D$ / $W$) | Ordinare, richiedere, supplicare, interrogare |
+| **Commissivi (Commissives)** | Impegnano il parlante a intraprendere una condotta d'azione futura | Mondo-alle-Parole ($\uparrow$) | Intenzione ($I$) | Promettere, giurare, impegnarsi, contrarre |
+| **Espressivi (Expressives)** | Manifestano lo stato psicologico del parlante su un determinato stato di cose | Nessuna ($\emptyset$) | Sentimento / Atteggiamento | Scusarsi, ringraziare, congratularsi |
+| **Dichiarativi (Declarations)** | Modificano istantaneamente la realtà istituzionale per il solo fatto di essere pronunciati | Doppia ($\updownarrow$) | Nessuno | Dichiarare guerra, battezzare, licenziare, nominare |
 
-### 2. La Struttura dell'Atto Linguistico
-Searle scompone ogni emissione linguistica completa in tre dimensioni concettuali inseparabili:
-1. **L'Atto Locutorio (o Enunciativo):** La produzione fisica e fonetica di parole e frasi appartenenti a un vocabolario e a una sintassi determinata.
-2. **L'Atto Illocutorio:** L'azione compiuta *nel dire* qualcosa, ovvero la forza pragmatica impressa all'enunciato (es. fare una promessa, dare un ordine, formulare una richiesta, ringraziare).
-   - Formalizzato nella notazione universale di Searle:
-     $$F(P)$$
-     dove $F$ è l'**indicatore di forza illocutoria** (*illocutionary force*) e $P$ è il **contenuto proposizionale** (*propositional content*).
-3. **L'Atto Perlocutorio:** Gli effetti concreti o psicologici prodotti sull'ascoltatore *mediante il dire* (es. persuadere, spaventare, convincere, offendere). A differenza della forza illocutoria, l'effetto perlocutorio non è sotto il diretto controllo convenzionale dell'emittente.
+### 3.1 La Direzione di Adattamento (Direction of Fit)
+- **Parole-al-Mondo ($\downarrow$)**: L'obiettivo è conformare il testo alla realtà preesistente del mondo. Se la corrispondenza fallisce, il testo è falso o erroneo (tipico delle credenze e degli assertivi).
+- **Mondo-alle-Parole ($\uparrow$)**: L'obiettivo è alterare la realtà del mondo affinché essa si conformi alle parole pronunciate. Se la corrispondenza fallisce, il mondo non ha soddisfatto l'intenzione (tipico dei desideri, intenzioni e direttivi).
 
 ---
 
-### 3. Le Condizioni di Felicità degli Atti Illocutori (Felicity Conditions)
-Affinché un atto illocutorio sia eseguito validamente ("con successo e sincerità"), devono essere soddisfatte quattro classi di regole o **condizioni di felicità**:
-
-1. **Condizione di Contenuto Proposizionale:**
-   - Specifica i vincoli semantici sul contenuto $P$. (Ad esempio, per una promessa, $P$ deve descrivere un'azione futura compiuta dal parlante stesso).
-2. **Condizioni Preparatorie (Preparatory Conditions):**
-   - Riguardano lo stato del mondo e le credenze dell'agente prima dell'emissione. (Per una promessa: il parlante crede che l'ascoltatore preferisca che l'azione venga compiuta rispetto al non-compimento; non è scontato per entrambi che l'azione sarebbe stata compiuta comunque).
-3. **Condizione di Sincerità (Sincerity Condition):**
-   - Definisce lo stato psicologico dell'agente. (Per un'asserzione: l'agente crede che $P$ sia vero; per una promessa: l'agente ha effettivamente l'intenzione di compiere $P$; per una richiesta: l'agente desidera che l'ascoltatore compia l'azione).
-4. **Condizione Essenziale (Essential Condition):**
-   - Definisce la natura intrinseca dell'atto. (Un'asserzione vale come impegno del parlante sulla verità di $P$; una promessa vale come assunzione formale di un obbligo di compiere $P$; una richiesta vale come tentativo formale di indurre l'ascoltatore a compiere $P$).
-
----
-
-### 4. Direzione di Adattamento (Direction of Fit)
-Searle classifica la relazione tra mente e mondo indotta dagli atti linguistici in base alla **direzione di adattamento**:
-- **Parole-a-Mondo (Words-to-World):** Le parole hanno il compito di conformarsi a come il mondo reale si trova. Se c'è una discrepanza, la parola è falsa. (Tipico delle **Credenze** e delle performative di asserzione / `inform`).
-- **Mondo-a-Parole (World-to-Words):** Il mondo reale deve essere modificato per conformarsi a ciò che le parole richiedono. (Tipico dei **Desideri**, delle **Intenzioni** e delle performative di comando o richiesta / `request`).
-
----
-
-### 5. Rilevanza per l'Intelligenza Artificiale e i Sistemi BDI
-L'opera di Searle ha trasformato la comunicazione informatica:
-- Negli agenti intelligenti BDI, un messaggio di rete non è un mero flusso di byte grezzi, ma un **Atto Linguistico Eseguito**:
-  - `inform(sender, receiver, door(open))` applica una forza illocutoria assertiva con direzione *parole-a-mondo*;
-  - `request(sender, receiver, open_door)` applica una forza direttiva con direzione *mondo-a-parole*.
-Questa formulazione ha dato origine a standard come KQML e FIPA-ACL, fondando la semantica sociale dell'interazione multi-agente moderna.
+## 4. Rilevanza Architetturale per il Transpiler BDI C++
+La tassonomia di Searle fornisce la giustificazione teorica per l'intera logica di coordinamento multi-agente:
+1. **Isomorfismo con la Semantica FIPA**: I performativi FIPA (`inform`, `request`, `propose`) sono esattamente la trasposizione formale degli assertivi, direttivi e commissivi di Searle.
+2. **Direzione di Adattamento nel Ciclo BDI**:
+   - La percezione implementa la direzione $\downarrow$ (adatta le credenze interne al mondo fisico);
+   - L'intenzione implementa la direzione $\uparrow$ (modifica lo stato del mondo fisico per renderlo coerente con i desideri del piano).
+3. Nel nostro motore C++, gli eventi comunicativi vengono instanziati direttamente come eventi tipizzati di forza illocutoria $F(p)$, preservando la purezza pragmatica descritta da Searle.

@@ -1,17 +1,28 @@
-\chapter{BDI Agent Core Library}
+\chapter{BDI Agent Core Library }
 \hypertarget{index}{}\label{index}\index{BDI Agent Core Library@{BDI Agent Core Library}}
-This collection of files provides a lightweight and efficient implementation of a BDI (Belief-\/\+Desire-\/\+Intention) reasoning engine inspired by the Agent\+Speak language.\hypertarget{index_features}{}\doxysection{\texorpdfstring{Main features\+:}{Main features:}}\label{index_features}
+This library provides a lightweight, high-\/performance, and data-\/oriented implementation of a BDI (Belief-\/\+Desire-\/\+Intention) logical reasoning engine inspired by the Agent\+Speak language.\hypertarget{index_features}{}\doxysection{\texorpdfstring{Key Features:\+}{Key Features:\+}}\label{index_features}
 
 \begin{DoxyItemize}
-\item {\bfseries{Unification Engine}}\+: Complete support for logical variables and lists.
-\item {\bfseries{Indexed Belief Base}}\+: Efficient fact retrieval and logical backtracking.
-\item {\bfseries{Round-\/\+Robin Reasoning Cycle}}\+: Fair scheduling of active intentions.
-\item {\bfseries{Modular Architecture}}\+: Clean separation into reusable components.
-\end{DoxyItemize}\hypertarget{index_components}{}\doxysection{\texorpdfstring{Components\+:}{Components:}}\label{index_components}
+\item {\bfseries{Unification Engine}}:\+ Near-\/linear algorithm based on Union-\/\+Find with path compression, supporting compound terms and lists.
+\item {\bfseries{Indexed Belief Base}}:\+ Contiguous storage {\ttfamily Belief\+Base} with hash multimap index for O(1) fact lookup and logical backtracking.
+\item {\bfseries{Round-\/\+Robin Reasoning Cycle}}:\+ Fair, thread-\/safe scheduling of active intentions with timed suspension support.
+\item {\bfseries{Modular Architecture}}:\+ Clear separation across logical data representation ({\ttfamily types/\+}), execution core ({\ttfamily agent/\+}), resolution engine ({\ttfamily resolution/\+}), and standard actions library ({\ttfamily stdlib/\+}).
+\end{DoxyItemize}\hypertarget{index_architecture}{}\doxysection{\texorpdfstring{System Architecture \& UML:\+}{System Architecture \& UML:\+}}\label{index_architecture}
+Consult the full architectural documentation and UML diagrams:\+
+\begin{DoxyItemize}
+\item \doxysectlink{architecture_uml}{Architettura Software e Schemi UML Completi}{0}
+\end{DoxyItemize}
+
+
+\begin{DoxyImageNoCaption}%
+  \doxymbox{\includegraphics[width=\textwidth,height=\textheight/2,keepaspectratio=true]{dot_inline_dotgraph_893ba7a352ff4758009fdc85c07249bb}}%
+\end{DoxyImageNoCaption}
+\hypertarget{index_components}{}\doxysection{\texorpdfstring{Core Components:\+}{Core Components:\+}}\label{index_components}
 
 \begin{DoxyItemize}
-\item \doxylink{classbdi_1_1Agent}{bdi\+::\+Agent} \+: The core reasoning agent.
-\item \doxylink{classbdi_1_1BeliefBase}{bdi\+::\+Belief\+Base} \+: Knowledge and belief management.
-\item \doxylink{classbdi_1_1Intention}{bdi\+::\+Intention} \+: Execution of active plans.
-\item \doxylink{structbdi_1_1Term}{bdi\+::\+Term} \+: Logical data representation. 
+\item \doxylink{classbdi_1_1Agent}{bdi::\+\+Agent} :\+ Autonomous entity orchestrating the BDI reasoning cycle and event processing.
+\item \doxylink{classbdi_1_1BeliefBase}{bdi::\+\+Belief\+Base} :\+ Knowledge and world-\/state memory manager for the agent.
+\item \doxylink{classbdi_1_1Intention}{bdi::\+\+Intention} :\+ Execution call stack representation for active plans.
+\item \doxylink{structbdi_1_1Term}{bdi::\+\+Term} :\+ Unified representation of logical expressions, atoms, variables, and lists.
+\item \doxylink{classbdi_1_1ResolutionEngine}{bdi::\+\+Resolution\+Engine} :\+ Inference engine for logical queries and Prolog-\/style Horn rules. 
 \end{DoxyItemize}

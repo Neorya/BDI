@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['act_5fon_5fenvironment_0',['act_on_environment',['../classbdi_1_1Intention.html#a4e7d767a668319dec7c9b2df5b1af31d',1,'bdi::Intention::act_on_environment()'],['../classbdi_1_1AgentContext.html#a31fd1883246958699a74d73b6ba0c101',1,'bdi::AgentContext::act_on_environment()']]],
+  ['act_5fon_5fenvironment_0',['act_on_environment',['../classbdi_1_1AgentContext.html#a31fd1883246958699a74d73b6ba0c101',1,'bdi::AgentContext::act_on_environment()'],['../classbdi_1_1Intention.html#a4e7d767a668319dec7c9b2df5b1af31d',1,'bdi::Intention::act_on_environment()']]],
   ['action_5fabolish_1',['action_abolish',['../namespacebdi.html#a2e35801521d94594a2217554d400d7fe',1,'bdi']]],
   ['action_5fadd_5fannot_2',['action_add_annot',['../namespacebdi.html#a5148b35d5324595d5e1c27692c1b7e49',1,'bdi']]],
   ['action_5fbroadcast_3',['action_broadcast',['../namespacebdi.html#acae4e2bee8691ee7f927d6b86db5b0aa',1,'bdi']]],
@@ -27,7 +27,7 @@ var searchData=
   ['action_5fwait_24',['action_wait',['../namespacebdi.html#a634526c0ab618056600270b8b9239d6d',1,'bdi']]],
   ['action_5fwait_5flegacy_25',['action_wait_legacy',['../namespacebdi.html#ab947e55ce57881f63f9c3679198e6baf',1,'bdi']]],
   ['add_26',['add',['../classbdi_1_1BeliefBase.html#a6229c15252259d7c63c7d2caa33ea748',1,'bdi::BeliefBase']]],
-  ['add_5fbelief_27',['add_belief',['../classbdi_1_1Intention.html#a77009ad9ca5327d494b7b366e45ffc74',1,'bdi::Intention::add_belief()'],['../classbdi_1_1AgentContext.html#a1de61b80eb3452b3566b4453eb4dc623',1,'bdi::AgentContext::add_belief()']]],
+  ['add_5fbelief_27',['add_belief',['../classbdi_1_1AgentContext.html#a1de61b80eb3452b3566b4453eb4dc623',1,'bdi::AgentContext::add_belief()'],['../classbdi_1_1Intention.html#a77009ad9ca5327d494b7b366e45ffc74',1,'bdi::Intention::add_belief()']]],
   ['add_5fclause_28',['add_clause',['../classbdi_1_1ResolutionEngine.html#a6f0b335cb70d31175922cd79dbcd2765',1,'bdi::ResolutionEngine']]],
   ['agent_29',['Agent',['../classbdi_1_1Agent.html#ada3e2c34c79af92cdd3d031c21b593ea',1,'bdi::Agent']]],
   ['arith_5fadd_30',['arith_add',['../namespacebdi.html#ada24b2393ac21e678d65fd797563db9a',1,'bdi']]],

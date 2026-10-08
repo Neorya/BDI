@@ -1,16 +1,17 @@
 \doxysection{Agent.\+hpp}
 \hypertarget{Agent_8hpp_source}{}\label{Agent_8hpp_source}\index{TRANSPILER/CPP\_LIB/agent/Agent.hpp@{TRANSPILER/CPP\_LIB/agent/Agent.hpp}}
-\mbox{\hyperlink{Agent_8hpp}{Go to the documentation of this file.}}
+\doxymbox{\hyperlink{Agent_8hpp}{Go to the documentation of this file.}}
 \begin{DoxyCode}{0}
 \DoxyCodeLine{00001\ }
+\DoxyCodeLine{00009\ }
 \DoxyCodeLine{00010\ \textcolor{preprocessor}{\#ifndef\ BDI\_AGENT\_HPP}}
 \DoxyCodeLine{00011\ \textcolor{preprocessor}{\#define\ BDI\_AGENT\_HPP}}
 \DoxyCodeLine{00012\ }
 \DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ "{}Message.hpp"{}}}
-\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{BeliefBase_8hpp}{BeliefBase.hpp}}"{}}}
-\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{Event_8hpp}{Event.hpp}}"{}}}
-\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{Intention_8hpp}{Intention.hpp}}"{}}}
-\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{Plan_8hpp}{Plan.hpp}}"{}}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{BeliefBase_8hpp}{BeliefBase.hpp}}"{}}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{Event_8hpp}{Event.hpp}}"{}}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{Intention_8hpp}{Intention.hpp}}"{}}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{Plan_8hpp}{Plan.hpp}}"{}}}
 \DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ "{}../resolution/Resolution.hpp"{}}}
 \DoxyCodeLine{00019\ }
 \DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <algorithm>}}
@@ -24,22 +25,22 @@
 \DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <unordered\_map>}}
 \DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ <functional>}}
 \DoxyCodeLine{00030\ }
-\DoxyCodeLine{00031\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacebdi}{bdi}}\ \{}
+\DoxyCodeLine{00031\ \textcolor{keyword}{namespace\ }\doxymbox{\hyperlink{namespacebdi}{bdi}}\ \{}
 \DoxyCodeLine{00032\ }
-\DoxyCodeLine{00045\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classbdi_1_1Agent}{Agent}}\ \{}
-\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classbdi_1_1Intention}{Intention}};}
+\DoxyCodeLine{00045\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}}\ \{}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }Intention;}
 \DoxyCodeLine{00047\ }
 \DoxyCodeLine{00048\ \textcolor{keyword}{private}:}
 \DoxyCodeLine{00049\ \ \ \ \ std::string\ name;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00050\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1BeliefBase}{BeliefBase}}\ belief\_base;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00050\ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{BeliefBase}}\ belief\_base;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00051\ \ \ \ \ std::vector<std::unique\_ptr<Plan>>\ plan\_library;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00052\ \ \ \ \ std::deque<Event>\ event\_queue;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00053\ \ \ \ \ \textcolor{keyword}{mutable}\ std::mutex\ event\_queue\_mutex;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00054\ \ \ \ \ std::vector<std::unique\_ptr<Intention>>\ intentions;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00055\ \ \ \ \ \textcolor{keywordtype}{size\_t}\ next\_intention\_idx\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00056\ \ \ \ \ std::unordered\_map<std::string,\ CustomAction>\ custom\_actions;\ \ \ \ \ \ \ }
-\DoxyCodeLine{00057\ \ \ \ \ std::function<void(\textcolor{keyword}{const}\ std::string\&,\ \textcolor{keyword}{const}\ std::vector<Term>\&,\ \mbox{\hyperlink{classbdi_1_1Intention}{Intention}}*)>\ env\_action\_callback;\ }
-\DoxyCodeLine{00058\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1ResolutionEngine}{ResolutionEngine}}\ resolution\_engine;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00057\ \ \ \ \ std::function<void(\textcolor{keyword}{const}\ std::string\&,\ \textcolor{keyword}{const}\ std::vector<Term>\&,\ Intention*)>\ env\_action\_callback;\ }
+\DoxyCodeLine{00058\ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{ResolutionEngine}}\ resolution\_engine;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00059\ \ \ \ \ std::set<std::string>\ failed\_goals;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00060\ \ \ \ \ std::deque<Message>\ mailbox;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00061\ \ \ \ \ \textcolor{keyword}{mutable}\ std::mutex\ mailbox\_mutex;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
@@ -49,7 +50,7 @@
 \DoxyCodeLine{00065\ }
 \DoxyCodeLine{00066\ \textcolor{keyword}{public}:}
 \DoxyCodeLine{00067\ }
-\DoxyCodeLine{00072\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}}(std::string\ n)\ :\ name(std::move(n))\ \{\ }
+\DoxyCodeLine{00072\ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}}(std::string\ n)\ :\ name(std::move(n))\ \{\ }
 \DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Register\ the\ agent\ in\ the\ global\ directory\ of\ agents}}
 \DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \{}
 \DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_lock<std::shared\_mutex>\ lock(directory\_mutex);}
@@ -58,56 +59,56 @@
 \DoxyCodeLine{00078\ }
 \DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Associate\ the\ resolution\ engine\ to\ the\ belief\ base\ and\ define}}
 \DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ the\ callback\ for\ fact\ resolution}}
-\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ belief\_base.\mbox{\hyperlink{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40}{setResolutionEngine}}(\&resolution\_engine);}
-\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ resolution\_engine.\mbox{\hyperlink{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708}{set\_fact\_query\_cb}}([\textcolor{keyword}{this}](\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ lit,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ s)\ \{}
-\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ belief\_base.\mbox{\hyperlink{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2}{query\_facts}}(lit,\ s);}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ belief\_base.setResolutionEngine(\&resolution\_engine);}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ resolution\_engine.set\_fact\_query\_cb([\textcolor{keyword}{this}](\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ lit,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ s)\ \{}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ belief\_base.query\_facts(lit,\ s);}
 \DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \});}
 \DoxyCodeLine{00085\ \ \ \ \ \}}
 \DoxyCodeLine{00086\ }
-\DoxyCodeLine{00090\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_a511cba7453b7f156b54495433987f952}{\string~Agent}}()\ \{}
+\DoxyCodeLine{00090\ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_a511cba7453b7f156b54495433987f952}{\string~Agent}}()\ \{}
 \DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Removes\ the\ agent\ from\ the\ global\ directory\ when\ it\ is\ destroyed}}
 \DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ std::unique\_lock<std::shared\_mutex>\ lock(directory\_mutex);}
 \DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ directory.erase(name);}
 \DoxyCodeLine{00094\ \ \ \ \ \}}
 \DoxyCodeLine{00095\ }
-\DoxyCodeLine{00102\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{classbdi_1_1Agent}{Agent}}*\ \mbox{\hyperlink{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}{get\_agent}}(\textcolor{keyword}{const}\ std::string\&\ n)\ \{}
+\DoxyCodeLine{00102\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}}*\ \doxymbox{\hyperlink{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}{get\_agent}}(\textcolor{keyword}{const}\ std::string\&\ n)\ \{}
 \DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ std::shared\_lock<std::shared\_mutex>\ lock(directory\_mutex);}
 \DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ directory.find(n);}
 \DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ it\ !=\ directory.end()\ ?\ it-\/>second\ :\ \textcolor{keyword}{nullptr};}
 \DoxyCodeLine{00106\ \ \ \ \ \}}
 \DoxyCodeLine{00107\ }
-\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381}{broadcast\_event}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e,\ \textcolor{keyword}{const}\ std::string\&\ sender)\ \{}
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381}{broadcast\_event}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e,\ \textcolor{keyword}{const}\ std::string\&\ sender)\ \{}
 \DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ std::shared\_lock<std::shared\_mutex>\ lock(directory\_mutex);}
 \DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ pair\ :\ directory)\ \{}
 \DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pair.first\ !=\ sender)\ pair.second-\/>postEvent(e);}
 \DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00118\ \ \ \ \ \}}
 \DoxyCodeLine{00119\ }
-\DoxyCodeLine{00124\ \ \ \ \ std::string\ \mbox{\hyperlink{classbdi_1_1Agent_a7f6079c90b91da84191deeb145c35304}{getName}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ name;\ \}}
+\DoxyCodeLine{00124\ \ \ \ \ std::string\ \doxymbox{\hyperlink{classbdi_1_1Agent_a7f6079c90b91da84191deeb145c35304}{getName}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ name;\ \}}
 \DoxyCodeLine{00125\ \ \ \ \ }
-\DoxyCodeLine{00130\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_a85531ffb6aeede12b850389443b7781f}{registerPlan}}(\mbox{\hyperlink{classbdi_1_1Plan}{Plan}}*\ p)\ \{\ plan\_library.emplace\_back(p);\ \}}
+\DoxyCodeLine{00130\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Agent_a85531ffb6aeede12b850389443b7781f}{registerPlan}}(\doxymbox{\hyperlink{classbdi_1_1Plan}{Plan}}*\ p)\ \{\ plan\_library.emplace\_back(p);\ \}}
 \DoxyCodeLine{00131\ }
-\DoxyCodeLine{00136\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e)\ \{}
-\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.\mbox{\hyperlink{structbdi_1_1Event_a426360ec651bfc4cdf26ed4f4897d7d7}{trigger\_type}}\ ==\ \textcolor{stringliteral}{"{}+!"{}}\ ||\ e.\mbox{\hyperlink{structbdi_1_1Event_a426360ec651bfc4cdf26ed4f4897d7d7}{trigger\_type}}\ ==\ \textcolor{stringliteral}{"{}+?"{}})\ \{}
-\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_a041940888b0705dcb3da1d0222a7a19f}{clearGoalFailed}}(e.\mbox{\hyperlink{structbdi_1_1Event_a07fdc1f06a855edf9a4be3b4b6ef3715}{literal}}.\mbox{\hyperlink{structbdi_1_1Literal_a05cc60e95af1c0413bc54a252df471a1}{functor}});}
+\DoxyCodeLine{00136\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e)\ \{}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ ==\ \textcolor{stringliteral}{"{}+!"{}}\ ||\ e.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ ==\ \textcolor{stringliteral}{"{}+?"{}})\ \{}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_a041940888b0705dcb3da1d0222a7a19f}{clearGoalFailed}}(e.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}}.\doxymbox{\hyperlink{structbdi_1_1Literal_a4ce944c644b22336d33e5927577d8c8f}{functor}});}
 \DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(event\_queue\_mutex);}
 \DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ event\_queue.push\_back(e);}
 \DoxyCodeLine{00142\ \ \ \ \ \}}
 \DoxyCodeLine{00143\ }
-\DoxyCodeLine{00148\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_a66abfccd1755cb9f5e9f17d52e8a2fca}{postMessage}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Message}{Message}}\&\ msg)\ \{}
+\DoxyCodeLine{00148\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Agent_a66abfccd1755cb9f5e9f17d52e8a2fca}{postMessage}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Message}{Message}}\&\ msg)\ \{}
 \DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(mailbox\_mutex);}
 \DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ mailbox.push\_back(msg);}
 \DoxyCodeLine{00151\ \ \ \ \ \}}
 \DoxyCodeLine{00152\ }
-\DoxyCodeLine{00157\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_aac33c714d1eaffef266c0a4d0f9c7faf}{broadcastMessage}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Message}{Message}}\&\ msg)\ \{}
+\DoxyCodeLine{00157\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Agent_aac33c714d1eaffef266c0a4d0f9c7faf}{broadcastMessage}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Message}{Message}}\&\ msg)\ \{}
 \DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ std::shared\_lock<std::shared\_mutex>\ lock(directory\_mutex);}
 \DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ pair\ :\ directory)\ \{}
-\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pair.first\ !=\ msg.\mbox{\hyperlink{structbdi_1_1Message_a03100e2a7e54db20ababd58009708706}{sender}})\ pair.second-\/>postMessage(msg);}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pair.first\ !=\ msg.\doxymbox{\hyperlink{structbdi_1_1Message_a567977585587a384bf144b756aa7e980}{sender}})\ pair.second-\/>postMessage(msg);}
 \DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00162\ \ \ \ \ \}}
 \DoxyCodeLine{00163\ }
-\DoxyCodeLine{00170\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Agent_a5c3676959a6821fb3dab07a61da2defd}{hasActiveGoal}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}*\ self\ =\ \textcolor{keyword}{nullptr})\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00170\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classbdi_1_1Agent_a5c3676959a6821fb3dab07a61da2defd}{hasActiveGoal}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}*\ self\ =\ \textcolor{keyword}{nullptr})\textcolor{keyword}{\ const\ }\{}
 \DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Check\ if\ the\ event\ queue\ contains\ the\ goal}}
 \DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \{}
 \DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(\textcolor{keyword}{const\_cast<}std::mutex\&\textcolor{keyword}{>}(event\_queue\_mutex));}
@@ -123,36 +124,36 @@
 \DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
 \DoxyCodeLine{00184\ \ \ \ \ \}}
 \DoxyCodeLine{00185\ }
-\DoxyCodeLine{00191\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Agent_a8f05c97767cc80b3263400c25155a32e}{hasFailedGoal}}(\textcolor{keyword}{const}\ std::string\&\ functor)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00191\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classbdi_1_1Agent_a8f05c97767cc80b3263400c25155a32e}{hasFailedGoal}}(\textcolor{keyword}{const}\ std::string\&\ functor)\textcolor{keyword}{\ const\ }\{}
 \DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(\textcolor{keyword}{const\_cast<}std::mutex\&\textcolor{keyword}{>}(event\_queue\_mutex));}
 \DoxyCodeLine{00193\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ failed\_goals.find(functor)\ !=\ failed\_goals.end();}
 \DoxyCodeLine{00194\ \ \ \ \ \}}
 \DoxyCodeLine{00195\ \ \ \ \ }
-\DoxyCodeLine{00200\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_a23d80d097cc0b60a4201f8d86e4d0b3b}{markGoalFailed}}(\textcolor{keyword}{const}\ std::string\&\ functor)\ \{\ failed\_goals.insert(functor);\ \}}
+\DoxyCodeLine{00200\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Agent_a23d80d097cc0b60a4201f8d86e4d0b3b}{markGoalFailed}}(\textcolor{keyword}{const}\ std::string\&\ functor)\ \{\ failed\_goals.insert(functor);\ \}}
 \DoxyCodeLine{00201\ \ \ \ \ }
-\DoxyCodeLine{00206\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_a041940888b0705dcb3da1d0222a7a19f}{clearGoalFailed}}(\textcolor{keyword}{const}\ std::string\&\ functor)\ \{\ failed\_goals.erase(functor);\ \}}
+\DoxyCodeLine{00206\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Agent_a041940888b0705dcb3da1d0222a7a19f}{clearGoalFailed}}(\textcolor{keyword}{const}\ std::string\&\ functor)\ \{\ failed\_goals.erase(functor);\ \}}
 \DoxyCodeLine{00207\ }
-\DoxyCodeLine{00212\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1BeliefBase}{BeliefBase}}\&\ \mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}()\ \{\ \textcolor{keywordflow}{return}\ belief\_base;\ \}}
+\DoxyCodeLine{00212\ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{BeliefBase}}\&\ \doxymbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}()\ \{\ \textcolor{keywordflow}{return}\ belief\_base;\ \}}
 \DoxyCodeLine{00213\ }
-\DoxyCodeLine{00218\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1ResolutionEngine}{ResolutionEngine}}\&\ \mbox{\hyperlink{classbdi_1_1Agent_a3290b99caae233e294c2e3f799199a3e}{getResolutionEngine}}()\ \{\ \textcolor{keywordflow}{return}\ resolution\_engine;\ \}}
+\DoxyCodeLine{00218\ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{ResolutionEngine}}\&\ \doxymbox{\hyperlink{classbdi_1_1Agent_a3290b99caae233e294c2e3f799199a3e}{getResolutionEngine}}()\ \{\ \textcolor{keywordflow}{return}\ resolution\_engine;\ \}}
 \DoxyCodeLine{00219\ }
-\DoxyCodeLine{00225\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f}{registerCustomAction}}(\textcolor{keyword}{const}\ std::string\&\ action\_name,\ \mbox{\hyperlink{namespacebdi_a423a8b4a35c968b0d3b07d901c95fee1}{CustomAction}}\ action)\ \{}
+\DoxyCodeLine{00225\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f}{registerCustomAction}}(\textcolor{keyword}{const}\ std::string\&\ action\_name,\ \doxymbox{\hyperlink{namespacebdi_a60e3b87865999a7bef548e7065d0e1c1}{CustomAction}}\ action)\ \{}
 \DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ custom\_actions[action\_name]\ =\ std::move(action);}
 \DoxyCodeLine{00227\ \ \ \ \ \}}
 \DoxyCodeLine{00228\ }
-\DoxyCodeLine{00233\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_ac9edc3ac02b0c4c83fdeae6d0df24205}{setEnvActionCallback}}(std::function<\textcolor{keywordtype}{void}(\textcolor{keyword}{const}\ std::string\&,\ \textcolor{keyword}{const}\ std::vector<Term>\&,\ \mbox{\hyperlink{classbdi_1_1Intention}{Intention}}*)>\ cb)\ \{}
+\DoxyCodeLine{00233\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Agent_ac9edc3ac02b0c4c83fdeae6d0df24205}{setEnvActionCallback}}(std::function<\textcolor{keywordtype}{void}(\textcolor{keyword}{const}\ std::string\&,\ \textcolor{keyword}{const}\ std::vector<Term>\&,\ Intention*)>\ cb)\ \{}
 \DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ env\_action\_callback\ =\ std::move(cb);}
 \DoxyCodeLine{00235\ \ \ \ \ \}}
 \DoxyCodeLine{00236\ }
-\DoxyCodeLine{00245\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63}{executeCustomAction}}(\textcolor{keyword}{const}\ std::string\&\ action\_name,\ \mbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ subst)\ \{}
+\DoxyCodeLine{00245\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63}{executeCustomAction}}(\textcolor{keyword}{const}\ std::string\&\ action\_name,\ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ subst)\ \{}
 \DoxyCodeLine{00246\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ custom\_actions.find(action\_name);}
 \DoxyCodeLine{00247\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ custom\_actions.end())\ \textcolor{keywordflow}{return}\ it-\/>second(ctx,\ args,\ subst);\ }
 \DoxyCodeLine{00248\ \ \ \ \ \ \ \ \ std::cerr\ <<\ \textcolor{stringliteral}{"{}[Warning]\ Azione\ interna\ custom\ non\ trovata:\ "{}}\ <<\ action\_name\ <<\ std::endl;}
 \DoxyCodeLine{00249\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
 \DoxyCodeLine{00250\ \ \ \ \ \}}
 \DoxyCodeLine{00251\ }
-\DoxyCodeLine{00255\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957}{reasoningCycle}}()\ \{}
-\DoxyCodeLine{00256\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Message}{Message}}\ msg;}
+\DoxyCodeLine{00255\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957}{reasoningCycle}}()\ \{}
+\DoxyCodeLine{00256\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Message}{Message}}\ msg;}
 \DoxyCodeLine{00257\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ has\_msg\ =\ \textcolor{keyword}{false};}
 \DoxyCodeLine{00258\ \ \ \ \ \ \ \ \ \{}
 \DoxyCodeLine{00259\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*}}
@@ -180,25 +181,25 @@
 \DoxyCodeLine{00281\ \textcolor{comment}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ and\ it\ are\ going\ to\ be\ exectued\ the\ next\ reasoning\ cycle.:w}}
 \DoxyCodeLine{00282\ \textcolor{comment}{\ \ \ \ \ \ \ \ \ \ \ \ */}}
 \DoxyCodeLine{00283\ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ trigger\_type\ =\ \textcolor{stringliteral}{"{}+!"{}};}
-\DoxyCodeLine{00284\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_a27e57bca833057d51a2ce6948de3cdc9}{performative}}\ ==\ \textcolor{stringliteral}{"{}tell"{}})\ trigger\_type\ =\ \textcolor{stringliteral}{"{}+"{}};}
-\DoxyCodeLine{00285\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_a27e57bca833057d51a2ce6948de3cdc9}{performative}}\ ==\ \textcolor{stringliteral}{"{}untell"{}})\ trigger\_type\ =\ \textcolor{stringliteral}{"{}-\/"{}};}
-\DoxyCodeLine{00286\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_a27e57bca833057d51a2ce6948de3cdc9}{performative}}\ ==\ \textcolor{stringliteral}{"{}unachieve"{}})\ trigger\_type\ =\ \textcolor{stringliteral}{"{}-\/!"{}};}
-\DoxyCodeLine{00287\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_a27e57bca833057d51a2ce6948de3cdc9}{performative}}\ ==\ \textcolor{stringliteral}{"{}askOne"{}}\ ||\ msg.\mbox{\hyperlink{structbdi_1_1Message_a27e57bca833057d51a2ce6948de3cdc9}{performative}}\ ==\ \textcolor{stringliteral}{"{}askHow"{}})\ trigger\_type\ =\ \textcolor{stringliteral}{"{}+?"{}};}
+\DoxyCodeLine{00284\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a4f70bdee0ab12c7345e3a5a5d3a5ab2e}{performative}}\ ==\ \textcolor{stringliteral}{"{}tell"{}})\ trigger\_type\ =\ \textcolor{stringliteral}{"{}+"{}};}
+\DoxyCodeLine{00285\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a4f70bdee0ab12c7345e3a5a5d3a5ab2e}{performative}}\ ==\ \textcolor{stringliteral}{"{}untell"{}})\ trigger\_type\ =\ \textcolor{stringliteral}{"{}-\/"{}};}
+\DoxyCodeLine{00286\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a4f70bdee0ab12c7345e3a5a5d3a5ab2e}{performative}}\ ==\ \textcolor{stringliteral}{"{}unachieve"{}})\ trigger\_type\ =\ \textcolor{stringliteral}{"{}-\/!"{}};}
+\DoxyCodeLine{00287\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a4f70bdee0ab12c7345e3a5a5d3a5ab2e}{performative}}\ ==\ \textcolor{stringliteral}{"{}askOne"{}}\ ||\ msg.\doxymbox{\hyperlink{structbdi_1_1Message_a4f70bdee0ab12c7345e3a5a5d3a5ab2e}{performative}}\ ==\ \textcolor{stringliteral}{"{}askHow"{}})\ trigger\_type\ =\ \textcolor{stringliteral}{"{}+?"{}};}
 \DoxyCodeLine{00288\ }
 \DoxyCodeLine{00289\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*}}
 \DoxyCodeLine{00290\ \textcolor{comment}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ If\ the\ message\ is\ a\ tell\ message,\ add\ the\ belief\ to\ the\ belief\ base.}}
 \DoxyCodeLine{00291\ \textcolor{comment}{\ \ \ \ \ \ \ \ \ \ \ \ */}}
-\DoxyCodeLine{00292\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_a27e57bca833057d51a2ce6948de3cdc9}{performative}}\ ==\ \textcolor{stringliteral}{"{}tell"{}})\ \{}
+\DoxyCodeLine{00292\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a4f70bdee0ab12c7345e3a5a5d3a5ab2e}{performative}}\ ==\ \textcolor{stringliteral}{"{}tell"{}})\ \{}
 \DoxyCodeLine{00293\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ f;}
 \DoxyCodeLine{00294\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Term>\ a;}
 \DoxyCodeLine{00295\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Term>\ ann;}
-\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.is\_literal())\ \{}
-\DoxyCodeLine{00297\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ lit\ =\ msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.as\_literal();}
-\DoxyCodeLine{00298\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f\ =\ lit.\mbox{\hyperlink{structbdi_1_1Literal_a05cc60e95af1c0413bc54a252df471a1}{functor}};}
-\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ a\ =\ lit.\mbox{\hyperlink{structbdi_1_1Literal_a0d8e9eb34f5588c2d8df527eec22fd7a}{args}};}
-\DoxyCodeLine{00300\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ann\ =\ lit.\mbox{\hyperlink{structbdi_1_1Literal_a4daea5dcf22f3faea6a2cf9099a09cca}{annotations}};}
-\DoxyCodeLine{00301\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.is\_string())\ \{}
-\DoxyCodeLine{00302\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f\ =\ msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.as\_string();}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.is\_literal())\ \{}
+\DoxyCodeLine{00297\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ lit\ =\ msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.as\_literal();}
+\DoxyCodeLine{00298\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f\ =\ lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a4ce944c644b22336d33e5927577d8c8f}{functor}};}
+\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ a\ =\ lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a573b1ce4fffc85108393acd2293915a4}{args}};}
+\DoxyCodeLine{00300\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ann\ =\ lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a3ac3a6c178150b808bc93d0ce5496431}{annotations}};}
+\DoxyCodeLine{00301\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.is\_string())\ \{}
+\DoxyCodeLine{00302\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f\ =\ msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.as\_string();}
 \DoxyCodeLine{00303\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00304\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!f.empty())\ \{}
 \DoxyCodeLine{00305\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ has\_src\ =\ \textcolor{keyword}{false};}
@@ -208,23 +209,23 @@
 \DoxyCodeLine{00309\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00310\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00311\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!has\_src)\ \{}
-\DoxyCodeLine{00312\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ann.push\_back(\mbox{\hyperlink{structbdi_1_1Term}{Term}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(\textcolor{stringliteral}{"{}source"{}},\ \{\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(msg.\mbox{\hyperlink{structbdi_1_1Message_a03100e2a7e54db20ababd58009708706}{sender}})\ \})));}
+\DoxyCodeLine{00312\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ann.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{Term}}(\doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}(\textcolor{stringliteral}{"{}source"{}},\ \{\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}(msg.\doxymbox{\hyperlink{structbdi_1_1Message_a567977585587a384bf144b756aa7e980}{sender}})\ \})));}
 \DoxyCodeLine{00313\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00314\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ belief\_base.\mbox{\hyperlink{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748}{add}}(f,\ a,\ ann);}
-\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\mbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}+"{}},\ f,\ a,\ ann));}
+\DoxyCodeLine{00314\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ belief\_base.add(f,\ a,\ ann);}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\doxymbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}+"{}},\ f,\ a,\ ann));}
 \DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00317\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ }
-\DoxyCodeLine{00318\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_a27e57bca833057d51a2ce6948de3cdc9}{performative}}\ ==\ \textcolor{stringliteral}{"{}untell"{}})\ \{}
+\DoxyCodeLine{00318\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a4f70bdee0ab12c7345e3a5a5d3a5ab2e}{performative}}\ ==\ \textcolor{stringliteral}{"{}untell"{}})\ \{}
 \DoxyCodeLine{00319\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ f;}
 \DoxyCodeLine{00320\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Term>\ a;}
 \DoxyCodeLine{00321\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Term>\ ann;}
-\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.is\_literal())\ \{}
-\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ lit\ =\ msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.as\_literal();}
-\DoxyCodeLine{00324\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f\ =\ lit.\mbox{\hyperlink{structbdi_1_1Literal_a05cc60e95af1c0413bc54a252df471a1}{functor}};}
-\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ a\ =\ lit.\mbox{\hyperlink{structbdi_1_1Literal_a0d8e9eb34f5588c2d8df527eec22fd7a}{args}};}
-\DoxyCodeLine{00326\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ann\ =\ lit.\mbox{\hyperlink{structbdi_1_1Literal_a4daea5dcf22f3faea6a2cf9099a09cca}{annotations}};}
-\DoxyCodeLine{00327\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.is\_string())\ \{}
-\DoxyCodeLine{00328\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f\ =\ msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.as\_string();}
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.is\_literal())\ \{}
+\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ lit\ =\ msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.as\_literal();}
+\DoxyCodeLine{00324\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f\ =\ lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a4ce944c644b22336d33e5927577d8c8f}{functor}};}
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ a\ =\ lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a573b1ce4fffc85108393acd2293915a4}{args}};}
+\DoxyCodeLine{00326\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ann\ =\ lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a3ac3a6c178150b808bc93d0ce5496431}{annotations}};}
+\DoxyCodeLine{00327\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.is\_string())\ \{}
+\DoxyCodeLine{00328\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f\ =\ msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.as\_string();}
 \DoxyCodeLine{00329\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00330\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!f.empty())\ \{}
 \DoxyCodeLine{00331\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ has\_src\ =\ \textcolor{keyword}{false};}
@@ -234,31 +235,31 @@
 \DoxyCodeLine{00335\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00336\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00337\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!has\_src)\ \{}
-\DoxyCodeLine{00338\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ann.push\_back(\mbox{\hyperlink{structbdi_1_1Term}{Term}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(\textcolor{stringliteral}{"{}source"{}},\ \{\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(msg.\mbox{\hyperlink{structbdi_1_1Message_a03100e2a7e54db20ababd58009708706}{sender}})\ \})));}
+\DoxyCodeLine{00338\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ann.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{Term}}(\doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}(\textcolor{stringliteral}{"{}source"{}},\ \{\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}(msg.\doxymbox{\hyperlink{structbdi_1_1Message_a567977585587a384bf144b756aa7e980}{sender}})\ \})));}
 \DoxyCodeLine{00339\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00340\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ belief\_base.\mbox{\hyperlink{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}{remove}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(f,\ a,\ ann));}
-\DoxyCodeLine{00341\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\mbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}-\/"{}},\ f,\ a,\ ann));}
+\DoxyCodeLine{00340\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ belief\_base.remove(\doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}(f,\ a,\ ann));}
+\DoxyCodeLine{00341\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\doxymbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}-\/"{}},\ f,\ a,\ ann));}
 \DoxyCodeLine{00342\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00343\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ }
-\DoxyCodeLine{00344\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_a27e57bca833057d51a2ce6948de3cdc9}{performative}}\ ==\ \textcolor{stringliteral}{"{}askOne"{}})\ \{}
-\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.is\_literal())\ \{}
-\DoxyCodeLine{00346\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ query\_lit\ =\ msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.as\_literal();}
-\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ solutions\ =\ belief\_base.\mbox{\hyperlink{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}{query}}(query\_lit);}
+\DoxyCodeLine{00344\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a4f70bdee0ab12c7345e3a5a5d3a5ab2e}{performative}}\ ==\ \textcolor{stringliteral}{"{}askOne"{}})\ \{}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.is\_literal())\ \{}
+\DoxyCodeLine{00346\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ query\_lit\ =\ msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.as\_literal();}
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ solutions\ =\ belief\_base.query(query\_lit);}
 \DoxyCodeLine{00348\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ sol\ :\ solutions)\ \{}
-\DoxyCodeLine{00349\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ result\_lit\ =\ query\_lit;}
-\DoxyCodeLine{00350\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ result\_lit.\mbox{\hyperlink{structbdi_1_1Literal_a0d8e9eb34f5588c2d8df527eec22fd7a}{args}}.size();\ ++i)\ \{}
-\DoxyCodeLine{00351\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ result\_lit.\mbox{\hyperlink{structbdi_1_1Literal_a0d8e9eb34f5588c2d8df527eec22fd7a}{args}}[i]\ =\ \mbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(result\_lit.\mbox{\hyperlink{structbdi_1_1Literal_a0d8e9eb34f5588c2d8df527eec22fd7a}{args}}[i],\ sol);}
+\DoxyCodeLine{00349\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ result\_lit\ =\ query\_lit;}
+\DoxyCodeLine{00350\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ result\_lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a573b1ce4fffc85108393acd2293915a4}{args}}.size();\ ++i)\ \{}
+\DoxyCodeLine{00351\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ result\_lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a573b1ce4fffc85108393acd2293915a4}{args}}[i]\ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(result\_lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a573b1ce4fffc85108393acd2293915a4}{args}}[i],\ sol);}
 \DoxyCodeLine{00352\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent}{Agent}}*\ sender\_agent\ =\ \mbox{\hyperlink{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}{Agent::get\_agent}}(msg.\mbox{\hyperlink{structbdi_1_1Message_a03100e2a7e54db20ababd58009708706}{sender}});}
+\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}}*\ sender\_agent\ =\ \doxymbox{\hyperlink{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}{Agent::get\_agent}}(msg.\doxymbox{\hyperlink{structbdi_1_1Message_a567977585587a384bf144b756aa7e980}{sender}});}
 \DoxyCodeLine{00354\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (sender\_agent)\ \{}
-\DoxyCodeLine{00355\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ sender\_agent-\/>\mbox{\hyperlink{classbdi_1_1Agent_a66abfccd1755cb9f5e9f17d52e8a2fca}{postMessage}}(\mbox{\hyperlink{structbdi_1_1Message}{Message}}\{\ name,\ msg.\mbox{\hyperlink{structbdi_1_1Message_a03100e2a7e54db20ababd58009708706}{sender}},\ \textcolor{stringliteral}{"{}tell"{}},\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(result\_lit)\ \});}
+\DoxyCodeLine{00355\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ sender\_agent-\/>\doxymbox{\hyperlink{classbdi_1_1Agent_a66abfccd1755cb9f5e9f17d52e8a2fca}{postMessage}}(\doxymbox{\hyperlink{structbdi_1_1Message}{Message}}\{\ name,\ msg.\doxymbox{\hyperlink{structbdi_1_1Message_a567977585587a384bf144b756aa7e980}{sender}},\ \textcolor{stringliteral}{"{}tell"{}},\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}(result\_lit)\ \});}
 \DoxyCodeLine{00356\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00357\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00358\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00359\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00360\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.is\_literal())\ \{}
-\DoxyCodeLine{00361\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ lit\ =\ msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.as\_literal();}
-\DoxyCodeLine{00362\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Term>\ ann\ =\ lit.\mbox{\hyperlink{structbdi_1_1Literal_a4daea5dcf22f3faea6a2cf9099a09cca}{annotations}};}
+\DoxyCodeLine{00360\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.is\_literal())\ \{}
+\DoxyCodeLine{00361\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ lit\ =\ msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.as\_literal();}
+\DoxyCodeLine{00362\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Term>\ ann\ =\ lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a3ac3a6c178150b808bc93d0ce5496431}{annotations}};}
 \DoxyCodeLine{00363\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ has\_src\ =\ \textcolor{keyword}{false};}
 \DoxyCodeLine{00364\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ item\ :\ ann)\ \{}
 \DoxyCodeLine{00365\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (item.is\_literal()\ \&\&\ item.as\_literal().functor\ ==\ \textcolor{stringliteral}{"{}source"{}})\ \{}
@@ -266,18 +267,18 @@
 \DoxyCodeLine{00367\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00368\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00369\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!has\_src)\ \{}
-\DoxyCodeLine{00370\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ann.push\_back(\mbox{\hyperlink{structbdi_1_1Term}{Term}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(\textcolor{stringliteral}{"{}source"{}},\ \{\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(msg.\mbox{\hyperlink{structbdi_1_1Message_a03100e2a7e54db20ababd58009708706}{sender}})\ \})));}
+\DoxyCodeLine{00370\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ann.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{Term}}(\doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}(\textcolor{stringliteral}{"{}source"{}},\ \{\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}(msg.\doxymbox{\hyperlink{structbdi_1_1Message_a567977585587a384bf144b756aa7e980}{sender}})\ \})));}
 \DoxyCodeLine{00371\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00372\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\mbox{\hyperlink{structbdi_1_1Event}{Event}}(trigger\_type,\ lit.\mbox{\hyperlink{structbdi_1_1Literal_a05cc60e95af1c0413bc54a252df471a1}{functor}},\ lit.\mbox{\hyperlink{structbdi_1_1Literal_a0d8e9eb34f5588c2d8df527eec22fd7a}{args}},\ ann));}
-\DoxyCodeLine{00373\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.is\_string())\ \{}
-\DoxyCodeLine{00374\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ str\ =\ msg.\mbox{\hyperlink{structbdi_1_1Message_aad16019e255d8206edbf087fda29d483}{content}}.as\_string();}
-\DoxyCodeLine{00375\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Term>\ ann\ =\ \{\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(\textcolor{stringliteral}{"{}source"{}},\ \{\ \mbox{\hyperlink{structbdi_1_1Term}{Term}}(msg.\mbox{\hyperlink{structbdi_1_1Message_a03100e2a7e54db20ababd58009708706}{sender}})\ \}))\ \};}
-\DoxyCodeLine{00376\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\mbox{\hyperlink{structbdi_1_1Event}{Event}}(trigger\_type,\ str,\ \{\},\ ann));}
+\DoxyCodeLine{00372\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\doxymbox{\hyperlink{structbdi_1_1Event}{Event}}(trigger\_type,\ lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a4ce944c644b22336d33e5927577d8c8f}{functor}},\ lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a573b1ce4fffc85108393acd2293915a4}{args}},\ ann));}
+\DoxyCodeLine{00373\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.is\_string())\ \{}
+\DoxyCodeLine{00374\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ str\ =\ msg.\doxymbox{\hyperlink{structbdi_1_1Message_a3a376ec1fa5f16a7cb78dbb371ad8a4b}{content}}.as\_string();}
+\DoxyCodeLine{00375\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Term>\ ann\ =\ \{\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}(\doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}(\textcolor{stringliteral}{"{}source"{}},\ \{\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}(msg.\doxymbox{\hyperlink{structbdi_1_1Message_a567977585587a384bf144b756aa7e980}{sender}})\ \}))\ \};}
+\DoxyCodeLine{00376\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\doxymbox{\hyperlink{structbdi_1_1Event}{Event}}(trigger\_type,\ str,\ \{\},\ ann));}
 \DoxyCodeLine{00377\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00378\ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00379\ }
 \DoxyCodeLine{00380\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 2.\ Event\ processing\ and\ plan\ selection}}
-\DoxyCodeLine{00381\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Event}{Event}}\ e;}
+\DoxyCodeLine{00381\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Event}{Event}}\ e;}
 \DoxyCodeLine{00382\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ has\_event\ =\ \textcolor{keyword}{false};}
 \DoxyCodeLine{00383\ \ \ \ \ \ \ \ \ \{}
 \DoxyCodeLine{00384\ \ \ \ \ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(event\_queue\_mutex);}
@@ -299,7 +300,7 @@
 \DoxyCodeLine{00400\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ check\ if\ the\ plan\_name\ with\ the\ trigger\ type\ }}
 \DoxyCodeLine{00401\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ exist\ inside\ the\ agent,\ if\ it\ so\ add\ to\ the\ relevant\ plan}}
 \DoxyCodeLine{00402\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ p\ :\ plan\_library)\ \{}
-\DoxyCodeLine{00403\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\ subst;}
+\DoxyCodeLine{00403\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\ subst;}
 \DoxyCodeLine{00404\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (p-\/>match(e,\ subst))\ \{}
 \DoxyCodeLine{00405\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ rel\_plans.push\_back(\{p.get(),\ std::move(subst)\});}
 \DoxyCodeLine{00406\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
@@ -309,14 +310,14 @@
 \DoxyCodeLine{00410\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ it\ is,\ we\ create\ the\ intention\ and\ we\ break\ the\ loop}}
 \DoxyCodeLine{00411\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ because\ we\ only\ need\ to\ trigger\ one\ plan\ for\ each\ event}}
 \DoxyCodeLine{00412\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ pair\ :\ rel\_plans)\ \{}
-\DoxyCodeLine{00413\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Plan}{Plan}}*\ p\ =\ pair.first;}
-\DoxyCodeLine{00414\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\ subst\ =\ pair.second;}
-\DoxyCodeLine{00415\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (p-\/>\mbox{\hyperlink{classbdi_1_1Plan_ae3ce5acd8a5dedb3b22e504c9ff22bf9}{check\_context}}(subst,\ belief\_base))\ \{}
+\DoxyCodeLine{00413\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Plan}{Plan}}*\ p\ =\ pair.first;}
+\DoxyCodeLine{00414\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\ subst\ =\ pair.second;}
+\DoxyCodeLine{00415\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (p-\/>\doxymbox{\hyperlink{classbdi_1_1Plan_ae3ce5acd8a5dedb3b22e504c9ff22bf9}{check\_context}}(subst,\ belief\_base))\ \{}
 \DoxyCodeLine{00416\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
 \DoxyCodeLine{00417\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(global\_io\_mutex);}
-\DoxyCodeLine{00418\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}["{}}\ <<\ name\ <<\ \textcolor{stringliteral}{"{}]\ Triggered\ plan\ for:\ "{}}\ <<\ e.\mbox{\hyperlink{structbdi_1_1Event_a07fdc1f06a855edf9a4be3b4b6ef3715}{literal}}.\mbox{\hyperlink{structbdi_1_1Literal_a05cc60e95af1c0413bc54a252df471a1}{functor}}\ <<\ std::endl;}
+\DoxyCodeLine{00418\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}["{}}\ <<\ name\ <<\ \textcolor{stringliteral}{"{}]\ Triggered\ plan\ for:\ "{}}\ <<\ e.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}}.\doxymbox{\hyperlink{structbdi_1_1Literal_a4ce944c644b22336d33e5927577d8c8f}{functor}}\ <<\ std::endl;}
 \DoxyCodeLine{00419\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00420\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ intentions.push\_back(std::make\_unique<Intention>(name,\ p-\/>\mbox{\hyperlink{classbdi_1_1Plan_a4b2edaee6645a39245d374bb58f0232d}{clone}}(),\ std::move(subst),\ \textcolor{keyword}{this},\ e));}
+\DoxyCodeLine{00420\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ intentions.push\_back(std::make\_unique<Intention>(name,\ p-\/>\doxymbox{\hyperlink{classbdi_1_1Plan_a4b2edaee6645a39245d374bb58f0232d}{clone}}(),\ std::move(subst),\ \textcolor{keyword}{this},\ e));}
 \DoxyCodeLine{00421\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
 \DoxyCodeLine{00422\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00423\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
@@ -328,15 +329,15 @@
 \DoxyCodeLine{00429\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (next\_intention\_idx\ >=\ intentions.size())\ next\_intention\_idx\ =\ 0;}
 \DoxyCodeLine{00430\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\&\ intention\ =\ intentions[next\_intention\_idx];}
 \DoxyCodeLine{00431\ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00432\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{ExecutionStatus}}\ status\ =\ intention-\/>run\_step();}
+\DoxyCodeLine{00432\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{ExecutionStatus}}\ status\ =\ intention-\/>run\_step();}
 \DoxyCodeLine{00433\ }
 \DoxyCodeLine{00434\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (status\ ==\ ExecutionStatus::SUCCESS\ ||\ status\ ==\ ExecutionStatus::FAILED)\ \{}
 \DoxyCodeLine{00435\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (status\ ==\ ExecutionStatus::FAILED)\ \{}
-\DoxyCodeLine{00436\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_a23d80d097cc0b60a4201f8d86e4d0b3b}{markGoalFailed}}(intention-\/>triggering\_event.literal.functor);}
+\DoxyCodeLine{00436\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_a23d80d097cc0b60a4201f8d86e4d0b3b}{markGoalFailed}}(intention-\/>triggering\_event.literal.functor);}
 \DoxyCodeLine{00437\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (intention-\/>triggering\_event.trigger\_type\ ==\ \textcolor{stringliteral}{"{}+!"{}})\ \{}
-\DoxyCodeLine{00438\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\mbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}-\/!"{}},\ intention-\/>triggering\_event.literal));}
+\DoxyCodeLine{00438\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\doxymbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}-\/!"{}},\ intention-\/>triggering\_event.literal));}
 \DoxyCodeLine{00439\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (intention-\/>triggering\_event.trigger\_type\ ==\ \textcolor{stringliteral}{"{}+?"{}})\ \{}
-\DoxyCodeLine{00440\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\mbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}-\/?"{}},\ intention-\/>triggering\_event.literal));}
+\DoxyCodeLine{00440\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\doxymbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}-\/?"{}},\ intention-\/>triggering\_event.literal));}
 \DoxyCodeLine{00441\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00442\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00443\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ intentions.erase(intentions.begin()\ +\ next\_intention\_idx);}
@@ -346,17 +347,17 @@
 \DoxyCodeLine{00447\ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00448\ \ \ \ \ \}}
 \DoxyCodeLine{00449\ }
-\DoxyCodeLine{00454\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_a1d3ede4798b3cf2d54a0f06af1876ebd}{dropEvent}}(\textcolor{keyword}{const}\ std::string\&\ functor)\ \{}
+\DoxyCodeLine{00454\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Agent_a1d3ede4798b3cf2d54a0f06af1876ebd}{dropEvent}}(\textcolor{keyword}{const}\ std::string\&\ functor)\ \{}
 \DoxyCodeLine{00455\ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(event\_queue\_mutex);}
-\DoxyCodeLine{00456\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ std::remove\_if(event\_queue.begin(),\ event\_queue.end(),\ [\&](\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e)\ \{}
+\DoxyCodeLine{00456\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ std::remove\_if(event\_queue.begin(),\ event\_queue.end(),\ [\&](\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e)\ \{}
 \DoxyCodeLine{00457\ \ \ \ \ \ \ \ \ \ \ \ \ return\ e.literal.functor\ ==\ functor;}
 \DoxyCodeLine{00458\ \ \ \ \ \ \ \ \ \});}
 \DoxyCodeLine{00459\ \ \ \ \ \ \ \ \ event\_queue.erase(it,\ event\_queue.end());}
 \DoxyCodeLine{00460\ \ \ \ \ \}}
 \DoxyCodeLine{00461\ }
-\DoxyCodeLine{00466\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Agent_ac0a5c477dff8bd3ba19a06b13a31c382}{dropDesire}}(\textcolor{keyword}{const}\ std::string\&\ functor)\ \{}
-\DoxyCodeLine{00467\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_a1d3ede4798b3cf2d54a0f06af1876ebd}{dropEvent}}(functor);}
-\DoxyCodeLine{00468\ \ \ \ \ \ \ \ \ belief\_base.\mbox{\hyperlink{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}{remove}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(functor,\ \{\}));}
+\DoxyCodeLine{00466\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Agent_ac0a5c477dff8bd3ba19a06b13a31c382}{dropDesire}}(\textcolor{keyword}{const}\ std::string\&\ functor)\ \{}
+\DoxyCodeLine{00467\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_a1d3ede4798b3cf2d54a0f06af1876ebd}{dropEvent}}(functor);}
+\DoxyCodeLine{00468\ \ \ \ \ \ \ \ \ belief\_base.remove(\doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}(functor,\ \{\}));}
 \DoxyCodeLine{00469\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ std::remove\_if(intentions.begin(),\ intentions.end(),\ [\&](\textcolor{keyword}{const}\ std::unique\_ptr<Intention>\&\ inst)\ \{}
 \DoxyCodeLine{00470\ \ \ \ \ \ \ \ \ \ \ \ \ return\ inst-\/>triggering\_event.literal.functor\ ==\ functor;}
 \DoxyCodeLine{00471\ \ \ \ \ \ \ \ \ \});}
@@ -364,41 +365,41 @@
 \DoxyCodeLine{00473\ \ \ \ \ \}}
 \DoxyCodeLine{00474\ \};}
 \DoxyCodeLine{00475\ }
-\DoxyCodeLine{00476\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Intention_ada0b9440e2315f45f4ad0f906bbf04ab}{Intention::post\_event}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e)\ \{\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(e);\ \}}
-\DoxyCodeLine{00477\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Intention_a91ae01ac264a97a668f6fef459c4a72e}{Intention::check\_belief}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ query)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}().\mbox{\hyperlink{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8}{contains}}(query);\ \}}
-\DoxyCodeLine{00478\ \textcolor{keyword}{inline}\ std::vector<Substitution>\ \mbox{\hyperlink{classbdi_1_1Intention_a4e27ca6d3dbfb89e1737c225bb440670}{Intention::query\_beliefs}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ query)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}().\mbox{\hyperlink{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}{query}}(query);\ \}}
+\DoxyCodeLine{00476\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Intention_ada0b9440e2315f45f4ad0f906bbf04ab}{Intention::post\_event}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{Event}}\&\ e)\ \{\ owner-\/>postEvent(e);\ \}}
+\DoxyCodeLine{00477\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classbdi_1_1Intention_a91ae01ac264a97a668f6fef459c4a72e}{Intention::check\_belief}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ query)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ owner-\/>getBeliefBase().contains(query);\ \}}
+\DoxyCodeLine{00478\ \textcolor{keyword}{inline}\ std::vector<Substitution>\ \doxymbox{\hyperlink{classbdi_1_1Intention_a4e27ca6d3dbfb89e1737c225bb440670}{Intention::query\_beliefs}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ query)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ owner-\/>getBeliefBase().query(query);\ \}}
 \DoxyCodeLine{00479\ }
-\DoxyCodeLine{00480\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Intention_a77009ad9ca5327d494b7b366e45ffc74}{Intention::add\_belief}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ annots)\ \{\ }
-\DoxyCodeLine{00481\ \ \ \ \ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}().\mbox{\hyperlink{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748}{add}}(functor,\ args,\ annots);\ }
-\DoxyCodeLine{00482\ \ \ \ \ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\mbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}+"{}},\ functor,\ args,\ annots));}
+\DoxyCodeLine{00480\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Intention_a77009ad9ca5327d494b7b366e45ffc74}{Intention::add\_belief}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ annots)\ \{\ }
+\DoxyCodeLine{00481\ \ \ \ \ owner-\/>getBeliefBase().add(functor,\ args,\ annots);\ }
+\DoxyCodeLine{00482\ \ \ \ \ owner-\/>postEvent(\doxymbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}+"{}},\ functor,\ args,\ annots));}
 \DoxyCodeLine{00483\ \}}
 \DoxyCodeLine{00484\ }
-\DoxyCodeLine{00485\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Intention_a6948f1bc48c7983580f8d636973f5624}{Intention::remove\_belief}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ annots)\ \{\ }
-\DoxyCodeLine{00486\ \ \ \ \ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{getBeliefBase}}().\mbox{\hyperlink{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}{remove}}(\mbox{\hyperlink{structbdi_1_1Literal}{Literal}}(functor,\ args,\ annots));\ }
-\DoxyCodeLine{00487\ \ \ \ \ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{postEvent}}(\mbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}-\/"{}},\ functor,\ args,\ annots));}
+\DoxyCodeLine{00485\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Intention_a6948f1bc48c7983580f8d636973f5624}{Intention::remove\_belief}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ annots)\ \{\ }
+\DoxyCodeLine{00486\ \ \ \ \ owner-\/>getBeliefBase().remove(\doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}(functor,\ args,\ annots));\ }
+\DoxyCodeLine{00487\ \ \ \ \ owner-\/>postEvent(\doxymbox{\hyperlink{structbdi_1_1Event}{Event}}(\textcolor{stringliteral}{"{}-\/"{}},\ functor,\ args,\ annots));}
 \DoxyCodeLine{00488\ \}}
 \DoxyCodeLine{00489\ }
-\DoxyCodeLine{00490\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Intention_af11f9e4fc37ae4749aa574c88b2ffd4c}{Intention::execute\_custom\_action}}(\textcolor{keyword}{const}\ std::string\&\ name,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ subst)\ \{\ }
-\DoxyCodeLine{00491\ \ \ \ \ \textcolor{keywordflow}{return}\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63}{executeCustomAction}}(name,\ *\textcolor{keyword}{this},\ args,\ \mbox{\hyperlink{classbdi_1_1Intention_adbd001659353cc4bcba750009f68da7a}{subst}});\ }
+\DoxyCodeLine{00490\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classbdi_1_1Intention_af11f9e4fc37ae4749aa574c88b2ffd4c}{Intention::execute\_custom\_action}}(\textcolor{keyword}{const}\ std::string\&\ name,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ \doxymbox{\hyperlink{classbdi_1_1Intention_a66481480d3d4d61d04f0874436efea4b}{subst}})\ \{\ }
+\DoxyCodeLine{00491\ \ \ \ \ \textcolor{keywordflow}{return}\ owner-\/>executeCustomAction(name,\ *\textcolor{keyword}{this},\ args,\ \doxymbox{\hyperlink{classbdi_1_1Intention_a66481480d3d4d61d04f0874436efea4b}{subst}});\ }
 \DoxyCodeLine{00492\ \}}
-\DoxyCodeLine{00493\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Intention_a6e955be54281af6c7d82cb17d427c2bf}{Intention::drop\_event}}(\textcolor{keyword}{const}\ std::string\&\ functor)\ \{\ }
-\DoxyCodeLine{00494\ \ \ \ \ \textcolor{keywordflow}{if}\ (owner)\ \{\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a1d3ede4798b3cf2d54a0f06af1876ebd}{dropEvent}}(functor);\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};\ \}\ }
+\DoxyCodeLine{00493\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classbdi_1_1Intention_a6e955be54281af6c7d82cb17d427c2bf}{Intention::drop\_event}}(\textcolor{keyword}{const}\ std::string\&\ functor)\ \{\ }
+\DoxyCodeLine{00494\ \ \ \ \ \textcolor{keywordflow}{if}\ (owner)\ \{\ owner-\/>dropEvent(functor);\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};\ \}\ }
 \DoxyCodeLine{00495\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};\ }
 \DoxyCodeLine{00496\ \}}
-\DoxyCodeLine{00497\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Intention_a190df3ffb031d84d2aa95be3607f76be}{Intention::drop\_desire}}(\textcolor{keyword}{const}\ std::string\&\ functor)\ \{\ }
-\DoxyCodeLine{00498\ \ \ \ \ \textcolor{keywordflow}{if}\ (owner)\ \{\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_ac0a5c477dff8bd3ba19a06b13a31c382}{dropDesire}}(functor);\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};\ \}\ }
+\DoxyCodeLine{00497\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classbdi_1_1Intention_a190df3ffb031d84d2aa95be3607f76be}{Intention::drop\_desire}}(\textcolor{keyword}{const}\ std::string\&\ functor)\ \{\ }
+\DoxyCodeLine{00498\ \ \ \ \ \textcolor{keywordflow}{if}\ (owner)\ \{\ owner-\/>dropDesire(functor);\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};\ \}\ }
 \DoxyCodeLine{00499\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};\ }
 \DoxyCodeLine{00500\ \}}
-\DoxyCodeLine{00501\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Intention_a9b3c979aa922066a1567db4ca126bdcd}{Intention::has\_active\_goal}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}*\ self)\textcolor{keyword}{\ const\ }\{\ }
-\DoxyCodeLine{00502\ \ \ \ \ \textcolor{keywordflow}{if}\ (owner)\ \textcolor{keywordflow}{return}\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a5c3676959a6821fb3dab07a61da2defd}{hasActiveGoal}}(functor,\ self\ ?\ self\ :\ \textcolor{keyword}{this});\ }
+\DoxyCodeLine{00501\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classbdi_1_1Intention_a9b3c979aa922066a1567db4ca126bdcd}{Intention::has\_active\_goal}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}*\ self)\textcolor{keyword}{\ const\ }\{\ }
+\DoxyCodeLine{00502\ \ \ \ \ \textcolor{keywordflow}{if}\ (owner)\ \textcolor{keywordflow}{return}\ owner-\/>hasActiveGoal(functor,\ self\ ?\ self\ :\ \textcolor{keyword}{this});\ }
 \DoxyCodeLine{00503\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};\ }
 \DoxyCodeLine{00504\ \}}
-\DoxyCodeLine{00505\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1Intention_a01ba6a33a06f5aec34668b6676d2e5be}{Intention::has\_failed\_goal}}(\textcolor{keyword}{const}\ std::string\&\ functor)\textcolor{keyword}{\ const\ }\{\ }
-\DoxyCodeLine{00506\ \ \ \ \ \textcolor{keywordflow}{if}\ (owner)\ \textcolor{keywordflow}{return}\ owner-\/>\mbox{\hyperlink{classbdi_1_1Agent_a8f05c97767cc80b3263400c25155a32e}{hasFailedGoal}}(functor);\ }
+\DoxyCodeLine{00505\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classbdi_1_1Intention_a01ba6a33a06f5aec34668b6676d2e5be}{Intention::has\_failed\_goal}}(\textcolor{keyword}{const}\ std::string\&\ functor)\textcolor{keyword}{\ const\ }\{\ }
+\DoxyCodeLine{00506\ \ \ \ \ \textcolor{keywordflow}{if}\ (owner)\ \textcolor{keywordflow}{return}\ owner-\/>hasFailedGoal(functor);\ }
 \DoxyCodeLine{00507\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};\ }
 \DoxyCodeLine{00508\ \}}
 \DoxyCodeLine{00509\ }
-\DoxyCodeLine{00510\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1Intention_a4e7d767a668319dec7c9b2df5b1af31d}{Intention::act\_on\_environment}}(\textcolor{keyword}{const}\ std::string\&\ action,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args)\ \{}
+\DoxyCodeLine{00510\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1Intention_a4e7d767a668319dec7c9b2df5b1af31d}{Intention::act\_on\_environment}}(\textcolor{keyword}{const}\ std::string\&\ action,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args)\ \{}
 \DoxyCodeLine{00511\ \ \ \ \ \textcolor{keywordflow}{if}\ (owner\ \&\&\ owner-\/>env\_action\_callback)\ \{}
 \DoxyCodeLine{00512\ \ \ \ \ \ \ \ \ action\_started\ =\ \textcolor{keyword}{true};}
 \DoxyCodeLine{00513\ \ \ \ \ \ \ \ \ action\_completed\ =\ \textcolor{keyword}{false};}
@@ -415,47 +416,55 @@
 \DoxyCodeLine{00524\ \ \ \ \ \}}
 \DoxyCodeLine{00525\ \}}
 \DoxyCodeLine{00526\ }
-\DoxyCodeLine{00527\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390}{action\_send}}(\mbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ subst)\ \{}
-\DoxyCodeLine{00528\ \ \ \ \ \textcolor{keywordflow}{if}\ (args.size()\ <\ 3)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00529\ }
-\DoxyCodeLine{00530\ \ \ \ \ std::string\ receiver\ =\ \mbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[0],\ subst).as\_string();}
-\DoxyCodeLine{00531\ \ \ \ \ std::string\ performative\ =\ \mbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[1],\ subst).as\_string();}
-\DoxyCodeLine{00532\ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Term}{Term}}\ content\ =\ \mbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[2],\ subst);}
-\DoxyCodeLine{00533\ }
-\DoxyCodeLine{00534\ \ \ \ \ \{}
-\DoxyCodeLine{00535\ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(global\_io\_mutex);}
-\DoxyCodeLine{00536\ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[SEND]\ Da:\ "{}}\ <<\ ctx.\mbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\_agent\_name}}()\ <<\ \textcolor{stringliteral}{"{}\ A:\ "{}}\ <<\ receiver\ }
-\DoxyCodeLine{00537\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ Perf:\ "{}}\ <<\ performative\ <<\ \textcolor{stringliteral}{"{}\ Contenuto:\ "{}}\ <<\ content.\mbox{\hyperlink{structbdi_1_1Term_a0337ad57591f6a83c0644633ee1a3131}{to\_string}}()\ <<\ std::endl;}
-\DoxyCodeLine{00538\ \ \ \ \ \}}
-\DoxyCodeLine{00539\ }
-\DoxyCodeLine{00540\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent}{Agent}}*\ target\ =\ \mbox{\hyperlink{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}{Agent::get\_agent}}(receiver);}
-\DoxyCodeLine{00541\ \ \ \ \ \textcolor{keywordflow}{if}\ (target)\ \{}
-\DoxyCodeLine{00542\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Message}{Message}}\ msg\{\ ctx.\mbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\_agent\_name}}(),\ receiver,\ performative,\ content\ \};}
-\DoxyCodeLine{00543\ \ \ \ \ \ \ \ \ target-\/>\mbox{\hyperlink{classbdi_1_1Agent_a66abfccd1755cb9f5e9f17d52e8a2fca}{postMessage}}(msg);}
-\DoxyCodeLine{00544\ \ \ \ \ \}}
-\DoxyCodeLine{00545\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
-\DoxyCodeLine{00546\ \}}
+\DoxyCodeLine{00539\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390}{action\_send}}(\doxymbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ subst)\ \{}
+\DoxyCodeLine{00540\ \ \ \ \ \textcolor{comment}{//\ 1\ -\/\ Validate\ argument\ boundary\ constraints\ (requires\ Receiver,\ Performative,\ Content)}}
+\DoxyCodeLine{00541\ \ \ \ \ \textcolor{keywordflow}{if}\ (args.size()\ <\ 3)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00542\ }
+\DoxyCodeLine{00543\ \ \ \ \ \textcolor{comment}{//\ 2\ -\/\ Resolve\ root\ values\ for\ recipient\ name,\ performative,\ and\ payload\ content}}
+\DoxyCodeLine{00544\ \ \ \ \ std::string\ receiver\ \ \ \ \ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[0],\ subst).as\_string();}
+\DoxyCodeLine{00545\ \ \ \ \ std::string\ performative\ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[1],\ subst).as\_string();}
+\DoxyCodeLine{00546\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\ content\ \ \ \ \ \ \ \ \ \ \ \ \ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[2],\ subst);}
 \DoxyCodeLine{00547\ }
-\DoxyCodeLine{00548\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa}{action\_broadcast}}(\mbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ subst)\ \{}
-\DoxyCodeLine{00549\ \ \ \ \ \textcolor{keywordflow}{if}\ (args.size()\ <\ 2)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00550\ }
-\DoxyCodeLine{00551\ \ \ \ \ std::string\ performative\ =\ \mbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[0],\ subst).as\_string();}
-\DoxyCodeLine{00552\ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Term}{Term}}\ content\ =\ \mbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[1],\ subst);}
-\DoxyCodeLine{00553\ }
-\DoxyCodeLine{00554\ \ \ \ \ \{}
-\DoxyCodeLine{00555\ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(global\_io\_mutex);}
-\DoxyCodeLine{00556\ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[BROADCAST]\ Da:\ "{}}\ <<\ ctx.\mbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\_agent\_name}}()\ <<\ \textcolor{stringliteral}{"{}\ Perf:\ "{}}\ <<\ performative\ }
-\DoxyCodeLine{00557\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ Contenuto:\ "{}}\ <<\ content.\mbox{\hyperlink{structbdi_1_1Term_a0337ad57591f6a83c0644633ee1a3131}{to\_string}}()\ <<\ std::endl;}
-\DoxyCodeLine{00558\ \ \ \ \ \}}
-\DoxyCodeLine{00559\ }
-\DoxyCodeLine{00560\ \ \ \ \ \mbox{\hyperlink{structbdi_1_1Message}{Message}}\ msg\{\ ctx.\mbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\_agent\_name}}(),\ \textcolor{stringliteral}{"{}"{}},\ performative,\ content\ \};}
-\DoxyCodeLine{00561\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1Agent_aac33c714d1eaffef266c0a4d0f9c7faf}{Agent::broadcastMessage}}(msg);}
-\DoxyCodeLine{00562\ }
-\DoxyCodeLine{00563\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
-\DoxyCodeLine{00564\ \}}
-\DoxyCodeLine{00565\ }
-\DoxyCodeLine{00566\ \}\ }
-\DoxyCodeLine{00567\ }
-\DoxyCodeLine{00568\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00548\ \ \ \ \ \textcolor{comment}{//\ 3\ -\/\ Diagnostic\ logging\ of\ the\ outgoing\ communicative\ act}}
+\DoxyCodeLine{00549\ \ \ \ \ \{}
+\DoxyCodeLine{00550\ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(global\_io\_mutex);}
+\DoxyCodeLine{00551\ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[SEND]\ From:\ "{}}\ <<\ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\_agent\_name}}()\ <<\ \textcolor{stringliteral}{"{}\ To:\ "{}}\ <<\ receiver\ }
+\DoxyCodeLine{00552\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ Perf:\ "{}}\ <<\ performative\ <<\ \textcolor{stringliteral}{"{}\ Content:\ "{}}\ <<\ content.\doxymbox{\hyperlink{structbdi_1_1Term_a0337ad57591f6a83c0644633ee1a3131}{to\_string}}()\ <<\ std::endl;}
+\DoxyCodeLine{00553\ \ \ \ \ \}}
+\DoxyCodeLine{00554\ }
+\DoxyCodeLine{00555\ \ \ \ \ \textcolor{comment}{//\ 4\ -\/\ Query\ directory\ to\ locate\ recipient\ agent\ instance\ and\ dispatch\ message}}
+\DoxyCodeLine{00556\ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent}{Agent}}*\ target\ =\ \doxymbox{\hyperlink{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}{Agent::get\_agent}}(receiver);}
+\DoxyCodeLine{00557\ \ \ \ \ \textcolor{keywordflow}{if}\ (target)\ \{}
+\DoxyCodeLine{00558\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Message}{Message}}\ msg\{\ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\_agent\_name}}(),\ receiver,\ performative,\ content\ \};}
+\DoxyCodeLine{00559\ \ \ \ \ \ \ \ \ target-\/>\doxymbox{\hyperlink{classbdi_1_1Agent_a66abfccd1755cb9f5e9f17d52e8a2fca}{postMessage}}(msg);}
+\DoxyCodeLine{00560\ \ \ \ \ \}}
+\DoxyCodeLine{00561\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00562\ \}}
+\DoxyCodeLine{00563\ }
+\DoxyCodeLine{00575\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa}{action\_broadcast}}(\doxymbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ subst)\ \{}
+\DoxyCodeLine{00576\ \ \ \ \ \textcolor{comment}{//\ 1\ -\/\ Validate\ argument\ boundary\ constraints\ (requires\ Performative\ and\ Content)}}
+\DoxyCodeLine{00577\ \ \ \ \ \textcolor{keywordflow}{if}\ (args.size()\ <\ 2)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00578\ }
+\DoxyCodeLine{00579\ \ \ \ \ \textcolor{comment}{//\ 2\ -\/\ Resolve\ root\ values\ for\ performative\ and\ payload\ content}}
+\DoxyCodeLine{00580\ \ \ \ \ std::string\ performative\ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[0],\ subst).as\_string();}
+\DoxyCodeLine{00581\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\ content\ \ \ \ \ \ \ \ \ \ \ \ \ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[1],\ subst);}
+\DoxyCodeLine{00582\ }
+\DoxyCodeLine{00583\ \ \ \ \ \textcolor{comment}{//\ 3\ -\/\ Diagnostic\ logging\ of\ broadcast\ dispatch}}
+\DoxyCodeLine{00584\ \ \ \ \ \{}
+\DoxyCodeLine{00585\ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(global\_io\_mutex);}
+\DoxyCodeLine{00586\ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[BROADCAST]\ From:\ "{}}\ <<\ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\_agent\_name}}()\ <<\ \textcolor{stringliteral}{"{}\ Perf:\ "{}}\ <<\ performative\ }
+\DoxyCodeLine{00587\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ Content:\ "{}}\ <<\ content.\doxymbox{\hyperlink{structbdi_1_1Term_a0337ad57591f6a83c0644633ee1a3131}{to\_string}}()\ <<\ std::endl;}
+\DoxyCodeLine{00588\ \ \ \ \ \}}
+\DoxyCodeLine{00589\ }
+\DoxyCodeLine{00590\ \ \ \ \ \textcolor{comment}{//\ 4\ -\/\ Broadcast\ message\ across\ all\ registered\ agents\ in\ the\ global\ directory}}
+\DoxyCodeLine{00591\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Message}{Message}}\ msg\{\ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\_agent\_name}}(),\ \textcolor{stringliteral}{"{}"{}},\ performative,\ content\ \};}
+\DoxyCodeLine{00592\ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_aac33c714d1eaffef266c0a4d0f9c7faf}{Agent::broadcastMessage}}(msg);}
+\DoxyCodeLine{00593\ }
+\DoxyCodeLine{00594\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00595\ \}}
+\DoxyCodeLine{00596\ }
+\DoxyCodeLine{00597\ \}}
+\DoxyCodeLine{00598\ }
+\DoxyCodeLine{00599\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ BDI\_AGENT\_HPP}}
 
 \end{DoxyCode}

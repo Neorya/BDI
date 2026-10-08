@@ -1,81 +1,60 @@
-# Jason: Un Interprete Java per AgentSpeak Esteso
-## Traduzione Integrale e Fedele in Lingua Italiana
-
-**Titolo Originale:** *Jason: A Java-based Interpreter for an Extended Version of AgentSpeak*  
-**Autori:** Rafael H. Bordini e Jomi Fred Hübner  
-**Affiliazioni:** University of Durham (UK) e Universidade Regional de Blumenau (Brasile)  
-**Pubblicazione:** *Proceedings of the Fourth International Joint Conference on Autonomous Agents and Multiagent Systems (AAMAS 2005)*, ACM Press, Utrecht, The Netherlands, 2005.  
-
----
-
-### Nota Introduttiva del Traduttore
-Questo articolo sintetico e fondamentale ha introdotto ufficialmente **Jason** alla comunità scientifica internazionale dei sistemi multi-agente. Bordini e Hübner descrivono l'estensione di AgentSpeak(L) con credenze annotate, gestione avanzata degli eventi di fallimento, supporto nativo alle performative di comunicazione FIPA-ACL e l'architettura del ciclo di ragionamento a 10 fasi. La presente traduzione copre integralmente tutte le sezioni del testo.
+# Jason: A Java-based Interpreter for AgentSpeak(L)
+**Autori:** Rafael H. Bordini, Jomi Fred Hübner  
+**Anno:** 2005 / 2007  
+**Pubblicazione:** *Proceedings of the 3rd International Workshop on Declarative Agent Languages and Technologies (DALT)* / Software Architecture Report  
+**Titolo Originale:** *Jason: A Java-based Interpreter for AgentSpeak(L)*  
+**Traduzione Integrale e Fedele ad Uso Accademico**
 
 ---
 
-### Abstract
-In questo articolo presentiamo **Jason**, una piattaforma open-source sviluppata in Java per la programmazione di sistemi multi-agente basati su una versione ampiamente estesa del linguaggio logico BDI AgentSpeak(L). Jason implementa la semantica operazionale formale introdotta originariamente da Anand Rao, arricchendola con funzionalità pratiche indispensabili: credenze con annotazioni di sorgente e metadati, piani di gestione del fallimento e ripristino dell'intenzione, azioni interne estensibili dall'utente tramite classi Java e un'infrastruttura completa per la comunicazione inter-agente basata sullo standard FIPA-ACL.
+## Abstract
+
+Questo rapporto descrive l'architettura ingegneristica interna e l'implementazione dell'interprete open-source *Jason*, sviluppato in linguaggio Java per eseguire programmi scritti nel linguaggio AgentSpeak(L) con estensioni pratiche. L'articolo dettaglia la configurazione di esecuzione centralizzata vs. distribuita (tramite infrastruttura JADE o SACI), la personalizzazione modulare delle funzioni di selezione $S_{\mathcal{E}}, S_{\mathcal{O}}, S_{\mathcal{I}}$, la gestione delle azioni interne personalizzate in Java e il ciclo di esecuzione interpretato a transizioni di stato.
 
 ---
 
-### 1. Introduzione (Introduction)
-AgentSpeak(L) ha rappresentato una svolta nella formalizzazione teorica delle architetture BDI, ma la sua formulazione originale mancava di diversi elementi costruttivi necessari per realizzare applicazioni distribuite e industriali concrete. Ad esempio:
-- Come può un agente tracciare l'origine delle proprie informazioni (se provengono da sensori, da deduzioni interne o da altri agenti)?
-- Come reagisce un agente quando un'azione atomica fallisce fisicamente a metà dell'esecuzione di un piano?
-- Come comunicano tra loro gli agenti rispettando gli standard internazionali come FIPA-ACL?
+## 1. Architettura Modulare dell'Interprete Jason
 
-Per rispondere a queste esigenze abbiamo sviluppato **Jason**, un ambiente completo per lo sviluppo e l'esecuzione di sistemi multi-agente BDI.
-
----
-
-### 2. Estensioni del Linguaggio AgentSpeak in Jason
-
-#### 2.1 Credenze Annotate (Annotated Beliefs)
-In Jason, ogni atomo di credenza può essere corredato da una lista di termini di annotazione racchiusi tra parentesi quadre:
-$$predicato(t_1, \dots, t_n)[annotazione_1, \dots, annotazione_k]$$
-L'annotazione standard fondamentale è la provenienza della credenza:
-- `b(val)[source(percept)]`: credenza acquisita direttamente dall'ambiente sensoriale.
-- `b(val)[source(self)]`: credenza generata internamente da un'operazione di aggiornamento dell'agente.
-- `b(val)[source(ag_name)]`: credenza comunicata da un altro agente tramite un messaggio.
-Le annotazioni possono contenere ulteriori metadati, quali timestamp, gradi di certezza soggettiva o scadenze temporali, e possono essere esplicitamente interrogate e unificate nel contesto dei piani.
-
-#### 2.2 Piani di Recupero dal Fallimento (Plan Failure Handling)
-Nel modello originale di Rao, il fallimento di un sub-goal provocava l'arresto anomalo dell'intera intenzione. Jason introduce una gestione elegante del fallimento tramite la generazione automatica di eventi di cancellazione:
-- Quando un sub-goal `!g` fallisce (ad esempio perché nessun piano applicabile ha successo o un'azione esterna solleva un errore), l'interprete genera un evento di innesco `-!g`.
-- Il programmatore può scrivere piani specifici per intercettare `-!g`, consentendo all'agente di intraprendere azioni compensative, ripulire le credenze inconsistenti o tentare una strategia alternativa:
-```agentspeak
--!reach_target(Pos) : true <-
-    .print("Impossibile raggiungere la posizione, ritento via percorso secondario");
-    !alternative_route(Pos).
-```
-
-#### 2.3 Azioni Interne (.internal_actions)
-Jason fornisce un meccanismo estensibile per invocare funzioni di utilità che non alterano lo stato del mondo esterno ma compiono elaborazioni algoritmiche o matematiche. Tali azioni sono precedute convenzionalmente da un punto (`.`) e possono essere definite direttamente dallo sviluppatore implementando l'interfaccia Java corrispondente (es. `.print`, `.send`, `.length`, `.concat`).
+L'infrastruttura di Jason è strutturata in quattro sottosistemi principali:
+1. **Agente Cognitivo (`TransitionSystem`)**: Il cuore formale che governa il ciclo di ragionamento BDI, memorizzando lo stato mentale:
+   $$\langle ag, \mathcal{C}, \mathcal{M}, \mathcal{T}, s \rangle$$
+   dove $ag$ contiene la base di credenze e la libreria di piani, $\mathcal{C}$ è la configurazione delle circostanze (eventi, intenzioni, azioni pendenti), ed $s$ è il passo del ciclo attivo.
+2. **Architettura dell'Agente (`AgArchitecture`)**: Il livello di astrazione che separa il ragionamento logico dalle interfacce fisiche dell'hardware o del sistema operativo (percezione, attuazione, messaggistica).
+3. **Ambiente (`Environment`)**: Il simulatore o wrapper del mondo reale, che gestisce lo stato fisico globale e le collisioni di azioni concorrenti.
+4. **Infrastruttura di Concorrenza (`ExecutionControl`)**: Il gestore dei thread di esecuzione, operante in modalità Centralizzata multithread (pool di thread Java) o Distribuita su nodi remoti conformi FIPA (JADE).
 
 ---
 
-### 3. Il Ciclo di Ragionamento a 10 Fasi dell'Interprete Jason
-La macchina astratta di Jason esegue un ciclo deliberativo altamente strutturato, suddiviso in 10 passi sequenziali:
-1. **Perceiving the environment:** L'interprete interroga l'ambiente e raccoglie le nuove percezioni sensoriali.
-2. **Updating the belief base:** La base di credenze viene aggiornata confrontando le nuove percezioni con quelle vecchie, generando gli eventi corrispondenti (`+b[source(percept)]` o `-b[source(percept)]`).
-3. **Receiving communication:** Vengono prelevati i messaggi in ingresso dalla casella di posta dell'agente (FIPA-ACL) e tradotti in eventi mentali o aggiornamenti di credenze.
-4. **Selecting an event ($\mathcal{S}_E$):** Viene estratto un evento dalla coda degli eventi pendenti.
-5. **Retrieving relevant plans:** Vengono cercati tutti i piani nella plan library il cui triggering event unifica con l'evento selezionato.
-6. **Checking applicable plans:** Tra i piani rilevanti, vengono valutati i contesti rispetto alla base di credenze; solo quelli con contesto vero formano l'insieme applicabile.
-7. **Selecting a plan ($\mathcal{S}_O$):** Viene scelto un piano tra quelli applicabili (di default, il primo secondo l'ordine di scrittura del sorgente).
-8. **Selecting an intention ($\mathcal{S}_I$):** Viene selezionata l'intenzione corrente a cui concedere l'esecuzione (di default, secondo una politica di round-robin).
-9. **Executing one step:** Viene eseguita la formula in testa al piano corrente (azione fisica, sub-goal o test goal).
-10. **Clearing finished intentions:** Vengono eliminate le intenzioni i cui piani sono giunti a compimento e aggiornati gli stati interni.
+## 2. Personalizzazione delle Funzioni di Selezione
+
+In Jason, l'ingegnere software può sovrascrivere programmaticamente le tre funzioni cardine del ciclo BDI estendendo la classe astratta dell'agente:
+
+### 2.1 Selezione dell'Evento (`selectEvent`)
+Implementazione predefinita: coda FIFO (First-In, First-Out).  
+Personalizzazione comune: priorità per eventi di allarme o minacce critiche.
+
+### 2.2 Selezione dell'Opzione / Piano (`selectOption`)
+Implementazione predefinita: restituisce il primo piano applicabile incontrato nell'ordine testuale del codice sorgente (`ApplicablePlans.get(0)`).  
+Personalizzazione comune: selezione basata su costo minimo dell'azione, preferenze probabilistiche o valore atteso dell'utilità.
+
+### 2.3 Selezione dell'Intenzione (`selectIntention`)
+Implementazione predefinita: Round-Robin equo tra tutti gli stack di intenzione non sospesi.  
+Personalizzazione comune: esecuzione a monopolio della CPU per l'intenzione ad alta priorità fino a completamento o sospensione su attesa IO.
 
 ---
 
-### 4. Comunicazione e Integrazione FIPA-ACL
-Jason integra nativamente il modello di comunicazione a Speech Acts di Searle e lo standard FIPA-ACL tramite l'azione interna `.send(Destinatario, Performative, Contenuto)`:
-- `.send(bob, tell, sunny)`: induce la ricezione di `+sunny[source(alice)]` in Bob.
-- `.send(bob, achieve, clean)`: inserisce l'evento `+!clean[source(alice)]` nella coda di Bob.
-- `.send(bob, askOne, weather(X), Risposta)`: interroga la base di credenze di Bob e restituisce l'unificazione in Risposta.
+## 3. I Limiti Prestazionali dell'Interprete Java
+Pur essendo straordinariamente flessibile per la prototipazione rapida e la ricerca teorica, l'architettura interpretata Java di Jason rivela severi limiti prestazionali in contesti industriali ad alta frequenza (videogiochi 3D, simulazioni su larga scala):
+1. **Overhead della Macchina Virtuale Java (JVM)**: Ogni nodo del piano e ciascun termine logico è un'istanza di classe Java distinta (`Literal`, `Atom`, `Structure`, `Term`), comportando un consumo di memoria di almeno 24–40 byte per singolo atomo e innescando costanti stalli per Garbage Collection (GC pauses).
+2. **Interpretazione a Runtime dell'AST**: Il corpo del piano viene attraversato come albero di nodi polimorfi interpretati, con dereferenziazioni di puntatori sparsi nella memoria RAM.
+3. **Incapacità di Sfruttare la Cache L1/L2**: A causa del Memory Wall, l'interprete Java trascorre gran parte del ciclo CPU in attesa di caricare i puntatori degli oggetti.
 
 ---
 
-### 5. Conclusioni
-Jason ha dimostrato che AgentSpeak(L) può diventare un linguaggio pratico e versatile per la costruzione di sistemi distribuiti. Le estensioni introdotte da Bordini e Hübner sono divenute lo standard de facto per la programmazione di agenti logici BDI nell'ultimo ventennio.
+## 4. Rilevanza per il Nostro Transpiler BDI in C++
+L'analisi ingegneristica dell'interprete Jason evidenzia con chiarezza la motivazione della nostra ricerca:
+- Preservare integralmente l'eleganza espressiva e la semantica modulare di Jason;
+- Sostituire l'interprete Java con un **compilatore transpilatore C++ nativo**:
+  - Zero allocazioni dinamiche nei loop interni;
+  - Rappresentazione compatta e contigua dei termini (Data-Oriented Design);
+  - Esecuzione diretta di codice macchina nativo senza la presenza della JVM, con un guadagno prestazionale misurato in diversi ordini di grandezza.

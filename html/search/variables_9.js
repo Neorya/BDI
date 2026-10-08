@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['receiver_0',['receiver',['../structbdi_1_1Message.html#abd8a6b90e55ada7e892a937b33f1efc4',1,'bdi::Message']]]
+  ['receiver_0',['receiver',['../structbdi_1_1Message.html#a7a30ea002dc9e6a9a8c0904f54c2a82d',1,'bdi::Message']]]
 ];

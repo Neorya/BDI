@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['functor_0',['functor',['../structbdi_1_1Literal.html#a05cc60e95af1c0413bc54a252df471a1',1,'bdi::Literal']]]
+  ['functor_0',['functor',['../structbdi_1_1Literal.html#a4ce944c644b22336d33e5927577d8c8f',1,'bdi::Literal']]]
 ];

@@ -1,28 +1,29 @@
 \doxysection{Belief\+Base.\+hpp}
 \hypertarget{BeliefBase_8hpp_source}{}\label{BeliefBase_8hpp_source}\index{TRANSPILER/CPP\_LIB/agent/BeliefBase.hpp@{TRANSPILER/CPP\_LIB/agent/BeliefBase.hpp}}
-\mbox{\hyperlink{BeliefBase_8hpp}{Go to the documentation of this file.}}
+\doxymbox{\hyperlink{BeliefBase_8hpp}{Go to the documentation of this file.}}
 \begin{DoxyCode}{0}
 \DoxyCodeLine{00001\ }
+\DoxyCodeLine{00008\ }
 \DoxyCodeLine{00009\ \textcolor{preprocessor}{\#ifndef\ BDI\_BELIEF\_BASE\_HPP}}
 \DoxyCodeLine{00010\ \textcolor{preprocessor}{\#define\ BDI\_BELIEF\_BASE\_HPP}}
 \DoxyCodeLine{00011\ }
-\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ "{}../types/Types.hpp"{}}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{Types_8hpp}{../types/Types.hpp}}"{}}}
 \DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ "{}../resolution/Resolution.hpp"{}}}
 \DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <map>}}
 \DoxyCodeLine{00015\ }
-\DoxyCodeLine{00016\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacebdi}{bdi}}\ \{}
+\DoxyCodeLine{00016\ \textcolor{keyword}{namespace\ }\doxymbox{\hyperlink{namespacebdi}{bdi}}\ \{}
 \DoxyCodeLine{00017\ }
-\DoxyCodeLine{00030\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classbdi_1_1BeliefBase}{BeliefBase}}\ \{}
+\DoxyCodeLine{00030\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classbdi_1_1BeliefBase}{BeliefBase}}\ \{}
 \DoxyCodeLine{00031\ \textcolor{keyword}{private}:}
 \DoxyCodeLine{00036\ \ \ \ \ std::multimap<std::string,\ Literal>\ facts;}
 \DoxyCodeLine{00037\ }
-\DoxyCodeLine{00042\ \ \ \ \ \mbox{\hyperlink{classbdi_1_1ResolutionEngine}{ResolutionEngine}}*\ resolution\_engine\_ptr\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00042\ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{ResolutionEngine}}*\ resolution\_engine\_ptr\ =\ \textcolor{keyword}{nullptr};}
 \DoxyCodeLine{00043\ }
 \DoxyCodeLine{00044\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40}{setResolutionEngine}}(\mbox{\hyperlink{classbdi_1_1ResolutionEngine}{ResolutionEngine}}*\ re)\ \{}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40}{setResolutionEngine}}(\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{ResolutionEngine}}*\ re)\ \{}
 \DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ resolution\_engine\_ptr\ =\ re;}
 \DoxyCodeLine{00052\ \ \ \ \ \}}
-\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748}{add}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ std::vector<Term>\ annots\ =\ \{\})\ \{}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748}{add}}(\textcolor{keyword}{const}\ std::string\&\ functor,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ std::vector<Term>\ annots\ =\ \{\})\ \{}
 \DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ has\_source\ =\ \textcolor{keyword}{false};}
 \DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ a\ :\ annots)\ \{}
 \DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a.is\_literal()\ \&\&\ a.as\_literal().functor\ ==\ \textcolor{stringliteral}{"{}source"{}})\ \{}
@@ -36,26 +37,26 @@
 \DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ facts.emplace(functor,\ Literal(functor,\ args,\ annots));}
 \DoxyCodeLine{00072\ \ \ \ \ \}}
 \DoxyCodeLine{00073\ }
-\DoxyCodeLine{00081\ \ \ \ \ std::vector<Substitution>\ \mbox{\hyperlink{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2}{query\_facts}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ q,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ initial\_subst\ =\ \{\})\ \textcolor{keyword}{const}\ \{}
+\DoxyCodeLine{00081\ \ \ \ \ std::vector<Substitution>\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2}{query\_facts}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ q,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ initial\_subst\ =\ \{\})\ \textcolor{keyword}{const}\ \{}
 \DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ std::vector<Substitution>\ results;}
-\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ range\ =\ facts.equal\_range(q.\mbox{\hyperlink{structbdi_1_1Literal_a05cc60e95af1c0413bc54a252df471a1}{functor}});}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ range\ =\ facts.equal\_range(q.\doxymbox{\hyperlink{structbdi_1_1Literal_a4ce944c644b22336d33e5927577d8c8f}{functor}});}
 \DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ it\ =\ range.first;\ it\ !=\ range.second;\ ++it)\ \{}
-\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\ s\ =\ initial\_subst;}
-\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (q.\mbox{\hyperlink{structbdi_1_1Literal_a7c483479170224090222467564e6c410}{unify\_with}}(it-\/>second,\ s))\ results.push\_back(s);}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\ s\ =\ initial\_subst;}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (q.\doxymbox{\hyperlink{structbdi_1_1Literal_a7c483479170224090222467564e6c410}{unify\_with}}(it-\/>second,\ s))\ results.push\_back(s);}
 \DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ results;}
 \DoxyCodeLine{00089\ \ \ \ \ \}}
 \DoxyCodeLine{00090\ }
-\DoxyCodeLine{00102\ \ \ \ \ std::vector<Substitution>\ \mbox{\hyperlink{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}{query}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ q,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\&\ initial\_subst\ =\ \{\})\ \textcolor{keyword}{const}\ \{}
-\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ std::vector<Substitution>\ results\ =\ \mbox{\hyperlink{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2}{query\_facts}}(q,\ initial\_subst);}
+\DoxyCodeLine{00102\ \ \ \ \ std::vector<Substitution>\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}{query}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ q,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ initial\_subst\ =\ \{\})\ \textcolor{keyword}{const}\ \{}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ std::vector<Substitution>\ results\ =\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2}{query\_facts}}(q,\ initial\_subst);}
 \DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ If\ there\ is\ a\ ResolutionEngine\ connected\ and\ the\ query\ did\ not\ find\ any\ facts,}}
 \DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ or\ if\ we\ want\ to\ support\ logical\ rules\ as\ well,\ we\ attempt\ deduction.}}
 \DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ NOTE:\ Currently,\ the\ ResolutionEngine\ returns\ the\ first\ useful\ solution\ (DFS)\ }}
 \DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ to\ optimize\ performance.}}
 \DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (results.empty()\ \&\&\ resolution\_engine\_ptr)\ \{}
-\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\ s\ =\ initial\_subst;}
-\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (resolution\_engine\_ptr-\/>\mbox{\hyperlink{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}{query}}(q,\ s))\ \{}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\ s\ =\ initial\_subst;}
+\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (resolution\_engine\_ptr-\/>\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}{query}}(q,\ s))\ \{}
 \DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ results.push\_back(s);}
 \DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \}}
@@ -63,18 +64,18 @@
 \DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ results;}
 \DoxyCodeLine{00117\ \ \ \ \ \}}
 \DoxyCodeLine{00118\ }
-\DoxyCodeLine{00124\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8}{contains}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ q)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ !\mbox{\hyperlink{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}{query}}(q).empty();\ \}}
+\DoxyCodeLine{00124\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8}{contains}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ q)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ !\doxymbox{\hyperlink{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}{query}}(q).empty();\ \}}
 \DoxyCodeLine{00125\ }
-\DoxyCodeLine{00130\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}{remove}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ target\_literal)\ \{}
-\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ range\ =\ facts.equal\_range(target\_literal.\mbox{\hyperlink{structbdi_1_1Literal_a05cc60e95af1c0413bc54a252df471a1}{functor}});}
+\DoxyCodeLine{00130\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}{remove}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ target\_literal)\ \{}
+\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ range\ =\ facts.equal\_range(target\_literal.\doxymbox{\hyperlink{structbdi_1_1Literal_a4ce944c644b22336d33e5927577d8c8f}{functor}});}
 \DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ it\ =\ range.first;\ it\ !=\ range.second;\ )\ \{}
 \DoxyCodeLine{00133\ }
 \DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Create\ and\ use\ a\ temporary\ empty\ dictionary\ }}
 \DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ to\ allow\ unification\ with\ the\ given\ literal\ }}
 \DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ as\ input,\ thus\ keeping\ separate\ the\ previously\ }}
 \DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ unified\ literals\ }}
-\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classbdi_1_1UnionFind}{Substitution}}\ temp\_subst;}
-\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (target\_literal.\mbox{\hyperlink{structbdi_1_1Literal_a7c483479170224090222467564e6c410}{unify\_with}}(it-\/>second,\ temp\_subst))\ it\ =\ facts.erase(it);}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\ temp\_subst;}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (target\_literal.\doxymbox{\hyperlink{structbdi_1_1Literal_a7c483479170224090222467564e6c410}{unify\_with}}(it-\/>second,\ temp\_subst))\ it\ =\ facts.erase(it);}
 \DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ ++it;}
 \DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00142\ \ \ \ \ \}}

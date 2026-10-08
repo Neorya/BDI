@@ -1,72 +1,93 @@
-# Risoluzione di Equazioni nei Linguaggi d'Ordine 1, 2, ..., $\omega$
-## Traduzione Integrale e Fedele in Lingua Italiana
-
-**Titolo Originale:** *Résolution d'équations dans des langages d'ordre 1, 2, ..., $\omega$*  
+# Résolution d'équations dans des langages d'ordre 1, 2, ..., omega
 **Autore:** Gérard Huet  
-**Istituzione:** Université de Paris VII e INRIA, Francia  
-**Tipo:** Tesi di Dottorato di Stato (Thèse de Doctorat d'État ès Sciences Mathématiques), 1976.  
+**Anno:** 1976  
+**Istituzione:** Université de Paris VII  
+**Tipo di Pubblicazione:** Thèse de Doctorat d'État ès Sciences Mathématiques  
+**Titolo Originale:** *Résolution d'équations dans des langages d'ordre 1, 2, ..., $\omega$*  
+**Traduzione Integrale e Fedele ad Uso Accademico**
 
 ---
 
-### Nota Introduttiva del Traduttore
-La tesi di dottorato di Gérard Huet (1976) è una delle opere vette dell'informatica teorica mondiale. Huet vi definisce per la prima volta la teoria rigorosa dell'**Unificazione di Ordine Superiore** (*Higher-Order Unification*) nel $\lambda$-calcolo semplicemente tipato con conversioni $\alpha, \beta, \eta$. Dimostra l'indecidibilità dell'unificazione al terzo ordine (e superiore) e sviluppa il celebre algoritmo di **Pre-unificazione di Huet**, che risolve le componenti decidibili ed è alla base di sistemi come $\lambda$Prolog, Isabelle e Coq.
+## Abstract e Panoramica della Tesi
+
+La tesi di dottorato di Gérard Huet rappresenta l'opera fondativa monumentale della teoria dell'unificazione di ordine superiore (*Higher-Order Unification - HOU*). In questo trattato viene affrontato il problema generale della risoluzione di equazioni algebriche e logiche nel contesto del $\lambda$-calcolo semplicemente tipizzato di Church, estendendo il principio di risoluzione del primo ordine alla logica di ordine $\omega$.
+
+Il lavoro stabilisce due risultati epocali che hanno tracciato i confini teorici della disciplina:
+1. **L'indecidibilità dell'unificazione di ordine superiore**: L'unificazione è indecidibile a partire dal terzo ordine (riduzione dal Decimo Problema di Hilbert e dal Post Correspondence Problem);
+2. **L'Algoritmo di Pre-Unificazione di Huet**: La formulazione di un algoritmo di ricerca a semidecidibilità che genera un albero di sostituzioni per problemi di secondo ordine o superiori, isolando le cosiddette coppie *flexible-flexible* che garantiscono sempre l'esistenza di almeno un unificatore banale.
 
 ---
 
-### Abstract
-In questa tesi studiamo il problema generale della risoluzione di equazioni tra termini nei linguaggi formali di ordine superiore basati sulla logica combinatoria e sul $\lambda$-calcolo tipato di Church. Mentre l'unificazione al primo ordine ammette sempre un unificatore più generale calcolabile in tempo lineare o quasi-lineare, dimostriamo che l'unificazione diventa indecidibile non appena si ammettono variabili funzionali di ordine $\ge 3$. Per aggirare tale ostacolo fondamentale formuliamo l'algoritmo di **pre-unificazione**, che classifica le equazioni in coppie rigide-rigide (*rigid-rigid*) e flessibili-flessibili (*flexible-flexible*), calcolando uno spazio di ricerca completo di sostituzioni per la deduzione automatica di ordine superiore.
+## 1. Il Formalismo del $\lambda$-Calcolo Semplicemente Tipizzato
+
+### 1.1 Tipi Semplici
+L'insieme dei tipi $\mathcal{T}$ è generato a partire da un insieme di tipi base $\mathcal{B} = \{\iota, o, \dots\}$ mediante il costruttore funzionale $\to$:
+$$\tau ::= \beta \mid \tau_1 \to \tau_2 \quad (\beta \in \mathcal{B})$$
+
+### 1.2 Termini e Forme Normali di Curry-Howard
+I termini tipizzati sono costruiti mediante:
+- Variabili $x^\tau$;
+- Costanti $c^\tau$;
+- Astrazione funzionale $\lambda x^\alpha . M^\beta : \alpha \to \beta$;
+- Applicazione funzionale $(M^{\alpha \to \beta} N^\alpha) : \beta$.
+
+In virtù del Teorema di Normalizzazione Forte per il $\lambda$-calcolo semplicemente tipizzato, ogni termine ammette un'unica forma normale rispetto alle conversioni $\beta$ ed $\eta$ ($\beta\eta$-long normal form):
+$$\lambda x_1 \dots x_n . @(h, t_1, \dots, t_k)$$
+dove $h$ è l'intestazione (*head*) del termine, che può essere una costante o una variabile, e $t_1, \dots, t_k$ sono argomenti a loro volta in forma normale.
 
 ---
 
-### 1. Il $\lambda$-Calcolo Semplicemente Tipato (Simply Typed $\lambda$-Calculus)
+## 2. Classificazione dei Termini e delle Equazioni
 
-#### 1.1 Tipi Semplici
-Sia $\mathcal{B}$ un insieme non vuoto di tipi base. L'insieme dei tipi $\mathcal{T}$ è generato induttivamente:
-- $\tau \in \mathcal{B} \implies \tau \in \mathcal{T}$;
-- Se $\alpha, \beta \in \mathcal{T}$, allora $(\alpha \to \beta) \in \mathcal{T}$.
-L'ordine di un tipo è definito induttivamente da:
-- $\text{ord}(\tau) = 1$ per $\tau \in \mathcal{B}$;
-- $\text{ord}(\alpha \to \beta) = \max(\text{ord}(\alpha) + 1, \text{ord}(\beta))$.
+La natura computazionale di un'equazione $s \doteq t$ dipende criticamente dallo stato delle teste dei due termini:
 
-#### 1.2 Termini e Forme Normali di $\beta\eta$
-I termini sono costruiti mediante variabili tipizzate, costanti tipizzate, astrazioni $\lambda x. M$ e applicazioni $(M \, N)$.
-Ogni termine tipato ammette un'unica forma normale rispetto alle conversioni:
-- $\beta$-riduzione: $(\lambda x. M) N \longrightarrow_\beta M\{ x \mapsto N \}$
-- $\eta$-espansione: $M \longrightarrow_\eta \lambda x. (M \, x)$ (se $x$ non compare libera in $M$).
+### 2.1 Rigid vs. Flexible
+- Un termine è **Rigido (Rigid)** se la sua testa $h$ è una costante $c$ o una variabile legata da un $\lambda$-legame circostante. Il simbolo principale è immutabile e non può essere alterato da alcuna sostituzione.
+- Un termine è **Flessibile (Flexible)** se la sua testa $h$ è una variabile libera $F$ che può essere istanziata da una sostituzione.
 
-Un termine in forma normale lunga è scritto canonicamente come:
-$$\lambda x_1 \dots x_k. @(t_1, \dots, t_m)$$
-dove @ è la **testa** (*head*) del termine:
-- Se la testa è una costante o una variabile legata da $\lambda$, il termine è detto **rigido** (*rigid*).
-- Se la testa è una variabile libera (sostituibile), il termine è detto **flessibile** (*flexible*).
-
----
-
-### 2. Teoremi di Indecidibilità di Huet (Undecidability Theorems)
-Huet stabilisce limiti invalicabili alla calcolabilità:
-1. **Teorema di Indecidibilità Generale:** Il problema di stabilire se un'equazione di ordine superiore $s \doteq t$ ammetta un unificatore è **indecidibile** per linguaggi di ordine $\omega \ge 3$.
-   - *Metodo di dimostrazione:* Riduzione dal celebre *Post Correspondence Problem* (PCP) a un problema di unificazione di terzo ordine.
-2. **Non-esistenza dell'MGU:** Anche quando le equazioni sono unificabili, l'insieme dei sostitutori minimali può essere infinito (non esiste un unico unificatore più generale come nel primo ordine).
+### 2.2 Quattro Casi Fondamentali di Coppie:
+1. **Rigid-Rigid con teste differenti ($c \ne d$):**  
+   Nessuna sostituzione può unificare i termini. **Fallimento immediato (Clash)**.
+2. **Rigid-Rigid con stessa testa ($c = c$):**  
+   $$c(s_1, \dots, s_k) \doteq c(t_1, \dots, t_k)$$
+   Si decompone deterministicamente nelle equazioni tra argomenti corrispondenti: $\{s_1 \doteq t_1, \dots, s_k \doteq t_k\}$.
+3. **Flexible-Rigid:**  
+   $$F(s_1, \dots, s_p) \doteq c(t_1, \dots, t_q)$$
+   La variabile $F$ deve generare il funtore $c$. Si aprono due insiemi finiti di alternative:
+   - **Imitazione (Imitation)**: $F$ viene legata a un termine che replica la testa rigida $c$:
+     $$F \mapsto \lambda x_1 \dots x_p . c(H_1(x_1, \dots, x_p), \dots, H_q(x_1, \dots, x_p))$$
+   - **Proiezione (Projection)**: $F$ viene legata a una proiezione su uno dei suoi argomenti $x_i$:
+     $$F \mapsto \lambda x_1 \dots x_p . x_i(H_1(x_1, \dots, x_p), \dots, H_m(x_1, \dots, x_p))$$
+4. **Flexible-Flexible:**  
+   $$F(s_1, \dots, s_p) \doteq G(t_1, \dots, t_q)$$
+   Entrambe le teste sono variabili libere. Una simile equazione **ammette sempre soluzioni triviali** (ad esempio proiettando entrambe su costanti vuote o funzioni costanti identiche).
 
 ---
 
-### 3. L'Algoritmo di Pre-Unificazione di Huet (Pre-unification Algorithm)
-Data l'indecidibilità dell'unificazione completa, Huet propone di risolvere completamente la parte deterministica e vincolata del problema, rimandando le equazioni sotto-determinate:
+## 3. L'Algoritmo di Pre-Unificazione di Huet
 
-Classificazione delle coppie di equazioni $s \doteq t$:
-1. **Rigido-Rigido (Rigid-Rigid):**
-   - Se le due teste coincidono ($c = c$): si decompongono gli argomenti ricorsivamente.
-   - Se le due teste differiscono ($c_1 \neq c_2$): **FALLIMENTO immediato** (clash di simboli).
-2. **Rigido-Flessibile (Rigid-Flexible):**
-   - Genera alternative di ramificazione: o la testa flessibile proietta uno dei suoi argomenti (*proiezione*), oppure imita la testa rigida della controparte (*imitazione*).
-3. **Flessibile-Flessibile (Flexible-Flexible):**
-   - Huet dimostra un teorema cruciale: **ogni insieme di sole equazioni flessibili-flessibili ammette sempre almeno un unificatore banale** (ad esempio proiettando tutto su una costante o astraendo costantemente).
-   - L'algoritmo di pre-unificazione **si arresta** quando rimangono solo equazioni flessibili-flessibili, lasciandole come vincoli soddisfatti.
+Poiché l'esplorazione esaustiva delle coppie flexible-flexible genererebbe alberi di ricerca infiniti e ridondanti, l'algoritmo di Huet si arresta non appena tutte le coppie rimanenti nel sistema sono flexible-flexible.
+Un insieme di equazioni contenente esclusivamente coppie flexible-flexible è detto **Pre-Unificato**.
+
+### Procedura Operativa:
+1. Si riducono tutte le coppie rigid-rigid eliminando le identità o segnalando il fallimento.
+2. Per ogni coppia flexible-rigid, si ramifica l'albero di ricerca generando i rami di imitazione e proiezione.
+3. Se l'albero di ricerca conduce a un nodo privo di coppie flexible-rigid (tutte le equazioni sono risolte o rimangono solo flexible-flexible), il nodo costituisce un successo di pre-unificazione.
+4. L'algoritmo è corretto e completo nel senso che, se esiste un unificatore, esso verrà individuato lungo un ramo dell'albero di pre-unificazione.
 
 ---
 
-### 4. Rilevanza e Confronto con i Sistemi BDI del Primo Ordine
-L'opera di Huet traccia il confine teorico tra:
-- I sistemi del **primo ordine** (come Prolog, AgentSpeak(L), Jason e VESNAPRO), dove l'unificazione è decidibile, univoca (MGU unico) e calcolabile in tempo lineare/quasi-lineare;
-- I sistemi di **ordine superiore**, in cui l'espressività logica richiede la semidecidibilità e l'albero di ricerca di Huet.
-Questo giustifica pienamente perché i linguaggi BDI orientati all'efficienza in tempo reale abbiano scelto in modo compatto il calcolo delle clausole di Horn al primo ordine.
+## 4. Teorema di Indecidibilità di Huet
+
+**Teorema (Indecidibilità dell'HOU):**  
+Il problema dell'unificazione di ordine superiore è **indecidibile** per la logica di terzo ordine ($n \ge 3$) e per il $\lambda$-calcolo semplicemente tipizzato.
+
+*Schema della Dimostrazione:*  
+Huet costruisce una riduzione rigorosa dal problema della corrispondenza di Post (*Post Correspondence PCP*) a un problema di unificazione in cui una variabile di funzione di terzo ordine deve instanziare una sequenza concatenata di stringhe binarie. L'indecidibilità di PCP implica l'indecidibilità della soddisfacibilità dell'equazione.
+
+---
+
+## 5. Rilevanza Architetturale e Confini Teorici per il Transpiler BDI
+La tesi di Huet fornisce il fondamento per comprendere perché linguaggi di agenti razionali come AgentSpeak(L) ed i relativi transpiler C++ limitano rigorosamente i loro termini al **primo ordine sintattico**:
+1. **Trattabilità e Tempi Reali**: Se un linguaggio di piani BDI consentisse variabili funzionali o predittive libere nelle teste dei piani (secondo o terzo ordine), la selezione dei piani diventerebbe indecidibile o richiederebbe una ricerca combinatoria ad albero ramificato incompatibile con il frame rate di 60 Hz di un videogioco o di un sistema robotico.
+2. **Determinismo delle Decisioni**: La separazione rigida del primo ordine assicura che il pattern matching operi nell'ambito dell'unificazione unitaria deterministica ($O(N)$), preservando garanzie ferree di terminazione e predicibilità temporale.

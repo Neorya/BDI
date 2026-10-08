@@ -66,7 +66,6 @@ To validate the practical operability of the framework, a 2D multi-agent simulat
 The primary cleaning agent (\texttt{cleaner\_robot.asl}) demonstrates recursive patrol, epistemic belief revision, opportunistic dirty-room cleaning, and goal-directed battery management:
 
 \begin{lstlisting}[language=C++, caption={Excerpt from \texttt{cleaner\_robot.asl} showing reactive plans and battery management}]
-// Initial beliefs and goals
 battery(100).
 position(chargestation).
 room(kitchen).
@@ -74,20 +73,17 @@ room(living_room).
 dirty(living_room).
 !start.
 
-+!start : true <- 
++!start : true <-
     .print("Cleaner robot initialized");
     !inspect_rooms.
 
-// Reactive patrol: continue inspecting if battery is adequate
 +!inspect_rooms : battery(B) & B > 30 <-
     !clean_if_dirty.
 
-// Opportunistic battery management: prioritize charging when depleted
 +!inspect_rooms : battery(B) & B <= 30 <-
     .print("Battery low (", B, "%). Returning to dock.");
     !recharge.
 
-// Target selection and physical actuation
 +!clean_if_dirty : dirty(R) <-
     move_to(R);
     -position(_);
@@ -110,7 +106,6 @@ The declarative specification encapsulates pure intentional logic: the agent doe
 To demonstrate decentralized multi-agent interaction, the 2D simulation incorporates a secondary autonomous entity: the \textbf{Smart Robot} (\texttt{smart\_robot.asl}). While the Cleaner Robot methodically traverses the environment in fixed patrol loops, the Smart Robot operates on an opportunistic, demand-driven heuristic:
 
 \begin{lstlisting}[language=C++, caption={Declarative specification of \texttt{smart\_robot.asl}}]
-// Initial beliefs
 battery_level(80).
 dirt_detected(cucina).
 dirt_detected(soggiorno).
@@ -119,7 +114,6 @@ dirt_detected(soggiorno).
     .print("Smart Robot initialized.");
     !clean_rooms.
 
-// High-priority targeted cleaning
 +!clean_rooms : dirt_detected(R) & battery_level(B) & B > 20 <-
     .print("Smart Robot: heading to room: ", R);
     muoviti(R);
@@ -127,7 +121,6 @@ dirt_detected(soggiorno).
     -dirt_detected(R);
     !clean_rooms.
 
-// Energy preservation
 +!clean_rooms : battery_level(B) & B <= 20 <-
     .print("Low battery. Returning to charging dock.");
     muoviti(caricabatterie);
@@ -154,7 +147,7 @@ The physical manifestations of movement, cleaning animations, and sensory update
 
 \begin{lstlisting}[language=Python, caption={Asynchronous action bridge and callback in GDScript (\texttt{main.gd})}]
 func _ready():
-    # Connect native C++ agent action signals to visual handlers
+
     cleaner_agent_node.environment_action.connect(_on_cleaner_agent_action)
     smart_agent_node.environment_action.connect(_on_smart_agent_action)
 
@@ -163,7 +156,7 @@ func _on_cleaner_agent_action(action_name: String, args: Array, handle: RefCount
         "muoviti":
             var target_room = str(args[0])
             _move_robot_tween(cleaner_robot_visual, target_room, Vector2(-30, 0), func():
-                # Physical arrival: notify C++ engine to resume deliberation
+
                 handle.call("complete")
             )
         "pulisci":

@@ -1,13 +1,13 @@
-\chapter{EXPERIMENTAL REPORT\+: DIRECT COMPARISON JASON 3.3.0 (JAVA) VS C++17 TRANSPILER}
+\chapter{EXPERIMENTAL REPORT:\+ DIRECT COMPARISON JASON 3.\+3.\+0 (JAVA) VS C++17 TRANSPILER }
 \hypertarget{md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI}{}\label{md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI}\index{EXPERIMENTAL REPORT: DIRECT COMPARISON JASON 3.3.0 (JAVA) VS C++17 TRANSPILER@{EXPERIMENTAL REPORT: DIRECT COMPARISON JASON 3.3.0 (JAVA) VS C++17 TRANSPILER}}
 \label{md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI_autotoc_md0}%
 \Hypertarget{md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI_autotoc_md0}%
- \hypertarget{md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI_autotoc_md1}{}\doxysection{\texorpdfstring{1. Experiment Objective}{1. Experiment Objective}}\label{md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI_autotoc_md1}
+\hypertarget{md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI_autotoc_md1}{}\doxysection{\texorpdfstring{1. Experiment Objective}{1. Experiment Objective}}\label{md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI_autotoc_md1}
 This benchmark rigorously compares the performance of the academic reference platform {\bfseries{Jason 3.\+3.\+0}} (running on Open\+JDK 21) and the {\bfseries{Agent\+Speak -\/\texorpdfstring{$>$}{>} C++17}} transpilation architecture developed for this thesis.
 
-Both test suites evaluate identical semantic structures\+:
+Both test suites evaluate identical semantic structures:\+
 \begin{DoxyItemize}
-\item {\bfseries{Logical unification}} with epistemic annotations {\ttfamily \mbox{[}source(self)\mbox{]}}.
+\item {\bfseries{Logical unification}} with epistemic annotations {\ttfamily \+[source(self)]\+}.
 \item {\bfseries{Massive query and insertion}} in the Belief\+Base (10,000 facts).
 \item {\bfseries{BDI reasoning cycle}} ({\ttfamily reasoning\+Cycle}) on {\ttfamily cleaner\+\_\+robot.\+asl}.
 \item {\bfseries{Deductive SLD resolution}} on Horn rules and transitivity.
@@ -16,30 +16,23 @@ Both test suites evaluate identical semantic structures\+:
 
 \DoxyHorRuler{0}
 \hypertarget{md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI_autotoc_md3}{}\doxysection{\texorpdfstring{2. Performance Summary Table}{2. Performance Summary Table}}\label{md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI_autotoc_md3}
-\tabulinesep=1mm
-\begin{longtabu}spread 0pt [c]{*{4}{|X[-1]}|}
-\hline
-\cellcolor{\tableheadbgcolor}\textbf{ Metric / Operation   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Jason 3.\+3.\+0 (Java 21)   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ C++17 \doxylink{namespaceTranspiler}{Transpiler} (Ours)   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ C++ Speedup / Advantage    }\\\cline{1-4}
-\endfirsthead
-\hline
-\endfoot
-\hline
-\cellcolor{\tableheadbgcolor}\textbf{ Metric / Operation   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Jason 3.\+3.\+0 (Java 21)   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ C++17 \doxylink{namespaceTranspiler}{Transpiler} (Ours)   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ C++ Speedup / Advantage    }\\\cline{1-4}
-\endhead
-\texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}\+Term Unification ({\ttfamily \doxylink{namespacebdi_aecee4edb318df5946c0404a402cb51af}{bdi\+::unify}})\texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}   &\PBS\centering {\ttfamily 0.\+8774 µs}   &\PBS\centering {\ttfamily 0.\+0845 µs}   &\PBS\centering {\bfseries{10.\+4× faster}}    \\\cline{1-4}
-\texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}\+BDI Reasoning Cycle ({\ttfamily reasoning\+Cycle})\texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}   &\PBS\centering {\ttfamily 15.\+8271 µs}   &\PBS\centering {\ttfamily 1.\+3448 µs}   &\PBS\centering {\bfseries{11.\+8× faster}}    \\\cline{1-4}
-{\bfseries{Insertion of 10,000 Facts into Belief\+Base}}   &\PBS\centering {\ttfamily 133.\+67 ms}   &\PBS\centering {\ttfamily 4.\+57 ms}   &\PBS\centering {\bfseries{29.\+2× faster}}    \\\cline{1-4}
-{\bfseries{Deductive SLD Resolution (Horn Rules)}}   &\PBS\centering {\ttfamily 13.\+6823 µs}   &\PBS\centering {\ttfamily 3.\+3400 µs}   &\PBS\centering {\bfseries{4.\+1× faster}}    \\\cline{1-4}
-{\bfseries{RAM per Single Active Agent}}   &\PBS\centering {\ttfamily \texorpdfstring{$\sim$}{\string~}85.0 KB}   &\PBS\centering {\ttfamily \texorpdfstring{$\sim$}{\string~}3.45 KB}   &\PBS\centering {\bfseries{24.\+6× less memory}}    \\\cline{1-4}
-{\bfseries{Runtime Baseline (Initial Memory)}}   &\PBS\centering {\ttfamily \texorpdfstring{$\sim$}{\string~}150 -\/ 300 MB} (JVM)   &\PBS\centering {\ttfamily 0 MB} (Native)   &\PBS\centering {\bfseries{Zero baseline overhead}}   \\\cline{1-4}
-\end{longtabu}
+
+\begin{DoxyTable}{4}{}{}{1}
+\SetCell{bg=\tableheadbgcolor,font=\bfseries}Metric /\+ Operation  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}Jason 3.\+3.\+0 (Java 21)  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}C++17 \doxylink{namespaceTranspiler}{Transpiler} (Ours)  &\SetCell{c,bg=\tableheadbgcolor,font=\bfseries}C++ Speedup /\+ Advantage  \\
+{\bfseries{Term Unification ({\ttfamily \doxylink{namespacebdi_aecee4edb318df5946c0404a402cb51af}{bdi::\+unify}})}}  &\SetCell{c}{\ttfamily 0.\+8774 µs}  &\SetCell{c}{\ttfamily 0.\+0845 µs}  &\SetCell{c}{\bfseries{10.\+4× faster}}  \\
+{\bfseries{BDI Reasoning Cycle ({\ttfamily reasoning\+Cycle})}}  &\SetCell{c}{\ttfamily 15.\+8271 µs}  &\SetCell{c}{\ttfamily 1.\+3448 µs}  &\SetCell{c}{\bfseries{11.\+8× faster}}  \\
+{\bfseries{Insertion of 10,000 Facts into Belief\+Base}}  &\SetCell{c}{\ttfamily 133.\+67 ms}  &\SetCell{c}{\ttfamily 4.\+57 ms}  &\SetCell{c}{\bfseries{29.\+2× faster}}  \\
+{\bfseries{Deductive SLD Resolution (Horn Rules)}}  &\SetCell{c}{\ttfamily 13.\+6823 µs}  &\SetCell{c}{\ttfamily 3.\+3400 µs}  &\SetCell{c}{\bfseries{4.\+1× faster}}  \\
+{\bfseries{RAM per Single Active Agent}}  &\SetCell{c}{\ttfamily \texorpdfstring{$\sim$}{\string~}85.0 KB}  &\SetCell{c}{\ttfamily \texorpdfstring{$\sim$}{\string~}3.45 KB}  &\SetCell{c}{\bfseries{24.\+6× less memory}}  \\
+{\bfseries{Runtime Baseline (Initial Memory)}}  &\SetCell{c}{\ttfamily \texorpdfstring{$\sim$}{\string~}150 -\/ 300 MB} (JVM)  &\SetCell{c}{\ttfamily 0 MB} (Native)  &\SetCell{c}{\bfseries{Zero baseline overhead}}  \\
+\end{DoxyTable}
 
 
 \DoxyHorRuler{0}
 \hypertarget{md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI_autotoc_md5}{}\doxysection{\texorpdfstring{3. Analysis of Results for the Thesis}{3. Analysis of Results for the Thesis}}\label{md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI_autotoc_md5}
 
 \begin{DoxyEnumerate}
-\item {\bfseries{Reasoning Cycle\+:}} The C++ transpiler completes the reasoning cycle in just {\bfseries{1.\+345 microseconds}}, running {\bfseries{11.\+8 times faster than Jason Java}}. This allows the BDI engine to occupy a negligible fraction (\texorpdfstring{$<$}{<} 0.\+01\%) of a 60 or 120 FPS game frame budget.
-\item {\bfseries{Knowledge Base Management (Belief\+Base)\+:}} Inserting 10,000 facts is {\bfseries{29.\+2 times faster in C++}} thanks to contiguous-\/memory indexing ({\ttfamily std\+::multimap} and {\ttfamily std\+::variant}), avoiding the heap-\/scattered object allocations that burden the Java Garbage Collector.
-\item {\bfseries{Memory Footprint\+:}} In Jason, each agent requires approximately {\bfseries{85 KB}} of memory in addition to the heavy JVM baseline (150-\/300 MB). In C++, each active agent requires only {\bfseries{3.\+45 KB}}, allowing simulations of {\bfseries{1,000 agents in just 3.\+4 MB of RAM}}, making this architecture ideal for real-\/time game engines (Godot Engine). 
+\item {\bfseries{Reasoning Cycle:\+}} The C++ transpiler completes the reasoning cycle in just {\bfseries{1.\+345 microseconds}}, running {\bfseries{11.\+8 times faster than Jason Java}}. This allows the BDI engine to occupy a negligible fraction (\texorpdfstring{$<$}{<} 0.\+01\%) of a 60 or 120 FPS game frame budget.
+\item {\bfseries{Knowledge Base Management (Belief\+Base):\+}} Inserting 10,000 facts is {\bfseries{29.\+2 times faster in C++}} thanks to contiguous-\/memory indexing ({\ttfamily std::\+multimap} and {\ttfamily std::\+variant}), avoiding the heap-\/scattered object allocations that burden the Java Garbage Collector.
+\item {\bfseries{Memory Footprint:\+}} In Jason, each agent requires approximately {\bfseries{85 KB}} of memory in addition to the heavy JVM baseline (150-\/300 MB). In C++, each active agent requires only {\bfseries{3.\+45 KB}}, allowing simulations of {\bfseries{1,000 agents in just 3.\+4 MB of RAM}}, making this architecture ideal for real-\/time game engines (Godot Engine). 
 \end{DoxyEnumerate}

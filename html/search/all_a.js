@@ -1,16 +1,9 @@
 var searchData=
 [
-  ['gameenvironmentmock_0',['GameEnvironmentMock',['../structGameEnvironmentMock.html',1,'']]],
-  ['get_5fagent_1',['get_agent',['../classbdi_1_1Agent.html#aa6babcd7984290be2d061bae83ed3222',1,'bdi::Agent']]],
-  ['get_5fagent_5fname_2',['get_agent_name',['../classbdi_1_1AgentContext.html#a5ac071e5bb963042f3974713b97db501',1,'bdi::AgentContext::get_agent_name()'],['../classbdi_1_1Intention.html#a6f04cdcaac0abff2efe9eef87c17a3c9',1,'bdi::Intention::get_agent_name()']]],
-  ['get_5fbindings_3',['get_bindings',['../classbdi_1_1UnionFind.html#af89b6c59bdc5148e70f31bf3c2418e7d',1,'bdi::UnionFind']]],
-  ['get_5fbound_5fvalue_4',['get_bound_value',['../classbdi_1_1UnionFind.html#a2f3b1574c0becf879313148b5303db49',1,'bdi::UnionFind']]],
-  ['get_5fid_5',['get_id',['../classbdi_1_1UnionFind.html#a159bd3830a7e73fd65be68a7d512806f',1,'bdi::UnionFind']]],
-  ['get_5flist_5felements_6',['get_list_elements',['../namespacebdi.html#a6a1e51098573b621f9e1019ca4faf06f',1,'bdi']]],
-  ['get_5for_5fcreate_7',['get_or_create',['../classbdi_1_1UnionFind.html#a2abc226449405ee2998994ca35f39f5c',1,'bdi::UnionFind']]],
-  ['getbeliefbase_8',['getBeliefBase',['../classbdi_1_1Agent.html#a09a4c3d6b0624a05503569af922d3df6',1,'bdi::Agent']]],
-  ['getname_9',['getName',['../classbdi_1_1Agent.html#a7f6079c90b91da84191deeb145c35304',1,'bdi::Agent']]],
-  ['getresolutionengine_10',['getResolutionEngine',['../classbdi_1_1Agent.html#a3290b99caae233e294c2e3f799199a3e',1,'bdi::Agent']]],
-  ['goals_11',['goals',['../structbdi_1_1ResolutionEngine_1_1ChoicePoint.html#a4999490415020347ea6989b23873f4d2',1,'bdi::ResolutionEngine::ChoicePoint']]],
-  ['grammar_12',['Grammar',['../namespaceGrammar.html',1,'']]]
+  ['features_3a_0',['Key Features:',['../index.html#features',1,'']]],
+  ['find_5froot_1',['find_root',['../namespacebdi.html#aa97be1b95c54cf74f5731e4359b1158d',1,'bdi']]],
+  ['find_5froot_5fptr_2',['find_root_ptr',['../namespacebdi.html#a186f2795f188ad1a97cd2dc9d87a3c73',1,'bdi']]],
+  ['find_5fset_3',['find_set',['../classbdi_1_1UnionFind.html#a9ccbe56ef22692ccd9380f781c98dd65',1,'bdi::UnionFind']]],
+  ['for_20the_20thesis_4',['3. Analysis of Results for the Thesis',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html#autotoc_md5',1,'']]],
+  ['functor_5',['functor',['../structbdi_1_1Literal.html#a4ce944c644b22336d33e5927577d8c8f',1,'bdi::Literal']]]
 ];

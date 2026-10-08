@@ -4,36 +4,27 @@
 This appendix provides the complete, authoritative \textbf{Lark} grammar specification (\texttt{Grammar.lark}) utilized by the Ahead-of-Time transpiler. It defines the formal lexical and syntactic productions for extended AgentSpeak(L), encompassing trigger prefixes, stratified boolean contexts, arithmetic expressions, epistemic annotations, and Prolog-style head-tail list constructors.
 
 \begin{lstlisting}[language=Python, caption={Authoritative Lark grammar specification (\texttt{Grammar.lark})}]
-// Grammar for AgentSpeak in Lark
 ?start: source
 
-// A source file can contain any number of plans, beliefs, or initial goals
 source: (plan | belief | initial_goal)*
 
-// The initial goal syntax: !goal.
 initial_goal: "!" literal "."
 
-// Belief declaration (ground fact or deductive Horn rule)
 belief: literal [":-" context] "."
 
-// Plan declaration: trigger : context <- body.
 plan: trigger ":" context _LARROW body "."
 _LARROW.2: "<-"
 
-// Trigger categories in AgentSpeak
 trigger: TRIGGER_TYPE literal
 TRIGGER_TYPE: "+!" | "-!" | "+?" | "-?" | "+" | "-"
 
-// First-order literal predicate with optional arguments and epistemic annotations
 literal: functor ["(" argument ("," argument)* ")"] [annotations]
 annotations: "[" literal ("," literal)* "]"
 functor: CNAME
 
-// Context guard expression
 context: logical_expr
        | "true" -> true_context
 
-// Stratified logical operator precedence: OR < AND < NOT < Primary
 ?logical_expr: logical_conjunction
              | logical_expr "|" logical_conjunction -> logical_or
 
@@ -47,11 +38,9 @@ context: logical_expr
              | comparison
              | "(" logical_expr ")"
 
-// Relational comparison operators
 comparison: arith_expr COMPARE_OP arith_expr
 COMPARE_OP: ">=" | "<=" | "==" | "\\==" | "\\=" | ">" | "<"
 
-// Plan body action steps
 body: step (";" step)*
 
 ?step: parallel_goal
@@ -68,7 +57,6 @@ mental_update:    TRIGGER_TYPE functor ["(" argument ("," argument)* ")"]
 internal_action: "." functor ["(" argument ("," argument)* ")"]
 external_action:      functor ["(" argument ("," argument)* ")"]
 
-// Stratified arithmetic expression precedence: +/- < *// < Unary - < Atom
 ?argument: arith_expr
 
 ?arith_expr: arith_term
@@ -88,15 +76,12 @@ external_action:      functor ["(" argument ("," argument)* ")"]
            | ESCAPED_STRING -> string_const
            | NUMBER -> num_const
 
-// List construction and head/tail pattern decomposition
 list_expr: "[" [list_contents] "]"
 ?list_contents: argument ("," argument)*
               | argument "|" argument -> list_head_tail
 
-// Lexer token priority: Logic variables take priority over CNAME
 VARIABLE.2: /[A-Z_][a-zA-Z0-9_]*/
 
-// Common terminals and comment definitions
 %import common.CNAME
 %import common.ESCAPED_STRING
 %import common.NUMBER
@@ -115,29 +100,24 @@ This appendix presents the full declarative source scripts for the multi-agent c
 
 \section{The Cleaner Robot Agent (\texttt{cleaner\_robot.asl})}
 \begin{lstlisting}[language=C++, caption={Complete AgentSpeak script for the Cleaner Robot (\texttt{cleaner\_robot.asl})}]
-// Initial beliefs
 batteria(100).
 posizione(caricabatterie).
 stanza(cucina).
 stanza(soggiorno).
 sporco(soggiorno).
 
-// Initial achievement goal
-+!start : true <- 
++!start : true <-
     .print("Robot Cleaner pronto per le pulizie");
     !ispeziona.
 
-// Plan: Inspect rooms if battery is sufficient
 +!ispeziona : batteria(B) & B > 30 <-
     .print("Batteria sufficiente (", B, "%). Inizio ispezione...");
     !pulisci_se_sporco.
 
-// Plan: Return to charger if battery is low
 +!ispeziona : batteria(B) & B <= 30 <-
     .print("Batteria bassa (", B, "%). Vado a ricaricare.");
     !ricarica.
 
-// Plan: Target dirty rooms and execute cleaning
 +!pulisci_se_sporco : sporco(S) <-
     .print("Trovato sporco in: ", S);
     muoviti(S);
@@ -148,7 +128,6 @@ sporco(soggiorno).
     .print("Stanza ", S, " pulita!");
     !ispeziona.
 
-// Plan: Standby when all rooms are clean
 +!pulisci_se_sporco : not sporco(_) <-
     .print("Tutte le stanze sono pulite per Cleaner Robot. Riposo.");
     muoviti(caricabatterie);
@@ -156,7 +135,6 @@ sporco(soggiorno).
     -posizione(cucina);
     +posizione(caricabatterie).
 
-// Plan: Recharge battery at dock
 +!ricarica : posizione(caricabatterie) <-
     .print("In carica...");
     ricarica(100);
@@ -174,7 +152,6 @@ sporco(soggiorno).
 
 \section{The Smart Robot Agent (\texttt{smart\_robot.asl})}
 \begin{lstlisting}[language=C++, caption={Complete AgentSpeak script for the Smart Robot (\texttt{smart\_robot.asl})}]
-// Initial beliefs
 battery_level(80).
 dirt_detected(cucina).
 dirt_detected(soggiorno).
@@ -183,7 +160,6 @@ dirt_detected(soggiorno).
     .print("Avvio dell'agente Smart Robot.");
     !clean_rooms.
 
-// Plan: Targeted reactive cleaning
 +!clean_rooms : dirt_detected(R) & battery_level(B) & B > 20 <-
     .print("Smart Robot: vado a pulire la stanza: ", R);
     muoviti(R);
@@ -191,7 +167,6 @@ dirt_detected(soggiorno).
     -dirt_detected(R);
     !clean_rooms.
 
-// Plan: Autonomous battery conservation
 +!clean_rooms : battery_level(B) & B <= 20 <-
     .print("Attenzione! La batteria e' troppo bassa. Ritorno alla base di ricarica.");
     muoviti(caricabatterie);
@@ -200,7 +175,6 @@ dirt_detected(soggiorno).
     +battery_level(100);
     !clean_rooms.
 
-// Plan: Standby idle state
 +!clean_rooms : true <-
     .print("Nessuna azione richiesta per Smart Robot. Mi metto in standby.");
     muoviti(caricabatterie).
@@ -222,11 +196,8 @@ namespace godot {
     class BDIAgentNative;
 }
 
-/**
- * @brief Initializes the Cleaner Robot BDI agent in the Godot native environment.
- */
 inline void setup_agent_cleaner_robot(bdi::Agent* a, godot::BDIAgentNative* node) {
-    // 1. Register compiled plan prototypes in the PlanLibrary
+
     a->registerPlan(new Plan_Static_cleaner_robot_0());
     a->registerPlan(new Plan_Static_cleaner_robot_1());
     a->registerPlan(new Plan_Static_cleaner_robot_2());
@@ -235,7 +206,6 @@ inline void setup_agent_cleaner_robot(bdi::Agent* a, godot::BDIAgentNative* node
     a->registerPlan(new Plan_Static_cleaner_robot_5());
     a->registerPlan(new Plan_Static_cleaner_robot_6());
 
-    // 2. Populate initial beliefs into the indexed BeliefBase
     a->getBeliefBase().add(
         "batteria",
         { bdi::Term(100.0) },
@@ -263,17 +233,13 @@ inline void setup_agent_cleaner_robot(bdi::Agent* a, godot::BDIAgentNative* node
     );
 }
 
-/**
- * @brief Initializes the Smart Robot BDI agent in the Godot native environment.
- */
 inline void setup_agent_smart_robot(bdi::Agent* a, godot::BDIAgentNative* node) {
-    // 1. Register compiled plan prototypes
+
     a->registerPlan(new Plan_Static_smart_robot_0());
     a->registerPlan(new Plan_Static_smart_robot_1());
     a->registerPlan(new Plan_Static_smart_robot_2());
     a->registerPlan(new Plan_Static_smart_robot_3());
 
-    // 2. Populate initial beliefs
     a->getBeliefBase().add(
         "battery_level",
         { bdi::Term(80.0) },
@@ -300,7 +266,6 @@ This appendix documents the complete GDScript simulation controller (\texttt{mai
 \begin{lstlisting}[language=Python, caption={Complete Godot scene controller script (\texttt{main.gd})}]
 extends Node2D
 
-# Coordinates for world room positions
 var room_positions = {
     "caricabatterie": Vector2(200, 220),
     "cucina": Vector2(550, 220),
@@ -308,19 +273,15 @@ var room_positions = {
     "salotto": Vector2(900, 220)
 }
 
-# Native C++ BDI agent nodes in the scene tree
 @onready var cleaner_agent_node = $CleanerAgentNode
 @onready var smart_agent_node = $SmartAgentNode
 
-# 2D visual representations of agents
 @onready var cleaner_robot_visual: Node2D = $Environment2D/CleanerRobotVisual
 @onready var smart_robot_visual: Node2D = $Environment2D/SmartRobotVisual
 
-# Dirt visualization nodes
 @onready var dirt_cucina_visual: ColorRect = $Environment2D/Rooms/Cucina/DirtVisual
 @onready var dirt_soggiorno_visual: ColorRect = $Environment2D/Rooms/Soggiorno/DirtVisual
 
-# UI HUD elements
 @onready var cleaner_battery_bar: ProgressBar = $Environment2D/CleanerRobotVisual/BatteryBar
 @onready var smart_battery_bar: ProgressBar = $Environment2D/SmartRobotVisual/BatteryBar
 @onready var cleaner_battery_label: Label = $UI/HeaderPanel/VBoxContainer/BatteryInfoContainer/CleanerBatteryLabel
@@ -335,11 +296,10 @@ var smart_tween: Tween
 func _ready():
     _setup_dynamic_layout()
     get_viewport().size_changed.connect(_setup_dynamic_layout)
-    
-    # Connect native action signals to visual animation handlers
+
     cleaner_agent_node.environment_action.connect(_on_cleaner_agent_action)
     smart_agent_node.environment_action.connect(_on_smart_agent_action)
-    
+
     dirt_cucina_visual.visible = true
     dirt_soggiorno_visual.visible = true
     _update_battery_ui()
@@ -350,7 +310,7 @@ func _setup_dynamic_layout():
     var margin_x = viewport_size.x * 0.20
     var center_x = viewport_size.x * 0.50
     var right_x  = viewport_size.x * 0.80
-    
+
     room_positions["caricabatterie"] = Vector2(margin_x, center_y)
     room_positions["cucina"]         = Vector2(center_x, center_y)
     room_positions["soggiorno"]      = Vector2(right_x,  center_y)
@@ -418,9 +378,6 @@ This appendix provides the concrete C++17 implementations of the static plans ge
 #include <iostream>
 #include "../../TRANSPILER/CPP_LIB/bdi_core.hpp"
 
-/**
- * @brief Plan 0: Triggered by +!start, dispatches internal print and initiates patrol.
- */
 class Plan_Static_cleaner_robot_0 : public bdi::Plan {
 private:
     int current_step = 0;
@@ -470,9 +427,6 @@ public:
     }
 };
 
-/**
- * @brief Plan 1: +!ispeziona : batteria(B) & B > 30 <- !pulisci_se_sporco.
- */
 class Plan_Static_cleaner_robot_1 : public bdi::Plan {
 private:
     int current_step = 0;
@@ -525,9 +479,6 @@ public:
     }
 };
 
-/**
- * @brief Plan 3: +!pulisci_se_sporco : sporco(S) <- muoviti(S); pulisci(S); ...
- */
 class Plan_Static_cleaner_robot_3 : public bdi::Plan {
 private:
     int current_step = 0;
@@ -552,36 +503,36 @@ public:
 
     bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
         switch (current_step) {
-            case 0: { // 1. External action: muoviti(S)
+            case 0: {
                 std::vector<bdi::Term> args = { subst.dereference(bdi::Term("S", true)) };
                 ctx.execute_action("muoviti", args, this->get_action_handle());
                 current_step = 1;
                 return bdi::ExecutionStatus::SUSPENDED;
             }
-            case 1: { // 2. Epistemic belief update: -posizione(caricabatterie)
+            case 1: {
                 bb.remove(bdi::Literal("posizione", { bdi::Term("caricabatterie") }, {}));
                 current_step = 2;
                 return bdi::ExecutionStatus::RUNNING;
             }
-            case 2: { // 3. Epistemic belief update: +posizione(S)
+            case 2: {
                 bdi::Term target = subst.dereference(bdi::Term("S", true));
                 bb.add(bdi::Literal("posizione", { target }, {}));
                 current_step = 3;
                 return bdi::ExecutionStatus::RUNNING;
             }
-            case 3: { // 4. External action: pulisci(S)
+            case 3: {
                 std::vector<bdi::Term> args = { subst.dereference(bdi::Term("S", true)) };
                 ctx.execute_action("pulisci", args, this->get_action_handle());
                 current_step = 4;
                 return bdi::ExecutionStatus::SUSPENDED;
             }
-            case 4: { // 5. Epistemic belief update: -sporco(S)
+            case 4: {
                 bdi::Term target = subst.dereference(bdi::Term("S", true));
                 bb.remove(bdi::Literal("sporco", { target }, {}));
                 current_step = 5;
                 return bdi::ExecutionStatus::RUNNING;
             }
-            case 5: { // 6. Recursive sub-goal: !ispeziona
+            case 5: {
                 std::vector<bdi::Term> args;
                 if (!subgoal_posted) {
                     ctx.post_event(bdi::Event("+!", "ispeziona", args));
@@ -621,8 +572,8 @@ EXPERIMENTAL REPORT: DIRECT COMPARISON JASON 3.3.0 (JAVA) VS C++17 TRANSPILER
 ================================================================================
 
 1. Experiment Objective:
-This benchmark rigorously compares the performance of the academic reference 
-platform Jason 3.3.0 (running on OpenJDK 21 LTS) and the AgentSpeak -> C++17 
+This benchmark rigorously compares the performance of the academic reference
+platform Jason 3.3.0 (running on OpenJDK 21 LTS) and the AgentSpeak -> C++17
 transpilation architecture developed for this thesis.
 
 Both test suites evaluate identical semantic workloads:
@@ -694,28 +645,22 @@ This appendix presents the complete C++ functional verification harness (\texttt
 #include "CPP_LIB/bdi_core.hpp"
 #include "generated_cpp_file/generated_agent_plans.cpp"
 
-// ============================================================================
-// ENVIRONMENT SIMULATOR (MOCK OF THE GODOT GAME ENGINE)
-// ============================================================================
 struct GameEnvironmentMock {
     bdi::Intention* pending_intention = nullptr;
     std::string last_action = "";
     int actions_completed_count = 0;
 
-    void on_action_requested(const std::string& action, 
-                             const std::vector<bdi::Term>& args, 
+    void on_action_requested(const std::string& action,
+                             const std::vector<bdi::Term>& args,
                              bdi::Intention* intention) {
         last_action = action;
         pending_intention = intention;
-        // Simulate engine completing the action asynchronously
+
         intention->set_action_completed(true);
         actions_completed_count++;
     }
 };
 
-// ============================================================================
-// TEST 1: STEP-BY-STEP FUNCTIONAL VALIDATION OF SMART_ROBOT (Horn Rules + NAF)
-// ============================================================================
 void run_functional_validation_smart_robot() {
     std::cout << "===============================================================\n";
     std::cout << " 1. FUNCTIONAL TEST: SMART_ROBOT (LOGICAL DEDUCTION AND CLEANING)\n";
@@ -731,7 +676,6 @@ void run_functional_validation_smart_robot() {
     agent->getBeliefBase().add("dirt_detected", { bdi::Term("cucina") });
     agent->getBeliefBase().add("dirt_detected", { bdi::Term("salotto") });
 
-    // Register Horn rule: needs_cleaning(Room) :- dirt_detected(Room) & not low_battery.
     agent->getResolutionEngine().add_clause(bdi::Clause(
         bdi::Literal("needs_cleaning", { bdi::Term("Room", true) }),
         {
@@ -740,7 +684,6 @@ void run_functional_validation_smart_robot() {
         }
     ));
 
-    // Post startup goal
     agent->postEvent(bdi::Event("+!", "start", {}));
 
     int cycle = 0;
@@ -766,9 +709,6 @@ void run_functional_validation_smart_robot() {
     std::cout << "[VALIDATION RESULT]: SUCCESS! Horn resolution and action execution verified.\n";
 }
 
-// ============================================================================
-// TEST 2: FUNCTIONAL VALIDATION WITH ENVIRONMENT ACTIONS (CLEANER_ROBOT)
-// ============================================================================
 void run_functional_validation_cleaner_robot() {
     std::cout << "\n===============================================================\n";
     std::cout << " 2. FUNCTIONAL TEST: CLEANER_ROBOT (ENVIRONMENT INTERACTION)\n";
@@ -790,8 +730,8 @@ void run_functional_validation_cleaner_robot() {
     agent->getBeliefBase().add("sporco", { bdi::Term("soggiorno") });
 
     GameEnvironmentMock env;
-    agent->setEnvActionCallback([&env](const std::string& act, 
-                                       const std::vector<bdi::Term>& args, 
+    agent->setEnvActionCallback([&env](const std::string& act,
+                                       const std::vector<bdi::Term>& args,
                                        bdi::Intention* intention) {
         env.on_action_requested(act, args, intention);
     });
@@ -825,7 +765,6 @@ This appendix provides the complete declarative AgentSpeak specification for the
 
 \section{The Manager Agent (\texttt{manager.asl})}
 \begin{lstlisting}[language=C++, caption={Manager agent initiating Call For Proposals (\texttt{manager.asl})}]
-// Manager Agent (Contract Net Protocol)
 task("heavy_transport", 100).
 
 +!start : task(TaskName, MaxBudget) <-
@@ -847,7 +786,6 @@ task("heavy_transport", 100).
 
 \section{The First Contractor Agent (\texttt{contractor1.asl})}
 \begin{lstlisting}[language=C++, caption={Contractor 1 bidding on task with low cost (\texttt{contractor1.asl})}]
-// Contractor 1
 distance(40).
 workload(5).
 
@@ -865,7 +803,6 @@ workload(5).
 
 \section{The Second Contractor Agent (\texttt{contractor2.asl})}
 \begin{lstlisting}[language=C++, caption={Contractor 2 bidding on task with high cost (\texttt{contractor2.asl})}]
-// Contractor 2
 distance(80).
 workload(10).
 
@@ -888,7 +825,6 @@ This appendix provides the declarative specifications for the automated warehous
 
 \section{The Dispatcher Agent (\texttt{dispatcher.asl})}
 \begin{lstlisting}[language=C++, caption={Warehouse Dispatcher agent (\texttt{dispatcher.asl})}]
-// Warehouse Dispatcher
 package("Package_A", "Zone_North").
 package("Package_B", "Zone_South").
 
@@ -908,7 +844,6 @@ package("Package_B", "Zone_South").
 
 \section{The Transport Agent (\texttt{robot\_alpha.asl})}
 \begin{lstlisting}[language=C++, caption={Transport robot managing battery thresholds (\texttt{robot\_alpha.asl})}]
-// Warehouse Robot Alpha
 battery(100).
 status("operational").
 
@@ -938,12 +873,10 @@ status("operational").
 This appendix details the declarative source code for the advanced logical inference and Prolog-style list processing scenario (\texttt{tests\_and\_benchmarks/mas\_scenarios/scenario\_d\_logic\_lists/}). It showcases deductive Horn rules, higher-order internal actions (\texttt{.findall}, \texttt{.count}), and dynamic list manipulation (\texttt{.length}, \texttt{.sort}).
 
 \begin{lstlisting}[language=C++, caption={Logic and lists agent demonstration (\texttt{logic\_agent.asl})}]
-// Logic & Lists Agent
 valore(10).
 valore(5).
 valore(20).
 
-// Deductive Horn rule
 greater_than_eight(X) :- valore(X) & X > 8 .
 
 +!start : true <-
@@ -979,7 +912,6 @@ import sys
 import shutil
 from lark import Lark
 
-# Add TRANSPILER directory to import path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from Transpiler import normalize_logic_expr, link_logic_nodes, compile_mas, ensure_source_annotation
@@ -1007,7 +939,7 @@ class TestTranspilerSuite(unittest.TestCase):
         code = 'valore("temperatura", 25.5)[source(sensore1), priority(high)].'
         tree = self.parser.parse(code)
         ast = self.transformer.transform(tree)
-        
+
         self.assertEqual(len(ast), 1)
         self.assertEqual(ast[0]["type"], "belief")
         self.assertEqual(ast[0]["functor"], "valore")
@@ -1022,7 +954,7 @@ class TestTranspilerSuite(unittest.TestCase):
         code = 'nonno(X, Y) :- padre(X, Z) & padre(Z, Y).'
         tree = self.parser.parse(code)
         ast = self.transformer.transform(tree)
-        
+
         self.assertEqual(len(ast), 1)
         self.assertEqual(ast[0]["type"], "belief")
         self.assertEqual(ast[0]["functor"], "nonno")
@@ -1034,7 +966,7 @@ class TestTranspilerSuite(unittest.TestCase):
         code = '+!test : (a(X) | b(Y)) & not c(Z) & X > 10 <- .print(X).'
         tree = self.parser.parse(code)
         ast = self.transformer.transform(tree)
-        
+
         plan = ast[0]
         self.assertEqual(plan["type"], "plan")
         ctx = normalize_logic_expr(plan["context"])
@@ -1058,7 +990,7 @@ class TestTranspilerSuite(unittest.TestCase):
         '''
         tree = self.parser.parse(code)
         ast = self.transformer.transform(tree)
-        
+
         body = ast[0]["body"]
         self.assertTrue(len(body) >= 9)
         self.assertEqual(body[0]["functor"], "print")
@@ -1072,7 +1004,7 @@ class TestTranspilerSuite(unittest.TestCase):
         code = '+!process_list([H|T]) : true <- .print(H); !process_list(T).'
         tree = self.parser.parse(code)
         ast = self.transformer.transform(tree)
-        
+
         trigger_args = ast[0]["trigger"]["literal"]["args"]
         self.assertEqual(len(trigger_args), 1)
         self.assertEqual(trigger_args[0]["type"], "list")
@@ -1086,9 +1018,9 @@ class TestTranspilerSuite(unittest.TestCase):
         mock_asl = os.path.join(self.test_dir, "test_agent.asl")
         with open(mock_asl, "w") as f:
             f.write('fact(1).\\n+!start : fact(X) <- .print("Fatto:", X).\\n')
-            
+
         compile_mas([mock_asl], output_dir=self.test_dir, mode="standalone")
-        
+
         self.assertTrue(os.path.exists(os.path.join(self.test_dir, "main.cpp")))
         self.assertTrue(os.path.exists(os.path.join(self.test_dir, "generated_agent_plans.cpp")))
 
@@ -1161,9 +1093,9 @@ class TestTranspilerSuite(unittest.TestCase):
         mock_asl = os.path.join(self.test_dir, "epistemic_agent.asl")
         with open(mock_asl, "w") as f:
             f.write('fatto_implicito(42).\\n+!start : fatto_implicito(X)[source(self)] <- .print(X).\\n')
-            
+
         compile_mas([mock_asl], output_dir=self.test_dir, mode="standalone")
-        
+
         target_file = os.path.join(self.test_dir, "main.cpp")
         self.assertTrue(os.path.exists(target_file))
         with open(target_file, "r") as f:

@@ -1,86 +1,88 @@
-# Un Set di Istruzioni Astratto per Prolog
-## Traduzione Integrale e Fedele in Lingua Italiana
-
-**Titolo Originale:** *An Abstract Prolog Instruction Set*  
+# An Abstract Prolog Instruction Set
 **Autore:** David H. D. Warren  
-**Affiliazione:** Artificial Intelligence Center, SRI International, Menlo Park, California, USA  
-**Pubblicazione:** *SRI International Technical Note 309*, Ottobre 1983.  
+**Anno:** 1983  
+**Istituzione:** Artificial Intelligence Center, SRI International, Menlo Park, California  
+**Technical Note:** 309  
+**Titolo Originale:** *An Abstract Prolog Instruction Set*  
+**Traduzione Integrale e Fedele ad Uso Accademico**
 
 ---
 
-### Nota Introduttiva del Traduttore
-Il celebre rapporto tecnico TN-309 di David H. D. Warren descrive l'architettura della **Warren's Abstract Machine (WAM)**, la macchina astratta che ha rivoluzionato l'implementazione pratica della programmazione logica. Prima della WAM, i sistemi Prolog erano considerati interpreti accademici lenti e voraci di memoria. Warren ha dimostrato che un programma logico dichiarativo può essere compilato direttamente in codice macchina ad altissima velocità, paragonabile alle prestazioni del linguaggio C e Lisp. La WAM è divenuta lo standard universale di esecuzione per Prolog, Mercury e numerosi motori BDI.
+## 1. Introduzione e Motivazioni Ingegneristiche
+
+Il presente rapporto descrive una specifica formale per una macchina astratta a registri concepita espressamente per l'esecuzione efficiente del linguaggio di programmazione Prolog. La motivazione fondamentale di questa architettura risiede nella constatazione che gli interpreti classici di Prolog basati sulla manipolazione dinamica di alberi di sintassi e sullo structure sharing soffrono di overhead inaccettabili in termini di tempo di decodifica, gestione della memoria e traffico di bus.
+
+L'architettura proposta, denominata in seguito **Warren's Abstract Machine (WAM)**, converte il problema dell'unificazione simbolica e della risoluzione logica in sequenze lineari di istruzioni macchina compilate, equiparabili per velocità di esecuzione al codice generato da compilatori per linguaggi procedurali convenzionali come Pascal, C o Lisp.
 
 ---
 
-### Abstract
-In questo rapporto tecnico presentiamo un'architettura astratta per l'esecuzione compilata del linguaggio di programmazione Prolog. La macchina astratta definisce un set di registri, layout di memoria lineare specializzati e un repertorio di istruzioni a basso livello ottimizzate per l'unificazione e la gestione del flusso di controllo non-deterministico. L'architettura realizza il passaggio dei parametri nei registri di macchina, compila l'unificazione in sequenze specializzate di istruzioni di lettura/scrittura (modalità Read/Write), gestisce il backtracking mediante frame compatti di punti di scelta (*choice points*) sul trail stack e implementa l'indicizzazione delle clausole tramite tabelle hash a due livelli.
+## 2. Aree di Dati e Strutture di Memoria
+
+La memoria astratta della macchina si compone di cinque registri principali e quattro aree di memoria distinte:
+
+### 2.1 Spazi di Memoria
+1. **Code Area**: Contiene il codice istruzioni compilato per le procedure Prolog e le tabelle di salto di indicizzazione.
+2. **Heap (Global Stack)**: Spazio a crescita ascendente in cui vengono allocate le strutture composite di lunga vita (termini strutturati, liste) e le variabili logiche globalizzate che sopravvivono all'attivazione della clausola.
+3. **Local Stack**: Spazio a crescita ascendente contenente sia i *Frame di Ambiente* (per la memorizzazione di variabili permanenti e continuazioni) sia i *Choice Point Frame* (per il salvataggio dello stato in corrispondenza di biforcazioni non-deterministiche).
+4. **Trail**: Vettore di indirizzi di celle di memoria che sono state legate durante l'esecuzione e che devono essere ripristinate allo stato unbound in caso di backtracking.
+5. **Push-Down List (PDL)**: Stack ausiliario e compatto utilizzato esclusivamente dalla routine di unificazione generale per gestire la visita ricorsiva delle sottostrutture senza allocare memoria dinamica generale.
+
+### 2.2 Registri Fondamentali della CPU Astratta
+- `P`: Program Counter, punta all'istruzione successiva da decodificare ed eseguire.
+- `CP`: Continuation Pointer, indirizzo di ritorno all'istruzione successiva al termine della chiamata corrente.
+- `E`: Environment Pointer, punta al frame di ambiente attivo sul Local Stack.
+- `B`: Backtrack Pointer, punta al choice point più recente sul Local Stack.
+- `H`: Heap Pointer, punta alla prima locazione libera al top dello Heap.
+- `TR`: Trail Pointer, punta alla prima locazione libera nel Trail Stack.
+- `S`: Structure Pointer, registro interno che punta alla cella corrente durante il matching di strutture in Read Mode.
+- `mode`: Registro a singolo bit che discrimina tra `READ` (ispezione e unificazione) e `WRITE` (costruzione di nuovi termini).
+- `A1, A2, ..., An`: Registri di argomento e registri temporanei usati per il passaggio parametri tra predicati.
 
 ---
 
-### 1. Architettura della Memoria e Registri (Memory Areas and Registers)
-La WAM mappa l'esecuzione logica su cinque aree lineari di memoria disgiunte:
+## 3. Classificazione e Sintassi delle Istruzioni
 
-1. **Codice (Code Area):** Contiene le istruzioni compilate del programma Prolog.
-2. **Heap (o Global Stack):** Memorizza le strutture composte (termini) e le variabili logiche non vincolate che sopravvivono al ciclo di vita delle singole clausole (*variabili globali*). Cresce verso l'alto.
-3. **Stack Locale (Local Stack / Environment Stack):** Contiene due tipi di frame:
-   - **Environment Frames ($E$):** Record di attivazione per clausole non banali, contenenti i puntatori di rientro e le variabili locali di una clausola;
-   - **Choice Point Frames ($B$):** Strutture dati allocate quando un predicato ammette più clausole alternative, salvando lo stato completo dei registri per consentire il backtracking.
-4. **Trail Stack ($TR$):** Uno stack ausiliario in cui vengono annotati gli indirizzi delle variabili logiche condizionali istanziate durante la computazione. In caso di backtracking, il runtime scandisce il Trail e ripristina le variabili a non legate (*unbinding*).
-5. **PDL (Push-Down List):** Una piccola pila temporanea impiegata dall'algoritmo di unificazione generale per analizzare ricorsivamente strutture nidificate.
+Il set di istruzioni WAM si articola formalmente in cinque classi funzionali:
 
-#### Registri Chiave della Macchina:
-- $P$: Program Counter (puntatore all'istruzione corrente);
-- $CP$: Continuation Pointer (indirizzo di ritorno al chiamante);
-- $E$: Puntatore all'ambiente locale corrente;
-- $B$: Puntatore all'ultimo Choice Point attivo sul Local Stack;
-- $H$: Puntatore alla cima dell'Heap (prossima cella libera);
-- $HB$: Copia di $H$ salvata nell'ultimo choice point (usata per reclamation di memoria);
-- $TR$: Puntatore alla cima del Trail;
-- $S$: Puntatore alla struttura corrente sull'Heap (usato durante la modalità di unificazione);
-- $A_1, A_2, \dots, A_n$: Registri argomenti, utilizzati per passare parametri alle procedure e ospitare variabili temporanee $X_i$.
+### 3.1 Istruzioni di Argomento: `put_*`
+Utilizzate dalla clausola chiamante per preparare i dati nei registri di argomento $A_i$ prima di invocare una procedura:
+- `put_variable Xn, Ai`: Alloca una nuova variabile non instanziata sullo Heap, inserisce un riferimento circolare all'indirizzo corrispondente sia in `Xn` sia in `Ai`.
+- `put_value Xn, Ai`: Copia il riferimento o valore contenuto nel registro temporaneo/permanente `Xn` nel registro di argomento `Ai`.
+- `put_unsafe_value Yn, Ai`: Se la variabile permanente `Yn` punta a una cella sul Local Stack all'interno dell'ambiente corrente pronto per essere deallocato, globalizza la variabile spostandola sullo Heap prima di passarne il riferimento in `Ai`, prevenendo la comparsa di dangling pointers.
+- `put_structure f/n, Ai`: Alloca una cella sullo Heap con funtore `f/n`, e carica in `Ai` un puntatore con tag `STR` a tale indirizzo.
+- `put_list Ai`: Inizializza una cella di tipo `LIS` sullo Heap e ne memorizza il puntatore in `Ai`.
 
----
+### 3.2 Istruzioni di Testa: `get_*`
+Posizionate all'inizio di una clausola per confrontare gli argomenti formali della testa con gli argomenti effettivi passati nei registri $A_i$:
+- `get_variable Xn, Ai`: Assegna direttamente il valore di `Ai` al registro `Xn`. Se `Xn` non era instanziata, acquisisce l'identità dell'argomento.
+- `get_value Xn, Ai`: Invoca l'unificatore generale per unificare il contenuto già presente in `Xn` con quello presente in `Ai`.
+- `get_structure f/n, Ai`: Dereferenzia `Ai`. Se è una variabile non legata, la lega a una nuova struttura `f/n` allocata sullo Heap e imposta `mode = WRITE`. Se è una struttura con funtore identico `f/n`, imposta il registro `S` all'indirizzo del suo primo argomento e setta `mode = READ`. Altrimenti, scatena un fallimento immediato.
+- `get_list Ai`: Simile a `get_structure`, ma specializzata per liste `[H|T]` con arità 2.
+- `get_constant c, Ai`: Verifica se il valore dereferenziato di `Ai` coincide con la costante `c`.
 
-### 2. Le Istruzioni di Clausola e Unificazione (The WAM Instruction Set)
-Warren suddivide il set di istruzioni in famiglie funzionali rigorose:
+### 3.3 Istruzioni di Unificazione: `unify_*`
+Seguono immediatamente una `get_structure`, `get_list`, `put_structure` o `put_list` per processare sequenzialmente ciascun elemento costituente la struttura:
+- `unify_variable Xn`: In modalità `READ`, estrae la cella puntata da `S` e la salva in `Xn` (incrementando `S`). In modalità `WRITE`, alloca una variabile libera sullo Heap e la memorizza in `Xn` (incrementando `H`).
+- `unify_value Xn`: In modalità `READ`, chiama l'unificazione completa tra `Xn` e `*S` (incrementando `S`). In modalità `WRITE`, scrive il valore di `Xn` sullo Heap (incrementando `H`).
+- `unify_void n`: Salta $n$ posizioni senza effettuare binding (ottimizzazione per variabili anonime `_`).
 
-#### 2.1 Istruzioni "Put" (Preparazione dei Parametri di Chiamata)
-Eseguite dal chiamante prima di invocare un predicato per caricare i registri $A_i$:
-- `put_variable Xn, Ai`: Alloca una nuova variabile non legata sull'Heap e ne memorizza il riferimento in $X_n$ e nell'argomento $A_i$.
-- `put_value Xn, Ai`: Copia il valore della variabile o del termine da $X_n$ nel registro $A_i$.
-- `put_structure Functor/Arity, Ai`: Alloca la testa di una struttura sull'Heap e ne assegna il puntatore ad $A_i$.
+### 3.4 Istruzioni di Flusso di Controllo
+- `call P, N`: Salva `CP` puntante all'istruzione successiva, imposta il numero di variabili vive a $N$ per consentire l'eventuale garbage collection dello stack, e salta all'indirizzo del predicato `P`.
+- `execute P`: Salto incondizionato (Tail Call). Invoca `P` riutilizzando il frame corrente senza aggiornare `CP`.
+- `proceed`: Ritorno da procedura unitaria (senza corpo). Assegna `P = CP`.
+- `allocate`: Riserva memoria sul Local Stack per un nuovo frame di ambiente, memorizzando il vecchio puntatore `E` e il registro `CP`.
+- `deallocate`: Recupera il vecchio `E` e `CP` dal frame corrente, accorciando il Local Stack prima dell'esecuzione dell'ultimo goal della clausola.
 
-#### 2.2 Istruzioni "Get" (Pattern Matching della Testa della Clausola)
-Eseguite all'inizio della clausola chiamata per unificare gli argomenti $A_i$ con i parametri formali:
-- `get_variable Xn, Ai`: Assegna semplicemente il valore contenuto in $A_i$ al registro locale $X_n$.
-- `get_value Xn, Ai`: Invoca l'unificazione completa tra il valore presente in $X_n$ e il registro $A_i$.
-- `get_structure Functor/Arity, Ai`: Ispeziona il registro $A_i$:
-  - Se $A_i$ punta a una variabile libera: imposta la macchina in **Modalità Scrittura (Write Mode)**, costruisce la struttura sull'Heap e lega la variabile.
-  - Se $A_i$ punta a una struttura con lo stesso funtore e arietà: imposta la macchina in **Modalità Lettura (Read Mode)**, posiziona il registro $S$ sui sotto-argomenti.
-  - Se il funtore differisce: **FALLIMENTO** (innesca il backtracking immediato).
-
-#### 2.3 Istruzioni "Unify" (Manipolazione Sequenziale degli Argomenti)
-Eseguite in sequenza dopo una `get_structure` o `put_structure`:
-- Operano bi-modalmente: se il flag è in *Read Mode*, unificano l'argomento della cella puntata da $S$ con il registro indicato; se in *Write Mode*, costruiscono la nuova cella direttamente sulla cima dell'Heap ($H$).
+### 3.5 Istruzioni di Scelta e Non-Determinismo
+- `try_me_else Label`: Alloca un nuovo Choice Point salvando $A_1 \dots A_n$, `E`, `CP`, `B`, `TR`, `H`, e imposta `BP = Label`.
+- `retry_me_else Label`: Ripristina i registri dallo snapshot del Choice Point attivo e aggiorna `BP = Label`.
+- `trust_me`: Ripristina lo stato dal Choice Point corrente e rimuove il Choice Point dal Local Stack (`B = B->prev`).
 
 ---
 
-### 3. Controllo, Backtracking e Scelta (Control and Choice Points)
-La gestione delle alternative non-deterministiche è implementata tramite quattro istruzioni cardinali:
-1. `try_me_else Label`: Alloca un nuovo Choice Point sul Local Stack, salvando tutti i registri correnti ($A_i, E, CP, TR, H$), imposta il puntatore di fallimento alternativo a `Label` e procede con la prima clausola.
-2. `retry_me_else Label`: Riattiva il Choice Point corrente ripristinando i registri salvati, aggiorna il puntatore alternativo alla nuova etichetta e tenta la clausola successiva.
-3. `trust_me`: Tenta l'ultima clausola alternativa ed elimina (*dealloca*) il Choice Point dal Local Stack.
-4. `fail`: Istruzione forzata di fallimento: arretra al Choice Point puntato da $B$, ripristina $H$ a $HB$, unwinda il Trail fino a $TR$ e salta all'etichetta alternativa.
+## 4. Analisi di Correttezza e Ottimizzazioni di Efficienza
 
----
-
-### 4. Indicizzazione delle Clausole (Clause Indexing)
-Warren introduce l'indicizzazione basata sul tipo e sul valore del primo argomento ($A_1$):
-- `switch_on_term Lv, Lc, Ll, Ls`: Ispeziona il tag di tipo del dato in $A_1$: salta istantaneamente a $L_v$ se è una variabile, a $L_c$ se è una costante, a $L_l$ se è una lista (`./2`), a $L_s$ se è una struttura generica.
-- `switch_on_constant` e `switch_on_structure`: Tabelle hash compilate che riducono il tempo di selezione della clausola da $O(n)$ a $O(1)$.
-
----
-
-### 5. Conclusioni e Valutazione
-La WAM ha trasformato Prolog da un interprete ingenuo a un linguaggio industriale competitivo, dimostrando che la programmazione dichiarativa può essere eseguita ad altissima velocità mediante un'attenta architettura di memoria lineare.
+Warren dimostra che questa macchina garantisce:
+1. **Assenza di Overhead di Interpretazione**: Le clausole Prolog deterministicamente risolvibili (ad es. funzioni aritmetiche o predicati funzionali) vengono eseguite con lo stesso numero di accessi alla memoria di codice procedurale C compilato.
+2. **Conservazione della Memoria tramite Deallocazione Precoci**: Con l'accoppiamento di `deallocate` e `execute`, le chiamate ricorsive destre non consumano spazio sullo stack locale, mantenendo la complessità spaziale a $O(1)$.
+3. **Linearizzazione dell'Unificazione**: La separazione tra modalità `READ` e `WRITE` evita la creazione preventiva di strutture temporanee sullo heap quando una clausola necessita unicamente di verificare la corrispondenza dei pattern.
