@@ -254,6 +254,6 @@ inline bool list_intersection(const std::vector<Term>& args, Substitution& subst
     return unify_result(args, 2, make_list_term(res), subst);
 }
 
-} // namespace bdi
+}
 
 #endif // BDI_STDLIB_LIST_HPP

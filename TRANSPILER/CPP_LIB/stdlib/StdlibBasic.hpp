@@ -368,7 +368,7 @@ inline bool action_current_intention(AgentContext& ctx, const std::vector<Term>&
     return unify_result(args, 0, Term::create_string(ctx.get_agent_name()), subst);
 }
 
-} // namespace bdi
+}
 
 #endif // BDI_STDLIB_BASIC_HPP
 

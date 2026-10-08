@@ -304,6 +304,6 @@ inline bool action_remove_annot(const std::vector<Term>& args, Substitution& sub
     return false;
 }
 
-} // namespace bdi
+}
 
 #endif // BDI_STDLIB_STRING_MATH_HPP

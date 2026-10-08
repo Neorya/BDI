@@ -42,7 +42,7 @@ enum Type {
     COMPOUND   ///< Compound term / literal predicate
 };
 
-} // namespace bdi
+}
 
 #endif // BDI_TYPE_HPP
 

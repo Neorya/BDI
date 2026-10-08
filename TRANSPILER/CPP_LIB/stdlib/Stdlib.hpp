@@ -102,7 +102,7 @@ inline bool execute_internal_action(
     return false;
 }
 
-} // namespace bdi
+}
 
 #endif // BDI_STDLIB_HPP
 

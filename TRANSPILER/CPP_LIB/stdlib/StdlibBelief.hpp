@@ -109,6 +109,6 @@ inline bool action_count(AgentContext& ctx, const std::vector<Term>& args, Subst
     return unify_result(args, 1, Term::create_number(counter), subst);
 }
 
-} // namespace bdi
+}
 
 #endif // BDI_STDLIB_BELIEF_HPP

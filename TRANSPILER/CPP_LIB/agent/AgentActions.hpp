@@ -46,7 +46,7 @@ inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substi
  */
 inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst);
 
-} // namespace bdi
+}
 
 #endif // BDI_AGENT_ACTIONS_HPP
 

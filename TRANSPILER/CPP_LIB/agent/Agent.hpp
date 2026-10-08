@@ -594,6 +594,6 @@ inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, S
     return true;
 }
 
-} // namespace bdi
+}
 
 #endif // BDI_AGENT_HPP

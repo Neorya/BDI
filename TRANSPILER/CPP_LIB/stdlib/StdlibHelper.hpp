@@ -103,7 +103,7 @@ inline Term make_list_term(const std::vector<Term>& elements) {
     return Term::create_list(elements); 
 }
 
-} // namespace bdi
+}
 
 #endif // BDI_STDLIB_HELPER_HPP
 
