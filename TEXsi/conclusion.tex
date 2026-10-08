@@ -96,6 +96,8 @@ While the proposed framework successfully achieves its core objectives, several 
 In declarative AgentSpeak(L), action execution is formalized as an instantaneous atomic state reduction ($\langle ag, \mathcal{I} \rangle \longrightarrow \langle ag', \mathcal{I}' \rangle$). In interactive game engines, however, physical behaviors are inherently durative, spanning dozens or hundreds of frames (e.g., character navigation along pathfinding waypoints, playing multi-stage skeletal animations, or awaiting physics collision triggers).
 
 In the current implementation of \emph{VESNAPRO C++}, when a plan step triggers an external action via \texttt{ctx.execute\_action()}, the intention's status transitions to \texttt{ExecutionStatus::SUSPENDED}, registering an asynchronous \texttt{BDIActionHandle} with the Godot engine. During each frame tick, the agent's round-robin scheduler iterates through the active intention pool (\texttt{intentions}):
+\noindent
+\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=C++, caption={Suspension check inside round-robin intention loop.}]
 if (intentions[idx]->status == ExecutionStatus::SUSPENDED) {
 
@@ -108,6 +110,7 @@ if (intentions[idx]->status == ExecutionStatus::SUSPENDED) {
     }
 }
 \end{lstlisting}
+\end{minipage}
 
 Although non-runnable intentions are skipped without re-evaluating plan logic, polling the completion flags of suspended intentions still introduces minor cache pollution and CPU pipeline overhead when hundreds of agents wait for long-running animations. A dedicated, event-driven reactive wake-up architecture—where suspended intentions are evicted from the active scheduling vector and re-enqueued exclusively upon signal notification—would eliminate busy-polling entirely.
 
@@ -147,6 +150,8 @@ The transpiler currently synthesizes declarative plans into discrete finite-stat
 
 Migrating to native \textbf{C++20 stackless coroutines} (\texttt{co\_await}, \texttt{co\_yield}, \texttt{co\_return}) offers a superior, zero-overhead execution paradigm. Under C++20, each synthesized plan can be structured as a standard C++ function whose activation frame is managed directly by the compiler:
 
+\noindent
+\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=C++, caption={Conceptual C++20 coroutine plan execution with \texttt{co\_await}.}]
 struct PlanCoroutine {
     struct promise_type {
@@ -173,6 +178,7 @@ PlanCoroutine plan_clean_patrol(bdi::AgentContext& ctx, bdi::Substitution& subst
     ctx.assert_belief(bdi::Literal("at", {bdi::Term("waypoint_1")}));
 }
 \end{lstlisting}
+\end{minipage}
 
 This coroutine architecture yields three profound advantages:
 \begin{enumerate}

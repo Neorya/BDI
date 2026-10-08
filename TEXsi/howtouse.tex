@@ -37,6 +37,8 @@ Developing autonomous NPC behaviors using the proposed framework follows a strea
 
 The native library is recognized by Godot through a standard GDExtension manifest file (\texttt{bdi\_agent\_plugin.gdextension}):
 
+\noindent
+\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=bash, caption={GDExtension plugin manifest configuration}]
 [configuration]
 entry_symbol = "initialize_bdi_plugin"
@@ -47,6 +49,7 @@ linux.debug.x86_64 = "res://bin/libbdi_agent_plugin.linux.template_debug.x86_64.
 linux.release.x86_64 = "res://bin/libbdi_agent_plugin.linux.template_release.x86_64.so"
 windows.debug.x86_64 = "res://bin/bdi_agent_plugin.windows.template_debug.x86_64.dll"
 \end{lstlisting}
+\end{minipage}
 
 Once compiled, Godot's editor automatically recognizes \texttt{BDIAgentNative} in the ``Create New Node'' dialog. In the Inspector dock, developers configure the agent parameters:
 \begin{itemize}
@@ -65,6 +68,8 @@ To validate the practical operability of the framework, a 2D multi-agent simulat
 
 The primary cleaning agent (\texttt{cleaner\_robot.asl}) demonstrates recursive patrol, epistemic belief revision, opportunistic dirty-room cleaning, and goal-directed battery management:
 
+\noindent
+\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=C++, caption={Excerpt from \texttt{cleaner\_robot.asl} showing reactive plans and battery management}]
 battery(100).
 position(chargestation).
@@ -97,6 +102,7 @@ dirty(living_room).
     -position(_);
     +position(chargestation).
 \end{lstlisting}
+\end{minipage}
 
 The declarative specification encapsulates pure intentional logic: the agent does not handle pixel coordinates, tween curves, or frame deltas. It reasons purely in terms of symbolic beliefs and desired goal states.
 
@@ -105,6 +111,8 @@ The declarative specification encapsulates pure intentional logic: the agent doe
 
 To demonstrate decentralized multi-agent interaction, the 2D simulation incorporates a secondary autonomous entity: the \textbf{Smart Robot} (\texttt{smart\_robot.asl}). While the Cleaner Robot methodically traverses the environment in fixed patrol loops, the Smart Robot operates on an opportunistic, demand-driven heuristic:
 
+\noindent
+\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=C++, caption={Declarative specification of \texttt{smart\_robot.asl}}]
 battery_level(80).
 dirt_detected(cucina).
@@ -133,6 +141,7 @@ dirt_detected(soggiorno).
     .print("No outstanding tasks. Entering standby.");
     muoviti(caricabatterie).
 \end{lstlisting}
+\end{minipage}
 
 When both agents operate simultaneously in the Godot scene tree:
 \begin{itemize}
@@ -145,6 +154,8 @@ When both agents operate simultaneously in the Godot scene tree:
 
 The physical manifestations of movement, cleaning animations, and sensory updates are managed in the scene's GDScript controller (\texttt{main.gd}). When a plan triggers an external action, \texttt{BDIAgentNative} suspends the calling intention and emits the \texttt{environment\_action} signal:
 
+\noindent
+\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Python, caption={Asynchronous action bridge and callback in GDScript (\texttt{main.gd})}]
 func _ready():
 
@@ -169,6 +180,7 @@ func _on_cleaner_agent_action(action_name: String, args: Array, handle: RefCount
                 handle.call("complete")
             )
 \end{lstlisting}
+\end{minipage}
 
 This decouples symbolic deliberation from spatial rendering. The agent intention remains non-blocking: while the robot is physically traveling toward the kitchen over several seconds, other intentions or concurrent agents continue executing without CPU stalls.
 

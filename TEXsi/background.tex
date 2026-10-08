@@ -357,6 +357,8 @@ To understand Jason's runtime mechanics, its architecture can be inspected throu
 \subsubsection{Cognitive Agent Core (\texttt{jason.asSemantics.Agent})}
 In Jason, an individual agent's mental state and deliberation primitives are encapsulated by the primary class \texttt{Agent} (formally denoted as $\mathit{Ag}$), as illustrated in Listing~\ref{lst:jason_agent}.
 
+\noindent
+\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Java, caption={Structural outline of the cognitive core (\texttt{Agent.java})}, label={lst:jason_agent}]
 package jason.asSemantics;
 
@@ -374,6 +376,7 @@ public class Agent implements Serializable {
     public Message   selectMessage(Queue<Message> mailbox) { ... }
 }
 \end{lstlisting}
+\end{minipage}
 
 \noindent
 The \texttt{Agent} class coordinates three primary sub-systems:
@@ -391,6 +394,8 @@ While \texttt{Agent} encapsulates static knowledge and selection policies, the d
 \end{equation}
 Listing~\ref{lst:jason_circumstance} shows how this formal tuple directly corresponds to Java collections within the interpreter.
 
+\noindent
+\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Java, caption={Primary data structures of operational state (\texttt{Circumstance.java})}, label={lst:jason_circumstance}]
 package jason.asSemantics;
 
@@ -405,6 +410,7 @@ public class Circumstance implements Serializable {
     private Queue<ActionExec>        FA;
 }
 \end{lstlisting}
+\end{minipage}
 
 \noindent
 Each field operationalizes a theoretical element of the BDI model:
@@ -418,6 +424,8 @@ Each field operationalizes a theoretical element of the BDI model:
 \subsubsection{Reasoning Loop Engine (\texttt{jason.asSemantics.TransitionSystem})}
 The execution semantics of AgentSpeak are implemented by the \texttt{TransitionSystem} class. It drives the agent through a deterministic sequence of formal transition states, grouped into three macro-phases: \texttt{sense()}, \texttt{deliberate()}, and \texttt{act()}, as outlined in Listing~\ref{lst:jason_ts}.
 
+\noindent
+\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Java, caption={Reasoning cycle and state transitions (\texttt{TransitionSystem.java})}, label={lst:jason_ts}]
 package jason.asSemantics;
 
@@ -434,6 +442,7 @@ public class TransitionSystem {
     }
 }
 \end{lstlisting}
+\end{minipage}
 
 \noindent
 The engine executes eight sequential transition stages during each cycle:
@@ -451,6 +460,8 @@ The engine executes eight sequential transition stages during each cycle:
 \subsubsection{Architectural Bridge (\texttt{jason.architecture.AgArch})}
 To ensure strict decoupling between BDI reasoning and external infrastructure, Jason employs an Adapter pattern through \texttt{AgArch} (Listing~\ref{lst:jason_agarch}).
 
+\noindent
+\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Java, caption={Infrastructure abstraction layer (\texttt{AgArch.java})}, label={lst:jason_agarch}]
 package jason.architecture;
 
@@ -467,6 +478,7 @@ public class AgArch {
     }
 }
 \end{lstlisting}
+\end{minipage}
 
 \noindent
 The \texttt{AgArch} layer abstracts platform-specific I/O, networking, and threading. Whether an agent executes inside a simulated JVM, over a distributed JADE/HTTP network, or aboard physical robotic hardware (e.g., via ROS), the cognitive core remains identical; only \texttt{AgArch} is adapted to route \texttt{perceive()}, \texttt{act()}, and \texttt{sendMsg()}.
@@ -474,6 +486,8 @@ The \texttt{AgArch} layer abstracts platform-specific I/O, networking, and threa
 \subsubsection{External Simulation Environment (\texttt{jason.environment.Environment})}
 External physical or simulated worlds are modeled by subclassing \texttt{Environment}, as shown in Listing~\ref{lst:jason_env}.
 
+\noindent
+\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Java, caption={Simulation environment interface (\texttt{Environment.java})}, label={lst:jason_env}]
 package jason.environment;
 
@@ -487,6 +501,7 @@ public class Environment {
     }
 }
 \end{lstlisting}
+\end{minipage}
 
 \noindent
 The environment developer overrides \texttt{executeAction(agName, act)} to implement the physical consequences of agent actions (e.g., moving in a grid or actuating hardware) and maintains percept lists accessed by \texttt{getPercepts(agName)}.

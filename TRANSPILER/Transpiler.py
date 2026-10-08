@@ -30,22 +30,22 @@ def normalize_logic_expr(expr):
     @param expr AST dictionary representing the logical expression to normalize.
     @return The normalized logical expression dictionary.
     """
-    # 1 - If the expression is not a dictionary (e.g. boolean primitive), return unchanged
+    # If the expression is not a dictionary (e.g. boolean primitive), return unchanged
     if not isinstance(expr, dict):
         return expr
 
     t = expr.get("type")
     
-    # 2 - If node is a pure literal, convert to explicit belief check
+    # If node is a pure literal, convert to explicit belief check
     if t == "literal":
         return {"type": "belief_check", **{k: v for k, v in expr.items() if k != "type"}}
         
-    # 3 - If node is binary AND or OR, recursively normalize both branches
+    # If node is binary AND or OR, recursively normalize both branches
     if t in ("logical_and", "logical_or"):
         expr["left"]  = normalize_logic_expr(expr["left"])
         expr["right"] = normalize_logic_expr(expr["right"])
     elif t == "logical_not":
-        # 4 - If unary NOT, normalize nested inner expression
+        # If unary NOT, normalize nested inner expression
         expr["expr"] = normalize_logic_expr(expr["expr"])
     return expr
 
@@ -59,14 +59,14 @@ def link_logic_nodes(expr, parent_and=None):
     @param expr Current logical expression node.
     @param parent_and Reference to the parent `logical_and` node, if present.
     """
-    # 1 - Base termination condition for non-dictionary nodes
+    # Base termination condition for non-dictionary nodes
     if not isinstance(expr, dict):
         return
 
-    # 2 - Store reference to parent AND node
+    # Store reference to parent AND node
     expr["_parent_and"] = parent_and
 
-    # 3 - Recursive traversal based on node type
+    # Recursive traversal based on node type
     if expr["type"] == "logical_and":
         link_logic_nodes(expr["left"],  expr)
         link_logic_nodes(expr["right"], parent_and)
@@ -127,33 +127,33 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
     @param output_dir Destination directory for generated C++ files (default: "generated_cpp_file").
     @param mode Compilation mode ("standalone" or "godot").
     """
-    # 1 - Initialize Lark LALR parser and custom AST transformer
+    # Initialize Lark LALR parser and custom AST transformer
     parser      = Lark(agentspeak_grammar, parser="lalr")
     transformer = AgentSpeakToData()
     agents      = []
 
-    # 2 - Process each .asl file path argument
+    # Process each .asl file path argument
     for path in file_paths:
-        # 2.1 - Verify source file existence on disk
+        # Verify source file existence on disk
         if not os.path.exists(path):
             print(f"[ERROR] File not found: {path}")
             continue
 
-        # 2.2 - Determine agent name from file base name
+        # Determine agent name from file base name
         agent_name = os.path.splitext(os.path.basename(path))[0]
         with open(path, "r", encoding="utf-8") as f:
             asl_code = f.read()
 
-        # 2.3 - Parse source code and transform into structured AST
+        #  Parse source code and transform into structured AST
         extracted = transformer.transform(parser.parse(asl_code))
 
-        # 2.4 - Normalize and link logical nodes in context guards across all plans
+        #  Normalize and link logical nodes in context guards across all plans
         for node in extracted:
             if node["type"] == "plan" and node["context"]["type"] != "true":
                 node["context"] = normalize_logic_expr(node["context"])
                 link_logic_nodes(node["context"])
 
-        # 2.5 - Internal helper to flatten Horn rule bodies into conjunction lists
+        #  Internal helper to flatten Horn rule bodies into conjunction lists
         def flatten_rule_body(body_node):
             if not isinstance(body_node, dict): return []
             if body_node.get("type") == "logical_and":
@@ -174,7 +174,7 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
         rules = []
         beliefs = []
         
-        # 2.6 - Separate simple atomic facts from Horn rules with antecedent bodies
+        #  Separate simple atomic facts from Horn rules with antecedent bodies
         for d in extracted:
             if d["type"] == "belief":
                 annots = ensure_source_annotation(d.get("annotations", []))
@@ -192,7 +192,7 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
                     # Otherwise represents an unconditional fact (initial belief)
                     beliefs.append(d)
 
-        # 2.7 - Store compiled agent metadata and extracted components
+        #  Store compiled agent metadata and extracted components
         agents.append({
             "name":    agent_name,
             "plans":   [d for d in extracted if d["type"] == "plan"],
@@ -200,10 +200,10 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
             "rules":   rules,
         })
 
-    # 3 - Create destination directory if it does not exist
+    # Create destination directory if it does not exist
     os.makedirs(output_dir, exist_ok=True)
 
-    # 4 - Render C++ plan implementations using Jinja2 template
+    #  Render C++ plan implementations using Jinja2 template
     plan_tpl = Template(cpp_plan_template_logic)
 
     with open(os.path.join(output_dir, "generated_agent_plans.cpp"), "w", encoding="utf-8") as f:
