@@ -1,3 +1,11 @@
+/**
+ * @file StdlibHelper.hpp
+ * @brief Helper and utility functions for AgentSpeak standard library actions.
+ * 
+ * Provides common normalization, unification dispatch, variable extraction,
+ * and list construction routines shared across internal standard library actions.
+ */
+
 #ifndef BDI_STDLIB_HELPER_HPP
 #define BDI_STDLIB_HELPER_HPP
 
@@ -8,38 +16,56 @@
 namespace bdi {
 
 /**
- * @brief Resolves a term to its numerical root value.
- * @param t The numerical term.
- * @param subst Current substitution to resolve variables.
- * @return Resolved double value.
+ * @brief Resolves a term through the substitution environment to its numerical double value.
+ * 
+ * @param t The logical term to resolve (expected to be a number or bound to one).
+ * @param subst Current substitution environment used to resolve variable bindings.
+ * @return Resolved double precision floating-point value.
  */
 inline double resolve_num(const Term& t, Substitution& subst) {
+    // Traverse substitution graph to retrieve the bound root value
     return find_root(t, subst).as_double();
 }
 
 /**
- * @brief Unifies an operation result with the destination target term.
- * @param args Vector of arguments (result is located at index res_idx).
- * @param res_idx Index at which to unify/bind the result.
- * @param res_val Computed value to bind.
- * @param subst Substitution to update when binding free variables.
- * @return true if unification succeeds or values match, false otherwise.
+ * @brief Unifies a computed operation result with the destination target term in the argument list.
+ * 
+ * If the destination term at index `res_idx` is an unbound variable, this function creates
+ * or updates the variable binding in the substitution environment. If the destination term
+ * is already ground/bound, it checks for logical equality with the computed value.
+ * 
+ * @param args Vector of action arguments containing the target term at index `res_idx`.
+ * @param res_idx Zero-based index within `args` representing the destination return argument.
+ * @param res_val Computed Term value to unify with the target.
+ * @param subst Current substitution environment to update upon variable binding.
+ * @return true if the result successfully unifies or equals the destination; false on mismatch or out of bounds.
  */
 inline bool unify_result(const std::vector<Term>& args, size_t res_idx, const Term& res_val, Substitution& subst) {
-    if (res_idx >= args.size() || args.size() == 0) return false;
+    // 1 - Validate argument boundary constraints
+    if (res_idx >= args.size() || args.empty()) return false;
+
+    // 2 - Find root value of destination term through current substitutions
     Term root_target = find_root(args[res_idx], subst);
+
+    // 3 - If the destination is an unbound variable, bind it to the computed value
     if (root_target.is_variable()) {
         int var_id = subst.get_or_create(root_target.as_variable());
         subst.bind(var_id, res_val);
         return true;
     }
+
+    // 4 - Otherwise, require exact logical equality between the ground terms
     return root_target == res_val;
 }
 
 /**
- * @brief Strips leading dot prefix from an action name, if present.
- * @param name Action name (e.g. ".print" or "print").
- * @return Normalized action name without leading dot.
+ * @brief Strips the leading dot prefix from an AgentSpeak action identifier if present.
+ * 
+ * In AgentSpeak syntax, internal actions begin with a period (e.g. `.print`, `.send`).
+ * This utility standardizes the functor name (e.g. converting `.print` to `print`).
+ * 
+ * @param name Raw internal action name string.
+ * @return Normalized action name without the leading dot.
  */
 inline std::string normalize_op_name(const std::string& name) {
     if (name.empty()) return name;
@@ -47,26 +73,37 @@ inline std::string normalize_op_name(const std::string& name) {
 }
 
 /**
- * @brief Helper to safely extract elements of a list from a native Term.
- * @param list_term Term containing the list.
- * @param subst Current substitution to resolve variables.
- * @return Vector of Terms containing list elements.
+ * @brief Safely extracts the elements of a list term after resolving variable bindings.
+ * 
+ * Resolves the given term to its root in the substitution environment. If the resulting
+ * term is a native list, its vector of constituent elements is returned.
+ * 
+ * @param list_term The term representing the list.
+ * @param subst Current substitution environment.
+ * @return Vector of Terms containing the list elements, or an empty vector if not a list.
  */
 inline std::vector<Term> get_list_elements(const Term& list_term, Substitution& subst) {
+    // 1 - Resolve root term across substitution bindings
     Term root = find_root(list_term, subst);
+
+    // 2 - Extract vector if the root is confirmed to be a list
     if (root.is_list()) return root.as_list();
+
+    // 3 - Return empty vector for non-list terms
     return {};
 }
 
 /**
- * @brief Helper to create a list Term from a vector of Terms.
- * @param elements Vector of Terms.
- * @return Term of type list.
+ * @brief Constructs a new list Term from a contiguous vector of element Terms.
+ * 
+ * @param elements Vector of Terms to encapsulate into a list.
+ * @return A new Term instance of type LIST.
  */
 inline Term make_list_term(const std::vector<Term>& elements) { 
     return Term::create_list(elements); 
 }
 
-}
+} // namespace bdi
 
-#endif
+#endif // BDI_STDLIB_HELPER_HPP
+

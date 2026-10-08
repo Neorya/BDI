@@ -163,27 +163,79 @@ class AgentSpeakToData(Transformer):
                 "args": literal["args"], "annotations": literal["annotations"],
                 "context": ctx}
 
+    """
+    @brief Extracts an achievement goal step (!goal).
+    @param m Elements of the node (functor and optional arguments).
+    @return A dictionary representing the achievement goal.
+    """
     def achievement_goal(self, m):
-        return {"type": "achievement_goal", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
+        # Filter out None elements to keep only valid arguments
+        args = [x for x in m[1:] if x is not None]
+        return {"type": "achievement_goal", "functor": m[0], "args": args}
 
+    """
+    @brief Extracts a parallel goal step (!!goal).
+    @param m Elements of the node (functor and optional arguments).
+    @return A dictionary representing the parallel goal.
+    """
     def parallel_goal(self, m):
-        return {"type": "parallel_goal", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
+        # Filter out None elements to keep only valid arguments
+        args = [x for x in m[1:] if x is not None]
+        return {"type": "parallel_goal", "functor": m[0], "args": args}
 
+    """
+    @brief Extracts a test goal step (?goal).
+    @param m Elements of the node (functor and optional arguments).
+    @return A dictionary representing the test goal.
+    """
     def test_goal(self, m):
-        return {"type": "test_goal", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
+        # Filter out None elements to keep only valid arguments
+        args = [x for x in m[1:] if x is not None]
+        return {"type": "test_goal", "functor": m[0], "args": args}
 
+    """
+    @brief Extracts a mental update step (+belief, -belief).
+    @param m Elements of the node (operator, functor, arguments).
+    @return A dictionary representing the mental update.
+    """
     def mental_update(self, m):
-        return {"type": "mental_update", "op": str(m[0]), "functor": m[1], "args": [x for x in m[2:] if x is not None]}
+        # Filter out None elements to keep only valid arguments
+        args = [x for x in m[2:] if x is not None]
+        return {"type": "mental_update", "op": str(m[0]), "functor": m[1], "args": args}
 
+    """
+    @brief Extracts an internal action (.action).
+    @param m Elements of the node (action name and arguments).
+    @return A dictionary representing the internal action.
+    """
     def internal_action(self, m):
-        return {"type": "internal_action", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
+        # Filter out None elements to keep only valid arguments
+        args = [x for x in m[1:] if x is not None]
+        return {"type": "internal_action", "functor": m[0], "args": args}
 
+    """
+    @brief Extracts an external action to be dispatched in the environment.
+    @param m Elements of the node (action name and arguments).
+    @return A dictionary representing the external action.
+    """
     def external_action(self, m):
-        return {"type": "external_action", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
+        # Filter out None elements to keep only valid arguments
+        args = [x for x in m[1:] if x is not None]
+        return {"type": "external_action", "functor": m[0], "args": args}
 
+    """
+    @brief Extracts the contents of a list expression.
+    @param m Elements of the list.
+    @return A list containing the parsed items.
+    """
     def list_contents(self, m):
         return list(m)
 
+    """
+    @brief Transforms a list expression into a typed list node.
+    @param m Elements enclosed within the list brackets.
+    @return A dictionary representing the list.
+    """
     def list_expr(self, m):
         contents = m[0] if m else []
         if contents is None:
@@ -192,15 +244,66 @@ class AgentSpeakToData(Transformer):
             contents = [contents]
         return {"type": "list", "elements": contents}
 
+    """
+    @brief Transforms a Prolog-style head-tail list expression [Head | Tail].
+    @param m Captured Head and Tail elements.
+    @return A dictionary representing the head-tail list structure.
+    """
     def list_head_tail(self, m):
         return {"type": "list_head_tail", "head": m[0], "tail": m[1]}
 
+    """
+    @brief Transforms an arithmetic addition expression (+).
+    @param m Left and right operands.
+    @return A dictionary representing arithmetic addition.
+    """
     def arith_add(self, m): return {"type": "arith_add", "left": m[0], "right": m[1]}
+
+    """
+    @brief Transforms an arithmetic subtraction expression (-).
+    @param m Left and right operands.
+    @return A dictionary representing arithmetic subtraction.
+    """
     def arith_sub(self, m): return {"type": "arith_sub", "left": m[0], "right": m[1]}
+
+    """
+    @brief Transforms an arithmetic multiplication expression (*).
+    @param m Left and right operands.
+    @return A dictionary representing arithmetic multiplication.
+    """
     def arith_mul(self, m): return {"type": "arith_mul", "left": m[0], "right": m[1]}
+
+    """
+    @brief Transforms an arithmetic division expression (/).
+    @param m Left and right operands.
+    @return A dictionary representing arithmetic division.
+    """
     def arith_div(self, m): return {"type": "arith_div", "left": m[0], "right": m[1]}
+
+    """
+    @brief Transforms an arithmetic unary negation expression (-).
+    @param m Operand to negate.
+    @return A dictionary representing unary negation.
+    """
     def arith_neg(self, m): return {"type": "arith_neg", "operand": m[0]}
 
+    """
+    @brief Transforms a plan body sequence.
+    @param m Sequence of plan steps.
+    @return A list of step dictionaries.
+    """
     def body(self, m):   return list(m)
+
+    """
+    @brief Transforms a complete plan declaration (trigger : context <- body).
+    @param m Captured trigger, context, and body elements.
+    @return A dictionary representing the plan.
+    """
     def plan(self, m):   return {"type": "plan", "trigger": m[0], "context": m[1], "body": m[2]}
+
+    """
+    @brief Top-level rule representing the entire source specification.
+    @param m Collection of plans, beliefs, and initial goals.
+    @return The root AST list.
+    """
     def source(self, m): return m

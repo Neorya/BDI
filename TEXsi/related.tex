@@ -15,7 +15,7 @@ The survey is systematically organized into five core areas:
 \section{Game AI Architectures and Interactive Simulations}
 \label{sec:rw:game_ai}
 
-In modern video game development and interactive real-time simulations, managing Non-Player Character (NPC) behavior is strictly bound to unforgiving computational constraints. The full cognitive cycle—spanning \emph{perception}, \emph{deliberation}, and \emph{action execution}—must complete reliably within the fractional time slice of a single graphical frame. 
+In modern video game development and interactive real-time simulations, managing Non-Player Character (NPC) behavior is strictly bound to unforgiving computational constraints. The full cognitive cycle, spanning \emph{perception}, \emph{deliberation}, and \emph{action execution}, must complete reliably within the fractional time slice of a single graphical frame. 
 
 At a standard display refresh rate of \textbf{60 FPS}, the total frame budget is approximately \textbf{16.6\,ms} (shrinking to \textbf{8.3\,ms} at \textbf{120 FPS}). Because the majority of this time is consumed by graphical rendering, physics calculations, and spatial audio processing, the Artificial Intelligence subsystem is typically restricted to a tight window of \textbf{1.0 to 2.5\,ms per frame}. Furthermore, execution must be strictly \emph{deterministic}, avoiding erratic latency spikes or runtime stalls (\emph{hitches}).
 
@@ -218,7 +218,7 @@ The most common strategy in the scientific literature maintains the game engine 
 
 A foundational example is the work of \textcite{davies2005towards}, who interfaced JVM-based BDI platforms (such as JACK) with 3D game engines (Unreal Tournament, Irrlicht) using TCP/IP messaging. More recent academic works have connected Jason or Jadex to Unity and Unreal Engine via WebSockets, gRPC, or lightweight REST APIs transmitting JSON-encoded percepts and actions.
 
-Historically, this architecture was dictated by the closed nature of older game engines that lacked native extension hooks. In modern engines—most notably in \textbf{Godot 4} through its native \textbf{GDExtension} C++ ABI—compiled shared libraries can be loaded directly into the engine's address space. In contrast, persisting with decoupled socket bridges introduces critical bottlenecks:
+Historically, this architecture was dictated by the closed nature of older game engines that lacked native extension hooks. In modern engines, most notably in \textbf{Godot 4} through its native \textbf{GDExtension} C++ ABI, compiled shared libraries can be loaded directly into the engine's address space. In contrast, persisting with decoupled socket bridges introduces critical bottlenecks:
 
 \paragraph{The Agents \& Artifacts (A\&A) Paradigm and CArtAgO}
 A prominent contribution to environment modeling in multi-agent systems is the \textbf{Agents \& Artifacts (A\&A)} paradigm and the \textbf{CArtAgO} framework \autocite{ricci2009cartago}. The A\&A paradigm makes a clear ontological distinction between two categories:
@@ -271,7 +271,7 @@ In the agent domain, compilers such as \textbf{Astra} \autocite{collier2015astra
 \section{Positioning of the Proposed Work}
 \label{sec:rw:positioning}
 
-The framework presented in this thesis—\textbf{VESNAPRO C++}—directly addresses the limitations identified in prior work, bridging the structural divide between declarative logic programming and high-performance game engine constraints.
+The framework presented in this thesis, \textbf{VESNAPRO C++}, directly addresses the limitations identified in prior work, bridging the structural divide between declarative logic programming and high-performance game engine constraints.
 
 Unlike traditional game AI architectures (FSM, BT, GOAP, HTN), the proposed solution provides a principled logical reasoning model based on the BDI deliberative cycle, enabling partial beliefs, belief annotations, and dynamic intention-driven replanning.
 
@@ -282,26 +282,22 @@ Unlike academic JVM-based BDI platforms relying on IPC bridges, \emph{VESNAPRO C
     \item \textbf{In-Engine Game Loop Integration:} The resulting framework compiles as a native extension (via Godot 4 \textbf{GDExtension}, or C++ plugins for Unreal Engine and Unity), ensuring deterministic, time-sliced reasoning executed directly inside the engine's frame tick with \textbf{zero GC pauses} and \textbf{zero IPC latency}.
 \end{enumerate}
 
-Table~\ref{tab:rw:comparison} presents a comprehensive comparative analysis of the surveyed architectures against the proposed solution.
+The following comparative analysis synthesizes the key differentiators of the surveyed architectures against the proposed solution across six critical dimensions: logical expressiveness, term unification, decision complexity, runtime determinism, inter-process overhead, and compilation strategy.
 
-\begin{table}[htbp]
-\centering
-\small
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccccc}
-\toprule
-\textbf{Architecture / Approach} & \textbf{Logical Expressiveness} & \textbf{Term Unification} & \textbf{Decision Complexity} & \textbf{Determinism / No GC} & \textbf{IPC/Network Overhead} & \textbf{AOT Compilation} \\
-\midrule
-\textbf{FSM / HFSM} & None (discrete states) & Absent & $\mathcal{O}(1)$ transition & Excellent & None (native) & Not applicable \\
-\textbf{Behavior Trees} & Low (boolean on Blackboard) & Absent & $\mathcal{O}(\text{depth})$ active nodes & Excellent & None (native) & Not applicable \\
-\textbf{GOAP / HTN} & Medium (propositional state) & Absent & $\mathcal{O}(b^d)$ (A*) / $\mathcal{O}(m)$ (HTN) & Fair / Medium & None (native) & Not applicable \\
-\textbf{Jason via IPC / Sockets} & Maximum (full AgentSpeak) & Present (JVM) & $\mathcal{O}(|P| \cdot \text{Cost}(U)) + \text{IPC}$ & Low (subject to GC) & Very High & No (interpreted) \\
-\textbf{C++ BDI Frameworks (LightBDI)} & Medium/High (manual C++) & Present (at runtime) & $\mathcal{O}(|P| \cdot \text{Cost}(U_{\text{dyn}}))$ & Very Good & None (native) & No (manual coding) \\
-\midrule
-\textbf{VESNAPRO C++ (Thesis)} & \textbf{Maximum (standard AgentSpeak)} & \textbf{Present (Union-Find C++)} & $\mathcal{O}(|P| \cdot n \cdot \alpha(n))$ & \textbf{Excellent (Native C++)} & \textbf{None (In-Engine)} & \textbf{Yes (AgentSpeak $\rightarrow$ C++)} \\
-\bottomrule
-\end{tabular}%
-}
-\caption{Qualitative and computational comparison between game AI architectures, established BDI platforms, and the solution proposed in this thesis ($|P|$ denotes candidate plans, $n$ term size, and $\alpha$ the inverse Ackermann function).}
-\label{tab:rw:comparison}
-\end{table}
+\paragraph{Logical Expressiveness.}
+Traditional game AI architectures operate at fundamentally lower levels of logical abstraction. \textbf{FSM/HFSM} models encode behavior as discrete state transitions with no symbolic reasoning capability. \textbf{Behavior Trees} introduce hierarchical task decomposition but remain limited to boolean evaluations on shared blackboard variables. \textbf{GOAP} and \textbf{HTN} planners advance to propositional state representations, yet still lack first-order predicate logic, belief annotations, and Horn clause inference. In contrast, both \textbf{Jason} and \textbf{VESNAPRO C++} support the full AgentSpeak specification, providing maximum logical expressiveness with structured terms, logical variables, and rule-based belief queries. Native C++ frameworks such as \textbf{LightBDI} achieve medium-to-high expressiveness, but require developers to encode agent logic imperatively rather than declaratively.
+
+\paragraph{Term Unification.}
+First-order term unification is entirely absent in FSM, Behavior Tree, GOAP, and HTN architectures, which rely on direct variable lookups or propositional matching. Jason implements full syntactic unification within the JVM, incurring managed-memory overhead. LightBDI provides runtime unification through dynamically typed data structures. VESNAPRO C++ implements a compile-time optimized unification engine based on the \textbf{Union-Find} data structure with union-by-rank and path compression, achieving near-constant amortized cost per unification step ($\mathcal{O}(\alpha(n))$, where $\alpha$ denotes the inverse Ackermann function).
+
+\paragraph{Decision Complexity.}
+The computational cost of selecting the next action varies substantially across architectures. FSM transitions execute in $\mathcal{O}(1)$, and Behavior Trees traverse active branches in $\mathcal{O}(\text{depth})$. GOAP planners perform heuristic graph search with worst-case exponential branching ($\mathcal{O}(b^d)$), while HTN decomposition scales with method count ($\mathcal{O}(m)$). BDI-based systems (Jason, LightBDI, and VESNAPRO C++) evaluate candidate plans against the belief base with cost proportional to $\mathcal{O}(|P| \cdot \text{Cost}(U))$, where $|P|$ is the number of applicable plans and $\text{Cost}(U)$ is the unification cost per plan. In VESNAPRO C++, the Union-Find optimization reduces this to $\mathcal{O}(|P| \cdot n \cdot \alpha(n))$, where $n$ is the term size. Jason additionally incurs IPC serialization latency when deployed via socket bridges.
+
+\paragraph{Runtime Determinism and Garbage Collection.}
+FSM, Behavior Trees, and native C++ frameworks (including VESNAPRO C++) guarantee deterministic execution free from garbage collection pauses, making them suitable for strict frame-budget environments. GOAP and HTN planners exhibit variable latency depending on search depth, offering only moderate determinism guarantees. Jason, running on the JVM, is subject to non-deterministic GC pauses that can violate real-time frame deadlines and introduce perceptible visual stuttering.
+
+\paragraph{Inter-Process Communication Overhead.}
+Architectures implemented natively within the game engine (FSM, BT, GOAP, HTN, LightBDI, and VESNAPRO C++) incur zero IPC overhead, as all computation occurs within the engine's address space. Jason-based integrations relying on TCP/UDP sockets, WebSockets, or EIS middleware introduce significant serialization and network traversal latency, constituting a critical bottleneck for real-time applications operating under sub-millisecond AI budgets.
+
+\paragraph{Ahead-Of-Time Compilation.}
+The concept of AOT compilation is not applicable to FSM, BT, GOAP, and HTN architectures, as these are typically authored directly in the engine's native language. Jason interprets AgentSpeak at runtime on the JVM without any compilation to native code. LightBDI requires manual imperative coding in C++, bypassing the need for a transpiler but sacrificing declarative clarity. VESNAPRO C++ is, to the best of our knowledge, the only framework that provides a \textbf{dedicated AOT transpiler} converting standard AgentSpeak source files directly into strongly typed, optimized C++17 classes, combining declarative agent programming with native execution performance.

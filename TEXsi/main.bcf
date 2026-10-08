@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bcf:controlfile version="3.10" bltxversion="3.19" xmlns:bcf="https://sourceforge.net/projects/biblatex">
+<bcf:controlfile version="3.11" bltxversion="3.21" xmlns:bcf="https://sourceforge.net/projects/biblatex">
   <!-- BIBER OPTIONS -->
   <bcf:options component="biber" type="global">
     <bcf:option type="singlevalued">
@@ -502,6 +502,7 @@
     <bcf:option datatype="xml">inheritance</bcf:option>
     <bcf:option datatype="xml">translit</bcf:option>
     <bcf:option datatype="xml">uniquenametemplate</bcf:option>
+    <bcf:option datatype="xml">namehashtemplate</bcf:option>
     <bcf:option datatype="xml">sortingnamekeytemplate</bcf:option>
     <bcf:option datatype="xml">sortingtemplate</bcf:option>
     <bcf:option datatype="xml">extradatespec</bcf:option>
@@ -513,6 +514,7 @@
     <bcf:option datatype="string">alphaothers</bcf:option>
     <bcf:option datatype="string">sortalphaothers</bcf:option>
     <bcf:option datatype="string">presort</bcf:option>
+    <bcf:option datatype="string">citepagerange</bcf:option>
     <bcf:option datatype="string">texencoding</bcf:option>
     <bcf:option datatype="string">bibencoding</bcf:option>
     <bcf:option datatype="string">sortingtemplatename</bcf:option>
@@ -748,9 +750,10 @@
   </bcf:optionscope>
   <bcf:optionscope type="ENTRY">
     <bcf:option datatype="string">noinherit</bcf:option>
-    <bcf:option datatype="string" backendin="sortingnamekeytemplatename,uniquenametemplatename,labelalphanametemplatename">nametemplates</bcf:option>
+    <bcf:option datatype="string" backendin="sortingnamekeytemplatename,uniquenametemplatename,labelalphanametemplatename,namehashtemplatename">nametemplates</bcf:option>
     <bcf:option datatype="string" backendout="1">labelalphanametemplatename</bcf:option>
     <bcf:option datatype="string" backendout="1">uniquenametemplatename</bcf:option>
+    <bcf:option datatype="string" backendout="1">namehashtemplatename</bcf:option>
     <bcf:option datatype="string" backendout="1">sortingnamekeytemplatename</bcf:option>
     <bcf:option datatype="string">presort</bcf:option>
     <bcf:option datatype="string" backendout="1">indexing</bcf:option>
@@ -827,9 +830,10 @@
     <bcf:option datatype="integer" backendout="1">minalphanames</bcf:option>
   </bcf:optionscope>
   <bcf:optionscope type="NAMELIST">
-    <bcf:option datatype="string" backendin="sortingnamekeytemplatename,uniquenametemplatename,labelalphanametemplatename">nametemplates</bcf:option>
+    <bcf:option datatype="string" backendin="sortingnamekeytemplatename,uniquenametemplatename,labelalphanametemplatename,namehashtemplatename">nametemplates</bcf:option>
     <bcf:option datatype="string" backendout="1">labelalphanametemplatename</bcf:option>
     <bcf:option datatype="string" backendout="1">uniquenametemplatename</bcf:option>
+    <bcf:option datatype="string" backendout="1">namehashtemplatename</bcf:option>
     <bcf:option datatype="string" backendout="1">sortingnamekeytemplatename</bcf:option>
     <bcf:option datatype="string">uniquelist</bcf:option>
     <bcf:option datatype="string">uniquename</bcf:option>
@@ -843,9 +847,10 @@
     <bcf:option datatype="boolean" backendout="1">useprefix</bcf:option>
   </bcf:optionscope>
   <bcf:optionscope type="NAME">
-    <bcf:option datatype="string" backendin="sortingnamekeytemplatename,uniquenametemplatename,labelalphanametemplatename">nametemplates</bcf:option>
+    <bcf:option datatype="string" backendin="sortingnamekeytemplatename,uniquenametemplatename,labelalphanametemplatename,namehashtemplatename">nametemplates</bcf:option>
     <bcf:option datatype="string" backendout="1">labelalphanametemplatename</bcf:option>
     <bcf:option datatype="string" backendout="1">uniquenametemplatename</bcf:option>
+    <bcf:option datatype="string" backendout="1">namehashtemplatename</bcf:option>
     <bcf:option datatype="string" backendout="1">sortingnamekeytemplatename</bcf:option>
     <bcf:option datatype="string">uniquename</bcf:option>
     <bcf:option datatype="boolean" backendout="1">familyinits</bcf:option>
@@ -1059,6 +1064,13 @@
     <bcf:namepart order="2" base="1">family</bcf:namepart>
     <bcf:namepart order="3">given</bcf:namepart>
   </bcf:uniquenametemplate>
+  <!-- NAME HASH TEMPLATES -->
+  <bcf:namehashtemplate name="global">
+    <bcf:namepart order="1" hashscope="full">family</bcf:namepart>
+    <bcf:namepart order="2" hashscope="full">given</bcf:namepart>
+    <bcf:namepart order="3" hashscope="full">prefix</bcf:namepart>
+    <bcf:namepart order="4" hashscope="full">suffix</bcf:namepart>
+  </bcf:namehashtemplate>
   <!-- SORTING NAME KEY TEMPLATES -->
   <bcf:sortingnamekeytemplate name="global" visibility="sort">
     <bcf:keypart order="1">
@@ -2361,100 +2373,81 @@
     <bcf:datasource type="file" datatype="bibtex" glob="false">bib.bib</bcf:datasource>
   </bcf:bibdata>
   <bcf:section number="0">
-    <bcf:citekey order="1" intorder="1">wooldridge2009introduction</bcf:citekey>
-    <bcf:citekey order="2" intorder="1">rao1995bdi</bcf:citekey>
-    <bcf:citekey order="2" intorder="2">bratman1987intention</bcf:citekey>
-    <bcf:citekey order="3" intorder="1">bordini2007jason</bcf:citekey>
-    <bcf:citekey order="4" intorder="1">rao1996agentspeak</bcf:citekey>
-    <bcf:citekey order="5" intorder="1">fipa2002spec</bcf:citekey>
-    <bcf:citekey order="6" intorder="1">millington2019game</bcf:citekey>
-    <bcf:citekey order="7" intorder="1">colledanchise2018behavior</bcf:citekey>
-    <bcf:citekey order="8" intorder="1">orkin2004three</bcf:citekey>
-    <bcf:citekey order="9" intorder="1">wooldridge1995intelligent</bcf:citekey>
-    <bcf:citekey order="10" intorder="1">aho2006compilers</bcf:citekey>
-    <bcf:citekey order="11" intorder="1">martelli1982unification</bcf:citekey>
-    <bcf:citekey order="12" intorder="1">tarjan1975unionfind</bcf:citekey>
-    <bcf:citekey order="13" intorder="1">rao1995bdi</bcf:citekey>
-    <bcf:citekey order="14" intorder="1">rao1996agentspeak</bcf:citekey>
-    <bcf:citekey order="15" intorder="1">bordini2007jason</bcf:citekey>
-    <bcf:citekey order="16" intorder="1">aho2006compilers</bcf:citekey>
-    <bcf:citekey order="17" intorder="1">tarjan1975unionfind</bcf:citekey>
-    <bcf:citekey order="17" intorder="2">martelli1982unification</bcf:citekey>
-    <bcf:citekey order="18" intorder="1">wooldridge2009introduction</bcf:citekey>
-    <bcf:citekey order="19" intorder="1">wooldridge1995intelligent</bcf:citekey>
-    <bcf:citekey order="20" intorder="1">sycara1998multiagent</bcf:citekey>
-    <bcf:citekey order="21" intorder="1">fipa2002spec</bcf:citekey>
-    <bcf:citekey order="22" intorder="1">searle1969speech</bcf:citekey>
-    <bcf:citekey order="23" intorder="1">fipa2002spec</bcf:citekey>
-    <bcf:citekey order="24" intorder="1">bratman1987intention</bcf:citekey>
-    <bcf:citekey order="25" intorder="1">rao1995bdi</bcf:citekey>
-    <bcf:citekey order="26" intorder="1">rao1995bdi</bcf:citekey>
-    <bcf:citekey order="27" intorder="1">vanemden1976semantics</bcf:citekey>
-    <bcf:citekey order="28" intorder="1">vanemden1976semantics</bcf:citekey>
-    <bcf:citekey order="29" intorder="1">kowalski1974predicate</bcf:citekey>
-    <bcf:citekey order="29" intorder="2">apt1982contributions</bcf:citekey>
-    <bcf:citekey order="30" intorder="1">knight1989unification</bcf:citekey>
-    <bcf:citekey order="30" intorder="2">baader2001unification</bcf:citekey>
-    <bcf:citekey order="31" intorder="1">martelli1982unification</bcf:citekey>
-    <bcf:citekey order="32" intorder="1">martelli1982unification</bcf:citekey>
-    <bcf:citekey order="33" intorder="1">tarjan1975unionfind</bcf:citekey>
-    <bcf:citekey order="33" intorder="2">huet1976resolution</bcf:citekey>
-    <bcf:citekey order="34" intorder="1">vanemden1976semantics</bcf:citekey>
-    <bcf:citekey order="35" intorder="1">robinson1965resolution</bcf:citekey>
-    <bcf:citekey order="36" intorder="1">kowalski1974predicate</bcf:citekey>
-    <bcf:citekey order="37" intorder="1">vanemden1976semantics</bcf:citekey>
-    <bcf:citekey order="38" intorder="1">apt1982contributions</bcf:citekey>
-    <bcf:citekey order="39" intorder="1">rao1996agentspeak</bcf:citekey>
-    <bcf:citekey order="40" intorder="1">bordini2007jason</bcf:citekey>
-    <bcf:citekey order="41" intorder="1">fipa2002spec</bcf:citekey>
-    <bcf:citekey order="42" intorder="1">aho2006compilers</bcf:citekey>
-    <bcf:citekey order="43" intorder="1">millington2019game</bcf:citekey>
-    <bcf:citekey order="44" intorder="1">colledanchise2018behavior</bcf:citekey>
-    <bcf:citekey order="45" intorder="1">colledanchise2018behavior</bcf:citekey>
-    <bcf:citekey order="46" intorder="1">orkin2004three</bcf:citekey>
-    <bcf:citekey order="47" intorder="1">millington2019game</bcf:citekey>
-    <bcf:citekey order="48" intorder="1">millington2019game</bcf:citekey>
-    <bcf:citekey order="49" intorder="1">rao1995bdi</bcf:citekey>
-    <bcf:citekey order="50" intorder="1">bratman1987intention</bcf:citekey>
-    <bcf:citekey order="51" intorder="1">rao1996agentspeak</bcf:citekey>
-    <bcf:citekey order="52" intorder="1">bordini2007jason</bcf:citekey>
-    <bcf:citekey order="53" intorder="1">fipa2002spec</bcf:citekey>
-    <bcf:citekey order="54" intorder="1">braubach2004jadex</bcf:citekey>
-    <bcf:citekey order="55" intorder="1">dastani20082apl</bcf:citekey>
-    <bcf:citekey order="56" intorder="1">hindriks2009goal</bcf:citekey>
-    <bcf:citekey order="57" intorder="1">behrens2011eis</bcf:citekey>
-    <bcf:citekey order="58" intorder="1">davies2005towards</bcf:citekey>
-    <bcf:citekey order="59" intorder="1">davies2005towards</bcf:citekey>
-    <bcf:citekey order="60" intorder="1">ricci2009cartago</bcf:citekey>
-    <bcf:citekey order="61" intorder="1">warren1983abstract</bcf:citekey>
-    <bcf:citekey order="62" intorder="1">vanemden1976semantics</bcf:citekey>
-    <bcf:citekey order="63" intorder="1">collier2015astra</bcf:citekey>
-    <bcf:citekey order="64" intorder="1">martelli1982unification</bcf:citekey>
-    <bcf:citekey order="65" intorder="1">tarjan1975unionfind</bcf:citekey>
-    <bcf:citekey order="66" intorder="1">rao1996agentspeak</bcf:citekey>
-    <bcf:citekey order="67" intorder="1">bordini2007jason</bcf:citekey>
-    <bcf:citekey order="68" intorder="1">aho2006compilers</bcf:citekey>
-    <bcf:citekey order="69" intorder="1">rao1996agentspeak</bcf:citekey>
-    <bcf:citekey order="70" intorder="1">bordini2007jason</bcf:citekey>
-    <bcf:citekey order="71" intorder="1">fipa2002spec</bcf:citekey>
-    <bcf:citekey order="72" intorder="1">millington2019game</bcf:citekey>
-    <bcf:citekey order="73" intorder="1">bordini2007jason</bcf:citekey>
-    <bcf:citekey order="74" intorder="1">tarjan1975unionfind</bcf:citekey>
-    <bcf:citekey order="75" intorder="1">rao1996agentspeak</bcf:citekey>
-    <bcf:citekey order="75" intorder="2">bordini2007jason</bcf:citekey>
-    <bcf:citekey order="76" intorder="1">millington2019game</bcf:citekey>
-    <bcf:citekey order="77" intorder="1">aho2006compilers</bcf:citekey>
-    <bcf:citekey order="78" intorder="1">rao1996agentspeak</bcf:citekey>
-    <bcf:citekey order="79" intorder="1">martelli1982unification</bcf:citekey>
-    <bcf:citekey order="80" intorder="1">tarjan1975unionfind</bcf:citekey>
-    <bcf:citekey order="81" intorder="1">kowalski1974predicate</bcf:citekey>
-    <bcf:citekey order="81" intorder="2">vanemden1976semantics</bcf:citekey>
-    <bcf:citekey order="82" intorder="1">bordini2007jason</bcf:citekey>
-    <bcf:citekey order="82" intorder="2">braubach2004jadex</bcf:citekey>
-    <bcf:citekey order="83" intorder="1">rao1995bdi</bcf:citekey>
-    <bcf:citekey order="84" intorder="1">fipa2002spec</bcf:citekey>
-    <bcf:citekey order="85" intorder="1">bratman1987intention</bcf:citekey>
-    <bcf:citekey order="85" intorder="2">rao1995bdi</bcf:citekey>
+    <bcf:citekey order="1" intorder="1">bordini2007jason</bcf:citekey>
+    <bcf:citekey order="2" intorder="1">millington2019game</bcf:citekey>
+    <bcf:citekey order="3" intorder="1">wooldridge2009introduction</bcf:citekey>
+    <bcf:citekey order="4" intorder="1">wooldridge1995intelligent</bcf:citekey>
+    <bcf:citekey order="5" intorder="1">sycara1998multiagent</bcf:citekey>
+    <bcf:citekey order="6" intorder="1">fipa2002spec</bcf:citekey>
+    <bcf:citekey order="7" intorder="1">searle1969speech</bcf:citekey>
+    <bcf:citekey order="8" intorder="1">fipa2002spec</bcf:citekey>
+    <bcf:citekey order="9" intorder="1">bratman1987intention</bcf:citekey>
+    <bcf:citekey order="10" intorder="1">rao1995bdi</bcf:citekey>
+    <bcf:citekey order="11" intorder="1">rao1995bdi</bcf:citekey>
+    <bcf:citekey order="12" intorder="1">vanemden1976semantics</bcf:citekey>
+    <bcf:citekey order="13" intorder="1">vanemden1976semantics</bcf:citekey>
+    <bcf:citekey order="14" intorder="1">kowalski1974predicate</bcf:citekey>
+    <bcf:citekey order="14" intorder="2">apt1982contributions</bcf:citekey>
+    <bcf:citekey order="15" intorder="1">knight1989unification</bcf:citekey>
+    <bcf:citekey order="15" intorder="2">baader2001unification</bcf:citekey>
+    <bcf:citekey order="16" intorder="1">martelli1982unification</bcf:citekey>
+    <bcf:citekey order="17" intorder="1">martelli1982unification</bcf:citekey>
+    <bcf:citekey order="18" intorder="1">tarjan1975unionfind</bcf:citekey>
+    <bcf:citekey order="18" intorder="2">huet1976resolution</bcf:citekey>
+    <bcf:citekey order="19" intorder="1">vanemden1976semantics</bcf:citekey>
+    <bcf:citekey order="20" intorder="1">robinson1965resolution</bcf:citekey>
+    <bcf:citekey order="21" intorder="1">kowalski1974predicate</bcf:citekey>
+    <bcf:citekey order="22" intorder="1">vanemden1976semantics</bcf:citekey>
+    <bcf:citekey order="23" intorder="1">apt1982contributions</bcf:citekey>
+    <bcf:citekey order="24" intorder="1">rao1996agentspeak</bcf:citekey>
+    <bcf:citekey order="25" intorder="1">bordini2007jason</bcf:citekey>
+    <bcf:citekey order="26" intorder="1">fipa2002spec</bcf:citekey>
+    <bcf:citekey order="27" intorder="1">aho2006compilers</bcf:citekey>
+    <bcf:citekey order="28" intorder="1">wulf1995hitting</bcf:citekey>
+    <bcf:citekey order="29" intorder="1">hennessy2017computer</bcf:citekey>
+    <bcf:citekey order="30" intorder="1">acton2014dod</bcf:citekey>
+    <bcf:citekey order="31" intorder="1">fabian2018dod</bcf:citekey>
+    <bcf:citekey order="32" intorder="1">millington2019game</bcf:citekey>
+    <bcf:citekey order="33" intorder="1">colledanchise2018behavior</bcf:citekey>
+    <bcf:citekey order="34" intorder="1">colledanchise2018behavior</bcf:citekey>
+    <bcf:citekey order="35" intorder="1">orkin2004three</bcf:citekey>
+    <bcf:citekey order="36" intorder="1">millington2019game</bcf:citekey>
+    <bcf:citekey order="37" intorder="1">millington2019game</bcf:citekey>
+    <bcf:citekey order="38" intorder="1">rao1995bdi</bcf:citekey>
+    <bcf:citekey order="39" intorder="1">bratman1987intention</bcf:citekey>
+    <bcf:citekey order="40" intorder="1">rao1996agentspeak</bcf:citekey>
+    <bcf:citekey order="41" intorder="1">bordini2007jason</bcf:citekey>
+    <bcf:citekey order="42" intorder="1">fipa2002spec</bcf:citekey>
+    <bcf:citekey order="43" intorder="1">braubach2004jadex</bcf:citekey>
+    <bcf:citekey order="44" intorder="1">dastani20082apl</bcf:citekey>
+    <bcf:citekey order="45" intorder="1">hindriks2009goal</bcf:citekey>
+    <bcf:citekey order="46" intorder="1">behrens2011eis</bcf:citekey>
+    <bcf:citekey order="47" intorder="1">davies2005towards</bcf:citekey>
+    <bcf:citekey order="48" intorder="1">davies2005towards</bcf:citekey>
+    <bcf:citekey order="49" intorder="1">ricci2009cartago</bcf:citekey>
+    <bcf:citekey order="50" intorder="1">warren1983abstract</bcf:citekey>
+    <bcf:citekey order="51" intorder="1">vanemden1976semantics</bcf:citekey>
+    <bcf:citekey order="52" intorder="1">collier2015astra</bcf:citekey>
+    <bcf:citekey order="53" intorder="1">martelli1982unification</bcf:citekey>
+    <bcf:citekey order="54" intorder="1">tarjan1975unionfind</bcf:citekey>
+    <bcf:citekey order="55" intorder="1">rao1996agentspeak</bcf:citekey>
+    <bcf:citekey order="55" intorder="2">bordini2007jason</bcf:citekey>
+    <bcf:citekey order="56" intorder="1">millington2019game</bcf:citekey>
+    <bcf:citekey order="57" intorder="1">aho2006compilers</bcf:citekey>
+    <bcf:citekey order="58" intorder="1">rao1996agentspeak</bcf:citekey>
+    <bcf:citekey order="59" intorder="1">martelli1982unification</bcf:citekey>
+    <bcf:citekey order="60" intorder="1">tarjan1975unionfind</bcf:citekey>
+    <bcf:citekey order="61" intorder="1">kowalski1974predicate</bcf:citekey>
+    <bcf:citekey order="61" intorder="2">vanemden1976semantics</bcf:citekey>
+    <bcf:citekey order="62" intorder="1">bordini2007jason</bcf:citekey>
+    <bcf:citekey order="62" intorder="2">braubach2004jadex</bcf:citekey>
+    <bcf:citekey order="63" intorder="1">rao1995bdi</bcf:citekey>
+    <bcf:citekey order="63" intorder="2">wooldridge2009agent</bcf:citekey>
+    <bcf:citekey order="64" intorder="1">bratman1987intention</bcf:citekey>
+    <bcf:citekey order="64" intorder="2">kinny1991commitment</bcf:citekey>
+    <bcf:citekey order="65" intorder="1">kinny1991commitment</bcf:citekey>
+    <bcf:citekey order="66" intorder="1">bratman1987intention</bcf:citekey>
+    <bcf:citekey order="66" intorder="2">rao1995bdi</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="nyt">
@@ -2487,12 +2480,13 @@
   </bcf:sortingtemplate>
   <!-- DATALISTS -->
   <bcf:datalist section="0"
-                name="nyt/global//global/global"
+                name="nyt/global//global/global/global"
                 type="entry"
                 sortingtemplatename="nyt"
                 sortingnamekeytemplatename="global"
                 labelprefix=""
                 uniquenametemplatename="global"
-                labelalphanametemplatename="global">
+                labelalphanametemplatename="global"
+                namehashtemplatename="global">
   </bcf:datalist>
 </bcf:controlfile>

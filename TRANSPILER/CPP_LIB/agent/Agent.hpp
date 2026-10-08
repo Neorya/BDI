@@ -524,19 +524,35 @@ inline void Intention::act_on_environment(const std::string& action, const std::
     }
 }
 
+/**
+ * @brief Executes the AgentSpeak internal action: .send(Receiver, Performative, Content)
+ * 
+ * Implements direct asynchronous point-to-point communication between agents following
+ * the FIPA-ACL protocol. Queries the global agent directory for the target recipient
+ * and pushes the constructed Message into the target agent's mailbox queue.
+ * 
+ * @param ctx The calling agent context identifying the sender.
+ * @param args Vector of terms: [Receiver, Performative, Content].
+ * @param subst The current variable substitution environment.
+ * @return true if the arguments are valid and message is dispatched; false otherwise.
+ */
 inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    // 1 - Validate argument boundary constraints (requires Receiver, Performative, Content)
     if (args.size() < 3) return false;
 
-    std::string receiver = find_root(args[0], subst).as_string();
+    // 2 - Resolve root values for recipient name, performative, and payload content
+    std::string receiver     = find_root(args[0], subst).as_string();
     std::string performative = find_root(args[1], subst).as_string();
-    Term content = find_root(args[2], subst);
+    Term content             = find_root(args[2], subst);
 
+    // 3 - Diagnostic logging of the outgoing communicative act
     {
         std::lock_guard<std::mutex> lock(global_io_mutex);
-        std::cout << "[SEND] Da: " << ctx.get_agent_name() << " A: " << receiver 
-                  << " Perf: " << performative << " Contenuto: " << content.to_string() << std::endl;
+        std::cout << "[SEND] From: " << ctx.get_agent_name() << " To: " << receiver 
+                  << " Perf: " << performative << " Content: " << content.to_string() << std::endl;
     }
 
+    // 4 - Query directory to locate recipient agent instance and dispatch message
     Agent* target = Agent::get_agent(receiver);
     if (target) {
         Message msg{ ctx.get_agent_name(), receiver, performative, content };
@@ -545,24 +561,39 @@ inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substi
     return true;
 }
 
+/**
+ * @brief Executes the AgentSpeak internal action: .broadcast(Performative, Content)
+ * 
+ * Implements broadcast communication to all currently registered active agents
+ * in the system directory, delivering the message to every peer's mailbox queue.
+ * 
+ * @param ctx The calling agent context identifying the sender.
+ * @param args Vector of terms: [Performative, Content].
+ * @param subst The current variable substitution environment.
+ * @return true if the arguments are valid and broadcast is dispatched; false otherwise.
+ */
 inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    // 1 - Validate argument boundary constraints (requires Performative and Content)
     if (args.size() < 2) return false;
 
+    // 2 - Resolve root values for performative and payload content
     std::string performative = find_root(args[0], subst).as_string();
-    Term content = find_root(args[1], subst);
+    Term content             = find_root(args[1], subst);
 
+    // 3 - Diagnostic logging of broadcast dispatch
     {
         std::lock_guard<std::mutex> lock(global_io_mutex);
-        std::cout << "[BROADCAST] Da: " << ctx.get_agent_name() << " Perf: " << performative 
-                  << " Contenuto: " << content.to_string() << std::endl;
+        std::cout << "[BROADCAST] From: " << ctx.get_agent_name() << " Perf: " << performative 
+                  << " Content: " << content.to_string() << std::endl;
     }
 
+    // 4 - Broadcast message across all registered agents in the global directory
     Message msg{ ctx.get_agent_name(), "", performative, content };
     Agent::broadcastMessage(msg);
 
     return true;
 }
 
-} 
+} // namespace bdi
 
-#endif
+#endif // BDI_AGENT_HPP

@@ -5,7 +5,7 @@ This chapter introduces the \textbf{Belief-Desire-Intention} (BDI) architecture,
 
 First, we establish the fundamentals of \textbf{Multi-Agent Systems} (MAS) and trace the evolution of the BDI model, moving from its philosophical origins to its rigorous mathematical and logical formalization. Next, we examine the theoretical foundations necessary for the software implementation of BDI systems, focusing on \textbf{logic programming}, \textbf{Horn clauses}, \textbf{term unification algorithms}, and \textbf{SLD resolution}.
 
-Building on these foundations, we analyze the industry standards for declarative BDI modeling—the \textbf{AgentSpeak} programming language and the \textbf{Jason} platform—exploring their internal mechanisms and execution cycles in detail. Finally, we introduce the principles of compiler theory for source-to-source transpilation, alongside an analysis of game engine architectures and real-time frame budgeting.
+Building on these foundations, we analyze the industry standards for declarative BDI modeling (the \textbf{AgentSpeak} programming language and the \textbf{Jason} platform), exploring their internal mechanisms and execution cycles in detail. We then introduce the principles of compiler theory for source-to-source transpilation, alongside an analysis of game engine architectures and real-time frame budgeting. Finally, we establish the theoretical foundations of \textbf{Data-Oriented Design} (DOD) and modern cache-conscious memory architectures.
 
 \section{Multi-Agent Systems}
 \label{sec:bg:mas}
@@ -60,7 +60,7 @@ The BDI model is philosophically rooted in the seminal work of Michael E. Bratma
 
 Prior to Bratman's work, action theory and classical decision theory modeled rational behavior strictly through the dual interaction between \textbf{beliefs} (what the agent considers true or false regarding the world) and \textbf{desires} (the states of affairs the agent desires or finds beneficial). 
 
-Bratman identified a critical flaw in this dual model when applied to \textbf{resource-bounded agents}: an agent situated in the physical world possesses strictly finite computational capacity, memory, and time. If an agent had to continuously recompute the optimal course of action from scratch across all desires whenever the environment undergoes minor changes, it would inevitably suffer from \textbf{deliberative deadlock}—the time spent deliberating would exceed the window of opportunity to act.
+Bratman identified a critical flaw in this dual model when applied to \textbf{resource-bounded agents}: an agent situated in the physical world possesses strictly finite computational capacity, memory, and time. If an agent had to continuously recompute the optimal course of action from scratch across all desires whenever the environment undergoes minor changes, it would inevitably suffer from \textbf{deliberative deadlock} (the time spent deliberating would exceed the window of opportunity to act).
 
 To overcome this limitation, Bratman introduced the concept of \textbf{Intention} as an irreducible, distinct mental state. An intention is an action plan to which an agent has actively committed itself with substantial resolve, functioning as a stable mental state rather than a mere wishful desire.
 
@@ -133,14 +133,14 @@ Although mathematically elegant, evaluating modal formulas across infinite branc
     \item \textbf{Intentions $\rightarrow$ Intention Stack:} Commitment is realized through a Last-In, First-Out (LIFO) stack of partially executed procedural plan instances.
 \end{itemize}
 
-Instead of intractable modal model-checking, the agent's deliberative loop—the \textbf{BDI Reasoning Cycle}—proceeds through deterministic steps: dequeue an event or goal, query the Belief Base to identify applicable plans within the Plan Library, instantiate the selected plan onto the Intention Stack, and execute its active instructions step by step.
+Instead of intractable modal model-checking, the agent's deliberative loop (the \textbf{BDI Reasoning Cycle}) proceeds through deterministic steps: dequeue an event or goal, query the Belief Base to identify applicable plans within the Plan Library, instantiate the selected plan onto the Intention Stack, and execute its active instructions step by step.
 
 \section{Foundations of Logic Programming}
 \label{sec:bg:agentspeak:foundations}
 
 This section introduces the logical layer connecting the abstract BDI architecture with executable agent code. Beneath the declarative syntax of AgentSpeak, the reasoning engine relies upon the principles of \textbf{First-Order Logic Programming}. 
 
-Here we examine the key concepts of logic programming, starting from its fundamental building blocks—\textbf{Horn clauses}—and the two core algorithms powering inference: \textbf{Term Unification} and \textbf{SLD Resolution}.
+Here we examine the key concepts of logic programming, starting from its fundamental building blocks (\textbf{Horn clauses}) and the two core algorithms powering inference: \textbf{Term Unification} and \textbf{SLD Resolution}.
 
 \subsection{Horn Clauses}
 \label{sec:bg:agentspeak:foundations:horn}
@@ -632,7 +632,7 @@ A real-time game engine executes continuously within a frame-based cycle. In eac
     \item \textbf{Input and System Event Processing}: Polls and dispatches peripheral inputs (keyboard, mouse, game controllers) and operating system events.
     \item \textbf{Physics Simulation and Collision Handling}: Advances numerical integration steps for rigid bodies, computes broad-phase and narrow-phase collision detection, and evaluates kinematic constraints (frequently at a fixed timestep, e.g., $60\,\text{Hz}$).
 	\item \textbf{Gameplay Logic and Artificial Intelligence}: Executes gameplay scripts, updates NPCs, advances decision-making state machines, and processes agent perception and action cycles.
-	\item \textbf{Rendering and Audio Synthesis}: Computes scene graph geometry, performs frustum and occlusion culling---the former removing objects outside the camera view, while the latter discards objects hidden behind opaque geometry---dispatches draw calls to graphics APIs (Vulkan, DirectX, Metal, OpenGL), and mixes spatialized audio buffers.
+	\item \textbf{Rendering and Audio Synthesis}: Computes scene graph geometry, performs frustum and occlusion culling (the former removing objects outside the camera view, while the latter discards objects hidden behind opaque geometry), dispatches draw calls to graphics APIs (Vulkan, DirectX, Metal, OpenGL), and mixes spatialized audio buffers.
 \end{enumerate}
 
 \subsection{Frame Budget Analysis and Real-Time Constraints}
@@ -656,4 +656,57 @@ This tight temporal budget imposes stringent non-functional requirements on nati
     \item \textbf{Determinism and Zero GC Pauses}: Execution must be strictly deterministic, eliminating stochastic latency spikes caused by automated Garbage Collectors (such as Java or C\# runtimes), which routinely exceed the $16.66\,\text{ms}$ frame budget and induce visible frame drops.
     \item \textbf{Non-Blocking Time-Sliced Deliberation}: Agent reasoning cannot run in blocking loops. If a physical action requires multiple frames to complete (e.g., path navigation), the intention must suspend its execution state and yield CPU control back to the frame loop, resuming only upon receiving an asynchronous action completion signal.
     \item \textbf{In-Engine Shared Address Space}: By compiling as native extensions (such as GDExtension for Godot or native C++ plugins for Unreal), agents reside within the exact same process memory space as the game engine. Sensory perceptions and action commands execute as direct C++ function calls with zero serialization overhead or network latency.
+\end{itemize}
+
+\section{Data-Oriented Design and Memory Architectures}
+\label{sec:bg:dod}
+
+To sustain complex multi-agent deliberation within the strict millisecond budgets imposed by real-time game engines, cognitive software architectures must be engineered around the physical realities of modern computer hardware. This section establishes the theoretical foundations of \textbf{Data-Oriented Design} (DOD), analyzes the micro-architectural mechanics of modern memory hierarchies, and explores why the simulation and gaming industries have broadly converged on this paradigm.
+
+\subsection{The Hardware Reality and the Memory Wall}
+For several decades, semiconductor engineering followed Moore's Law and Dennard scaling, yielding exponential increases in central processing unit (CPU) clock frequencies. However, dynamic random-access memory (DRAM) access latencies improved at a substantially slower pace. In their seminal analysis, Wulf and McKee \autocite{wulf1995hitting} characterized this diverging trend as the \textbf{Memory Wall}: the condition where system throughput is bounded not by arithmetic processing capacity, but by the latency of transferring data between the processor and main memory.
+
+On modern superscalar microprocessors, arithmetic logic units operate at multi-gigahertz frequencies, capable of executing several instructions per clock cycle. Conversely, retrieving an un-cached memory word from main DRAM requires approximately $150$ to $200$ clock cycles. During this latency window, the processor's execution pipelines stall, wasting hundreds of potential instruction cycles.
+
+To mitigate this disparity, modern processor architectures incorporate a multi-tiered hierarchy of high-speed static RAM caches, quantitatively analyzed by Hennessy and Patterson \autocite{hennessy2017computer}:
+\begin{itemize}
+    \item \textbf{Level 1 (L1) Cache:} Split into separate Instruction (L1i) and Data (L1d) caches, residing directly inside the execution core (typically $32$ to $48\,\text{KB}$). Access latency is extremely fast, requiring only $4$ to $5$ clock cycles.
+    \item \textbf{Level 2 (L2) Cache:} Dedicated per-core intermediate cache (typically $512\,\text{KB}$ to $1\,\text{MB}$), accessible within $12$ to $14$ clock cycles.
+    \item \textbf{Level 3 (L3) Cache:} Shared across all cores on the processor die (typically $16$ to $64\,\text{MB}$), with an access latency of $40$ to $60$ clock cycles.
+\end{itemize}
+
+Crucially, modern memory controllers never transfer individual bytes across the memory bus. Instead, memory is transferred exclusively in uniform, aligned chunks of $64$ bytes known as \textbf{cache lines}. High-performance software engineering depends on maximizing two fundamental principles of locality:
+\begin{enumerate}
+    \item \textbf{Spatial Locality:} If a memory location is accessed, nearby memory locations are likely to be accessed shortly thereafter. If data elements are stored sequentially within the same 64-byte cache line, a single fetch satisfies multiple subsequent instructions without additional DRAM access.
+    \item \textbf{Temporal Locality:} If a memory location is accessed, it is likely to be accessed again in the near future. Keeping working sets small ensures they remain resident in the fast L1 and L2 caches.
+\end{enumerate}
+
+Furthermore, modern processors incorporate hardware prefetchers that continuously monitor data access streams. When memory is traversed with predictable, linear strides (as through a contiguous array), the prefetcher anticipates future reads and proactively loads succeeding cache lines from DRAM into the L1 cache before the CPU explicitly requests them, effectively hiding memory latency.
+
+\subsection{The Paradigm Shift: Object-Oriented vs. Data-Oriented Design}
+For decades, commercial and academic software development was dominated by \textbf{Object-Oriented Programming} (OOP). OOP models software systems around human-centric conceptual abstractions: domain entities are encapsulated into objects bundling mutable state and polymorphic behavior. 
+
+While OOP provides valuable cognitive abstractions for high-level architectural decomposition, it exhibits severe micro-architectural deficiencies when applied to compute-intensive, real-time domains:
+\begin{itemize}
+    \item \textbf{Pointer Chasing and Fragmented Heap Allocations:} In OOP, composite domain entities are instantiated as isolated objects on the heap, interconnected through pointers or references. Navigating an object graph requires dereferencing multiple levels of pointers across scattered memory locations (\emph{pointer chasing}). Each dereferenced pointer risks targeting a distinct 64-byte memory block, evicting active cache lines and inducing costly L1/L2 cache misses.
+    \item \textbf{Hidden Memory Overhead:} In managed object-oriented runtimes (such as Java or C\#), every object instance carries an object header (typically $12$ to $16$ bytes on 64-bit systems) to store class metadata, garbage collection marks, and synchronization monitors. For small data structures (such as symbolic literals, coordinates, or logical bindings), metadata overhead frequently exceeds the actual payload size.
+    \item \textbf{Polymorphic Indirection:} Virtual method invocations rely on dynamic dispatch via virtual method tables (\emph{vtables}), introducing function pointer indirection that inhibits compiler inlining and branch prediction.
+\end{itemize}
+
+In response to these hardware bottlenecks, \textbf{Data-Oriented Design} (DOD) was formulated as an alternative engineering philosophy, popularized in game systems programming by Mike Acton \autocite{acton2014dod} and comprehensively formalized by Richard Fabian \autocite{fabian2018dod}.
+
+Data-Oriented Design inverts OOP priorities: instead of designing software around abstract conceptual classifications (``what things \emph{are}''), DOD structures software around the physical transformations of data (``what the machine \emph{does} with data''). Under DOD:
+\begin{itemize}
+    \item Data structures are organized strictly to align with cache line boundaries and sequential memory access patterns.
+    \item Heterogeneous object graphs are transformed into compact, homogeneous arrays or contiguous buffers.
+    \item Processing is structured as batch transformations over streams of contiguous data, maximizing instruction throughput and facilitating automatic Single Instruction, Multiple Data (SIMD) vectorization.
+\end{itemize}
+
+\subsection{Industrial Relevance and Enterprise Scalability}
+The adoption of Data-Oriented Design has become a structural necessity across the interactive entertainment and high-performance simulation industries:
+\begin{itemize}
+    \item \textbf{Entity-Component-System (ECS) Architectures:} Major commercial game engines have fundamentally re-architected their core runtimes around data-oriented ECS frameworks, most notably Unity's \emph{Data-Oriented Technology Stack} (DOTS) and Unreal Engine's \emph{Mass Entity System}. In ECS, entities are reduced to lightweight integer identifiers, while data components are stored in contiguous memory tables (*archetype arrays*), enabling cache-dense parallel iteration.
+    \item \textbf{Elimination of Garbage Collection Latency:} Interactive simulations operating at 60 or 120 FPS cannot tolerate the stochastic latency spikes of tracing Garbage Collectors. Managed runtimes periodically halt program execution to scan object graphs and reclaim unreferenced heap memory (*Stop-the-World* phases). In contrast, native data-oriented architectures enforce deterministic lifetime management, eliminating runtime latency jitter.
+    \item \textbf{Economic and Infrastructure Efficiency:} In commercial applications simulating massive populations—such as urban mobility networks, defense training simulations, and multiplayer game worlds—scaling agent counts in managed runtimes rapidly leads to CPU starvation and memory exhaustion, requiring expensive distributed server infrastructure. By packing agent data densely into contiguous memory, DOD maximizes computational density, allowing thousands of concurrent cognitive agents to execute on a single physical host and dramatically slashing cloud infrastructure costs.
+    \item \textbf{Energy Efficiency in Embedded and Edge Systems:} In autonomous robotics, wearable systems, and mobile devices, memory bus traffic is the primary driver of dynamic power dissipation. By keeping data processing localized within CPU caches and minimizing off-chip DRAM transfers, data-oriented architectures significantly reduce electrical power consumption, enabling complex deliberative reasoning on battery-constrained edge hardware.
 \end{itemize}

@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# Verifica che siano stati passati degli argomenti (.asl)
+# 1 - Verify that at least one .asl argument is provided
 if [ "$#" -eq 0 ]; then
-    echo "Utilizzo: $0 <file1.asl> [file2.asl ...]"
+    echo "Usage: $0 <file1.asl> [file2.asl ...]"
     exit 1
 fi
 
-# Esegue il transpiler AgentSpeak -> C++
+# 2 - Execute AgentSpeak -> C++ transpiler
 python3 Transpiler.py "$@"
 if [ $? -ne 0 ]; then
-    echo "[ERRORE] Generazione dei file C++ fallita."
+    echo "[ERROR] C++ code generation failed."
     exit 1
 fi
 
@@ -18,22 +18,24 @@ MAIN_FILE="$OUTPUT_DIR/main.cpp"
 PLANS_FILE="$OUTPUT_DIR/generated_agent_plans.cpp"
 EXEC_NAME="run_agent"
 
-# Verifica l'esistenza dei file generati
+# 3 - Verify existence of generated files
 if [ ! -f "$MAIN_FILE" ] || [ ! -f "$PLANS_FILE" ]; then
-    echo "[ERRORE] I file $MAIN_FILE o $PLANS_FILE non esistono."
+    echo "[ERROR] Files $MAIN_FILE or $PLANS_FILE do not exist."
     exit 1
 fi
 
-# Compilazione C++
-echo "Eseguo: g++ -std=c++17 $MAIN_FILE $PLANS_FILE -o $EXEC_NAME"
+# 4 - Compile C++ standalone executable
+echo "Compiling: g++ -std=c++17 $MAIN_FILE $PLANS_FILE -o $EXEC_NAME"
 g++ -std=c++17 "$MAIN_FILE" "$PLANS_FILE" -o "$EXEC_NAME"
 
 if [ $? -ne 0 ]; then
-    echo "[ERRORE] Compilazione fallita con g++."
+    echo "[ERROR] C++ compilation failed with g++."
     exit 1
 fi
 
-echo "[SUCCESSO] Compilazione terminata. Eseguibile: ./$EXEC_NAME"
+echo "[SUCCESS] Build completed successfully. Executable: ./$EXEC_NAME"
 echo ""
 
+# 5 - Run generated executable
 ./"$EXEC_NAME"
+

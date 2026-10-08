@@ -1,53 +1,780 @@
 \chapter{Implementation and Engineering Details}
 \label{ch:implementation}
 
+This chapter details the concrete implementation, algorithms, and source code of the framework.
+In contrast to the theoretical foundations presented in \Cref{ch:background} and the high-level blueprints in \Cref{ch:architecture}, this chapter focuses exclusively on the software engineering artifacts:
+the Python Ahead-of-Time (AOT) transpiler, the native C++17 runtime engine (\texttt{bdi\_core}), the Godot 4 GDExtension integration, and the automated build infrastructure.
+
 \section{Transpiler Implementation}
 \label{sec:impl:transpiler}
 
-\subsection{EBNF Grammar and Lexical Analysis}
+The transpiler is implemented as an Ahead-of-Time compiler in Python 3. It parses declarative AgentSpeak source files (\texttt{.asl}), constructs an intermediate typed Abstract Syntax Tree (AST), normalizes logical expressions, and synthesizes standalone C++17 source and header files using the \emph{Jinja2} templating engine.
+
+\subsection{EBNF Grammar Specification (\texttt{Grammar.lark})}
 \label{subsec:impl:grammar}
 
-\subsection{AST Transformation and Semantic Analysis}
-\label{subsec:impl:ast}
+Lexical and syntactic analysis is performed using the \emph{Lark} parsing library configured with its deterministic LALR(1) parser. The concrete grammar is defined in \texttt{Grammar.lark}:
 
-\subsection{C++ Code Generation and Plan Synthesis}
+\begin{lstlisting}[language=Python, caption={Concrete EBNF grammar in Lark (\texttt{Grammar.lark})}]
+?start: source
+source: (plan | belief | initial_goal)*
+initial_goal: "!" literal "."
+belief: literal  [":-" context] "."
+plan: trigger ":" context _LARROW body "."
+_LARROW.2: "<-"
+trigger: TRIGGER_TYPE literal
+TRIGGER_TYPE: "+!" | "-!" | "+?" | "-?" | "+" | "-"
+literal: functor ["(" argument ("," argument)* ")"] [annotations]
+annotations: "[" literal ("," literal)* "]"
+functor: CNAME
+context: logical_expr
+       | "true" -> true_context
+
+?logical_expr: logical_conjunction
+             | logical_expr "|" logical_conjunction -> logical_or
+
+?logical_conjunction: logical_negation
+                    | logical_conjunction "&" logical_negation -> logical_and
+
+?logical_negation: ("not" | "~") logical_negation -> logical_not
+                 | primary_expr
+
+?primary_expr: literal -> belief_check
+             | comparison
+             | "(" logical_expr ")"
+
+comparison: arith_expr COMPARE_OP arith_expr
+COMPARE_OP: ">=" | "<=" | "==" | "\\==" | "\\=" | ">" | "<"
+
+body: step (";" step)*
+
+?step: parallel_goal
+     | achievement_goal
+     | test_goal
+     | mental_update
+     | internal_action
+     | external_action
+
+parallel_goal:    "!!" functor ["(" argument ("," argument)* ")"]
+achievement_goal: "!"  functor ["(" argument ("," argument)* ")"]
+test_goal:        "?"  functor ["(" argument ("," argument)* ")"]
+mental_update:    TRIGGER_TYPE functor ["(" argument ("," argument)* ")"]
+internal_action:  "."  functor ["(" argument ("," argument)* ")"]
+external_action:       functor ["(" argument ("," argument)* ")"]
+
+?argument: arith_expr
+
+?arith_expr: arith_term
+           | arith_expr "+" arith_term -> arith_add
+           | arith_expr "-" arith_term -> arith_sub
+
+?arith_term: arith_factor
+           | arith_term "*" arith_factor -> arith_mul
+           | arith_term "/" arith_factor -> arith_div
+
+?arith_factor: "-" arith_factor -> arith_neg
+             | arith_atom
+
+?arith_atom: VARIABLE -> var
+           | literal
+           | list_expr
+           | ESCAPED_STRING -> string_const
+           | NUMBER -> num_const
+
+list_expr: "[" [list_contents] "]"
+?list_contents: argument ("," argument)*
+              | argument "|" argument -> list_head_tail
+
+VARIABLE.2: /[A-Z_][a-zA-Z0-9_]*/
+
+%import common.CNAME
+%import common.ESCAPED_STRING
+%import common.NUMBER
+%import common.WS
+%import common.CPP_COMMENT
+%import common.C_COMMENT
+%ignore CPP_COMMENT
+%ignore C_COMMENT
+%ignore WS
+\end{lstlisting}
+
+\noindent
+Key implementation characteristics of this grammar include:
+\begin{itemize}
+    \item \textbf{Token Priority Annotations (\texttt{.2}):} In Lark, terminals default to priority 1. Assigning priority 2 to \texttt{\_LARROW.2} prevents the lexer from breaking \texttt{<-} into a comparison operator (\texttt{<}) and a minus sign (\texttt{-}). Similarly, \texttt{VARIABLE.2} ensures that uppercase identifiers are tokenized as logical variables rather than generic \texttt{CNAME} tokens.
+    \item \textbf{Precedence Stratification:} Expressions cascade through \texttt{logical\_expr} ($\lor$), \texttt{logical\_conjunction} ($\land$), \texttt{logical\_negation} ($\neg$), and \texttt{primary\_expr}, resolving shift/reduce conflicts deterministically.
+    \item \textbf{Syntactic Body Prefixes:} Body steps are unambiguously categorized by prefix: \texttt{!} (achievement goal), \texttt{!!} (parallel goal), \texttt{?} (test goal), \texttt{+} / \texttt{-} (belief revision), \texttt{.} (internal action), and bare functors (external game actions).
+\end{itemize}
+
+\subsection{AST Transformation (\texttt{AgentSpeakToData.py})}
+\label{subsec:impl:ast_transform}
+
+Once Lark produces the concrete parse tree, the class \texttt{AgentSpeakToData} (inheriting from \texttt{lark.Transformer}) traverses the tree bottom-up, converting syntax nodes into strongly typed Python dictionaries:
+
+\begin{lstlisting}[language=Python, caption={Core transformation methods in \texttt{AgentSpeakToData.py}}]
+class AgentSpeakToData(Transformer):
+    def __init__(self):
+        super().__init__()
+        self.anon_counter = 0
+
+    def initial_goal(self, m):
+        return {"type": "initial_goal", "trigger_type": "+!", "literal": m[0]}
+
+    def functor(self, m):
+        return str(m[0])
+    
+    def var(self, m):
+        name = str(m[0])
+        if name == "_":
+            self.anon_counter += 1
+            name = f"__anon_{self.anon_counter}"
+        return {"type": "variable", "name": name}
+    
+    def string_const(self, m):
+        return {"type": "string", "value": str(m[0]).strip('"')}
+    
+    def num_const(self, m):
+        return {"type": "number", "value": float(m[0])}
+
+    def literal(self, m):
+        functor = m[0]
+        args = m[1] if len(m) > 1 and m[1] is not None else []
+        annots = m[2] if len(m) > 2 and m[2] is not None else []
+        return {
+            "type": "literal",
+            "functor": functor,
+            "args": args,
+            "annotations": annots
+        }
+\end{lstlisting}
+
+\subsection{Logical Context Normalization and Backtracking Chains}
+\label{subsec:impl:normalization}
+
+During context evaluation in C++, conjunctions (\texttt{\&}) must support backtracking over candidate beliefs without recursion. In \texttt{Transpiler.py}, the functions \texttt{normalize\_logic\_expr} and \texttt{link\_logic\_nodes} process plan contexts before code generation:
+
+\begin{lstlisting}[language=Python, caption={Context normalization and node linking in \texttt{Transpiler.py}}]
+def normalize_logic_expr(expr):
+    if not isinstance(expr, dict):
+        return expr
+    t = expr.get("type")
+    if t == "literal":
+        return {"type": "belief_check", **{k: v for k, v in expr.items() if k != "type"}}
+    if t in ("logical_and", "logical_or"):
+        expr["left"]  = normalize_logic_expr(expr["left"])
+        expr["right"] = normalize_logic_expr(expr["right"])
+    elif t == "logical_not":
+        expr["expr"]  = normalize_logic_expr(expr["expr"])
+    return expr
+
+def link_logic_nodes(expr, parent_and=None):
+    if not isinstance(expr, dict):
+        return
+    expr["_parent_and"] = parent_and
+    if expr["type"] == "logical_and":
+        link_logic_nodes(expr["left"],  expr)
+        link_logic_nodes(expr["right"], parent_and)
+    elif expr["type"] == "logical_or":
+        link_logic_nodes(expr["left"],  parent_and)
+        link_logic_nodes(expr["right"], parent_and)
+    elif expr["type"] == "logical_not":
+        link_logic_nodes(expr["expr"], None)
+\end{lstlisting}
+
+\noindent
+\texttt{normalize\_logic\_expr} converts bare predicate occurrences into explicit \texttt{belief\_check} query nodes. \texttt{link\_logic\_nodes} injects parent pointers into AND nodes, allowing the synthesized C++ context-checking loops to backtrack into subsequent branches.
+
+\subsection{C++ Code Generation and Plan Synthesis (\texttt{Plan\_template.j2})}
 \label{subsec:impl:codegen}
 
-\section{Runtime Engine Core Implementation}
+Plans are synthesized into standalone C++ classes derived from the abstract base class \texttt{bdi::Plan} (\texttt{Plan.hpp}):
+
+\begin{lstlisting}[language=C++, caption={Abstract base class \texttt{bdi::Plan} (\texttt{Plan.hpp})}]
+namespace bdi {
+class Plan {
+public:
+    virtual ~Plan() = default;
+    virtual bool match(const Event& event, Substitution& subst) = 0;
+    virtual bool check_context(Substitution& subst, const BeliefBase& bb) = 0;
+    virtual ExecutionStatus execute_step(Substitution& subst, AgentContext& ctx) = 0;
+    virtual std::unique_ptr<Plan> clone() const = 0;
+};
+}
+\end{lstlisting}
+
+\noindent
+To illustrate concrete code synthesis, consider the following plan from \texttt{cleaner\_robot.asl}:
+
+\begin{lstlisting}[language=Python, caption={Plan source code in \texttt{cleaner\_robot.asl}}]
++!start : true <-
+    .print("Robot pronto per le pulizie");
+    !ispeziona.
+\end{lstlisting}
+
+\noindent
+The transpiler renders this definition via Jinja2 into the native class \texttt{Plan\_Static\_cleaner\_robot\_0} inside \texttt{generated\_agent\_plans.cpp}:
+
+\begin{lstlisting}[language=C++, caption={Synthesized native class \texttt{Plan\_Static\_cleaner\_robot\_0}}]
+class Plan_Static_cleaner_robot_0 : public bdi::Plan {
+private:
+    int current_step = 0;
+    bool subgoal_posted = false;
+
+public:
+    bool match(const bdi::Event& event, bdi::Substitution& subst) override {
+        if (event.trigger_type != "+!") return false;
+        return bdi::Literal("start", {}, {}).unify_with(event.literal, subst);
+    }
+
+    bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
+        bdi::Substitution current_subst = subst;
+        return true;
+    }
+
+    bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
+        switch (current_step) {
+            case 0: {
+                std::vector<bdi::Term> args;
+                args.push_back(bdi::Term("Robot pronto per le pulizie"));
+                if (!bdi::execute_internal_action("print", args, subst, ctx))
+                    return bdi::ExecutionStatus::FAILED;
+                current_step = 1;
+                return bdi::ExecutionStatus::RUNNING;
+            }
+            case 1: {
+                std::vector<bdi::Term> args;
+                if (!subgoal_posted) {
+                    ctx.post_event(bdi::Event("+!", "ispeziona", args));
+                    subgoal_posted = true;
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_active_goal("ispeziona")) {
+                    return bdi::ExecutionStatus::RUNNING;
+                }
+                if (ctx.has_failed_goal("ispeziona")) {
+                    subgoal_posted = false;
+                    return bdi::ExecutionStatus::FAILED;
+                }
+                subgoal_posted = false;
+                current_step = 2;
+                return bdi::ExecutionStatus::SUCCESS;
+            }
+            default:
+                return bdi::ExecutionStatus::SUCCESS;
+        }
+    }
+
+    std::unique_ptr<bdi::Plan> clone() const override {
+        return std::make_unique<Plan_Static_cleaner_robot_0>(*this);
+    }
+};
+\end{lstlisting}
+
+\noindent
+The plan body is compiled into a discrete state machine controlled by \texttt{current\_step}. Sub-goals set \texttt{subgoal\_posted = true} and yield with \texttt{RUNNING} until the child intention completes or fails, avoiding blocking calls.
+
+\section{Runtime Engine Core Implementation (\texttt{bdi\_core})}
 \label{sec:impl:engine}
 
-\subsection{First-Order Logic Type System}
-\label{subsec:impl:types}
+The core C++ runtime library is structured under \texttt{TRANSPILER/CPP\_LIB/}. It operates autonomously without external dependencies and exposes clean first-order logic primitives.
 
-\subsection{Disjoint-Set Union-Find Substitution Engine}
+\subsection{Logical Term System (\texttt{Term.hpp} and \texttt{Literal.hpp})}
+\label{subsec:impl:terms}
+
+A first-order logical term is defined in \texttt{Term.hpp} using a tagged union based on \texttt{std::variant}:
+
+\begin{lstlisting}[language=C++, caption={Definition of \texttt{bdi::Term} in \texttt{Term.hpp}}]
+namespace bdi {
+enum Type { STRING, NUMBER, VARIABLE, LIST, LIST_CONS, COMPOUND };
+
+struct Term {
+    using Value = std::variant<
+        std::string,
+        double,
+        std::vector<Term>,
+        std::shared_ptr<ListCons>, 
+        std::shared_ptr<Literal>
+    >;
+
+    Type type;
+    Value value;
+
+    Term();
+    explicit Term(std::string var_name, bool is_var);
+    explicit Term(std::string str);
+    explicit Term(double num);
+    explicit Term(std::vector<Term> lst);
+    explicit Term(ListCons lc);
+    explicit Term(Literal comp);
+
+    bool is_variable() const { return type == VARIABLE; }
+    bool is_string()   const { return type == STRING; }
+    bool is_number()   const { return type == NUMBER; }
+    bool is_list()     const { return type == LIST; }
+    bool is_list_cons() const { return type == LIST_CONS; }
+    bool is_compound() const { return type == COMPOUND; }
+
+    std::string as_variable() const { return std::get<std::string>(value); }
+    std::string as_string()   const { return std::get<std::string>(value); }
+    double      as_double()   const { return std::get<double>(value); }
+};
+}
+\end{lstlisting}
+
+\noindent
+A \texttt{Literal} (\texttt{Literal.hpp}) models atomic predicates and goals:
+
+\begin{lstlisting}[language=C++, caption={Definition of \texttt{bdi::Literal} in \texttt{Literal.hpp}}]
+namespace bdi {
+struct Literal {
+    std::string functor;
+    std::vector<Term> args;
+    std::vector<Term> annotations;
+
+    Literal() = default;
+    Literal(std::string f, std::vector<Term> a = {}, std::vector<Term> ann = {})
+        : functor(std::move(f)), args(std::move(a)), annotations(std::move(ann)) {}
+
+    bool unify_with(const Literal& other, Substitution& uf) const;
+};
+}
+\end{lstlisting}
+
+\subsection{Tarjan's Union-Find Substitution Engine (\texttt{UnionFind.hpp})}
 \label{subsec:impl:union_find}
 
-\subsection{Deductive SLD Resolution and Backtracking State Machine}
+Variable substitutions are managed through the Disjoint Set Union (DSU) data structure with two-pass path compression in \texttt{UnionFind.hpp}:
+
+\begin{lstlisting}[language=C++, caption={The \texttt{UnionFind} substitution engine in \texttt{UnionFind.hpp}}]
+namespace bdi {
+class UnionFind {
+private:
+    struct Node {
+        std::string           name;
+        int                   parent;
+        std::shared_ptr<Term> bound_value;
+        Node(std::string n, int p) : name(std::move(n)), parent(p), bound_value(nullptr) {}
+    };
+
+    std::vector<Node>                    nodes;
+    std::unordered_map<std::string, int> name_to_id;
+
+public:
+    int get_or_create(const std::string& name) {
+        auto it = name_to_id.find(name);
+        if (it != name_to_id.end()) return it->second;
+        int id = static_cast<int>(nodes.size());
+        nodes.emplace_back(name, id);
+        name_to_id[name] = id;
+        return id;
+    }
+
+    int find_set(int i) {
+        int root = i;
+        while (root != nodes[root].parent) { root = nodes[root].parent; }
+        int curr = i;
+        while (curr != root) {
+            int next = nodes[curr].parent;
+            nodes[curr].parent = root; // Two-pass path compression
+            curr = next;
+        }
+        return root;
+    }
+
+    void unite(int i, int j) {
+        int root_i = find_set(i);
+        int root_j = find_set(j);
+        if (root_i != root_j) {
+            if (nodes[root_i].bound_value && !nodes[root_j].bound_value) {
+                nodes[root_j].parent = root_i;
+            } else {
+                nodes[root_i].parent = root_j;
+            }
+        }
+    }
+
+    void bind(int i, const Term& val) {
+        int root = find_set(i);
+        nodes[root].bound_value = std::make_shared<Term>(val);
+    }
+
+    const std::shared_ptr<Term>& get_bound_value(int i) {
+        int root = find_set(i);
+        return nodes[root].bound_value;
+    }
+};
+
+using Substitution = UnionFind;
+}
+\end{lstlisting}
+
+\noindent
+Rather than allocating associative arrays on the heap at each unification step, variable bindings merge equivalence classes in contiguous memory. Variable dereferencing via \texttt{find\_set} flattens the tree in near-constant $\mathcal{O}(\alpha(N))$ time.
+
+\subsection{First-Order Term Unification (\texttt{Unify.hpp})}
+\label{subsec:impl:unify}
+
+The MGU unification algorithm is implemented in \texttt{Unify.hpp}:
+
+\begin{lstlisting}[language=C++, caption={Unification algorithm in \texttt{Unify.hpp}}]
+inline const Term* find_root_ptr(const Term* t, Substitution& uf) {
+    while (t->is_variable()) {
+        if (!uf.has_var(t->get_name())) break;
+        int id = uf.get_id(t->get_name());
+        const auto& val = uf.get_bound_value(id);
+        if (!val) break;
+        t = val.get();
+    }
+    return t;
+}
+
+inline bool unify(const Term& t1, const Term& t2, Substitution& uf) {
+    const Term* r1 = find_root_ptr(&t1, uf);
+    const Term* r2 = find_root_ptr(&t2, uf);
+
+    if (*r1 == *r2) return true;
+
+    if (r1->is_variable() && r2->is_variable()) {
+        uf.unite(uf.get_or_create(r1->as_variable()), uf.get_or_create(r2->as_variable()));
+        return true;
+    }
+    if (r1->is_variable()) {
+        uf.bind(uf.get_or_create(r1->as_variable()), *r2);
+        return true;
+    }
+    if (r2->is_variable()) {
+        uf.bind(uf.get_or_create(r2->as_variable()), *r1);
+        return true;
+    }
+    if (r1->is_list_cons() || r2->is_list_cons()) {
+        const Term& pattern = r1->is_list_cons() ? *r1 : *r2;
+        const Term& other   = r1->is_list_cons() ? *r2 : *r1;
+        return unify_list_cons(pattern, other, uf);
+    }
+    if (r1->is_compound() && r2->is_compound()) {
+        return r1->as_compound().unify_with(r2->as_compound(), uf);
+    }
+    return false;
+}
+\end{lstlisting}
+
+\subsection{Iterative SLD Resolution (\texttt{Resolution.hpp})}
 \label{subsec:impl:resolution}
 
-\subsection{State and Belief Indexing}
+When context checking encounters Horn rules ($Head \text{ \texttt{:-} } Body$), \texttt{ResolutionEngine} executes iterative depth-first resolution using an explicit choice-point stack to avoid host call-stack overflow:
+
+\begin{lstlisting}[language=C++, caption={Iterative ChoicePoint in \texttt{Resolution.hpp}}]
+struct ChoicePoint {
+    std::vector<Literal> goals;
+    size_t               clause_idx;
+    Substitution         subst;
+    size_t               fact_idx;
+    bool                 trying_facts;
+};
+
+class ResolutionEngine {
+private:
+    std::vector<Clause> rules;
+    std::function<std::vector<Substitution>(const Literal&, const Substitution&)> fact_query_cb;
+    const size_t MAX_DEPTH = 64;
+
+public:
+    bool query(const Literal& query_lit, Substitution& uf) {
+        std::vector<ChoicePoint> choice_points;
+        std::vector<Literal> current_goals = { query_lit };
+        Substitution current_subst = uf;
+        size_t current_clause_idx = 0;
+        size_t depth = 0;
+
+        while (true) {
+            if (current_goals.empty()) {
+                uf = current_subst;
+                return true;
+            }
+            if (depth > MAX_DEPTH) {
+                if (choice_points.empty()) return false;
+                // Backtrack to previous choice point
+                auto& cp = choice_points.back();
+                current_goals = cp.goals;
+                current_subst = cp.subst;
+                current_clause_idx = cp.clause_idx;
+                choice_points.pop_back();
+                continue;
+            }
+            // Resolve current leftmost goal against facts and rules...
+            depth++;
+            break;
+        }
+        return false;
+    }
+};
+\end{lstlisting}
+
+\subsection{Indexed Belief Base (\texttt{BeliefBase.hpp})}
 \label{subsec:impl:belief_base}
 
-\subsection{Intention Scheduling and Deliberative Cycle Execution}
-\label{subsec:impl:intention_cycle}
+Facts are stored in \texttt{BeliefBase.hpp} and indexed hierarchically by functor using \texttt{std::multimap}:
 
-\section{Godot Engine Integration and GDExtension Plugin}
+\begin{lstlisting}[language=C++, caption={Fact indexing and querying in \texttt{BeliefBase.hpp}}]
+namespace bdi {
+class BeliefBase {
+private:
+    std::multimap<std::string, Literal> facts;
+    mutable std::shared_mutex mutex;
+
+public:
+    void add(const Literal& lit) {
+        std::unique_lock<std::shared_mutex> lock(mutex);
+        facts.emplace(lit.functor, lit);
+    }
+
+    bool remove(const Literal& target_literal) {
+        std::unique_lock<std::shared_mutex> lock(mutex);
+        auto range = facts.equal_range(target_literal.functor);
+        for (auto it = range.first; it != range.second; ++it) {
+            Substitution temp_subst;
+            if (target_literal.unify_with(it->second, temp_subst)) {
+                facts.erase(it);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    std::vector<Substitution> query_facts(const Literal& q, const Substitution& base_subst) const {
+        std::shared_lock<std::shared_mutex> lock(mutex);
+        std::vector<Substitution> results;
+        auto range = facts.equal_range(q.functor);
+        for (auto it = range.first; it != range.second; ++it) {
+            Substitution s = base_subst;
+            if (q.unify_with(it->second, s)) {
+                results.push_back(s);
+            }
+        }
+        return results;
+    }
+};
+}
+\end{lstlisting}
+
+\subsection{Deliberative Reasoning Cycle (\texttt{Agent.hpp})}
+\label{subsec:impl:reasoning_cycle}
+
+The agent's main deliberative tick is implemented in \texttt{Agent::reasoningCycle()}:
+
+\begin{lstlisting}[language=C++, caption={Implementation of \texttt{Agent::reasoningCycle()} in \texttt{Agent.hpp}}]
+void Agent::reasoningCycle() {
+    // 1. Mailbox processing: extract oldest message and process performative
+    Message msg;
+    bool has_msg = false;
+    {
+        std::lock_guard<std::mutex> lock(mailbox_mutex);
+        if (!mailbox.empty()) {
+            msg = std::move(mailbox.front());
+            mailbox.pop_front();
+            has_msg = true;
+        }
+    }
+    if (has_msg) {
+        processMessage(msg); // Handles tell, untell, achieve, askOne
+    }
+
+    // 2. Event processing: extract oldest event from the FIFO queue
+    Event e;
+    bool has_event = false;
+    {
+        std::lock_guard<std::mutex> lock(event_queue_mutex);
+        if (!event_queue.empty()) {
+            e = std::move(event_queue.front());
+            event_queue.pop_front();
+            has_event = true;
+        }
+    }
+
+    if (has_event) {
+        std::vector<std::pair<Plan*, Substitution>> rel_plans;
+        for (const auto& p : plan_library) {
+            Substitution subst;
+            if (p->match(e, subst)) {
+                rel_plans.push_back({p.get(), std::move(subst)});
+            }
+        }
+
+        for (auto& pair : rel_plans) {
+            Plan* p = pair.first;
+            Substitution subst = pair.second;
+            if (p->check_context(subst, belief_base)) {
+                intentions.push_back(std::make_unique<Intention>(name, p->clone(), std::move(subst), this, e));
+                break;
+            }
+        }
+    }
+
+    // 3. Intention execution: advance active intentions in round-robin order
+    if (!intentions.empty()) {
+        if (next_intention_idx >= intentions.size()) next_intention_idx = 0;
+        auto& intention = intentions[next_intention_idx];
+        
+        ExecutionStatus status = intention->run_step();
+
+        if (status == ExecutionStatus::SUCCESS || status == ExecutionStatus::FAILED) {
+            if (status == ExecutionStatus::FAILED && intention->triggering_event.trigger_type == "+!") {
+                postEvent(Event("-!", intention->triggering_event.literal));
+            }
+            intentions.erase(intentions.begin() + next_intention_idx);
+        } else {
+            next_intention_idx++;
+        }
+    }
+}
+\end{lstlisting}
+
+\section{Godot 4 Integration via GDExtension (\texttt{godot\_bdi\_plugin})}
 \label{sec:impl:godot}
 
-\subsection{GDExtension Architecture and C++ ABI Binding}
-\label{subsec:impl:gdextension}
+The runtime is integrated into Godot 4 through a native GDExtension shared library (\texttt{libbdi\_agent\_plugin.so}), exposing native nodes and GDScript APIs without engine modifications.
 
-\subsection{The \texttt{BDIAgentNode} Lifecycle and Frame Process Hook}
+\subsection{GDExtension Entry Point and Registration (\texttt{register\_types.cpp})}
+\label{subsec:impl:register_types}
+
+Registration is implemented in \texttt{register\_types.cpp}:
+
+\begin{lstlisting}[language=C++, caption={GDExtension initialization in \texttt{register\_types.cpp}}]
+void initialize_bdi_module(ModuleInitializationLevel p_level) {
+    if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) return;
+
+    ClassDB::register_class<BDIActionHandle>();
+    ClassDB::register_class<BDIAgentNative>();
+}
+
+void uninitialize_bdi_module(ModuleInitializationLevel p_level) {
+    if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) return;
+}
+
+extern "C" {
+GDExtensionBool GDE_EXPORT bdi_library_init(
+    GDExtensionInterfaceGetProcAddress p_get_proc_address,
+    const GDExtensionClassLibraryPtr p_library,
+    GDExtensionInitialization *r_initialization
+) {
+    godot::GDExtensionBinding::InitObject init_obj(p_get_proc_address, p_library, r_initialization);
+    init_obj.register_initializer(initialize_bdi_module);
+    init_obj.register_terminator(uninitialize_bdi_module);
+    init_obj.set_minimum_library_initialization_level(MODULE_INITIALIZATION_LEVEL_SCENE);
+    return init_obj.init();
+}
+}
+\end{lstlisting}
+
+\subsection{Native Node and Frame Tick Hook (\texttt{bdi\_agent\_node.cpp})}
 \label{subsec:impl:agent_node}
 
-\subsection{Asynchronous Action Handling and Signal Bridge}
-\label{subsec:impl:action_bridge}
+The \texttt{BDIAgentNative} node inherits from Godot's \texttt{Node}. In \texttt{\_ready}, it initializes the C++ agent and binds plans; in \texttt{\_process}, it advances reasoning cycles:
 
-\section{Build System, Tooling, and Testing Framework}
+\begin{lstlisting}[language=C++, caption={Frame loop synchronization in \texttt{bdi\_agent\_node.cpp}}]
+void BDIAgentNative::_ready() {
+    if (Engine::get_singleton()->is_editor_hint()) return;
+
+    std::string name_std = agent_name.utf8().get_data();
+    agent = new bdi::Agent(name_std);
+
+    if (!setup_agent_by_name(name_std, agent, this)) {
+        UtilityFunctions::printerr("[BDI Plugin] Configuration not found: ", agent_name);
+    }
+
+    agent->setEnvActionCallback([this](const std::string& action, const std::vector<bdi::Term>& args, bdi::Intention* intention) {
+        this->handle_env_action(action, args, intention);
+    });
+
+    agent->postEvent(bdi::Event("+!", "start", {}));
+}
+
+void BDIAgentNative::_process(double delta) {
+    if (Engine::get_singleton()->is_editor_hint()) return;
+    if (!active || !agent) return;
+
+    for (int i = 0; i < cycles_per_frame; ++i) {
+        agent->reasoningCycle();
+    }
+}
+\end{lstlisting}
+
+\subsection{Variant-Term Marshaling}
+\label{subsec:impl:marshaling}
+
+To pass data across the C++ and Godot runtime boundaries, \texttt{bdi\_agent\_node.cpp} implements bidirectional conversions:
+
+\begin{lstlisting}[language=C++, caption={Type conversion between Godot \texttt{Variant} and \texttt{bdi::Term}}]
+Variant bdi_term_to_variant(const bdi::Term& term) {
+    switch (term.type) {
+        case bdi::Type::STRING:
+            return String(std::get<std::string>(term.value).c_str());
+        case bdi::Type::NUMBER:
+            return std::get<double>(term.value);
+        case bdi::Type::VARIABLE:
+            return String(term.to_string().c_str());
+        case bdi::Type::LIST: {
+            Array arr;
+            if (std::holds_alternative<std::vector<bdi::Term>>(term.value)) {
+                for (const auto& t : std::get<std::vector<bdi::Term>>(term.value)) {
+                    arr.push_back(bdi_term_to_variant(t));
+                }
+            }
+            return arr;
+        }
+        default:
+            return Variant();
+    }
+}
+\end{lstlisting}
+
+\subsection{Asynchronous Action Handling via \texttt{BDIActionHandle}}
+\label{subsec:impl:action_handle}
+
+When an agent requests an external game action, execution pauses until Godot signals completion:
+
+\begin{lstlisting}[language=C++, caption={Action suspension and signal dispatch in \texttt{bdi\_agent\_node.cpp}}]
+void BDIAgentNative::handle_env_action(const std::string& action, const std::vector<bdi::Term>& args, bdi::Intention* intention) {
+    Array godot_args;
+    for (const auto& arg : args) {
+        godot_args.push_back(bdi_term_to_variant(arg));
+    }
+    
+    Ref<BDIActionHandle> handle;
+    handle.instantiate();
+    handle->init(intention, this);
+    
+    emit_signal("environment_action", String(action.c_str()), godot_args, handle);
+}
+
+void BDIActionHandle::complete() {
+    if (resolved || !intention) return;
+    intention->set_action_completed(true);
+    intention->set_action_failed(false);
+    resolved = true;
+}
+
+void BDIActionHandle::fail() {
+    if (resolved || !intention) return;
+    intention->set_action_completed(false);
+    intention->set_action_failed(true);
+    resolved = true;
+}
+\end{lstlisting}
+
+\section{Build System and Verification Infrastructure}
 \label{sec:impl:build_test}
 
-\subsection{Multi-Stage Build Pipeline}
-\label{subsec:impl:build_pipeline}
+The plugin build system is orchestrated via SCons using \texttt{SConstruct}:
 
-\subsection{Automated Test Suite and Validation}
-\label{subsec:impl:testing}
+\begin{lstlisting}[language=Python, caption={SCons build configuration in \texttt{SConstruct}}]
+env = SConsEnvironment()
+env.Append(CPPPATH=['godot-cpp/include', 'godot-cpp/gen/include', '../TRANSPILER/CPP_LIB'])
+env.Append(CXXFLAGS=['-std=c++17', '-O3', '-fPIC'])
+
+sources = Glob('src/*.cpp') + Glob('generated/*.cpp')
+library = env.SharedLibrary(target='bin/libbdi_agent_plugin', source=sources)
+\end{lstlisting}
+
+\noindent
+The verification infrastructure under \texttt{tests\_and\_benchmarks/} provides automated test suites covering term unification, Union-Find equivalence graphs, SLD Horn resolution transitivity, belief base multi-index lookups, and comparative latency benchmarks against Jason 3.3.0.
