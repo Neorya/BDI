@@ -30,6 +30,7 @@ def normalize_logic_expr(expr):
     @param expr AST dictionary representing the logical expression to normalize.
     @return The normalized logical expression dictionary.
     """
+
     # If the expression is not a dictionary (e.g. boolean primitive), return unchanged
     if not isinstance(expr, dict):
         return expr
