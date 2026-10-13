@@ -341,11 +341,14 @@ The reasoning cycle benchmark profiles both steady-state operations and complex 
     \small
     \begin{tabular}{lrrrrrr}
         \toprule
+        \rowcolor{tableheader}
         \textbf{Operation / Phase} & \textbf{Mean ($\mu$s)} & \textbf{Median ($\mu$s)} & \textbf{p95 ($\mu$s)} & \textbf{p99 ($\mu$s)} & \textbf{Peak ($\mu$s)} & \textbf{AI Slice \%} \\
         \midrule
         1. Idle Tick (Zero Load)          & $0.0519$ & $0.0510$ & $0.0560$ & $0.0580$ & $8.6340$   & $0.003\,\%$ \\
+        \rowcolor{tablerowalt}
         2. Plan Trigger + Unify + Context & $1.1933$ & $1.0870$ & $1.7020$ & $2.1900$ & $173.1840$ & $0.080\,\%$ \\
         3. Plan Step Execution            & $0.1001$ & $0.0950$ & $0.1180$ & $0.1260$ & $3.0840$   & $0.007\,\%$ \\
+        \rowcolor{tablerowalt}
         4. SLD Horn Resolution (NAF)      & $4.2006$ & $4.0080$ & $4.5590$ & $5.2730$ & $821.3840$ & $0.280\,\%$ \\
         5. Full Simulation Cycle (Mixed)  & $0.2166$ & $0.0850$ & $1.0070$ & $1.1600$ & $9.7800$   & $0.014\,\%$ \\
         \bottomrule
@@ -365,19 +368,25 @@ To determine how many concurrent agents can execute within a single frame tick w
 \begin{table}[H]
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
+    \small
     \begin{tabular}{rrrrr}
         \toprule
+        \rowcolor{tableheader}
         \textbf{Active Agents} & \textbf{Frame Latency ($\mu$s)} & \textbf{Frame Latency (ms)} & \textbf{\% of 16.6\,ms Budget} & \textbf{Feasibility} \\
         \midrule
         1    & $0.64$   & $0.0006$ & $<0.01\,\%$ & Optimal \\
+        \rowcolor{tablerowalt}
         5    & $2.34$   & $0.0023$ & $0.01\,\%$  & Optimal \\
         10   & $3.88$   & $0.0039$ & $0.02\,\%$  & Optimal \\
+        \rowcolor{tablerowalt}
         25   & $9.29$   & $0.0093$ & $0.06\,\%$  & Optimal \\
         50   & $17.15$  & $0.0172$ & $0.10\,\%$  & Optimal \\
+        \rowcolor{tablerowalt}
         100  & $42.24$  & $0.0422$ & $0.25\,\%$  & Optimal \\
         200  & $69.11$  & $0.0691$ & $0.41\,\%$  & Optimal \\
+        \rowcolor{tablerowalt}
         500  & $170.60$ & $0.1706$ & $1.02\,\%$  & Optimal \\
-        1,000& $359.71$ & $0.3597$ & $2.16\,\%$  & Optimal \\
+        \textbf{1,000} & \textbf{359.71} & \textbf{0.3597} & \textbf{2.16\,\%} & \textbf{Optimal} \\
         \bottomrule
     \end{tabular}
     \end{adjustbox}
@@ -419,19 +428,26 @@ Using standard \texttt{sizeof()} operators on 64-bit architecture, \Cref{tab:sta
 \begin{table}[H]
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
+    \small
     \begin{tabular}{llr}
         \toprule
+        \rowcolor{tableheader}
         \textbf{C++ Class / Structure} & \textbf{Functional Role} & \textbf{Stack Size} \\
         \midrule
         \texttt{bdi::Term}             & Symbolic atom, numeric value, or variable & $48\,\text{Bytes}$ \\
+        \rowcolor{tablerowalt}
         \texttt{bdi::Literal}          & Ground fact with functor, terms, annotations & $80\,\text{Bytes}$ \\
         \texttt{bdi::Clause}           & Deductive Horn clause rule ($Head \leftarrow Body$) & $104\,\text{Bytes}$ \\
+        \rowcolor{tablerowalt}
         \texttt{bdi::Event}            & Trigger event (addition/deletion of belief/goal) & $112\,\text{Bytes}$ \\
         \texttt{bdi::Substitution}     & Disjoint-Set union-find binding map       & $80\,\text{Bytes}$ \\
+        \rowcolor{tablerowalt}
         \texttt{bdi::BeliefBase}       & Functor-indexed epistemic store           & $56\,\text{Bytes}$ \\
         \texttt{bdi::Plan}             & Base polymorphic plan template            & $8\,\text{Bytes}$ \\
+        \rowcolor{tablerowalt}
         \texttt{bdi::ResolutionEngine} & Backtracking SLD Horn inference engine    & $64\,\text{Bytes}$ \\
         \texttt{bdi::Intention}        & Active intention call stack with locals   & $264\,\text{Bytes}$ \\
+        \rowcolor{tablerowalt}
         \texttt{bdi::Agent}            & Root cognitive agent container            & $584\,\text{Bytes}$ \\
         \bottomrule
     \end{tabular}
@@ -458,17 +474,22 @@ To measure system memory behavior at scale, the workbench tracked process Reside
 \begin{table}[H]
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
+    \small
     \begin{tabular}{rrrrr}
         \toprule
+        \rowcolor{tableheader}
         \textbf{Agent Count} & \textbf{Total Heap (MB)} & \textbf{Mean / Agent (KB)} & \textbf{OS VmRSS (MB)} & \textbf{OS VmData (MB)} \\
         \midrule
         1     & $0.004$  & $3.66$ & $4.26$  & $0.32$  \\
+        \rowcolor{tablerowalt}
         10    & $0.034$  & $3.45$ & $4.36$  & $0.32$  \\
         50    & $0.169$  & $3.46$ & $4.51$  & $0.45$  \\
+        \rowcolor{tablerowalt}
         100   & $0.337$  & $3.45$ & $4.71$  & $0.70$  \\
         500   & $1.687$  & $3.46$ & $6.29$  & $2.25$  \\
+        \rowcolor{tablerowalt}
         1,000 & $3.373$  & $3.45$ & $8.25$  & $4.18$  \\
-        5,000 & $16.872$ & $3.46$ & $23.96$ & $19.91$ \\
+        \textbf{5,000} & \textbf{16.872} & \textbf{3.46} & \textbf{23.96} & \textbf{19.91} \\
         \bottomrule
     \end{tabular}
     \end{adjustbox}
@@ -489,13 +510,17 @@ Evaluating insertion throughput and query latency across belief bases containing
 \begin{table}[H]
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
+    \small
     \begin{tabular}{rrrrr}
         \toprule
+        \rowcolor{tableheader}
         \textbf{Belief Count} & \textbf{Insert Time (ms)} & \textbf{Throughput (facts/s)} & \textbf{Functor Lookup ($\mu$s)} & \textbf{Full Scan ($\mu$s)} \\
         \midrule
         100    & $0.07$  & $1,340,249$ & $0.13$ & $3.11$ \\
+        \rowcolor{tablerowalt}
         1,000  & $0.73$  & $1,371,734$ & $0.58$ & $19.16$ \\
         5,000  & $2.21$  & $2,260,068$ & $1.56$ & $96.66$ \\
+        \rowcolor{tablerowalt}
         10,000 & $3.54$  & $2,821,485$ & $3.32$ & $211.69$ \\
         25,000 & $10.15$ & $2,464,226$ & $8.06$ & $584.20$ \\
         \bottomrule
@@ -520,15 +545,20 @@ Testing trigger matching and context guard evaluation when searching through lar
 \begin{table}[H]
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
+    \small
     \begin{tabular}{rrrrr}
         \toprule
+        \rowcolor{tableheader}
         \textbf{Candidate Plans} & \textbf{Mean Scan Time ($\mu$s)} & \textbf{Median ($\mu$s)} & \textbf{Peak ($\mu$s)} & \textbf{\% of 60 FPS Frame} \\
         \midrule
         10 plans  & $0.71$  & $0.69$  & $6.48$  & $0.004\,\%$ \\
+        \rowcolor{tablerowalt}
         25 plans  & $1.23$  & $1.24$  & $2.30$  & $0.007\,\%$ \\
         50 plans  & $2.12$  & $2.14$  & $4.93$  & $0.012\,\%$ \\
+        \rowcolor{tablerowalt}
         100 plans & $4.13$  & $4.19$  & $8.93$  & $0.024\,\%$ \\
         200 plans & $8.28$  & $8.40$  & $12.55$ & $0.049\,\%$ \\
+        \rowcolor{tablerowalt}
         300 plans & $13.87$ & $13.61$ & $40.56$ & $0.083\,\%$ \\
         \bottomrule
     \end{tabular}
@@ -545,13 +575,17 @@ Evaluating inter-agent communication scalability by flooding 10 agents with betw
 \begin{table}[H]
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
+    \small
     \begin{tabular}{rrrrr}
         \toprule
+        \rowcolor{tableheader}
         \textbf{Total Messages} & \textbf{Recipient Agents} & \textbf{Elapsed Time (ms)} & \textbf{Throughput (msg/s)} & \textbf{Latency / Msg ($\mu$s)} \\
         \midrule
         10,000  & 10 & $1.00$  & $10,013,608$ & $0.100$ \\
+        \rowcolor{tablerowalt}
         25,000  & 10 & $2.30$  & $10,872,978$ & $0.092$ \\
         50,000  & 10 & $4.75$  & $10,525,105$ & $0.095$ \\
+        \rowcolor{tablerowalt}
         100,000 & 10 & $12.01$ & $8,323,094$  & $0.120$ \\
         \bottomrule
     \end{tabular}
@@ -579,15 +613,20 @@ To establish a direct baseline against existing academic standards, identical se
 \begin{table}[H]
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
+    \small
     \begin{tabular}{lrrr}
         \toprule
+        \rowcolor{tableheader}
         \textbf{Metric / Operational Task} & \textbf{Jason 3.3.0 (Java 21)} & \textbf{C++17 Transpiler} & \textbf{C++ Advantage} \\
         \midrule
         Term Unification (\texttt{bdi::unify})        & $0.8774\,\mu\text{s}$ & $0.0845\,\mu\text{s}$ & \textbf{10.4$\times$} faster \\
+        \rowcolor{tablerowalt}
         BDI Deliberative Cycle (\texttt{reasoningCycle}) & $15.8271\,\mu\text{s}$ & $1.3448\,\mu\text{s}$ & \textbf{11.8$\times$} faster \\
         Insertion of 10,000 BeliefBase Facts          & $133.6700\,\text{ms}$  & $4.5700\,\text{ms}$   & \textbf{29.2$\times$} faster \\
+        \rowcolor{tablerowalt}
         Deductive SLD Resolution (Horn Rules)         & $13.6823\,\mu\text{s}$ & $3.3400\,\mu\text{s}$ & \textbf{4.1$\times$} faster \\
         RAM per Single Active Agent                   & $\sim 85.00\,\text{KB}$ & $\sim 3.45\,\text{KB}$ & \textbf{24.6$\times$} lower \\
+        \rowcolor{tablerowalt}
         Runtime Baseline Memory Overhead              & $\sim 150\text{--}300\,\text{MB}$ & $0.00\,\text{MB}$ & \textbf{Zero baseline} \\
         \bottomrule
     \end{tabular}
