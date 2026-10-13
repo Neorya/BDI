@@ -344,6 +344,44 @@ The operational semantics of AgentSpeak formalizes the agent's temporal evolutio
     \item \textbf{Action Step Execution}: An intention selection function ($S_I$) selects an active intention and executes the first instruction in the body of the plan at the top of its stack. Environmental actions are dispatched externally; internal sub-goals generate new internal events processed recursively.
 \end{enumerate}
 
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \begin{tikzpicture}[
+        node distance=1.1cm and 1.5cm,
+        box/.style={rectangle, draw=black!80, fill=blue!8, thick, rounded corners=3pt, minimum width=4.5cm, minimum height=0.85cm, align=center, font=\footnotesize\bfseries},
+        store/.style={cylinder, shape border rotate=90, draw=black!80, fill=orange!15, aspect=0.25, minimum width=2.4cm, minimum height=0.9cm, align=center, font=\scriptsize},
+        arrow/.style={thick, ->, >=stealth}
+    ]
+        \node (percept)   [box, fill=gray!15] {1. Perception \& Belief Update};
+        \node (bb)        [store, right=1.2cm of percept] {Belief Base ($\mathcal{B}$)};
+        
+        \node (eventsel)  [box, below=0.8cm of percept] {2. Event Selection ($S_E$)};
+        \node (eq)        [store, right=1.2cm of eventsel] {Event Queue ($\mathcal{E}$)};
+        
+        \node (relapp)    [box, below=0.8cm of eventsel] {3. Relevant \& Applicable Filter};
+        \node (pl)        [store, right=1.2cm of relapp] {Plan Library ($\mathcal{P}$)};
+        
+        \node (optsel)    [box, below=0.8cm of relapp] {4. Option Selection ($S_O$)};
+        \node (intsel)    [box, below=0.8cm of optsel] {5. Intention Execution ($S_I$)};
+        \node (ints)      [store, right=1.2cm of intsel] {Intention Pool ($\mathcal{I}$)};
+        
+        \draw [arrow] (percept) -- (bb);
+        \draw [arrow] (percept) -- (eventsel);
+        \draw [arrow] (eq) -- (eventsel);
+        \draw [arrow] (eventsel) -- (relapp);
+        \draw [arrow] (pl) -- (relapp);
+        \draw [arrow] (bb) |- (relapp);
+        \draw [arrow] (relapp) -- (optsel);
+        \draw [arrow] (optsel) -- (intsel);
+        \draw [arrow] (intsel) -- (ints);
+        \draw [arrow] (ints.east) -- ++(0.8,0) |- node[pos=0.25, right, font=\scriptsize] {Next Deliberative Tick} (percept.east);
+    \end{tikzpicture}
+    \end{adjustbox}
+    \caption{The AgentSpeak(L) Operational Reasoning Cycle.}
+    \label{fig:agentspeak_cycle}
+\end{figure}
+
 \section{The JASON Architecture}
 \label{sec:bg:jason:architecture}
 Jason \autocite{bordini2007jason} is the benchmark open-source platform for the development and execution of Multi-Agent Systems programmed in AgentSpeak.

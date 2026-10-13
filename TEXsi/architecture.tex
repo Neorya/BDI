@@ -23,6 +23,7 @@ Operating as an offline source-to-source compiler, the transpiler is implemented
 
 \begin{figure}[htbp]
     \centering
+    \begin{adjustbox}{max width=\linewidth,center}
     \begin{tikzpicture}[block/.style = {rectangle, rounded corners, draw=black, thick, fill=blue!10, 
                         minimum width=3.5cm, minimum height=1.2cm, text centered, font=\small\bfseries},
                         data/.style = {rectangle, draw=black!70, dashed, fill=gray!10, 
@@ -40,6 +41,7 @@ Operating as an offline source-to-source compiler, the transpiler is implemented
         \draw [arrow] (ir) -- (gen);
         \draw [arrow] (gen) -- (output);
     \end{tikzpicture}
+    \end{adjustbox}
     \caption{Transpilation Pipeline Flowchart}
     \label{fig:transpilation_flow}
 \end{figure}
@@ -131,8 +133,16 @@ Beyond the individual responsibilities of these abstractions, the overall runtim
 \begin{itemize}
     \item \textbf{Encapsulation of Host Dependencies:} The core BDI reasoning library (\texttt{bdi::*}) is completely agnostic of game engine headers. All scene-tree interaction, physics tick scheduling, and asynchronous signal propagation are handled strictly by \texttt{godot::BDIAgentNative}.
     \item \textbf{Composition and Exclusive Ownership:} The top-level \texttt{bdi::Agent} exercises sole ownership over its \texttt{BeliefBase}, event queues, plan catalog, and active intentions through \texttt{std::unique\_ptr}, guaranteeing deterministic deallocation upon destruction.
-    \item \textbf{Isolated Execution Contexts:} While \texttt{bdi::Plan} templates are stored immutably in the plan library, \texttt{bdi::Intention} instantiates independent clones via the Prototype Pattern. The intention acts as an \texttt{AgentContext} provider, shielding the core agent state while allowing plan steps to post events, assert beliefs, or suspend execution via \texttt{godot::BDIActionHandle}.
 \end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \includegraphics[width=\linewidth]{bdi_engine_uml.pdf}
+    \end{adjustbox}
+    \caption{UML Class Diagram of the VESNAPRO C++ Core Architecture and GDExtension Bindings.}
+    \label{fig:bdi_engine_uml}
+\end{figure}
 
 \subsection{Architectural Design Patterns}
 \label{subsec:arc:patterns}

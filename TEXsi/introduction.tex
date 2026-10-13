@@ -3,6 +3,40 @@
 
 The \textbf{Belief-Desire-Intention} (\ac{BDI}) architecture has established itself as a foundational cognitive model for developing autonomous \textbf{Non-Player Characters} (NPCs) in modern video games and interactive simulations. By modeling human-like practical reasoning through the primary mental attitudes of \emph{beliefs}, \emph{desires}, and \emph{intentions}, BDI enables agents to balance reactive decision-making with proactive, goal-driven behaviors.
 
+\begin{figure}[htbp]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \begin{tikzpicture}[
+        node distance=1.5cm,
+        box/.style={rectangle, draw=black!80, fill=blue!10, thick, rounded corners=3pt, minimum width=2.8cm, minimum height=1.0cm, align=center, font=\small\bfseries},
+        mental/.style={rectangle, draw=black!80, fill=orange!15, thick, rounded corners=3pt, minimum width=2.6cm, minimum height=0.9cm, align=center, font=\small},
+        env/.style={rectangle, draw=black!80, fill=gray!15, thick, rounded corners=5pt, minimum width=11cm, minimum height=1.0cm, align=center, font=\small\bfseries},
+        arrow/.style={thick, ->, >=stealth}
+    ]
+        \node (env) [env] {External Virtual Environment (Game World / Physics Engine)};
+
+        \node (percept) [box, above left=1.2cm and -1.0cm of env] {Perception\\{\scriptsize (Sensors / Percepts)}};
+        \node (action)  [box, above right=1.2cm and -1.0cm of env] {Action\\{\scriptsize (Actuators / Durative Tasks)}};
+
+        \node (beliefs)    [mental, above=1.2cm of percept] {Beliefs ($\mathcal{B}$)\\{\scriptsize (World State)}};
+        \node (desires)    [mental, right=1.0cm of beliefs] {Desires / Goals ($\mathcal{D}$)\\{\scriptsize (Motivational State)}};
+        \node (intentions) [mental, right=1.0cm of desires] {Intentions ($\mathcal{I}$)\\{\scriptsize (Committed Plans)}};
+
+        \node (delib) [box, fill=green!15, above=0.9cm of desires, minimum width=8.5cm] {BDI Deliberative Engine (Reasoning Cycle)};
+
+        \draw [arrow] (env.north -| percept.south) -- (percept.south);
+        \draw [arrow] (percept) -- (beliefs);
+        \draw [arrow] (beliefs) -- (delib);
+        \draw [arrow] (desires) -- (delib);
+        \draw [arrow] (delib) -- (intentions);
+        \draw [arrow] (intentions) -- (action);
+        \draw [arrow] (action.south) -- (env.north -| action.south);
+    \end{tikzpicture}
+    \end{adjustbox}
+    \caption{Conceptual schema of the Belief-Desire-Intention (BDI) architecture interacting with a game environment.}
+    \label{fig:bdi_conceptual_loop}
+\end{figure}
+
 \section{Motivation}
 
 Within academia, \textbf{Jason} \autocite{bordini2007jason} represents one of the most prominent, expressive, and feature-complete platforms for BDI agent development. It implements the \textbf{AgentSpeak(L)} language and provides a rich standard library covering inter-agent communication, belief annotations, and reflective internal actions. However, Jason is implemented entirely on top of the \textbf{Java Virtual Machine} (JVM).
