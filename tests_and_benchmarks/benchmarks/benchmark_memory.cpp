@@ -1,3 +1,13 @@
+/**
+ * @file benchmark_memory.cpp
+ * @brief Memory Footprint, Heap Allocation, and Multi-Agent Scalability Benchmark.
+ *
+ * Measures:
+ * 1. Stack memory sizeof for fundamental C++ BDI engine types.
+ * 2. Heap allocations for real single-agent instances (cleaner_robot and smart_robot).
+ * 3. Dynamic peak memory overhead during active deliberative execution cycles.
+ * 4. Multi-agent heap scalability and OS VmRSS/VmData up to 5,000 concurrent agents.
+ */
 #include <iostream>
 #include <vector>
 #include <string>
@@ -9,6 +19,7 @@
 #include <sys/resource.h>
 #include <unistd.h>
 
+// Global heap allocation tracker via overloaded operator new/delete
 struct MemoryTracker {
     size_t current_allocated = 0;
     size_t peak_allocated = 0;
@@ -71,6 +82,7 @@ void operator delete[](void* ptr, size_t) noexcept {
 #include "CPP_LIB/bdi_core.hpp"
 #include "generated_cpp_file/generated_agent_plans.cpp"
 
+// Extracts runtime memory metrics directly from the Linux kernel procfs (/proc/self/status)
 struct ProcessMemoryInfo {
     long vm_peak_kb = 0;
     long vm_size_kb = 0;
@@ -96,6 +108,7 @@ ProcessMemoryInfo get_process_memory() {
     return info;
 }
 
+// Mock of game engine environment to simulate asynchronous action completions
 struct GameEnvironmentMock {
     void on_action(bdi::Intention* intention) {
         if (intention) {
@@ -104,6 +117,7 @@ struct GameEnvironmentMock {
     }
 };
 
+// Helper: factory to instantiate and configure cleaner_robot agent
 std::unique_ptr<bdi::Agent> create_cleaner_robot(const std::string& name = "cleaner_robot") {
     auto agent = std::make_unique<bdi::Agent>(name);
     agent->registerPlan(new Plan_Static_cleaner_robot_0());
@@ -122,6 +136,7 @@ std::unique_ptr<bdi::Agent> create_cleaner_robot(const std::string& name = "clea
     return agent;
 }
 
+// Helper: factory to instantiate smart_robot agent with deductive Horn rules
 std::unique_ptr<bdi::Agent> create_smart_robot(const std::string& name = "smart_robot") {
     auto agent = std::make_unique<bdi::Agent>(name);
     agent->registerPlan(new Plan_Static_smart_robot_0());
@@ -148,6 +163,9 @@ int main() {
     std::cout << " COMPREHENSIVE MEMORY FOOTPRINT BENCHMARK (C++ BDI ENGINE)\n";
     std::cout << "=========================================================================\n\n";
 
+    // -------------------------------------------------------------------------
+    // Phase 1: Static stack sizeof for core BDI abstractions
+    // -------------------------------------------------------------------------
     std::cout << "--- 1. C++ BASE TYPE FOOTPRINT (sizeof on Stack) ---\n";
     std::cout << std::left << std::setw(38) << "  bdi::Term:" 
               << std::right << std::setw(6) << sizeof(bdi::Term) << " Bytes\n";
@@ -170,6 +188,9 @@ int main() {
     std::cout << std::left << std::setw(38) << "  bdi::Agent (Root Class):" 
               << std::right << std::setw(6) << sizeof(bdi::Agent) << " Bytes\n\n";
 
+    // -------------------------------------------------------------------------
+    // Phase 2: Heap allocation for single agent instances and leak safety
+    // -------------------------------------------------------------------------
     std::cout << "--- 2. HEAP ALLOCATION FOR A SINGLE REAL AGENT ---\n";
     g_tracker.reset();
     g_tracker.tracking_enabled = true;
@@ -207,6 +228,9 @@ int main() {
     std::cout << "    - Post-deallocation memory: " << (g_tracker.current_allocated - before_smart) 
               << " Bytes (Zero memory leak!)\n\n";
 
+    // -------------------------------------------------------------------------
+    // Phase 3: Dynamic profiling of peak memory consumption during active cycles
+    // -------------------------------------------------------------------------
     std::cout << "--- 3. DYNAMIC PROFILING: PEAK MEMORY DURING CYCLE ---\n";
     g_tracker.reset();
     {
@@ -242,6 +266,9 @@ int main() {
         std::cout << "    (Dynamic overhead for intentions, unifiers, and sub-goals is under 1.5 KB!)\n\n";
     }
 
+    // -------------------------------------------------------------------------
+    // Phase 4: High-density multi-agent scalability (1 up to 5,000 agents)
+    // -------------------------------------------------------------------------
     std::cout << "--- 4. MEMORY SCALABILITY FOR HIGH-DENSITY SIMULATIONS ---\n";
     std::cout << std::left << std::setw(15) << "Agent Count"
               << std::setw(18) << "Total Heap (MB)"

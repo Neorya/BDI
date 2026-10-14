@@ -38,12 +38,18 @@ class_name SimsHUD
 @onready var cognition_view: Control = $RightInspector/Margin/VBox/TabsContainer/CognitionView
 @onready var asl_view: Control = $RightInspector/Margin/VBox/TabsContainer/ASLView
 
+# Barra Selezione Rapida Sim
+@onready var btn_select_alice: Button = get_node_or_null("SimSelectorBar/HBox/BtnSelectAlice")
+@onready var btn_select_bob: Button = get_node_or_null("SimSelectorBar/HBox/BtnSelectBob")
+@onready var btn_select_charlie: Button = get_node_or_null("SimSelectorBar/HBox/BtnSelectCharlie")
+
 var current_sim: SimAgent = null
 var sim_time_hours: float = 8.0
 var sim_time_speed: float = 1.0
 
 signal action_ordered(action_name: String, target_obj: String)
 signal speed_changed(new_speed: float)
+signal sim_switch_requested(sim_id: String)
 
 func _ready():
 	_setup_button_signals()
@@ -80,6 +86,13 @@ func set_selected_sim(sim: SimAgent):
 	if asl_path_label:
 		asl_path_label.text = "📄 " + sim.asl_file_path
 
+	if btn_select_alice:
+		btn_select_alice.modulate = Color(0.3, 1.0, 0.4) if sim.sim_id == "alice" else Color(0.75, 0.75, 0.75, 0.8)
+	if btn_select_bob:
+		btn_select_bob.modulate = Color(0.3, 1.0, 0.4) if sim.sim_id == "bob" else Color(0.75, 0.75, 0.75, 0.8)
+	if btn_select_charlie:
+		btn_select_charlie.modulate = Color(0.3, 1.0, 0.4) if sim.sim_id == "charlie" else Color(0.75, 0.75, 0.75, 0.8)
+
 	_update_role_command_buttons()
 	_update_asl_code_view()
 	add_log_message("[SELEZIONE] Selezionato %s (Ruolo: %s)" % [sim.sim_name, sim.role_title])
@@ -108,6 +121,33 @@ func _update_sim_display():
 
 	if sim_intention_label:
 		sim_intention_label.text = "Intenzione BDI: %s" % current_sim.current_intention
+
+	# Gestione dinamica pulsante Dormi/Sveglia
+	var btn_sleep = get_node_or_null("CommandBar/HBox/BtnSleep")
+	if btn_sleep:
+		if current_sim.is_sleeping:
+			btn_sleep.text = "💤 Sveglia"
+			btn_sleep.modulate = Color(1.0, 0.85, 0.2)
+		else:
+			btn_sleep.text = "🛌 Dormi"
+			btn_sleep.modulate = Color(1.0, 1.0, 1.0)
+
+	# Mutua esclusione: se il Sim è impegnato o dorme, disattiva temporaneamente i comandi concorrenti
+	var is_busy = current_sim.is_sleeping or (current_sim.state == current_sim.SimState.INTERACTING and current_sim.is_locked_action)
+	var btn_eat = get_node_or_null("CommandBar/HBox/BtnEat")
+	var btn_shower = get_node_or_null("CommandBar/HBox/BtnShower")
+	if is_busy:
+		if btn_eat: btn_eat.disabled = true
+		if btn_shower: btn_shower.disabled = true
+		if btn_role1: btn_role1.disabled = true
+		if btn_role2: btn_role2.disabled = true
+		if btn_role3: btn_role3.disabled = true
+	else:
+		if btn_eat: btn_eat.disabled = false
+		if btn_shower: btn_shower.disabled = false
+		if btn_role1: btn_role1.disabled = false
+		if btn_role2: btn_role2.disabled = false
+		if btn_role3: btn_role3.disabled = false
 
 	# Aggiorna barre bisogni
 	_set_bar_value(bar_hunger, current_sim.hunger)
@@ -143,7 +183,7 @@ func _update_rules_display():
 		var is_ok = rule["is_satisfied"]
 		var prefix = "[VERA] " if is_ok else "[FALSA] "
 		lbl.text = prefix + rule["name"] + " :- " + rule["body"]
-		lbl.theme_override_font_sizes.font_size = 10
+		lbl.add_theme_font_size_override("font_size", 10)
 		lbl.modulate = Color(0.2, 1.0, 0.4) if is_ok else Color(0.65, 0.65, 0.65, 0.8)
 		rules_container.add_child(lbl)
 
@@ -182,13 +222,25 @@ func _setup_button_signals():
 	if btn_tab_asl:
 		btn_tab_asl.pressed.connect(func(): _show_cognition_tab(false))
 
+	# Barra Selezione Rapida Sim
+	if btn_select_alice: btn_select_alice.pressed.connect(func(): sim_switch_requested.emit("alice"))
+	if btn_select_bob: btn_select_bob.pressed.connect(func(): sim_switch_requested.emit("bob"))
+	if btn_select_charlie: btn_select_charlie.pressed.connect(func(): sim_switch_requested.emit("charlie"))
+
 	# Comandi Base
 	var btn_eat = get_node_or_null("CommandBar/HBox/BtnEat")
 	var btn_sleep = get_node_or_null("CommandBar/HBox/BtnSleep")
 	var btn_shower = get_node_or_null("CommandBar/HBox/BtnShower")
 
 	if btn_eat: btn_eat.pressed.connect(func(): action_ordered.emit("Mangia", "fridge"))
-	if btn_sleep: btn_sleep.pressed.connect(func(): action_ordered.emit("Dormi", "bed_" + (current_sim.sim_id if current_sim else "alice")))
+	if btn_sleep:
+		btn_sleep.pressed.connect(func():
+			if not current_sim: return
+			if current_sim.is_sleeping:
+				current_sim.wake_up()
+			else:
+				action_ordered.emit("Dormi", "bed_" + current_sim.sim_id)
+		)
 	if btn_shower: btn_shower.pressed.connect(func(): action_ordered.emit("Doccia", "shower"))
 
 	# Comandi di Ruolo Dinamici

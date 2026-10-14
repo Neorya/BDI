@@ -5,7 +5,9 @@ set -e
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Ricerca dell'eseguibile di Godot
-if command -v godot &> /dev/null; then
+if [ -f "$DIR/../tools/godot/Godot_v4.3-stable_linux.x86_64" ]; then
+    GODOT_BIN="$DIR/../tools/godot/Godot_v4.3-stable_linux.x86_64"
+elif command -v godot &> /dev/null; then
     GODOT_BIN="godot"
 elif command -v godot4 &> /dev/null; then
     GODOT_BIN="godot4"

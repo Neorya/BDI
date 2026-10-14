@@ -38,6 +38,12 @@ var current_goal: String = "Vivere in autonomia"
 var active_beliefs: Array[String] = []
 var bdi_latency_us: float = 1.15 # Telemetria reale in microsecondi
 
+# Gestione stati esclusivi e sonno
+var is_sleeping: bool = false
+var is_locked_action: bool = false
+var current_action_name: String = ""
+var sleep_thought_timer: float = 0.0
+
 # Codice e Regole AgentSpeak(L) estratti dal file .asl
 var raw_asl_code: String = ""
 var asl_rules: Array[Dictionary] = [] # [{ "name": "duty_cook", "rule_text": "...", "is_satisfied": true }]
@@ -79,9 +85,22 @@ func _ready():
 	if thought_bubble:
 		thought_bubble.visible = false
 	
+	# Feedback visivo al passaggio del mouse per facilitare la selezione
+	mouse_entered.connect(_on_mouse_entered)
+	mouse_exited.connect(_on_mouse_exited)
+
 	_load_and_parse_asl_file()
 	_update_beliefs()
 	_evaluate_role_rules()
+
+func _on_mouse_entered():
+	if not is_selected and selection_ring:
+		selection_ring.visible = true
+		selection_ring.default_color = Color(avatar_color.r, avatar_color.g, avatar_color.b, 0.45)
+
+func _on_mouse_exited():
+	if not is_selected and selection_ring:
+		selection_ring.visible = false
 
 # Carica e parsa il codice sorgente AgentSpeak(L) dal file .asl associato al Sim
 func _load_and_parse_asl_file():
@@ -143,15 +162,27 @@ func _process(delta: float):
 		var pulse = 1.0 + 0.1 * sin(Time.get_ticks_msec() * 0.005)
 		plumbob.scale = Vector2(pulse, pulse)
 
-	# Decadimento bisogni nel tempo
-	hunger = max(0.0, hunger - decay_hunger * delta)
-	energy = max(0.0, energy - decay_energy * delta)
-	hygiene = max(0.0, hygiene - decay_hygiene * delta)
-	fun = max(0.0, fun - decay_fun * delta)
-	social = max(0.0, social - decay_social * delta)
+	# Se sta dormendo: immobile al letto, recupera energia rapidamente ed emette Zzz
+	if is_sleeping:
+		energy = min(100.0, energy + 20.0 * delta)
+		velocity = Vector2.ZERO
+		sleep_thought_timer += delta
+		if sleep_thought_timer >= 2.5:
+			sleep_thought_timer = 0.0
+			_show_thought("💤 Zzz...")
+		# Si sveglia autonomamente quando l'energia è quasi al massimo
+		if energy >= 98.0:
+			wake_up()
+	else:
+		# Decadimento bisogni nel tempo
+		hunger = max(0.0, hunger - decay_hunger * delta)
+		energy = max(0.0, energy - decay_energy * delta)
+		hygiene = max(0.0, hygiene - decay_hygiene * delta)
+		fun = max(0.0, fun - decay_fun * delta)
+		social = max(0.0, social - decay_social * delta)
 	
 	# Se è Coder, lo sprint scende gradualmente
-	if role_id == "coder":
+	if role_id == "coder" and not is_locked_action:
 		sprint_progress = max(0.0, sprint_progress - 0.5 * delta)
 
 	# Ciclo di deliberazione BDI autonomo
@@ -163,7 +194,7 @@ func _process(delta: float):
 	# Esecuzione fisica dello stato
 	match state:
 		SimState.IDLE:
-			pass
+			velocity = Vector2.ZERO
 		SimState.MOVING_TO_OBJECT:
 			_handle_movement(delta)
 		SimState.INTERACTING:
@@ -243,8 +274,18 @@ func _run_bdi_reasoning_cycle():
 	_update_beliefs()
 	_evaluate_role_rules()
 
-	# Se il Sim è già impegnato, lascia completare a meno di fame critica
-	if state == SimState.INTERACTING and hunger >= 15.0:
+	# 1. Se il Sim sta dormendo, NON interrompere MAI il sonno finché non è ben riposato
+	if is_sleeping:
+		bdi_latency_us = max(0.95, float(Time.get_ticks_usec() - start_usec))
+		return
+
+	# 2. Se il Sim è impegnato in un'azione in corso (doccia, cucina, programmazione, pasto), non interrompere
+	if state == SimState.INTERACTING:
+		bdi_latency_us = max(0.95, float(Time.get_ticks_usec() - start_usec))
+		return
+
+	# 3. Se sta già raggiungendo un oggetto scelto, prosegue la rotta senza continui ripensamenti
+	if state == SimState.MOVING_TO_OBJECT and target_object != null and hunger >= 15.0:
 		bdi_latency_us = max(0.95, float(Time.get_ticks_usec() - start_usec))
 		return
 
@@ -371,17 +412,56 @@ func _adopt_intention(intention_name: String, need_req: String, candidate_object
 	else:
 		_show_thought("⚠️ Oggetto Occupato...")
 
-# Ordine manuale del giocatore (Override BDI)
-func order_action(action_type: String, target_obj_id: String):
+# Ordine manuale del giocatore (Override BDI con verifica mutua esclusione)
+func order_action(action_type: String, target_obj_id: String) -> bool:
 	var world_root = get_parent().get_parent() if get_parent() else null
 	if not world_root:
-		return
+		return false
+
+	# 1. Se il Sim dorme, non può essere disturbato né andare in giro
+	if is_sleeping:
+		_show_thought("💤 Sta dormendo profondamente!")
+		if world_root.has_method("add_event_log"):
+			world_root.add_event_log("⚠️ [AZIONE BLOCCATA] %s sta dormendo e non può fare '%s'! Usa 'Sveglia' per interrompere." % [sim_name, action_type])
+		return false
+
+	# 2. Se è occupato in un'azione esclusiva (doccia, cucina, programmazione, pasto), blocca azioni concorrenti
+	if state == SimState.INTERACTING and is_locked_action:
+		_show_thought("⚠️ Impegnato/a in: %s!" % current_action_name)
+		if world_root.has_method("add_event_log"):
+			world_root.add_event_log("⚠️ [AZIONE BLOCCATA] %s sta completando '%s'. Impossibile avviare '%s' prima di terminare!" % [sim_name, current_action_name, action_type])
+		return false
+
 	var obj = world_root.find_object_by_id(target_obj_id)
-	if obj:
-		current_intention = "Ordine Giocatore: " + action_type
-		current_goal = "Comando Diretto"
-		_show_thought("❗ " + action_type)
-		_start_moving_to(obj)
+	if not obj:
+		return false
+
+	if obj.is_occupied and obj != target_object:
+		_show_thought("❌ %s è occupato!" % obj.display_name)
+		if world_root.has_method("add_event_log"):
+			world_root.add_event_log("❌ [OGGETTO OCCUPATO] '%s' è attualmente in uso da un altro coinquilino!" % obj.display_name)
+		return false
+
+	current_intention = "Ordine Giocatore: " + action_type
+	current_goal = "Comando Diretto"
+	_show_thought("❗ " + action_type)
+	_start_moving_to(obj)
+	return true
+
+# Sveglia esplicita del Sim (dal giocatore o quando riposato)
+func wake_up():
+	if not is_sleeping and not (state == SimState.INTERACTING and current_action_name == "Dormendo"):
+		return
+	is_sleeping = false
+	is_locked_action = false
+	current_action_name = ""
+	energy = max(energy, 80.0)
+	if target_object:
+		_complete_current_interaction()
+	_show_thought("☀️ Ben riposato!")
+	var world_root = get_parent().get_parent() if get_parent() else null
+	if world_root and world_root.has_method("add_event_log"):
+		world_root.add_event_log("☀️ [RISVEGLIO] %s si è svegliato/a ed è pieno/a di energie!" % sim_name)
 
 func _start_moving_to(obj: InteractiveObject):
 	target_object = obj
@@ -402,8 +482,51 @@ func _handle_movement(delta: float):
 			if target_object.start_interaction(self):
 				state = SimState.INTERACTING
 				interaction_timer = 0.0
-				_show_thought("✨ " + target_object.display_name)
-				bdi_action_started.emit(sim_name, "Usa " + target_object.display_name)
+				
+				# Identificazione delle azioni esclusive e bloccanti
+				var obj_id = target_object.object_id
+				if obj_id.begins_with("bed") or (obj_id == "sofa" and energy < 35.0):
+					is_sleeping = true
+					is_locked_action = true
+					current_action_name = "Dormendo"
+					current_intention = "🛌 Dorme a letto (Zzz...)"
+					_show_thought("💤 Zzz...")
+					bdi_action_started.emit(sim_name, "Dorme in " + target_object.display_name)
+				elif obj_id == "shower":
+					is_locked_action = true
+					current_action_name = "In doccia"
+					current_intention = "🚿 Facendo la doccia"
+					_show_thought("🚿 Doccia calda...")
+					bdi_action_started.emit(sim_name, "Fa la doccia")
+				elif obj_id == "stove" and role_id == "chef":
+					is_locked_action = true
+					current_action_name = "Cucinando"
+					current_intention = "🍳 Cucina per tutti sui fornelli"
+					_show_thought("🍳 Ai fornelli...")
+					bdi_action_started.emit(sim_name, "Cucina per la casa")
+				elif obj_id == "computer" and role_id == "coder":
+					is_locked_action = true
+					current_action_name = "Programmazione"
+					current_intention = "💻 Sprint software al PC"
+					_show_thought("💻 Codice in corso...")
+					bdi_action_started.emit(sim_name, "Lavora allo sprint")
+				elif obj_id == "dining_table" and target_object.has_food_served:
+					is_locked_action = true
+					current_action_name = "Mangiando"
+					current_intention = "🍲 Consuma pasto dello Chef"
+					_show_thought("🍲 Mangiando...")
+					bdi_action_started.emit(sim_name, "Mangia al tavolo")
+				elif obj_id in ["sink", "shower", "stove", "dining_table"] and role_id == "housekeeper" and target_object.is_dirty:
+					is_locked_action = true
+					current_action_name = "Pulendo"
+					current_intention = "🧹 Sanificazione e pulizia"
+					_show_thought("🧹 Pulendo...")
+					bdi_action_started.emit(sim_name, "Pulisce " + target_object.display_name)
+				else:
+					is_locked_action = false
+					current_action_name = target_object.display_name
+					_show_thought("✨ " + target_object.display_name)
+					bdi_action_started.emit(sim_name, "Usa " + target_object.display_name)
 			else:
 				_show_thought("❌ Occupato!")
 				state = SimState.IDLE
@@ -412,6 +535,16 @@ func _handle_movement(delta: float):
 func _handle_interaction(delta: float):
 	if not target_object:
 		state = SimState.IDLE
+		is_locked_action = false
+		is_sleeping = false
+		return
+
+	# Se sta dormendo: il sonno continua a riempire l'energia e si conclude al 98%
+	if is_sleeping:
+		interaction_timer += delta
+		target_object.update_progress(min(target_object.duration_seconds, interaction_timer))
+		if energy >= 98.0:
+			wake_up()
 		return
 
 	interaction_timer += delta
@@ -421,6 +554,12 @@ func _handle_interaction(delta: float):
 		_complete_current_interaction()
 
 func _complete_current_interaction():
+	if not target_object:
+		state = SimState.IDLE
+		is_sleeping = false
+		is_locked_action = false
+		return
+
 	var world_root = get_parent().get_parent() if get_parent() else null
 	var obj_id = target_object.object_id
 	
@@ -479,6 +618,9 @@ func _complete_current_interaction():
 	bdi_action_completed.emit(sim_name, "Completato " + target_object.display_name)
 	target_object = null
 	state = SimState.IDLE
+	is_sleeping = false
+	is_locked_action = false
+	current_action_name = ""
 	current_intention = "Rilassato (Idle)"
 
 func _show_thought(text: String):

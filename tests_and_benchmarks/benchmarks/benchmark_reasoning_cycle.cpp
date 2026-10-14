@@ -1,3 +1,14 @@
+/**
+ * @file benchmark_reasoning_cycle.cpp
+ * @brief Reasoning Cycle Latency, Micro-Operations, and Frame Budget Benchmark.
+ *
+ * Measures:
+ * 1. Idle reasoning cycle latency (zero-load tick).
+ * 2. Plan trigger matching, first-order logic unification, and context guard check.
+ * 3. Discrete plan step execution and belief base mutations.
+ * 4. Deductive SLD resolution (Horn rules and Negation As Failure).
+ * 5. Full multi-agent execution loop and 60 FPS (16.6 ms) / 120 FPS (8.3 ms) budget compliance.
+ */
 #include <iostream>
 #include <vector>
 #include <chrono>
@@ -10,6 +21,7 @@
 #include "CPP_LIB/bdi_core.hpp"
 #include "generated_cpp_file/generated_agent_plans.cpp"
 
+// Statistical aggregation structure for high-resolution timing samples
 struct BenchmarkStats {
     std::string name;
     size_t count;

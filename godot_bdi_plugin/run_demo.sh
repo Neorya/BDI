@@ -1,12 +1,17 @@
 #!/bin/bash
 # Script automation for the start of the 2D Godot simulation
-GODOT_BIN="/home/samshia/Scaricati/Godot_v4.7.1-stable_linux.x86_64/godot_4.7"
-
-if [ ! -f "$GODOT_BIN" ]; then
-    echo "[ERROR - 1] Godot executable not found \n 
-        [ERROR - 2] Please install Godot and try again. 
-        [ERROR - 3] For linux users you can install it using the command: 
-        [ERROR - 4] sudo apt install godot"
+if [ -f "$(dirname "$0")/../tools/godot/Godot_v4.3-stable_linux.x86_64" ]; then
+    GODOT_BIN="$(dirname "$0")/../tools/godot/Godot_v4.3-stable_linux.x86_64"
+elif command -v godot &> /dev/null; then
+    GODOT_BIN="godot"
+elif command -v godot4 &> /dev/null; then
+    GODOT_BIN="godot4"
+elif [ -f "/home/samshia/Scaricati/Godot_v4.7.1-stable_linux.x86_64/godot_4.7" ]; then
+    GODOT_BIN="/home/samshia/Scaricati/Godot_v4.7.1-stable_linux.x86_64/godot_4.7"
+elif [ -f "$HOME/Scaricati/godot" ]; then
+    GODOT_BIN="$HOME/Scaricati/godot"
+else
+    echo "[ERROR] Godot executable not found."
     exit 1
 fi
 

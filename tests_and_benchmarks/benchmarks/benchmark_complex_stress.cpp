@@ -1,3 +1,14 @@
+/**
+ * @file benchmark_complex_stress.cpp
+ * @brief Complex Stress-Testing Suite for the C++ BDI Cognitive Engine.
+ *
+ * Evaluates:
+ * 1. High-Density BeliefBase Scalability (up to 25,000 facts, insertion throughput, hash vs linear lookup).
+ * 2. Deep Deductive SLD Resolution on Recursive Graphs (transitive pathfinding, backtracking, standardizing apart).
+ * 3. Plan Selection in Massive Libraries (worst-case scanning across 10 - 300 plans with complex guards).
+ * 4. Multi-Agent Communication Throughput (message flooding with KQML/FIPA tell speech-acts and mailbox dispatch).
+ * 5. Intention Stack Nesting and Hierarchical Subgoal Management (depths of 5 - 40 consecutive levels, zero leaks).
+ */
 #include <iostream>
 #include <vector>
 #include <chrono>
@@ -11,7 +22,7 @@
 
 #include "CPP_LIB/bdi_core.hpp"
 
-// Utility per silenziare l'I/O terminale durante i benchmark ad alta precisione
+// Utility to silence console I/O during high-precision micro-benchmarking
 struct ScopedSilenceCout {
     std::streambuf* orig;
     std::stringstream dummy;
@@ -23,7 +34,7 @@ struct ScopedSilenceCout {
     }
 };
 
-// Struttura per metriche statistiche ad alta precisione
+// High-precision statistical metrics structure
 struct StressStats {
     std::string name;
     size_t count;
@@ -36,11 +47,11 @@ struct StressStats {
     double stddev_us;
 
     void print() const {
-        std::cout << "  - Media:               " << std::setw(10) << std::fixed << std::setprecision(4) << mean_us << " us (" << mean_us / 1000.0 << " ms)\n";
-        std::cout << "  - Mediana (50%):       " << std::setw(10) << median_us << " us\n";
-        std::cout << "  - Minimo / Massimo:    " << std::setw(10) << min_us << " us / " << max_us << " us\n";
-        std::cout << "  - 95° / 99° Percentile:" << std::setw(10) << p95_us << " us / " << p99_us << " us\n";
-        std::cout << "  - Deviazione Standard: " << std::setw(10) << stddev_us << " us\n";
+        std::cout << "  - Mean:                " << std::setw(10) << std::fixed << std::setprecision(4) << mean_us << " us (" << mean_us / 1000.0 << " ms)\n";
+        std::cout << "  - Median (50%):        " << std::setw(10) << median_us << " us\n";
+        std::cout << "  - Minimum / Maximum:   " << std::setw(10) << min_us << " us / " << max_us << " us\n";
+        std::cout << "  - 95th / 99th Pct:     " << std::setw(10) << p95_us << " us / " << p99_us << " us\n";
+        std::cout << "  - Standard Deviation:  " << std::setw(10) << stddev_us << " us\n";
     }
 };
 
@@ -212,7 +223,7 @@ void run_deep_sld_stress_test() {
 }
 
 // ============================================================================
-// 3. STRESS TEST: SELEZIONE PIANI CON LIBRERIE MASSICCE (WORST-CASE CANDIDATES)
+// 3. STRESS TEST: PLAN SELECTION WITH MASSIVE LIBRARIES (WORST-CASE CANDIDATES)
 // ============================================================================
 class BenchmarkSyntheticPlan : public bdi::Plan {
 private:

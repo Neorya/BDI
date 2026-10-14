@@ -36,6 +36,7 @@ func _ready():
 	# Collega i comandi dall'HUD
 	if hud:
 		hud.action_ordered.connect(_on_hud_action_ordered)
+		hud.sim_switch_requested.connect(_on_sim_switch_requested)
 		hud.update_funds(family_funds)
 
 	# Seleziona Alice come Sim iniziale
@@ -45,11 +46,35 @@ func _ready():
 	if hud:
 		hud.add_log_message("=== Benvenuto in BDI The Sims: Ruoli & Regole ASL ===")
 		hud.add_log_message("[SISTEMA] 3 Agenti BDI autonomi attivi con file .asl dedicati:")
-		hud.add_log_message(" • Alice: Ruolo Chef di Casa (sim_alice_chef.asl)")
-		hud.add_log_message(" • Bob: Ruolo Freelance Coder (sim_bob_coder.asl)")
-		hud.add_log_message(" • Charlie: Ruolo Housekeeper (sim_charlie_cleaner.asl)")
+		hud.add_log_message(" • Alice: Ruolo Chef di Casa (sim_alice_chef.asl) [Tasto 1]")
+		hud.add_log_message(" • Bob: Ruolo Freelance Coder (sim_bob_coder.asl) [Tasto 2]")
+		hud.add_log_message(" • Charlie: Ruolo Housekeeper (sim_charlie_cleaner.asl) [Tasto 3]")
+		hud.add_log_message("[CONTROLLI] Premi 1, 2, 3 o TAB per cambiare Sim; WASD per la telecamera.")
 
 func _unhandled_input(event):
+	if event is InputEventKey and event.pressed and not event.echo:
+		# Tasti di Selezione Rapida Personaggi (1, 2, 3 o Tab per ciclare)
+		match event.keycode:
+			KEY_1:
+				if sim_alice: _on_sim_selected(sim_alice)
+				return
+			KEY_2:
+				if sim_bob: _on_sim_selected(sim_bob)
+				return
+			KEY_3:
+				if sim_charlie: _on_sim_selected(sim_charlie)
+				return
+			KEY_TAB:
+				var cur_idx = all_sims.find(active_sim)
+				var next_idx = (cur_idx + 1) % all_sims.size()
+				_on_sim_selected(all_sims[next_idx])
+				return
+			KEY_SPACE, KEY_F:
+				if camera and active_sim:
+					var tw = create_tween()
+					tw.tween_property(camera, "position", active_sim.position, 0.25)
+				return
+
 	# Controlli telecamera top-down (WASD / Frecce)
 	if event is InputEventKey:
 		var cam_speed = 300.0
@@ -61,12 +86,22 @@ func _unhandled_input(event):
 		if camera and dir != Vector2.ZERO:
 			camera.position += dir.normalized() * cam_speed * get_process_delta_time()
 
+func _on_sim_switch_requested(sim_id: String):
+	match sim_id:
+		"alice": if sim_alice: _on_sim_selected(sim_alice)
+		"bob": if sim_bob: _on_sim_selected(sim_bob)
+		"charlie": if sim_charlie: _on_sim_selected(sim_charlie)
+
 func _on_sim_selected(sim: SimAgent):
+	if not sim: return
 	active_sim = sim
 	for s in all_sims:
 		if s: s.set_selected(s == sim)
 	if hud:
 		hud.set_selected_sim(sim)
+	if camera:
+		var tween = create_tween()
+		tween.tween_property(camera, "position", sim.position, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func _on_hud_action_ordered(action_name: String, target_obj_id: String):
 	if active_sim:

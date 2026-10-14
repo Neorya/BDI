@@ -4,17 +4,17 @@
 This chapter details the concrete software engineering artifacts, class hierarchies, data structures, and method signatures constituting the \emph{VESNAPRO C++} framework. 
 In accordance with the architectural design principles established in \Cref{ch:architecture}, the implementation bridges high-level declarative logic programming with real-time, interactive simulation environments. 
 
-To provide a comprehensive, rigorous, and logically structured exposition, this chapter is divided into three primary technical sections:
+To provide a comprehensive, rigorous, and logically structured exposition, this chapter is divided into four primary sections:
 \begin{enumerate}
-    \item \textbf{Python Part (\Cref{sec:impl:python}):} Covers the Ahead-of-Time (AOT) transpiler toolchain and the complete source-to-source compilation pipeline that translates declarative AgentSpeak (\texttt{.asl}) scripts into optimized native C++17 translation units.
-    \item \textbf{C++ Part (\Cref{sec:impl:cpp}):} Details the native runtime engine (\texttt{bdi\_core}), exposing the core data layouts, unification structures, belief storage, SLD resolution, and deliberative execution loops.
-    \item \textbf{Game Engine Communication (\Cref{sec:impl:game_engine}):} Details the native integration with the Godot 4 game engine through GDExtension, explaining the bidirectional communication model, asynchronous durative action tracking, and type marshalling.
+    \item \textbf{Ahead-of-Time Transpiler Toolchain (\Cref{sec:impl:python}):} Covers the Python-based AOT transpiler toolchain and the multi-stage source-to-source compilation pipeline that translates declarative AgentSpeak (\texttt{.asl}) scripts into optimized native C++17 translation units.
+    \item \textbf{Native BDI Core Runtime Engine (\Cref{sec:impl:cpp}):} Details the native runtime engine (\texttt{bdi\_core}), exposing the core data layouts, unification structures, belief storage, SLD resolution, and deliberative execution loops.
+    \item \textbf{Game Engine Integration: GDExtension Bridge (\Cref{sec:impl:game_engine}):} Details the native integration with the Godot 4 game engine through GDExtension, explaining the bidirectional communication model, asynchronous durative action tracking, and type marshalling.
+    \item \textbf{Implementation Summary (\Cref{sec:impl:summary}):} Synthesizes the architectural achievements, structural guarantees, and runtime performance characteristics of the complete system.
 \end{enumerate}
 
 To maintain an authoritative engineering specification without extraneous boilerplate, code listings throughout this chapter focus exclusively on the \textbf{core, principal classes}, exposing their structural member attributes and method signatures.
 
-\clearpage
-\section{Python Part: Transpiler from .asl to C++ }
+\section{Ahead-of-Time Transpiler Toolchain (Python)}
 \label{sec:impl:python}
 
 The ahead-of-time transpiler toolchain is implemented in Python 3. Following the compilation architecture established in \Cref{sec:arc:traspipe}, the toolchain is structured as a sequential pipeline comprising five discrete transformation stages:
@@ -26,7 +26,6 @@ The ahead-of-time transpiler toolchain is implemented in Python 3. Following the
     \item \textbf{Stage 5: Compilation Pipeline Orchestration (\texttt{Transpiler.py}):} Coordinates multi-agent source processing, file generation, and CLI argument parsing through \texttt{compile\_mas}.
 \end{enumerate}
 
-\clearpage
 \subsection{Grammar Specification (\texttt{Grammar.py})}
 \label{subsec:impl:grammar}
 
@@ -197,7 +196,6 @@ A central technical design decision in \texttt{Grammar.lark} is the usage of the
     Assigning priority \texttt{.2} to \texttt{VARIABLE.2} ensures that any token matching the uppercase pattern is categorized as a logical variable awaiting unification, rather than an unquoted constant atom or functor.
 \end{itemize} 
 
-\clearpage
 \subsection{AST Transformation (\texttt{AgentSpeakToData.py})}
 \label{subsec:impl:agentspeaktodata}
 
@@ -244,7 +242,7 @@ class AgentSpeakToData(Transformer):
 \end{lstlisting}
 \end{minipage}
 
-\subsubsection*{Semantic Node Categorization and Schema}
+\subsubsection{Semantic Node Schemas and Extraction Rules}
 
 The transformation methods in \texttt{AgentSpeakToData} traverse parse tree nodes bottom-up, converting them into typed dictionaries. Rather than analyzing each helper method in isolation, the AST transformation can be organized into four cohesive functional categories:
 \begin{enumerate}
@@ -307,13 +305,12 @@ The transformation methods in \texttt{AgentSpeakToData} traverse parse tree node
     \label{tab:ast_node_schemas}
 \end{table}
 
-\clearpage
 \subsection{Context Normalization and Logic Linking (\texttt{Transpiler.py})}
 \label{subsec:impl:logic_norm}
 
 Once the intermediate AST is extracted, semantic transformation functions in \texttt{Transpiler.py} normalize context guards, establish parent links for substitution backtracking, ensure epistemic source annotations, and flatten deductive Horn clauses into linear rule premises. Each of these four transformation stages is encapsulated in a dedicated function detailed below.
 
-\subsubsection*{\texttt{normalize\_logic\_expr}}
+\subsubsection{Context Expression Normalization (\texttt{normalize\_logic\_expr})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -339,7 +336,6 @@ def normalize_logic_expr(expr):
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 In AgentSpeak syntax, plan context guards allow bare literals (such as \texttt{dirty(R)}) to appear directly as conditions alongside relational operators and arithmetic expressions. Semantically, these bare literals denote epistemic queries that must be verified against the agent's internal belief base rather than propositional boolean constants. 
 
 The \texttt{normalize\_logic\_expr} function performs recursive bottom-up abstract syntax tree rewriting on context expressions before code generation:
@@ -350,7 +346,7 @@ The \texttt{normalize\_logic\_expr} function performs recursive bottom-up abstra
 \end{itemize}
 This transformation establishes an unambiguous classification scheme for downstream code generation templates: direct belief database queries are handled through \texttt{bb.query}, while boolean and comparison expressions are translated into native C++ conditional statements.
 
-\subsubsection*{\texttt{link\_logic\_nodes}}
+\subsubsection{Backtracking Tree Linkage (\texttt{link\_logic\_nodes})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -372,7 +368,6 @@ def link_logic_nodes(expr, parent_and=None):
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 Evaluating compound boolean context expressions in BDI systems involves first-order unification, in which variables are iteratively bound against beliefs stored in \texttt{bdi::BeliefBase}. In a logical conjunction $A \land B$, variable substitutions discovered while successfully unifying $A$ constrain the search space for $B$. If no belief matches $B$ under these bindings, the execution environment must backtrack, discard bindings produced by $A$, and attempt alternative solutions.
 
 The \texttt{link\_logic\_nodes} function annotates each logical AST node with an explicit in-memory back-reference attribute \texttt{\_parent\_and}:
@@ -383,7 +378,7 @@ The \texttt{link\_logic\_nodes} function annotates each logical AST node with an
 \end{itemize}
 These structural parent pointers enable the synthesized C++ code to generate structured, nested scope blocks with scoped substitution maps.
 
-\subsubsection*{\texttt{ensure\_source\_annotation}}
+\subsubsection{Epistemic Source Annotation Injection (\texttt{ensure\_source\_annotation})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -425,7 +420,6 @@ def ensure_source_annotation(target, default_source="self"):
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 In multi-agent BDI systems adhering to formal Jason semantics, beliefs are annotated with epistemic provenance metadata describing their origin, such as \texttt{[source(percept)]} for sensory observations or \texttt{[source(agent\_id)]} for communicative speech acts. In user-authored AgentSpeak specifications, initial beliefs and Horn rules are frequently declared without explicit annotations. By convention, such beliefs represent internal knowledge derived directly by the agent, corresponding to \texttt{[source(self)]}.
 
 The \texttt{ensure\_source\_annotation} function enforces this invariant uniformly across all AST representations:
@@ -436,7 +430,7 @@ The \texttt{ensure\_source\_annotation} function enforces this invariant uniform
 \end{itemize}
 This pre-processing step ensures that all C++ belief assertions and pattern-matching unifications produced by the transpiler operate over complete, well-formed epistemic predicates without requiring runtime default-checking overhead.
 
-\subsubsection*{\texttt{flatten\_rule\_body}}
+\subsubsection{Horn Clause Linearization (\texttt{flatten\_rule\_body})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -477,7 +471,6 @@ def flatten_rule_body(body_node):
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 Deductive Horn rules in AgentSpeak follow the canonical form \texttt{Head :- Body.}, where the body defines a conjunction of premises that must hold for the head predicate to be inferred. While the Lark parser naturally represents the body as an arbitrarily nested binary syntax tree composed of \texttt{logical\_and} nodes, the native C++ deduction engine (\texttt{bdi::ResolutionEngine}) requires premises to be structured as a flat, sequential list of atomic goals (\texttt{std::vector<bdi::Literal>}) to drive its SLD resolution stack.
 
 The \texttt{flatten\_rule\_body} function performs this structural linearization:
@@ -488,13 +481,12 @@ The \texttt{flatten\_rule\_body} function performs this structural linearization
 \end{itemize}
 This flattening bridges the gap between tree-structured parsing and the linear choice-point execution model employed during backward chaining.
 
-\clearpage
 \subsection{Template-Driven Code Synthesis (\texttt{Cpp\_template.py})}
 \label{subsec:impl:templates}
 
 The code generation stage relies on Jinja2 templates loaded by \texttt{Cpp\_template.py}. These templates define the target C++17 class blueprints into which the normalized AST data structures are rendered. Each template handles a specific output artifact of the compilation pipeline, as described below.
 
-\subsubsection*{\texttt{cpp\_plan\_template\_logic}}
+\subsubsection{Plan Class Code Synthesis Template (\texttt{Plan\_template.j2})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -505,7 +497,6 @@ with open(path, "r") as f:
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 The \texttt{cpp\_plan\_template\_logic} string stores the raw source content of \texttt{Plan\_template.j2}. It functions as the foundational blueprint of the transpiler, translating every parsed AgentSpeak plan into an independent, type-safe C++ class inheriting from the abstract \texttt{bdi::Plan} interface:
 \begin{itemize}
     \item \textbf{Ahead-of-Time Specialization:} Rather than interpreting plans via dynamic abstract syntax tree traversals at runtime, which causes cache misses, boxed object overhead, and non-deterministic execution times, the template compiles plan triggers, context conditions, and body instructions directly into native C++ code.
@@ -518,7 +509,7 @@ The \texttt{cpp\_plan\_template\_logic} string stores the raw source content of 
     \end{enumerate}
 \end{itemize}
 
-\subsubsection*{\texttt{cpp\_main\_template}}
+\subsubsection{Standalone Execution Harness Template (\texttt{Main\_template.j2})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -529,7 +520,6 @@ with open(path, "r") as f:
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 The \texttt{cpp\_main\_template} string loads \texttt{Main\_template.j2}, which synthesizes the standalone executable entry point (\texttt{main.cpp}). This file serves as an autonomous harness for headless execution, automated testing, and performance benchmarking completely decoupled from external graphical engines:
 \begin{itemize}
     \item \textbf{Agent Instantiation and Mental Initialization:} It instantiates the cognitive entity (\texttt{bdi::Agent}), populating its \texttt{bdi::BeliefBase} with initial ground facts, epistemic annotations (defaulting to \texttt{source(self)}), and registering deductive Horn clauses into the SLD resolution engine (\texttt{bdi::ResolutionEngine}).
@@ -538,7 +528,7 @@ The \texttt{cpp\_main\_template} string loads \texttt{Main\_template.j2}, which 
     \item \textbf{Multi-Threaded Runtime:} It spawns dedicated operating system threads (\texttt{std::thread}) executing continuous deliberation loops (\texttt{agent.reasoningCycle()}), allowing multiple independent agents to run concurrently in shared memory.
 \end{itemize}
 
-\subsubsection*{\texttt{gd\_agent\_template}}
+\subsubsection{GDExtension Node Wrapper Template (\texttt{GDAgent\_template.j2})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -549,7 +539,6 @@ with open(path, "r") as f:
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 The \texttt{gd\_agent\_template} string loads \texttt{GDAgent\_template.j2}, synthesizing \texttt{generated\_agent\_setup.hpp} to integrate the compiled agents into the Godot 4 game engine through its native GDExtension C++ ABI:
 \begin{itemize}
     \item \textbf{Per-Agent Setup Functions:} For each agent specification defined in the Multi-Agent System (MAS), it produces a specialized C++ configuration function \texttt{setup\_agent\_<name>(bdi::Agent* a, godot::BDIAgentNative* node)}.
@@ -557,7 +546,7 @@ The \texttt{gd\_agent\_template} string loads \texttt{GDAgent\_template.j2}, syn
     \item \textbf{Environment Callback Hookup:} It binds native deliberative actions to Godot's GDScript signal dispatcher, allowing physical actions (such as navigation, collision checks, or character animations) to be executed asynchronously across multiple visual frames.
 \end{itemize}
 
-\subsubsection*{\texttt{gd\_register\_template}}
+\subsubsection{GDExtension Module Registration Template (\texttt{GDRegister\_template.j2})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -568,20 +557,18 @@ with open(path, "r") as f:
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 The \texttt{gd\_register\_template} string loads \texttt{GDRegister\_template.j2}, producing the global registration and dynamic dispatch header \texttt{generated\_bdi\_register.hpp}:
 \begin{itemize}
     \item \textbf{Global Dispatch Function:} It generates the dispatcher function \texttt{setup\_agent\_by\_name(const std::string\& name, bdi::Agent* a, godot::BDIAgentNative* node)}, which inspects the agent name and routes initialization to the appropriate \texttt{setup\_agent\_<name>} routine.
     \item \textbf{Decoupling Engine from Editor:} This architecture decouples game designers from C++ implementation details: level editors can assign agent names directly within the graphical Godot Inspector (e.g., selecting \texttt{"cleaner\_robot"} or \texttt{"patrol\_drone"}), while Godot automatically links the node to its high-performance compiled logic under the hood.
 \end{itemize}
 
-\clearpage
 \subsection{Reference Template Analysis: \texttt{Plan\_template.j2}}
 \label{subsec:impl:plantemplate}
 
 The core template of the code generation pipeline is \texttt{Plan\_template.j2}, which defines both code generation macros and the structure of the compiled C++ plan class. Below is the detailed breakdown of each function and macro present in \texttt{Plan\_template.j2}, adhering to the sequence of function name, code, and description.
 
-\subsubsection*{Macro \texttt{render\_term\_inline}}
+\subsubsection{Inline Term Synthesis Macro (\texttt{render\_term\_inline})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -623,7 +610,6 @@ The core template of the code generation pipeline is \texttt{Plan\_template.j2},
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 This Jinja2 macro converts an intermediate abstract syntax tree term dictionary (\texttt{arg}) into an inline C++ \texttt{bdi::Term} construction expression. It is employed wherever static term templates are required without variable dereferencing—most notably in plan trigger declarations, match signatures, and nested belief literal arguments:
 \begin{itemize}
     \item \textbf{Variables:} When \texttt{arg.type == 'variable'}, it emits \texttt{bdi::Term("{{ arg.name }}", true)}. The boolean parameter \texttt{true} explicitly tags the term as an unbound logical variable (represented internally as \texttt{bdi::Type::VARIABLE}), enabling the Disjoint-Set substitution engine to establish variable bindings during unification.
@@ -633,7 +619,7 @@ This Jinja2 macro converts an intermediate abstract syntax tree term dictionary 
 \end{itemize}
 This macro guarantees that compile-time term representations are embedded directly into C++ data structures as contiguous tagged variants without dynamic string parsing overhead.
 
-\subsubsection*{Macro \texttt{render\_term\_inline\_eval}}
+\subsubsection{Arithmetic Evaluation Macro (\texttt{render\_term\_inline\_eval})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -679,7 +665,6 @@ This macro guarantees that compile-time term representations are embedded direct
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 This macro generates recursive arithmetic evaluation code in C++, bridging the gap between symbolic logical terms and native mathematical computation. In AgentSpeak, arithmetic expressions frequently appear within context guards (e.g., \texttt{Battery < 20 + 5}) and action parameters (e.g., \texttt{move\_to(X + 1, Y)}):
 \begin{itemize}
     \item \textbf{Binary Algebraic Operators:} Recursively unpacks binary arithmetic AST nodes (\texttt{arith\_add}, \texttt{arith\_sub}, \texttt{arith\_mul}, \texttt{arith\_div}) into native C++ arithmetic expressions (\texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}).
@@ -688,7 +673,7 @@ This macro generates recursive arithmetic evaluation code in C++, bridging the g
 \end{itemize}
 By compiling interpreted mathematical expressions into native double-precision arithmetic operations, this macro achieves near-instantaneous arithmetic evaluation directly on CPU floating-point registers.
 
-\subsubsection*{Macro \texttt{render\_term}}
+\subsubsection{Dynamic Argument Resolution Macro (\texttt{render\_term})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -740,7 +725,6 @@ By compiling interpreted mathematical expressions into native double-precision a
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 This macro generates imperative C++ push statements targeting the local argument buffer (\texttt{std::vector<bdi::Term> args;}) constructed before executing each plan step instruction:
 \begin{itemize}
     \item \textbf{Dynamic Argument Resolution vs. Static Inlining:} While \texttt{render\_term\_inline} builds static syntactic templates where logical variables remain abstract placeholders, \texttt{render\_term} resolves concrete runtime parameters for step execution.
@@ -749,7 +733,7 @@ This macro generates imperative C++ push statements targeting the local argument
 \end{itemize}
 This ensures that external action dispatches across the Godot GDExtension boundary receive clean, fully dereferenced arguments ready for game engine consumption.
 
-\subsubsection*{Macro \texttt{render\_logic}}
+\subsubsection{Logic Guard Compilation Macro (\texttt{render\_logic})}
 
 \noindent
 \begin{lstlisting}[language=Python, caption={Implementation of \texttt{render\_logic} in \texttt{Plan\_template.j2}}]
@@ -810,7 +794,6 @@ This ensures that external action dispatches across the Godot GDExtension bounda
 {%- endmacro -%}
 \end{lstlisting}
 
-\paragraph{Description}
 This macro compiles declarative first-order logic context guards into structured, backtracking-capable C++ control flow blocks without requiring an external interpreter:
 \begin{itemize}
     \item \textbf{Belief Query Loops (\texttt{belief\_check}):} Constructs a query literal \texttt{query\_lit} and queries the belief base via \texttt{bb.query(query\_lit, current\_subst)}. It iterates through each unified substitution solution (\texttt{for (auto\& sol : ...)}), rebinds \texttt{current\_subst = sol}, and advances to the next conjunct via \texttt{render\_logic\_next}.
@@ -821,7 +804,7 @@ This macro compiles declarative first-order logic context guards into structured
 \end{itemize}
 This translation replaces interpreted resolution loops with compiler-optimized native C++ iteration, delivering sub-microsecond context verification.
 
-\subsubsection*{Method \texttt{match}}
+\subsubsection{Trigger Matching Method (\texttt{match})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -845,7 +828,6 @@ bool match(
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 This method implements Stage 4 of the BDI deliberative loop: \textbf{Plan Relevance Filtering}. It determines whether an incoming event matches the triggering condition of the plan:
 \begin{itemize}
     \item \textbf{Trigger Type Matching:} It first verifies whether \texttt{event.trigger\_type} matches the plan's declared trigger operator (\texttt{+!} for achievement goals, \texttt{+} for asserted beliefs, \texttt{-} for retracted beliefs, or \texttt{-!} for goal failure recovery). If there is a mismatch, it immediately returns \texttt{false}, bypassing parameter checking.
@@ -853,7 +835,7 @@ This method implements Stage 4 of the BDI deliberative loop: \textbf{Plan Releva
     \item \textbf{Substitution Accumulation:} If unification succeeds, variables declared in the plan trigger are bound to the actual event arguments in \texttt{subst}, and the method returns \texttt{true}, marking the plan as relevant for subsequent context verification.
 \end{itemize}
 
-\subsubsection*{Method \texttt{check\_context}}
+\subsubsection{Context Applicability Method (\texttt{check\_context})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -873,7 +855,6 @@ bool check_context(
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 This method implements Stage 5 of the BDI deliberative loop: \textbf{Plan Applicability Testing}. It verifies whether a relevant plan's preconditions are satisfied within the agent's current belief state:
 \begin{itemize}
     \item \textbf{Trivial Preconditions:} If the context was declared as unconditionally \texttt{true} (e.g., \texttt{+!start : true <- ...}), the method returns \texttt{true} immediately, incurring zero runtime lookup cost.
@@ -882,7 +863,7 @@ This method implements Stage 5 of the BDI deliberative loop: \textbf{Plan Applic
     \item \textbf{Rejection on Exhaustion:} If the belief base cannot satisfy the guard under any substitution, execution falls through and returns \texttt{false}.
 \end{itemize}
 
-\subsubsection*{Method \texttt{execute\_step}}
+\subsubsection{State Machine Execution Method (\texttt{execute\_step})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -943,7 +924,6 @@ bdi::ExecutionStatus execute_step(
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 This method implements the runtime execution engine for active plan instances. Rather than utilizing OS-level thread suspensions or complex stack-copying coroutines, it models procedural plan bodies as a lightweight, non-blocking finite-state machine governed by the \texttt{current\_step} integer index:
 \begin{itemize}
     \item \textbf{Internal Actions (\texttt{internal\_action}):} Calls built-in standard library actions (e.g., logging via \texttt{.print}, inter-agent messaging via \texttt{.send}, or math functions). If the operation succeeds, it advances \texttt{current\_step} and yields \texttt{RUNNING}; if it errors, it returns \texttt{FAILED}.
@@ -953,7 +933,7 @@ This method implements the runtime execution engine for active plan instances. R
     \item \textbf{Plan Termination:} When all steps have completed, control reaches the \texttt{default} branch, which returns \texttt{SUCCESS} to retire the intention.
 \end{itemize}
 
-\subsubsection*{Method \texttt{clone}}
+\subsubsection{Prototype Factory Method (\texttt{clone})}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -964,7 +944,6 @@ std::unique_ptr<bdi::Plan> clone() const override {
 \end{lstlisting}
 \end{minipage}
 
-\paragraph{Description}
 This method implements the \textbf{Prototype Design Pattern} for plan instantiation. In a multi-agent BDI system, multiple intentions may execute the same plan concurrently, or an agent may recursively invoke a plan as a nested subgoal:
 \begin{itemize}
     \item The agent's \texttt{PlanLibrary} stores immutable, read-only master instances of compiled plan classes.
@@ -972,13 +951,12 @@ This method implements the \textbf{Prototype Design Pattern} for plan instantiat
     \item This provides the newly created intention stack with its own private execution state (\texttt{current\_step}, \texttt{subgoal\_posted}) without requiring dynamic recompilation, AST duplication, or memory sharing bugs.
 \end{itemize}
 
-\clearpage
 \subsection{Compilation Pipeline Orchestrator (\texttt{Transpiler.py})}
 \label{subsec:impl:pipeline}
 
 The end-to-end compilation process is driven by the \texttt{compile\_mas} orchestrator in \texttt{Transpiler.py}. It coordinates the multi-stage transpilation pipeline, ingesting heterogeneous batches of AgentSpeak (\texttt{.asl}) source files and synthesizing optimized native C++17 implementations tailored for either standalone execution or native Godot Engine 4 GDExtension integration.
 
-\subsubsection*{The Transpilation Pipeline Workflow}
+\subsubsection{Transpilation Pipeline Orchestration Workflow}
 
 Rather than executing a monolithic translation pass, \texttt{compile\_mas} organizes the compilation process into five well-defined architectural stages:
 
@@ -1003,20 +981,17 @@ Rather than executing a monolithic translation pass, \texttt{compile\_mas} organ
     \end{itemize}
 \end{enumerate}
 
-
-\clearpage
-\section{C++ Part: Core Classes and Runtime Methods}
+\section{Native BDI Core Runtime Engine (C++)}
 \label{sec:impl:cpp}
 
 The native runtime library (\texttt{bdi\_core}) implements an autonomous, header-first C++17 execution engine. It combines first-order logic term representations with value semantics, disjoint-set variable aliasing, an indexed belief base, an iterative SLD resolution engine, and a deterministic 10-step BDI reasoning loop. The following subsections expose the structural member attributes and method signatures of its core constituent classes.
 
-\clearpage
 \subsection{\texttt{bdi::Term}: Universal Term Representation}
 \label{subsec:impl:term}
 
 The \texttt{bdi::Term} structure (declared in \texttt{types/Term.hpp}) serves as the fundamental polymorphic data representation for all first-order logic terms across the cognitive engine. It encapsulates variables, numerical scalars, strings, list structures, and compound predicates into a unified value-semantic type.
 
-\subsubsection*{Structure Definition}
+\subsubsection{\texttt{bdi::Term} Layout and Polymorphic Value Semantics}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={\texttt{bdi::Term} core attributes and unification interface}]
@@ -1056,7 +1031,6 @@ struct Term {
 }
 \end{lstlisting}
 
-\paragraph{Description}
 In declarative logic systems, terms can represent heterogeneous entities: unbound logical variables, ground primitive constants, nested compound functor expressions, or recursive list head-tail cons cells. Rather than adopting an object-oriented polymorphic hierarchy with abstract base classes and virtual dispatch (which imposes an 8-byte vtable pointer overhead per node and induces cache misses through pointer chasing), \texttt{bdi::Term} implements a high-performance tagged union using C++17 \texttt{std::variant}:
 \begin{itemize}
     \item \textbf{Memory Footprint and Value Semantics:} The \texttt{Value} variant stores primitive types (\texttt{std::string}, \texttt{double}, and \texttt{std::vector<Term>}) directly in contiguous memory, avoiding heap indirection for ground scalar terms. Recursive structures such as head-tail list pairs (\texttt{ListCons}) and nested predicates (\texttt{Literal}) are wrapped inside \texttt{std::shared\_ptr} to enable recursive type nesting without unbounded struct growth.
@@ -1065,13 +1039,12 @@ In declarative logic systems, terms can represent heterogeneous entities: unboun
     \item \textbf{Ground Substitution Application (\texttt{apply\_subst}):} Recursively replaces every occurrence of bound logical variables with their dereferenced values retrieved from \texttt{subst}, producing a fully ground or partially instantiated term suitable for external environment action dispatch.
 \end{itemize}
 
-\clearpage
 \subsection{\texttt{bdi::Literal}: Predicates and Epistemic Annotations}
 \label{subsec:impl:literal}
 
 The \texttt{bdi::Literal} structure (declared in \texttt{types/Literal.hpp}) represents first-order atomic formulas and mental attitudes. It combines a functor symbol, a vector of positional term arguments, and an explicit collection of epistemic metadata annotations.
 
-\subsubsection*{Structure Definition}
+\subsubsection{\texttt{bdi::Literal} Structure and Epistemic Provenance}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={\texttt{bdi::Literal} member attributes and method signatures}]
@@ -1096,7 +1069,6 @@ struct Literal {
 }
 \end{lstlisting}
 
-\paragraph{Description}
 \texttt{bdi::Literal} forms the operational core of AgentSpeak knowledge representation, representing factual beliefs in \texttt{BeliefBase}, achievement subgoals in plans, and trigger events posted to \texttt{EventQueue}:
 \begin{itemize}
     \item \textbf{Predicate Anatomy:} The literal stores an identifier string (\texttt{functor}), an ordered list of argument terms (\texttt{args}), and a list of provenance annotations (\texttt{annotations}). For example, the percept \texttt{temperature(kitchen, 24.5)[source(sensor)]} has functor \texttt{"temperature"}, arguments \texttt{["kitchen", 24.5]}, and the epistemic annotation \texttt{source(sensor)}.
@@ -1105,13 +1077,12 @@ struct Literal {
     \item \textbf{Ground Substitution Mapping (\texttt{apply\_subst}):} Traverses both \texttt{args} and \texttt{annotations}, invoking \texttt{Term::apply\_subst} on every child node and returning a cloned literal where bound variables are replaced by their ground assignments.
 \end{itemize}
 
-\clearpage
 \subsection{\texttt{bdi::UnionFind}: Disjoint-Set Substitution Engine}
 \label{subsec:impl:unionfind}
 
 The \texttt{bdi::UnionFind} class (declared in \texttt{types/UnionFind.hpp}) provides the substitution engine for logical variable bindings during unification and plan deliberation. It implements a Disjoint-Set Union (DSU) structure equipped with iterative two-pass path compression and value-binding propagation.
 
-\subsubsection*{Class Declaration}
+\subsubsection{\texttt{bdi::UnionFind} Disjoint-Set Data Structure}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={\texttt{bdi::UnionFind} class declaration}]
@@ -1143,7 +1114,7 @@ using Substitution = UnionFind;
 }
 \end{lstlisting}
 
-\subsubsection*{Key Method: \texttt{find\_set} and \texttt{unite}}
+\subsubsection{Path Compression and Set Union Algorithms}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={Path compression and set union implementation in \texttt{UnionFind}}]
@@ -1174,7 +1145,6 @@ void unite(int i, int j) {
 }
 \end{lstlisting}
 
-\paragraph{Description}
 In classical logic interpreters, substitutions are commonly implemented as associative maps from variable names to terms. Under iterative unification, chaining variable-to-variable bindings (e.g., $X \mapsto Y, Y \mapsto Z, Z \mapsto 42$) requires deep recursive pointer traversal or costly map lookups, causing significant overhead in real-time execution loops. 
 
 The \texttt{bdi::UnionFind} class reformulates variable substitutions as equivalence classes over a disjoint-set forest:
@@ -1189,41 +1159,52 @@ The \texttt{bdi::UnionFind} class reformulates variable substitutions as equival
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
     \begin{tikzpicture}[
-        node distance=1.2cm and 1.8cm,
-        cnode/.style={circle, draw=black!80, fill=blue!12, thick, minimum size=0.85cm, font=\small\bfseries},
-        valnode/.style={rectangle, draw=black!80, fill=green!15, thick, rounded corners=2pt, minimum width=1.5cm, minimum height=0.65cm, font=\footnotesize\ttfamily},
-        arrow/.style={thick, ->, >=stealth}
+        cnode/.style={circle, draw=blue!85!black, fill=blue!12, thick, minimum size=0.92cm, font=\small\bfseries},
+        rootnode/.style={circle, draw=orange!90!black, fill=orange!25, thick, minimum size=0.98cm, font=\small\bfseries},
+        valnode/.style={rectangle, draw=green!70!black, fill=green!15, thick, rounded corners=3pt, minimum width=1.5cm, minimum height=0.72cm, font=\footnotesize\ttfamily},
+        arrow/.style={thick, ->, >=stealth, draw=black!80},
+        title/.style={font=\small\bfseries, align=center, text width=5.6cm}
     ]
-        % (a) Before path compression
-        \node[font=\small\bfseries] at (1.5, 0.6) {(a) Chained Bindings (Before Compression)};
-        \node (x1) [cnode] at (0, -0.8) {$X_1$};
-        \node (x2) [cnode] at (1.0, -0.8) {$X_2$};
-        \node (x3) [cnode] at (2.0, -0.8) {$X_3$};
-        \node (root1) [cnode, fill=orange!20] at (3.0, -0.8) {$X_{\text{root}}$};
-        \node (val1) [valnode] at (3.0, -2.0) {Val: 42};
+        % =====================================================================
+        % (a) Before path compression: linear chain
+        % =====================================================================
+        \node [title, text=blue!90!black] at (2.8, 1.4) {(a) Chained Bindings\\[2pt]{\footnotesize\normalfont\color{black!75}(Before Path Compression)}};
+        \node [font=\scriptsize\itshape, text=black!60, text width=5.4cm, align=center] at (2.8, 0.55) {Sequential lookup: depth $d = 3$};
+
+        \node (x1)    [cnode]    at (0.4, -0.7) {$X_1$};
+        \node (x2)    [cnode]    at (2.0, -0.7) {$X_2$};
+        \node (x3)    [cnode]    at (3.6, -0.7) {$X_3$};
+        \node (root1) [rootnode] at (5.2, -0.7) {$X_{\text{root}}$};
+        \node (val1)  [valnode]  at (5.2, -2.1) {Val: 42};
 
         \draw [arrow] (x1) -- (x2);
         \draw [arrow] (x2) -- (x3);
         \draw [arrow] (x3) -- (root1);
-        \draw [arrow, dashed] (root1) -- (val1);
+        \draw [arrow, dashed, line width=1.1pt, draw=green!60!black] (root1) -- node[right=2pt, font=\scriptsize\ttfamily] {bound} (val1);
 
-        % Separation line
-        \draw[dashed, black!40] (4.2, 0.8) -- (4.2, -2.3);
+        % Separation divider line
+        \draw [dashed, draw=black!35, thick] (6.4, 1.8) -- (6.4, -2.5);
 
-        % (b) After path compression
-        \node[font=\small\bfseries] at (7.0, 0.6) {(b) Flattened Tree (After Two-Pass Compression)};
-        \node (root2) [cnode, fill=orange!20] at (7.0, -0.8) {$X_{\text{root}}$};
-        \node (val2) [valnode] at (7.0, -2.0) {Val: 42};
-        \node (x1b) [cnode] at (5.4, -2.0) {$X_1$};
-        \node (x2b) [cnode] at (8.6, -2.0) {$X_2$};
-        \node (x3b) [cnode] at (7.0, 0.1) {$X_3$};
+        % =====================================================================
+        % (b) After path compression: flattened star tree
+        % =====================================================================
+        \node [title, text=orange!90!black] at (10.2, 1.4) {(b) Flattened Tree\\[2pt]{\footnotesize\normalfont\color{black!75}(After Path Compression)}};
+        \node [font=\scriptsize\itshape, text=black!60, text width=5.4cm, align=center] at (10.2, 0.55) {Direct pointers: depth $d = 1$, $\mathcal{O}(\alpha(N))$};
+
+        \node (root2) [rootnode] at (9.8, -0.4) {$X_{\text{root}}$};
+        \node (val2)  [valnode]  at (12.3, -0.4) {Val: 42};
+
+        \node (x1b)   [cnode]    at (7.8, -2.1) {$X_1$};
+        \node (x2b)   [cnode]    at (9.8, -2.1) {$X_2$};
+        \node (x3b)   [cnode]    at (11.8, -2.1) {$X_3$};
 
         \draw [arrow] (x1b) -- (root2);
         \draw [arrow] (x2b) -- (root2);
         \draw [arrow] (x3b) -- (root2);
-        \draw [arrow, dashed] (root2) -- (val2);
+        \draw [arrow, dashed, line width=1.1pt, draw=green!60!black] (root2) -- node[above=2pt, font=\scriptsize\ttfamily] {bound} (val2);
     \end{tikzpicture}
     \end{adjustbox}
+    \vspace{0.45cm}
     \caption{Disjoint-Set (Union-Find) substitution tree with path compression.}
     \label{fig:union_find_compression}
 \end{figure}
@@ -1233,7 +1214,7 @@ The \texttt{bdi::UnionFind} class reformulates variable substitutions as equival
 
 The \texttt{bdi::BeliefBase} class (declared in \texttt{agent/BeliefBase.hpp}) provides the agent's dynamic epistemic memory. It organizes ground beliefs into an indexed associative container to support logarithmic-time fact retrieval and seamlessly delegates deductive queries to an attached SLD resolution engine.
 
-\subsubsection*{Class Declaration}
+\subsubsection{\texttt{bdi::BeliefBase} Storage Layout and Interface}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={\texttt{bdi::BeliefBase} class declaration}]
@@ -1266,7 +1247,7 @@ public:
 }
 \end{lstlisting}
 
-\subsubsection*{Key Method: \texttt{query\_facts} and \texttt{query}}
+\subsubsection{Indexed Fact Retrieval and Deductive Fallback}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={Indexed fact lookup and hybrid deduction in \texttt{BeliefBase}}]
@@ -1300,7 +1281,6 @@ std::vector<Substitution> query(
 }
 \end{lstlisting}
 
-\paragraph{Description}
 The belief base models the agent's current perception of the environment and internal cognitive state. In multi-agent scenarios with high belief volatility, linear scans across the entire knowledge repository become prohibitive:
 \begin{itemize}
     \item \textbf{Functor-Indexed Retrieval (\texttt{std::multimap}):} Storing facts indexed by functor name partitions the search space. Calling \texttt{facts.equal\_range(q.functor)} narrows unification candidates to the slice of beliefs sharing the same functor, achieving lookup complexity in $\mathcal{O}(\log K + M)$, where $K$ is the number of distinct functors and $M$ is the count of matching candidate entries, completely avoiding $\mathcal{O}(N)$ global table sweeps.
@@ -1310,13 +1290,12 @@ The belief base models the agent's current perception of the environment and int
     \item \textbf{Pattern-Based Retraction (\texttt{remove}):} Locates candidates within the functor's range, performs pattern unification against \texttt{target\_literal}, and erases the matching entry, updating the active belief set.
 \end{itemize}
 
-\clearpage
 \subsection{\texttt{bdi::ResolutionEngine}: SLD Resolution with Backtracking}
 \label{subsec:impl:resolution}
 
 The \texttt{bdi::ResolutionEngine} class (declared in \texttt{resolution/Resolution.hpp}) executes Prolog-style SLD resolution over compiled Horn clauses, providing backward-chaining deductive inference to support agent context queries.
 
-\subsubsection*{Class Declaration}
+\subsubsection{SLD Resolution Engine and Choice-Point Stack Architecture}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={\texttt{bdi::ResolutionEngine} and supporting structures}]
@@ -1361,7 +1340,6 @@ public:
 }
 \end{lstlisting}
 
-\paragraph{Description}
 AgentSpeak specifications often express complex domain knowledge as deductive rules of the form \texttt{Head :- Premise\_1 \& ... \& Premise\_N.}. When evaluating context guards, the agent must determine whether the head holds by recursively proving its premises:
 \begin{itemize}
     \item \textbf{SLD Resolution with Choice-Point Stacks:} Instead of implementing backward chaining via recursive C++ function calls (which risks hardware stack overflow on deeply nested derivations or recursive predicates), \texttt{ResolutionEngine::resolve} manages an explicit, heap-allocated vector of \texttt{ChoicePoint} records. Each choice point captures the current goal list, the active substitution state, and the index of the next alternative clause to explore upon backtracking.
@@ -1370,15 +1348,12 @@ AgentSpeak specifications often express complex domain knowledge as deductive ru
     \item \textbf{Fact Callback Interoperability (\texttt{fact\_query\_cb}):} The engine invokes \texttt{fact\_query\_cb} to query ground facts stored in the linked \texttt{BeliefBase}, unifying base predicates without duplicating fact storage inside the resolution database.
 \end{itemize}
 
-
-
-\clearpage
 \subsection{\texttt{bdi::Agent}: The Core Cognitive Entity}
 \label{subsec:impl:agent}
 
 The \texttt{bdi::Agent} class (declared in \texttt{agent/Agent.hpp}) serves as the primary cognitive coordinator within the C++ runtime. It encapsulates the agent's complete mental state—owning the belief base, the compiled plan library, the reactive event queue, active intention stacks, and communicative mailboxes—while driving the continuous deliberative loop.
 
-\subsubsection*{Class Architecture and State Encapsulation}
+\subsubsection{Agent State Encapsulation and Data Structures}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={\texttt{bdi::Agent} core state attributes and operational interface}]
@@ -1412,7 +1387,7 @@ public:
 }
 \end{lstlisting}
 
-\subsubsection*{The BDI Deliberation Cycle (\texttt{reasoningCycle})}
+\subsubsection{The Deliberation Cycle (\texttt{reasoningCycle})}
 
 The operational semantics of the native agent is governed by the \texttt{reasoningCycle()} method, which translates the formal Rao-Georgeff BDI transition system into a deterministic, non-blocking deliberation pass. Unlike traditional multi-threaded architectures that assign dedicated operating system threads to individual intentions—incurring prohibitive context-switching, cache invalidation, and thread synchronization overhead—the engine implements an event-driven, cooperative round-robin scheduler.
 
@@ -1448,13 +1423,12 @@ If the intention pool is non-empty, the scheduler advances exactly one step of t
 
 By structuring each iteration as an atomic, non-blocking time-slice, the entire \texttt{reasoningCycle()} executes in sub-microsecond latency ($\sim 1.0\text{--}1.5\,\mu s$), completely eliminating thread synchronization bottlenecks and ensuring full compatibility with high-framerate real-time game engine budgets.
 
-\clearpage
 \subsection{\texttt{bdi::Plan}: Abstract Base Class for Compiled Plans}
 \label{subsec:impl:plan}
 
 The \texttt{bdi::Plan} class (declared in \texttt{agent/Plan.hpp}) defines the pure virtual operational interface implemented by all synthesized C++ plan classes.
 
-\subsubsection*{Interface Definition}
+\subsubsection{\texttt{bdi::Plan} Polymorphic Interface Contract}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={\texttt{bdi::Plan} pure virtual interface}]
@@ -1475,7 +1449,6 @@ public:
 }
 \end{lstlisting}
 
-\paragraph{Description}
 In conventional interpreted BDI architectures, plans exist as abstract syntax trees interpreted recursively at runtime. In \emph{VESNAPRO}, every AgentSpeak plan is translated ahead of time into a native C++ class implementing the \texttt{bdi::Plan} contract:
 \begin{itemize}
     \item \textbf{Syntactic Matching (\texttt{match}):} Tests whether an incoming event signature matches the plan's trigger. Unification binds event arguments to the plan's formal parameters and registers the assignments in \texttt{subst}.
@@ -1484,13 +1457,12 @@ In conventional interpreted BDI architectures, plans exist as abstract syntax tr
     \item \textbf{The Prototype Pattern (\texttt{clone}):} Returns a polymorphic copy wrapped in a \texttt{std::unique\_ptr<Plan>}. The \texttt{PlanLibrary} maintains immutable template instances; when an applicable plan is triggered, calling \texttt{clone()} produces an isolated runtime execution instance with its own private \texttt{current\_step} counter.
 \end{itemize}
 
-\clearpage
 \subsection{\texttt{bdi::Intention}: Active Plan Execution Instance}
 \label{subsec:impl:intention}
 
 The \texttt{bdi::Intention} class (declared in \texttt{agent/Intention.hpp}) manages the runtime execution state of an adopted plan, implementing the \texttt{bdi::AgentContext} facade interface to grant the executing plan controlled access to its owner agent.
 
-\subsubsection*{Class Declaration}
+\subsubsection{\texttt{bdi::Intention} Runtime Execution State and Facade}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={\texttt{bdi::Intention} execution state and lifecycle attributes}]
@@ -1522,7 +1494,6 @@ public:
 }
 \end{lstlisting}
 
-\paragraph{Description}
 An intention represents a committed plan being actively pursued by the agent:
 \begin{itemize}
     \item \textbf{Encapsulated Agent Facade (\texttt{AgentContext}):} By implementing the \texttt{AgentContext} abstract interface, the intention acts as a safe intermediary between the plan and the owning \texttt{bdi::Agent}. Plans perform belief assertions, subgoal postings, and environment actions through the context without accessing raw agent pointers directly.
@@ -1530,13 +1501,12 @@ An intention represents a committed plan being actively pursued by the agent:
     \item \textbf{State Persistence across Execution Cycles:} The intention retains the variable substitution environment \texttt{subst} and the original \texttt{triggering\_event}, ensuring that bindings established in earlier body steps remain valid across subsequent deliberation ticks.
 \end{itemize}
 
-\clearpage
 \subsection{\texttt{bdi::Event} and \texttt{bdi::Message}: Communication Structures}
 \label{subsec:impl:event_message}
 
 The \texttt{bdi::Event} and \texttt{bdi::Message} structures (declared in \texttt{agent/Event.hpp} and \texttt{agent/Message.hpp}) define the asynchronous signaling mechanisms that drive agent deliberation and multi-agent communication.
 
-\subsubsection*{Structure Definitions}
+\subsubsection{Event and FIPA-ACL Message Communication Structures}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={\texttt{bdi::Event} and \texttt{bdi::Message} structure definitions}]
@@ -1565,15 +1535,13 @@ struct Message {
 }
 \end{lstlisting}
 
-\paragraph{Description}
 \texttt{bdi::Event} and \texttt{bdi::Message} encapsulate the reactive triggers of the cognitive system:
 \begin{itemize}
     \item \textbf{\texttt{bdi::Event} and Operational Trigger Types:} Events represent mental state changes that demand deliberation. The \texttt{trigger\_type} string encodes the nature of the event: \texttt{"+"} (belief addition), \texttt{"-"} (belief deletion), \texttt{"+!"} (achievement goal adoption), \texttt{"-!"} (goal failure), \texttt{"+?"} (test goal query), and \texttt{"-?"} (test goal failure). The accompanying \texttt{literal} carries the predicate data and its epistemic annotations.
     \item \textbf{\texttt{bdi::Message} and FIPA-ACL Compliance:} Implements standard agent communication semantics. Each message specifies the sending agent (\texttt{sender}), the intended destination (\texttt{receiver}), the communicative act intent (\texttt{performative}, such as \texttt{"tell"}, \texttt{"untell"}, or \texttt{"askOne"}), and the payload (\texttt{content}) as a first-order logic \texttt{bdi::Term}.
 \end{itemize}
 
-\clearpage
-\section{Communication Between Engine and Game Engine}
+\section{Game Engine Integration: GDExtension Bridge}
 \label{sec:impl:game_engine}
 
 A primary objective of \emph{VESNAPRO C++} is providing seamless, zero-overhead interoperability with modern real-time game engines. The framework integrates directly with the \textbf{Godot 4} engine via its high-performance \textbf{GDExtension} C++ ABI. This section details how the communication between the native BDI cognitive engine and the game simulation was designed and implemented.
@@ -1591,13 +1559,12 @@ The bridge architecture addresses three core systems integration challenges:
     \item \textbf{Bidirectional Type Marshalling:} Zero-copy and low-overhead translation between C++ first-order logic terms (\texttt{bdi::Term}) and dynamic game engine variants (\texttt{godot::Variant}).
 \end{enumerate}
 
-\clearpage
 \subsection{\texttt{godot::BDIAgentNative}: SceneTree Agent Node}
 \label{subsec:impl:bdiagentalnative}
 
 The \texttt{godot::BDIAgentNative} class (declared in \texttt{godot\_bdi\_plugin/src/bdi\_agent\_node.hpp}) subclasses Godot's native \texttt{Node} class. It embeds a \texttt{bdi::Agent} cognitive entity within the engine's SceneTree, managing its lifecycle and exposing an inspection and scripting API to GDScript.
 
-\subsubsection*{Class Declaration}
+\subsubsection{\texttt{BDIAgentNative} Node Architecture and GDScript API}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={\texttt{godot::BDIAgentNative} class declaration}]
@@ -1643,7 +1610,7 @@ public:
 }
 \end{lstlisting}
 
-\subsubsection*{Key Method: \texttt{\_ready} and \texttt{\_process}}
+\subsubsection{SceneTree Lifecycle and Bounded Deliberation}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={Lifecycle initialization and per-frame stepping in \texttt{BDIAgentNative}}]
@@ -1679,7 +1646,6 @@ void BDIAgentNative::_process(double delta) {
 }
 \end{lstlisting}
 
-\paragraph{Description}
 \texttt{BDIAgentNative} binds the abstract cognitive engine directly into the Godot 4 scene hierarchy:
 \begin{itemize}
     \item \textbf{SceneTree Lifecycle Attachment (\texttt{\_ready}):} When the node enters the active scene, \texttt{\_ready} instantiates the underlying C++ \texttt{bdi::Agent}. It queries the global dispatcher \texttt{setup\_agent\_by\_name} to register initial beliefs, Horn rules, and plan templates corresponding to the \texttt{agent\_name} configured in the Godot Inspector. It connects the action callback and injects the bootstrap event \texttt{+!start} into the event queue.
@@ -1687,13 +1653,12 @@ void BDIAgentNative::_process(double delta) {
     \item \textbf{Bidirectional GDScript Perception API:} The node exposes \texttt{add\_belief}, \texttt{remove\_belief}, \texttt{check\_belief}, and \texttt{post\_event} to GDScript through Godot's \texttt{ClassDB} reflection system. Game scripts attached to physics bodies, raycasts, or area triggers can directly manipulate the agent's epistemic base in response to collisions, visibility changes, or player interactions.
 \end{itemize}
 
-\clearpage
 \subsection{\texttt{godot::BDIActionHandle}: Asynchronous Durative Action Bridge}
 \label{subsec:impl:bdiactionhandle}
 
 Standard BDI semantics assume actions are instantaneous state transitions. In real-time video games, physical actions (such as pathfinding navigation across a navmesh, playing weapon animations, or physics manipulation) require multiple seconds and hundreds of render frames to complete. The \texttt{godot::BDIActionHandle} class bridges this temporal impedance mismatch.
 
-\subsubsection*{Class Declaration}
+\subsubsection{\texttt{BDIActionHandle} Reference-Counted Structure}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={\texttt{godot::BDIActionHandle} class declaration}]
@@ -1721,7 +1686,7 @@ public:
 }
 \end{lstlisting}
 
-\subsubsection*{Key Method: \texttt{complete} and \texttt{fail}}
+\subsubsection{Asynchronous Signal Resolution Handlers}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={Action completion signaling in \texttt{BDIActionHandle}}]
@@ -1739,7 +1704,6 @@ void BDIActionHandle::fail() {
 }
 \end{lstlisting}
 
-\paragraph{Description}
 \texttt{godot::BDIActionHandle} leverages Godot's reference-counted object model (\texttt{RefCounted}) to manage durative actions asynchronously:
 \begin{itemize}
     \item \textbf{Intention Suspension:} When an executing plan encounters an external action step (e.g., \texttt{move\_to(X, Y)}), the plan delegates to \texttt{ctx.executeEnvironmentAction}. The intention records \texttt{action\_started = true} and returns status \texttt{RUNNING}, yielding CPU time so the agent can continue processing other independent intentions.
@@ -1748,13 +1712,12 @@ void BDIActionHandle::fail() {
     \item \textbf{Execution Advancement:} On the subsequent deliberation tick, the intention detects that \texttt{action\_completed} is true, clears its action status flags, and advances its state machine counter \texttt{current\_step} to the next procedural instruction.
 \end{itemize}
 
-\clearpage
 \subsection{Bidirectional Type Marshalling}
 \label{subsec:impl:type_marshalling}
 
 To bridge typed C++ logic structures with Godot's dynamically typed variant architecture, dedicated conversion functions marshal data across the GDExtension ABI boundary.
 
-\subsubsection*{Function Signatures}
+\subsubsection{Logic-to-Variant Type Marshalling Routines}
 
 \noindent
 \begin{lstlisting}[language=C++, caption={GDExtension type conversion and module registration signatures}]
@@ -1766,7 +1729,6 @@ void uninitialize_bdi_module(ModuleInitializationLevel p_level);
 }
 \end{lstlisting}
 
-\paragraph{Description}
 The marshalling routines convert between first-order logic terms and Godot dynamic variants without losing syntactic or semantic metadata:
 \begin{itemize}
     \item \textbf{\texttt{bdi\_term\_to\_variant}:} Inspects the active alternative of \texttt{bdi::Term::value}:
@@ -1783,8 +1745,7 @@ The marshalling routines convert between first-order logic terms and Godot dynam
     \end{itemize}
 \end{itemize}
 
-\clearpage
-\section{Summary of the Architectural Implementation}
+\section{Implementation Summary}
 \label{sec:impl:summary}
 
 The classes presented across \Cref{sec:impl:python,sec:impl:cpp,sec:impl:game_engine} collectively realize a robust, type-safe, and cache-conscious BDI implementation. By replacing dynamic tree-walking interpreters with ahead-of-time synthesized C++ plan classes and pairing them with contiguous tagged-union terms, iterative SLD resolution, and a native GDExtension bridge into Godot 4, the framework achieves sub-microsecond reasoning latency compatible with 60~FPS real-time game engine budgets.
