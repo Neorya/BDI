@@ -100,84 +100,84 @@ This appendix presents the full declarative source scripts for the multi-agent c
 
 \section{The Cleaner Robot Agent (\texttt{cleaner\_robot.asl})}
 \begin{lstlisting}[language=C++, caption={Complete AgentSpeak script for the Cleaner Robot (\texttt{cleaner\_robot.asl})}]
-batteria(100).
-posizione(caricabatterie).
-stanza(cucina).
-stanza(soggiorno).
-sporco(soggiorno).
+battery(100).
+position(chargestation).
+room(kitchen).
+room(living_room).
+dirty(living_room).
 
 +!start : true <-
-    .print("Robot Cleaner pronto per le pulizie");
-    !ispeziona.
+    .print("Cleaner Robot ready for cleaning");
+    !inspect_rooms.
 
-+!ispeziona : batteria(B) & B > 30 <-
-    .print("Batteria sufficiente (", B, "%). Inizio ispezione...");
-    !pulisci_se_sporco.
++!inspect_rooms : battery(B) & B > 30 <-
+    .print("Battery sufficient (", B, "%). Starting inspection...");
+    !clean_if_dirty.
 
-+!ispeziona : batteria(B) & B <= 30 <-
-    .print("Batteria bassa (", B, "%). Vado a ricaricare.");
-    !ricarica.
++!inspect_rooms : battery(B) & B <= 30 <-
+    .print("Battery low (", B, "%). Returning to dock.");
+    !recharge.
 
-+!pulisci_se_sporco : sporco(S) <-
-    .print("Trovato sporco in: ", S);
-    muoviti(S);
-    -posizione(caricabatterie);
-    +posizione(S);
-    pulisci(S);
-    -sporco(S);
-    .print("Stanza ", S, " pulita!");
-    !ispeziona.
++!clean_if_dirty : dirty(S) <-
+    .print("Found dirt in: ", S);
+    move_to(S);
+    -position(chargestation);
+    +position(S);
+    clean_room(S);
+    -dirty(S);
+    .print("Room ", S, " cleaned!");
+    !inspect_rooms.
 
-+!pulisci_se_sporco : not sporco(_) <-
-    .print("Tutte le stanze sono pulite per Cleaner Robot. Riposo.");
-    muoviti(caricabatterie);
-    -posizione(soggiorno);
-    -posizione(cucina);
-    +posizione(caricabatterie).
++!clean_if_dirty : not dirty(_) <-
+    .print("All rooms are clean for Cleaner Robot. Resting.");
+    move_to(chargestation);
+    -position(living_room);
+    -position(kitchen);
+    +position(chargestation).
 
-+!ricarica : posizione(caricabatterie) <-
-    .print("In carica...");
-    ricarica(100);
-    -batteria(_);
-    +batteria(100);
-    .print("Ricarica completata.");
-    !ispeziona.
++!recharge : position(chargestation) <-
+    .print("Charging...");
+    recharge(100);
+    -battery(_);
+    +battery(100);
+    .print("Recharge completed.");
+    !inspect_rooms.
 
-+!ricarica : not posizione(caricabatterie) <-
-    muoviti(caricabatterie);
-    -posizione(_);
-    +posizione(caricabatterie);
-    !ricarica.
++!recharge : not position(chargestation) <-
+    move_to(chargestation);
+    -position(_);
+    +position(chargestation);
+    !recharge.
 \end{lstlisting}
 
 \section{The Smart Robot Agent (\texttt{smart\_robot.asl})}
 \begin{lstlisting}[language=C++, caption={Complete AgentSpeak script for the Smart Robot (\texttt{smart\_robot.asl})}]
 battery_level(80).
-dirt_detected(cucina).
-dirt_detected(soggiorno).
+dirt_detected(kitchen).
+dirt_detected(living_room).
 
 +!start : true <-
-    .print("Avvio dell'agente Smart Robot.");
+    .print("Starting Smart Robot agent.");
     !clean_rooms.
 
 +!clean_rooms : dirt_detected(R) & battery_level(B) & B > 20 <-
-    .print("Smart Robot: vado a pulire la stanza: ", R);
-    muoviti(R);
-    pulisci(R);
+    .print("Smart Robot: heading to clean room: ", R);
+    move_to(R);
+    clean_room(R);
     -dirt_detected(R);
     !clean_rooms.
 
 +!clean_rooms : battery_level(B) & B <= 20 <-
-    .print("Attenzione! La batteria e' troppo bassa. Ritorno alla base di ricarica.");
-    muoviti(caricabatterie);
-    ricarica(100);
+    .print("Warning! Battery is too low. Returning to charging dock.");
+    move_to(chargestation);
+    recharge(100);
     -battery_level(_);
     +battery_level(100);
     !clean_rooms.
 
 +!clean_rooms : true <-
-    .print("Nessuna azione richiesta per Smart Robot. Mi metto in standby.");
-    muoviti(caricabatterie).
+    .print("No action required for Smart Robot. Entering standby.");
+    move_to(chargestation).
 \end{lstlisting}
 
 \chapter{Synthesized Native Agent Initialization Header}
@@ -873,11 +873,11 @@ status("operational").
 This appendix details the declarative source code for the advanced logical inference and Prolog-style list processing scenario (\texttt{tests\_and\_benchmarks/mas\_scenarios/scenario\_d\_logic\_lists/}). It showcases deductive Horn rules, higher-order internal actions (\texttt{.findall}, \texttt{.count}), and dynamic list manipulation (\texttt{.length}, \texttt{.sort}).
 
 \begin{lstlisting}[language=C++, caption={Logic and lists agent demonstration (\texttt{logic\_agent.asl})}]
-valore(10).
-valore(5).
-valore(20).
+value(10).
+value(5).
+value(20).
 
-greater_than_eight(X) :- valore(X) & X > 8 .
+greater_than_eight(X) :- value(X) & X > 8 .
 
 +!start : true <-
     .print("LogicAgent: Starting logic and lists test...");
@@ -885,9 +885,9 @@ greater_than_eight(X) :- valore(X) & X > 8 .
     !test_lists.
 
 +!test_findall : true <-
-    .findall(X, greater_than_eight(X), Lista);
+    .findall(X, greater_than_eight(X), ResultList);
     .count(greater_than_eight(_), C);
-    .print("LogicAgent: Elements found > 8:", Lista, "Count:", C).
+    .print("LogicAgent: Elements found > 8:", ResultList, "Count:", C).
 
 +!test_lists : true <-
     .length([10, 20, 30], L);

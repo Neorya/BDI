@@ -1,6 +1,6 @@
 // ==============================================================================
 // AgentSpeak(L) Specification for Sim: Alice
-// Role: Executive Chef & Pantry Manager ("Chef di Casa")
+// Role: Executive Chef & Pantry Manager ("House Chef")
 // File: res://asl/sim_alice_chef.asl
 // ==============================================================================
 
@@ -20,111 +20,111 @@ fridge_stocked.
 !live.
 
 // ==============================================================================
-// REGOLE DI INFERENZA DI RUOLO (AgentSpeak Inference Rules)
-// Formula formale: Head :- Body.
+// ROLE INFERENCE RULES (AgentSpeak Inference Rules)
+// Formal syntax: Head :- Body.
 // ==============================================================================
 
-// 1. Regola: Dovere di cucinare se i coinquilini hanno fame e c'è cibo in casa
+// 1. Rule: Duty to cook if roommates are hungry and fridge is stocked
 duty_cook :- household_hungry & fridge_stocked & kitchen_clean.
 
-// 2. Regola: Coinquilini che necessitano di cibo
+// 2. Rule: Roommates in need of food
 household_hungry :- hungry_roommates(N) & N >= 1.
 
-// 3. Regola: La dispensa è vuota e necessita rifornimento tramite fondi familiari
+// 3. Rule: Pantry is empty and requires restocking using family funds
 needs_groceries :- fridge_empty & family_funds(F) & F >= 40.
 
-// 4. Regola: La cucina è pulita e sicura per cucinare
+// 4. Rule: Kitchen is clean and safe for cooking
 kitchen_clean :- not stove_dirty.
 
-// 5. Regola: Alice è esausta e deve riposare
+// 5. Rule: Alice is exhausted and must rest
 exhausted :- energy(E) & E < 25.
 
 // ==============================================================================
-// PIANI COGNITIVI BDI (AgentSpeak Plans)
-// Formula formale: TriggerEvent : ContextGuard <- PlanBody.
+// COGNITIVE BDI PLANS (AgentSpeak Plans)
+// Formal syntax: TriggerEvent : ContextGuard <- PlanBody.
 // ==============================================================================
 
-// Ciclo di vita principale
+// Main life cycle
 +!live : true <-
     !evaluate_duties;
     .wait(1000);
     !live.
 
-// Selezione priorità deliberativa:
-// Priorità 1: Sopravvivenza personale urgente (fame critica)
+// Deliberative priority selection:
+// Priority 1: Urgent personal survival (critical hunger)
 +!evaluate_duties : hunger(H) & H < 30 <-
     !satisfy_personal_hunger.
 
-// Priorità 2: Sonno critico
+// Priority 2: Critical sleep
 +!evaluate_duties : exhausted <-
     !satisfy_sleep.
 
-// Priorità 3: RUOLO CHEF - Cucinare per tutta la casa se c'è fame
+// Priority 3: CHEF ROLE - Cook for the whole household if hungry
 +!evaluate_duties : duty_cook <-
     !cook_family_feast.
 
-// Priorità 4: RUOLO CHEF - Comprare provviste per la dispensa
+// Priority 4: CHEF ROLE - Buy groceries to restock pantry
 +!evaluate_duties : needs_groceries <-
     !restock_pantry.
 
-// Priorità 5: Igiene personale
+// Priority 5: Personal hygiene
 +!evaluate_duties : hygiene(Hy) & Hy < 30 <-
     !satisfy_hygiene.
 
-// Priorità 6: Svago e socialità
+// Priority 6: Leisure and recreation
 +!evaluate_duties : fun(F) & F < 40 <-
     !satisfy_fun.
 
-// Fallback: Relax o girovagare
+// Fallback: Relax or wander
 +!evaluate_duties : true <-
     !idle_activity.
 
 // ==============================================================================
-// PIANI ESECUTIVI DELLE AZIONI
+// ACTION EXECUTION PLANS
 // ==============================================================================
 
-// Piano: Cucinare banchetto per tutta la casa
+// Plan: Cook a feast for the whole household
 +!cook_family_feast : true <-
     interact_object("stove");
     serve_meal_on("dining_table");
     -household_hungry;
     +food_ready_on_table.
 
-// Piano: Rifornire dispensa
+// Plan: Restock pantry
 +!restock_pantry : true <-
     buy_groceries(40);
     interact_object("fridge");
     -fridge_empty;
     +fridge_stocked.
 
-// Piano: Fame personale
+// Plan: Personal hunger
 +!satisfy_personal_hunger : true <-
     interact_object("fridge");
     -hunger(_);
     +hunger(100).
 
-// Piano: Sonno
+// Plan: Sleep
 +!satisfy_sleep : true <-
     interact_object("bed_alice");
     -energy(_);
     +energy(100).
 
-// Piano: Igiene
+// Plan: Hygiene
 +!satisfy_hygiene : true <-
     interact_object("shower");
     -hygiene(_);
     +hygiene(100).
 
-// Piano: Svago
+// Plan: Leisure
 +!satisfy_fun : true <-
     interact_object("tv");
     -fun(_);
     +fun(100).
 
-// Piano: Attività di svago in casa
+// Plan: Leisure activity at home
 +!idle_activity : true <-
     interact_object("sofa").
 
-// Override comandi del giocatore
+// Player command override
 +!player_command(Action, Target) : true <-
     execute_player_task(Action, Target).

@@ -1,6 +1,6 @@
 // ==============================================================================
 // AgentSpeak(L) Specification for Sim: Bob
-// Role: Tech Freelancer & Software Engineer ("Programmatore Freelance")
+// Role: Tech Freelancer & Software Engineer ("Freelance Programmer")
 // File: res://asl/sim_bob_coder.asl
 // ==============================================================================
 
@@ -20,77 +20,77 @@ coffee_consumed(0).
 !live.
 
 // ==============================================================================
-// REGOLE DI INFERENZA DI RUOLO (AgentSpeak Inference Rules)
-// Formula formale: Head :- Body.
+// ROLE INFERENCE RULES (AgentSpeak Inference Rules)
+// Formal syntax: Head :- Body.
 // ==============================================================================
 
-// 1. Regola: Scadenza di programmazione urgente
+// 1. Rule: Urgent programming deadline
 deadline_urgent :- sprint_progress(P) & P < 70.
 
-// 2. Regola: Idoneità a lavorare al codice (energia sufficiente e non in burnout)
+// 2. Rule: Fit to work on code (sufficient energy and not in burnout)
 can_code :- energy(E) & E >= 20 & not mental_burnout.
 
-// 3. Regola: Burnout mentale per carenza di svago
+// 3. Rule: Mental burnout due to lack of fun
 mental_burnout :- fun(F) & F < 25.
 
-// 4. Regola: Necessità di caffeina per sostenere lo sprint notturno
+// 4. Rule: Need caffeine to support night sprint
 needs_caffeine :- energy(E) & E < 50 & deadline_urgent.
 
-// 5. Regola: Dovere primario di programmare e guadagnare simoleons
+// 5. Rule: Primary duty to code and earn simoleons
 duty_work :- deadline_urgent & can_code.
 
 // ==============================================================================
-// PIANI COGNITIVI BDI (AgentSpeak Plans)
-// Formula formale: TriggerEvent : ContextGuard <- PlanBody.
+// COGNITIVE BDI PLANS (AgentSpeak Plans)
+// Formal syntax: TriggerEvent : ContextGuard <- PlanBody.
 // ==============================================================================
 
-// Ciclo di vita principale
+// Main life cycle
 +!live : true <-
     !evaluate_duties;
     .wait(1000);
     !live.
 
-// Selezione priorità deliberativa:
-// Priorità 1: Sopravvivenza personale (fame critica)
+// Deliberative priority selection:
+// Priority 1: Personal survival (critical hunger)
 +!evaluate_duties : hunger(H) & H < 30 <-
     !satisfy_hunger.
 
-// Priorità 2: Burnout mentale -> Pausa gaming obbligatoria
+// Priority 2: Mental burnout -> Mandatory gaming break
 +!evaluate_duties : mental_burnout <-
     !recover_burnout.
 
-// Priorità 3: Bisogno di caffeina prima di programmare
+// Priority 3: Need caffeine before programming
 +!evaluate_duties : needs_caffeine <-
     !drink_espresso.
 
-// Priorità 4: RUOLO CODER - Portare a termine lo sprint di codice
+// Priority 4: CODER ROLE - Complete the software sprint
 +!evaluate_duties : duty_work <-
     !develop_software_sprint.
 
-// Priorità 5: Sonno
+// Priority 5: Sleep
 +!evaluate_duties : energy(E) & E < 20 <-
     !satisfy_sleep.
 
-// Priorità 6: Igiene
+// Priority 6: Hygiene
 +!evaluate_duties : hygiene(Hy) & Hy < 30 <-
     !satisfy_hygiene.
 
-// Fallback: Lavoro continuo o relax
+// Fallback: Continued work or relaxation
 +!evaluate_duties : true <-
     !idle_activity.
 
 // ==============================================================================
-// PIANI ESECUTIVI DELLE AZIONI
+// ACTION EXECUTION PLANS
 // ==============================================================================
 
-// Piano: Lavorare al computer e incassare fondi familiari
+// Plan: Work on computer and earn family funds
 +!develop_software_sprint : true <-
     interact_object("computer");
     earn_funds(120);
     -sprint_progress(P);
     +sprint_progress(100).
 
-// Piano: Bere caffè espresso per energia e focus
+// Plan: Drink espresso for energy and focus
 +!drink_espresso : true <-
     interact_object("coffee_machine");
     -energy(E);
@@ -98,34 +98,34 @@ duty_work :- deadline_urgent & can_code.
     -fun(F);
     +fun(F + 15).
 
-// Piano: Pausa gaming per combattere il burnout
+// Plan: Gaming break to fight burnout
 +!recover_burnout : true <-
     interact_object("tv");
     -fun(_);
     +fun(100).
 
-// Piano: Mangiare al frigo o al tavolo
+// Plan: Eat at fridge or dining table
 +!satisfy_hunger : true <-
     interact_object("fridge");
     -hunger(_);
     +hunger(100).
 
-// Piano: Dormire nel proprio letto
+// Plan: Sleep in bed
 +!satisfy_sleep : true <-
     interact_object("bed_bob");
     -energy(_);
     +energy(100).
 
-// Piano: Doccia
+// Plan: Shower
 +!satisfy_hygiene : true <-
     interact_object("shower");
     -hygiene(_);
     +hygiene(100).
 
-// Piano: Attività di idle
+// Plan: Idle activity
 +!idle_activity : true <-
     interact_object("computer").
 
-// Override comandi del giocatore
+// Player command override
 +!player_command(Action, Target) : true <-
     execute_player_task(Action, Target).

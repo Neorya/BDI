@@ -1,0 +1,346 @@
+\chapter{Guida all'Integrazione del Plugin e Caso di Studio}
+\label{ch:howtouse}
+
+Il presente capitolo raccorda l'ingegnerizzazione del software con l'effettivo impiego nei motori di gioco. Esso è dedicato specificamente alla metodologia di utilizzo, configurazione e integrazione del framework BDI nei moderni game engine:
+In primo luogo, delinea il flusso di lavoro completo per lo sviluppatore per la stesura, compilazione e integrazione di agenti BDI nativi all'interno del motore di gioco \textbf{Godot 4.x} tramite l'architettura GDExtension. In secondo luogo, espone un caso di studio concreto e interamente implementato basato su robot pulitori autonomi operanti in un ambiente 2D multi-agente, dimostrando nella pratica i comportamenti dichiarativi in AgentSpeak, la gestione asincrona delle azioni durative e la revisione dinamica delle credenze. La valutazione quantitativa sperimentale complessiva, gli stress test e i benchmark comparativi rispetto a Jason 3.3.0 vengono successivamente presentati nel \Cref{ch:conclusion}.
+
+\section{Flusso di Lavoro dello Sviluppatore e Guida all'Integrazione in Godot}
+\label{sec:workflow_overview}
+
+Questa sezione offre una guida operativa passo-passo per gli sviluppatori che intendono integrare e impiegare il framework BDI all'interno di Godot Engine. Vengono descritti i prerequisiti software fondamentali e ripercorsa l'intera sequenza: dalla redazione delle specifiche dichiarative di alto livello in AgentSpeak fino alla configurazione, compilazione ed esecuzione dei nodi agente autonomi nativi all'interno di una scena di gioco in tempo reale.
+
+\subsection{Prerequisiti e Configurazione dell'Ambiente}
+\label{subsec:prerequisites}
+
+Prima di intraprendere la pipeline di transpilazione e distribuzione, l'ambiente di sviluppo deve soddisfare i seguenti requisiti hardware e software:
+
+\begin{enumerate}
+    \item \textbf{Godot Engine 4.x (Binario Standard):}
+    Godot 4.1 o superiore (build desktop a 64 bit per Linux o Windows). Non è richiesta alcuna ricompilazione del motore dai sorgenti, poiché il framework si interfaccia per mezzo dei binding standard dell'ABI GDExtension.
+    
+    \item \textbf{Python 3.10+ e Dipendenze del Transpilatore:}
+    l'orchestratore del transpilatore necessita di un runtime Python moderno e di due pacchetti essenziali:
+    \begin{itemize}
+        \item \texttt{lark} (versione 1.1 o successiva): la libreria di parsing preposta all'analisi grammaticale deterministica LALR(1) di AgentSpeak;
+        \item \texttt{jinja2} (versione 3.1 o successiva): il motore di template preposto alla sintesi delle classi di piano C++ native e dei file di inclusione.
+    \end{itemize}
+    Tali dipendenze possono essere installate tramite il gestore di pacchetti standard:
+\begin{lstlisting}[language=bash]
+pip install lark jinja2
+\end{lstlisting}
+
+    \item \textbf{Toolchain del Compilatore C++17:}
+    un compilatore C++ moderno che supporti lo standard C++17 è obbligatorio per compilare la libreria runtime (\texttt{bdi\_core}) e le classi di piano generate:
+    \begin{itemize}
+        \item Su Linux: GCC 11+ o Clang 14+ (ad es. \texttt{sudo apt install build-essential});
+        \item Su Windows: Microsoft Visual Studio 2019/2022 con gli strumenti di sviluppo desktop C++.
+    \end{itemize}
+
+    \item \textbf{Sistema di Build SCons e \texttt{godot-cpp}:}
+    la libreria condivisa del plugin nativo viene assemblata per mezzo dello strumento di automazione SCons (versione 4.0 o superiore), con riferimento al repository ufficiale dei binding C++ (\texttt{godot-cpp}):
+\begin{lstlisting}[language=bash]
+pip install scons
+\end{lstlisting}
+\end{enumerate}
+
+\subsection{Procedura di Integrazione del Plugin Passo-Passo}
+\label{subsec:plugin_steps}
+
+L'introduzione di un agente autonomo in una scena di gioco di Godot si articola in sei passi operativi strutturati, raccordando la logica cognitiva di alto livello con il ciclo di rendering:
+
+\paragraph{Passo 1: Redazione della Specifica Dichiarativa AgentSpeak (\texttt{.asl})}
+Lo sviluppatore modella il profilo cognitivo dell'agente all'interno di un file standard \texttt{.asl} (ad es. \texttt{my\_agent.asl}), definendone credenze iniziali, obiettivi e piani reattivi:
+\begin{lstlisting}[language=C++]
+// Credenze e obiettivi iniziali
+battery(100).
+location(charging_dock).
+!patrol.
+
+// Piani reattivi BDI
++!patrol : battery(B) & B > 20 <-
+    inspect_area;
+    !patrol.
+
++!patrol : battery(B) & B <= 20 <-
+    return_to_dock;
+    recharge.
+\end{lstlisting}
+
+\paragraph{Passo 2: Transpilazione Ahead-of-Time (\texttt{Transpiler.py})}
+Lo sviluppatore invoca l'interfaccia a riga di comando del transpilatore Python, indicando il file sorgente \texttt{.asl} e specificando il flag di destinazione \texttt{--godot}:
+\begin{lstlisting}[language=bash]
+python3 TRANSPILER/Transpiler.py --godot path/to/my_agent.asl
+\end{lstlisting}
+Il transpilatore esegue l'analisi sintattica del codice AgentSpeak, normalizza le guardie di contesto e sintetizza tre artefatti C++ primari collocati nella cartella \texttt{generated/} del plugin:
+\begin{itemize}
+    \item \texttt{generated\_agent\_plans.cpp}: classi C++ compilate che ereditano da \texttt{bdi::Plan};
+    \item \texttt{generated\_agent\_setup.hpp}: routine di configurazione che instanziano credenze iniziali, regole e template di piani;
+    \item \texttt{generated\_bdi\_register.hpp}: funzione di dispatch che associa i nomi degli agenti alle relative funzioni di configurazione.
+\end{itemize}
+
+\paragraph{Passo 3: Compilazione della Libreria Dinamica GDExtension (\texttt{scons})}
+Dalla cartella principale del plugin, lo sviluppatore compila la libreria condivisa nativa richiamando SCons:
+\begin{lstlisting}[language=bash]
+scons platform=linux target=template_debug
+\end{lstlisting}
+Questo comando compila il motore centrale (\texttt{bdi\_core}), i piani generati e il wrapper del nodo GDExtension, producendo la libreria dinamica \texttt{libbdi\_agent.linux.template\_debug.x86\_64.so} posizionata direttamente nella cartella \texttt{bin/} del progetto Godot.
+
+\paragraph{Passo 4: Configurazione del Manifesto GDExtension (\texttt{.gdextension})}
+La libreria condivisa compilata viene esposta a Godot mediante il file manifesto di configurazione GDExtension (\texttt{bdi\_agent\_plugin.gdextension}):
+\begin{lstlisting}[language=bash, caption={Configurazione del manifesto del plugin GDExtension}]
+[configuration]
+entry_symbol = "initialize_bdi_plugin"
+compatibility_minimum = "4.1"
+
+[libraries]
+linux.debug.x86_64 = "res://bin/libbdi_agent.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "res://bin/libbdi_agent.linux.template_release.x86_64.so"
+windows.debug.x86_64 = "res://bin/bdi_agent.windows.template_debug.x86_64.dll"
+\end{lstlisting}
+
+\paragraph{Passo 5: Istanziazione e Configurazione di \texttt{BDIAgentNative} in Godot}
+All'avvio dell'editor di Godot, il motore rileva la libreria nativa. Lo sviluppatore aggancia un nodo \texttt{BDIAgentNative} al personaggio nel grafo di scena (SceneTree) e ne configura le proprietà esposte nell'Inspector:
+\begin{itemize}
+    \item \texttt{Agent Name}: l'identificativo univoco corrispondente all'agente transpilato (ad es. \texttt{"my\_agent"});
+    \item \texttt{Cycles Per Frame}: numero di cicli deliberativi BDI eseguiti a ogni frame di rendering (solitamente impostato a 1 per un'esecuzione fluida);
+    \item \texttt{Active}: flag booleano che consente al motore di gioco di sospendere o riprendere la deliberazione.
+\end{itemize}
+
+\paragraph{Passo 6: Integrazione di Percezione e Azioni Durative in GDScript}
+Per connettere le decisioni cognitive dell'agente allo spazio di gioco, lo script del personaggio genitore si connette al segnale \texttt{environment\_action} emesso dal nodo. Quando un passo di piano comanda un'azione fisica esterna, GDScript coordina il movimento o l'animazione, notificando l'avvenuto completamento al motore BDI:
+\begin{lstlisting}[language=Python, caption={Ponte tra percezione e azione in GDScript}]
+func _ready():
+    $BDIAgentNative.environment_action.connect(_on_agent_action)
+
+func _on_agent_action(action_name: String, args: Array, handle: RefCounted):
+    match action_name:
+        "inspect_area":
+            _navigate_to_target(func(): handle.call("complete"))
+        "return_to_dock":
+            _dock_at_station(func(): handle.call("complete"))
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \begin{tikzpicture}[
+        node distance=1.2cm and 1.8cm,
+        treenode/.style={rectangle, draw=black!85, fill=blue!12, thick, rounded corners=3pt, minimum width=4.4cm, minimum height=0.95cm, align=left, font=\footnotesize\ttfamily},
+        bdi/.style={rectangle, draw=black!85, fill=green!25, thick, rounded corners=3pt, minimum width=4.8cm, minimum height=0.95cm, align=left, font=\footnotesize\bfseries\ttfamily},
+        bridge/.style={rectangle, draw=black!85, dashed, fill=orange!15, thick, rounded corners=4pt, minimum width=5.8cm, minimum height=2.2cm, align=center, font=\footnotesize},
+        arrow/.style={very thick, ->, >=stealth}
+    ]
+        \node (root) [treenode, fill=gray!25] {Node2D (Scena Principale)};
+        \node (level) [treenode, below left=1.0cm and 0.4cm of root] {TileMap (Griglia Mondo)};
+        \node (char) [treenode, below right=1.0cm and 0.4cm of root] {CharacterBody2D (Agente)};
+        
+        \node (sprite) [treenode, below left=1.1cm and 0.9cm of char] {Sprite2D (Grafica)};
+        \node (col) [treenode, below=1.1cm of char] {CollisionShape2D};
+        \node (bdi) [bdi, below right=1.1cm and 0.9cm of char] {BDIAgentNative (GDExtension)};
+        
+        \draw [thick] (root) -| (level);
+        \draw [thick] (root) -| (char);
+        \draw [thick] (char) -| (sprite);
+        \draw [thick] (char) -- (col);
+        \draw [thick] (char) -| (bdi);
+        
+        \node (bridge) [bridge, right=1.8cm of bdi] {
+            \textbf{\normalsize Interfaccia Percezione-Azione}\\[4pt]
+            $\bullet$ \texttt{add\_belief(name, args)}\\
+            $\bullet$ \texttt{environment\_action(name, args, h)}\\
+            $\bullet$ \texttt{handle.call("complete")}
+        };
+        
+        \draw [arrow, blue!75!black] (bdi) -- node[above=2pt, font=\scriptsize\bfseries] {segnale} (bridge);
+        \draw [arrow, red!75!black] (bridge.north) |- node[above=2pt, pos=0.7, font=\scriptsize\bfseries] {callback asincrona} (char.east);
+    \end{tikzpicture}
+    \end{adjustbox}
+    \vspace{0.4cm}
+    \caption{Gerarchia dei nodi nel grafo di scena di Godot e bridge GDExtension asincrono.}
+    \label{fig:godot_scenetree_bridge}
+\end{figure}
+
+\section{Caso di Studio: Simulazione Multi-Agente con Robot Pulitori}
+\label{sec:case_study}
+
+Per validare l'operatività pratica del framework, è stata sviluppata una simulazione multi-agente 2D all'interno di Godot 4. L'ambiente è composto da stanze interconnesse (\emph{chargestation}, \emph{kitchen}, \emph{living room}) popolate da entità dinamiche di sporco e da due agenti pulitori autonomi che attuano differenti strategie cognitive.
+
+\subsection{Comportamento Dichiarativo in AgentSpeak}
+\label{subsec:asl_behavior}
+
+L'agente pulitore principale (\texttt{cleaner\_robot.asl}) evidenzia pattugliamenti ricorsivi, revisione epistemica delle credenze, pulizia opportunistica delle stanze sporche e gestione orientata agli obiettivi del livello di batteria:
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Estratto da \texttt{cleaner\_robot.asl} con piani reattivi e gestione della batteria}]
+battery(100).
+position(chargestation).
+room(kitchen).
+room(living_room).
+dirty(living_room).
+!start.
+
++!start : true <-
+    .print("Cleaner robot initialized");
+    !inspect_rooms.
+
++!inspect_rooms : battery(B) & B > 30 <-
+    !clean_if_dirty.
+
++!inspect_rooms : battery(B) & B <= 30 <-
+    .print("Battery low (", B, "%). Returning to dock.");
+    !recharge.
+
++!clean_if_dirty : dirty(R) <-
+    move_to(R);
+    -position(_);
+    +position(R);
+    clean_room(R);
+    -dirty(R);
+    !inspect_rooms.
+
++!clean_if_dirty : not dirty(_) <-
+    move_to(chargestation);
+    -position(_);
+    +position(chargestation).
+\end{lstlisting}
+\end{minipage}
+
+La specifica dichiarativa incapsula una logica intenzionale pura: l'agente non gestisce coordinate in pixel, curve di interpolazione o delta temporali dei fotogrammi. Il suo ragionamento si fonda unicamente su credenze simboliche e stati obiettivo desiderati.
+
+\subsection{Coordinazione Multi-Agente: L'Agente Smart Robot}
+\label{subsec:smart_robot_asl}
+
+Al fine di dimostrare l'interazione multi-agente decentralizzata, la simulazione 2D incorpora una seconda entità autonoma: lo \textbf{Smart Robot} (\texttt{smart\_robot.asl}). Mentre il Cleaner Robot attraversa l'ambiente secondo schemi di pattugliamento metodici, lo Smart Robot adotta un'euristica opportunistica guidata dalla domanda:
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Specifica dichiarativa di \texttt{smart\_robot.asl}}]
+battery_level(80).
+dirt_detected(cucina).
+dirt_detected(soggiorno).
+
++!start : true <-
+    .print("Smart Robot initialized.");
+    !clean_rooms.
+
++!clean_rooms : dirt_detected(R) & battery_level(B) & B > 20 <-
+    .print("Smart Robot: heading to room: ", R);
+    muoviti(R);
+    pulisci(R);
+    -dirt_detected(R);
+    !clean_rooms.
+
++!clean_rooms : battery_level(B) & B <= 20 <-
+    .print("Low battery. Returning to charging dock.");
+    muoviti(caricabatterie);
+    ricarica(100);
+    -battery_level(_);
+    +battery_level(100);
+    !clean_rooms.
+
++!clean_rooms : true <-
+    .print("No outstanding tasks. Entering standby.");
+    muoviti(caricabatterie).
+\end{lstlisting}
+\end{minipage}
+
+Quando entrambi gli agenti operano simultaneamente nel grafo di scena di Godot:
+\begin{itemize}
+    \item \textbf{Sincronizzazione Decentralizzata delle Credenze:} entrambi gli agenti mantengono istanze distinte di \texttt{BeliefBase}. Quando un agente pulisce una stanza e ritratta \texttt{dirty(R)}, un sensore ambientale aggiorna lo stato del mondo, propagando segnali sensoriali al secondo agente.
+    \item \textbf{Serializzazione Concorrente delle Azioni:} entrambi gli agenti condividono lo spazio fisico di navigazione 2D. Come illustrato nel controller GDScript (\texttt{main.gd}), vettori di scostamento visivo (\texttt{Vector2(-30, 0)} e \texttt{Vector2(30, 0)}) permettono a entrambi i robot di attraccare alla stazione di ricarica contemporaneamente senza sovrapposizioni grafiche, mentre i rispettivi cicli di intenzioni BDI avanzano in modo indipendente.
+\end{itemize}
+
+\subsection{Ciclo Asincrono Percezione-Azione in GDScript}
+\label{subsec:gdscript_integration}
+
+Le manifestazioni fisiche di movimento, le animazioni di pulizia e gli aggiornamenti sensoriali sono coordinati nello script GDScript principale della scena (\texttt{main.gd}). Quando un piano comanda un'azione esterna, \texttt{BDIAgentNative} sospende l'intenzione chiamante ed emette il segnale \texttt{environment\_action}:
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Ponte per azioni asincrone e callback in GDScript (\texttt{main.gd})}]
+func _ready():
+
+    cleaner_agent_node.environment_action.connect(_on_cleaner_agent_action)
+    smart_agent_node.environment_action.connect(_on_smart_agent_action)
+
+func _on_cleaner_agent_action(action_name: String, args: Array, handle: RefCounted):
+    match action_name:
+        "muoviti":
+            var target_room = str(args[0])
+            _move_robot_tween(cleaner_robot_visual, target_room, Vector2(-30, 0), func():
+
+                handle.call("complete")
+            )
+        "pulisci":
+            var room = str(args[0])
+            _play_cleaning_particle_effect(room, func():
+                handle.call("complete")
+            )
+        "ricarica":
+            _recharge_battery_animation(func():
+                handle.call("complete")
+            )
+\end{lstlisting}
+\end{minipage}
+
+Questo disaccoppia la deliberazione simbolica dal rendering spaziale. L'intenzione dell'agente rimane non bloccante: mentre il robot si sposta fisicamente verso la cucina nell'arco di diversi secondi, le altre intenzioni o gli agenti concorrenti continuano a operare senza arresti della CPU.
+
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \begin{tikzpicture}[
+        room/.style={rectangle, draw=black!85, very thick, rounded corners=6pt, minimum width=4.8cm, minimum height=3.0cm, align=center, font=\normalsize\bfseries},
+        robot/.style={circle, draw=black!85, very thick, minimum size=1.5cm, font=\small\bfseries, align=center},
+        pathline/.style={dashed, line width=1.3pt, ->, >=stealth}
+    ]
+        \node (chargestation) [room, fill=yellow!20] at (0, 0) {
+            Stazione di Ricarica\\[3pt]
+            {\footnotesize \texttt{chargestation}}\\[8pt] 
+            \fbox{\footnotesize\bfseries Dock Sinistro} \hspace{4pt} \fbox{\footnotesize\bfseries Dock Destro}\\[4pt]
+            {\scriptsize \textcolor{black!60}{(Rete Elettrica: Ricarica al 100\%)}}
+        };
+        
+        \node (kitchen) [room, fill=blue!12] at (6.8, 2.2) {
+            Zona Cucina\\[3pt]
+            {\footnotesize \texttt{kitchen}}\\[8pt]
+            \textcolor{red!80!black}{\small $\blacksquare$ Entità Sporco 1}\\[3pt]
+            {\scriptsize \textcolor{blue!70!black}{[Area: $8\times 8$ Tile, Priorità Alta]}}
+        };
+        
+        \node (living) [room, fill=green!12] at (6.8, -2.2) {
+            Zona Soggiorno\\[3pt]
+            {\footnotesize \texttt{living\_room}}\\[8pt]
+            \textcolor{red!80!black}{\small $\blacksquare$ Entità Sporco 2}\\[3pt]
+            {\scriptsize \textcolor{green!60!black}{[Area: $12\times 10$ Tile, Priorità Normale]}}
+        };
+
+        \node (cleaner) [robot, fill=cyan!35, draw=blue!85!black] at (-1.1, -0.2) {$R_{\text{clean}}$\\[-2pt]{\tiny (Pattuglia)}};
+        \node (smart)   [robot, fill=purple!35, draw=purple!85!black] at (1.1, -0.2) {$R_{\text{smart}}$\\[-2pt]{\tiny (BDI)}};
+
+        \draw [pathline, blue!75!black] (cleaner) to[out=55, in=190] 
+            node[above, sloped, font=\small\ttfamily, fill=white, inner sep=2pt, rounded corners=2pt] {\texttt{muoviti(kitchen)}} (kitchen.west);
+            
+        \draw [pathline, purple!75!black] (smart) to[out=-55, in=170] 
+            node[below, sloped, font=\small\ttfamily, fill=white, inner sep=2pt, rounded corners=2pt] {\texttt{muoviti(living\_room)}} (living.west);
+            
+        \draw [pathline, orange!85!black, <->] (kitchen.south) to[out=-90, in=90] 
+            node[right=3pt, font=\footnotesize\bfseries, fill=white, inner sep=2pt, rounded corners=2pt] {Corridoio / Coordinazione Inter-Agente} (living.north);
+    \end{tikzpicture}
+    \end{adjustbox}
+    \vspace{0.4cm}
+    \caption{Layout spaziale 2D e arena di coordinazione multi-agente in Godot 4.}
+    \label{fig:case_study_map}
+\end{figure}
+
+\subsection{Sintesi del Caso di Studio e Riscontri Pratici}
+\label{subsec:case_study_summary}
+
+La simulazione 2D multi-agente implementata convalida la praticabilità e l'efficacia del plugin \emph{VESNAPRO C++} in un motore di gioco in tempo reale:
+\begin{itemize}
+    \item \textbf{Disaccoppiamento Deliberativo Totale:} il ciclo deliberativo cognitivo opera indipendentemente dai loop fisici e grafici a 60~FPS. Gli agenti ragionano asincronamente su azioni fisiche prolungate (quali la navigazione e la ricarica della batteria) senza provocare cali di framerate né bloccare il thread principale.
+    \item \textbf{Percezione Reattiva ad Eventi:} i mutamenti dinamici della scena (come la comparsa di sporco o le variazioni della batteria) sono recepiti direttamente nella base di credenze tramite le callback dei segnali di Godot, innescando l'attivazione dei piani con zero overhead di polling continuo.
+    \item \textbf{Coordinazione Multi-Agente Decentrata:} agenti autonomi indipendenti armonizzano compiti spaziali condivisi evitando duplicazioni di lavoro per mezzo di comunicazioni dichiarative e interrogazioni sulle credenze, confermando l'espressività e l'usabilità pratica dei piani AgentSpeak transpilati nelle simulazioni interattive.
+\end{itemize}
+
+Verificati il flusso di lavoro per lo sviluppatore, la pipeline di integrazione del plugin e l'operatività reale degli agenti BDI nativi in Godot Engine, il capitolo successivo espone la valutazione empirica quantitativa e comparativa delle prestazioni, dell'occupazione di memoria e della scalabilità del framework sotto carichi di lavoro intensivi in tempo reale.

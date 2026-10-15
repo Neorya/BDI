@@ -1,0 +1,1747 @@
+\chapter{Implementazione}
+\label{ch:implementation}
+
+Il presente capitolo illustra in dettaglio i componenti software concreti, le gerarchie delle classi, le strutture dati e le firme dei metodi che costituiscono il framework \emph{VESNAPRO C++}. In armonia con i principi architetturali stabiliti nel \Cref{ch:architecture}, l'implementazione getta un ponte tra la programmazione logica dichiarativa ad alto livello e gli ambienti di simulazione interattivi in tempo reale.
+
+Al fine di offrire un'esposizione rigorosa, esaustiva e organicamente strutturata, il capitolo è articolato in quattro macro-sezioni:
+\begin{enumerate}
+    \item \textbf{Toolchain del Transpilatore Ahead-of-Time (\Cref{sec:impl:python}):} descrive la toolchain del transpilatore AOT in Python e la pipeline di compilazione sorgente-sorgente a più stadi che traduce gli script dichiarativi AgentSpeak (\texttt{.asl}) in unità di traduzione native C++17 ottimizzate.
+    \item \textbf{Motore Runtime Nativo BDI Core (\Cref{sec:impl:cpp}):} espone il motore di runtime nativo (\texttt{bdi\_core}), descrivendo i layout di memoria, le strutture di unificazione, l'archiviazione delle credenze, la risoluzione SLD e i loop esecutivi deliberativi.
+    \item \textbf{Integrazione con il Game Engine: Bridge GDExtension (\Cref{sec:impl:game_engine}):} dettaglia l'integrazione nativa con il motore di gioco Godot 4 mediante GDExtension, illustrando il modello di comunicazione bidirezionale, il tracciamento delle azioni durative asincrone e il marshalling dei tipi.
+    \item \textbf{Sintesi dell'Implementazione (\Cref{sec:impl:summary}):} riassume i traguardi architetturali, le garanzie strutturali e i profili prestazionali a runtime dell'intero sistema.
+\end{enumerate}
+
+Per preservare un profilo ingegneristico autorevole ed evitare boilerplate superfluo, i listati di codice presentati si concentrano esclusivamente sulle \textbf{classi cardine}, evidenziandone gli attributi membri e le firme dei metodi essenziali.
+
+\section{Toolchain del Transpilatore Ahead-of-Time (Python)}
+\label{sec:impl:python}
+
+La toolchain del transpilatore Ahead-of-Time è sviluppata in Python 3. Seguendo l'architettura di compilazione delineata nella \Cref{sec:arc:traspipe}, la toolchain si struttura come una pipeline sequenziale articolata in cinque stadi di trasformazione discreti:
+\begin{enumerate}
+    \item \textbf{Stadio 1: Specifica della Grammatica e Inizializzazione del Parser (\texttt{Grammar.py}):} carica la specifica formale della grammatica EBNF (\texttt{Grammar.lark}) e instanzia il parser deterministico LALR(1) per mezzo del motore \emph{Lark}.
+    \item \textbf{Stadio 2: Costruzione dell'AST ed Estrazione Semantica (\texttt{AgentSpeakToData.py}):} percorre l'albero sintattico concreto bottom-up, convertendo i token in rappresentazioni intermedie tipizzate per termini, letterali, guardie e corpi di piano.
+    \item \textbf{Stadio 3: Normalizzazione del Contesto e Collegamento per il Backtracking (\texttt{Transpiler.py}):} normalizza le espressioni booleane in verifiche esplicite di credenza, decora i nodi con puntatori padre per il ripristino delle sostituzioni nel backtracking, inietta le annotazioni epistemiche e appiattisce le regole di Horn.
+    \item \textbf{Stadio 4: Sintesi del Codice Guidata da Template (\texttt{Cpp\_template.py}):} carica i template modulari Jinja2 preposti alla generazione delle classi di piano native C++, dell'istanziamento dell'agente e dei wrapper GDExtension per Godot Engine.
+    \item \textbf{Stadio 5: Orchestrazione della Pipeline di Compilazione (\texttt{Transpiler.py}):} coordina l'elaborazione dei sorgenti multi-agente, la generazione dei file e l'analisi degli argomenti da riga di comando tramite la funzione \texttt{compile\_mas}.
+\end{enumerate}
+
+\subsection{Specifica della Grammatica (\texttt{Grammar.py})}
+\label{subsec:impl:grammar}
+
+La definizione lessicale e sintattica della grammatica AgentSpeak è racchiusa in \texttt{Grammar.lark} ed esposta a livello programmatico tramite \texttt{Grammar.py}. Essa configura Lark affinché operi in modalità deterministica LALR(1), garantendo una complessità temporale di parsing lineare $\mathcal{O}(n)$, dove $n$ rappresenta il numero complessivo di token in ingresso.
+
+Il Listing~\ref{lst:impl:grammar} presenta l'implementazione completa del modulo \texttt{Grammar.py}:
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Interfaccia del modulo \texttt{Grammar.py}}, label={lst:impl:grammar}]
+import os
+
+_DIR = os.path.dirname(os.path.abspath(__file__))
+_GRAMMAR_FILE = os.path.join(_DIR, "Grammar.lark")
+
+with open(_GRAMMAR_FILE, "r") as f:
+    agentspeak_grammar = f.read()
+\end{lstlisting}
+\end{minipage}
+
+Lo scopo primario di questo modulo consiste nel localizzare, risolvere e caricare dinamicamente in memoria la grammatica EBNF dichiarativa da \texttt{Grammar.lark}, così da poterla inoltrare senza attriti all'istanza del parser Lark. Disaccoppiare la specifica grammaticale dal codice sorgente Python evita di dover incorporare complesse regole EBNF come stringhe hardcoded all'interno del compilatore, mentre la risoluzione dinamica dei percorsi assicura che il file della grammatica sia sempre individuato a prescindere dalla cartella di lavoro da cui il transpilatore viene invocato.
+
+Ecco il ruolo di ciascuna componente del codice:
+\begin{itemize}
+    \item \texttt{\_DIR} e \texttt{\_GRAMMAR\_FILE}: ricavano la directory assoluta di \texttt{Grammar.py} tramite \texttt{\_\_file\_\_} e costruiscono il percorso canonico verso \texttt{Grammar.lark}.
+    \item \texttt{agentspeak\_grammar}: buffer stringa globale che memorizza la specifica della grammatica EBNF letta dal disco, utilizzata direttamente dal costruttore \texttt{Lark(agentspeak\_grammar, parser="lalr")} in \texttt{Transpiler.py}.
+\end{itemize}
+
+\subsubsection{Specifica della Grammatica EBNF (\texttt{Grammar.lark})}
+\label{subsubsec:impl:ebnf_grammar}
+
+Per apprezzare appieno la struttura formale e l'espressività sintattica del transpilatore, risulta istruttivo confrontare la grammatica adottata con la specifica teorica originale di AgentSpeak(L) formulata da Anand S. Rao \autocite{rao1996agentspeak}.
+
+\paragraph{La Specifica BNF Originale di AgentSpeak(L):}
+Nella sua formulazione originaria del 1996, la sintassi di un programma AgentSpeak(L) era definita mediante le seguenti produzioni essenziali in forma Backus-Naur (BNF):
+\begin{equation}
+\label{eq:impl:agentspeak_original_bnf}
+\begin{aligned}
+    \mathit{ag}  &::= \mathit{bs} \quad \mathit{ps} \\
+    \mathit{bs}  &::= b_1 \dots b_k \quad (k \ge 0) \\
+    \mathit{ps}  &::= p_1 \dots p_n \quad (n \ge 1) \\
+    p            &::= \mathit{te} : \mathit{ct} \leftarrow h \\
+    \mathit{te}  &::= +b \mid -b \mid +!g \mid -!g \mid +?g \mid -?g \\
+    \mathit{ct}  &::= \text{true} \mid \mathit{at} \mid \neg \mathit{at} \mid \mathit{ct} \ \& \ \mathit{ct} \\
+    h            &::= A_1 ; \dots ; A_m \quad (m \ge 1) \\
+    A            &::= a \mid !g \mid ?g \mid +b \mid -b
+\end{aligned}
+\end{equation}
+dove $\mathit{ag}$ indica la specifica dell'agente, $\mathit{bs}$ è l'insieme iniziale delle credenze, $\mathit{ps}$ è la libreria dei piani, $\mathit{te}$ denota l'evento scatenante (trigger), $\mathit{ct}$ è la guardia logica contestuale e $h$ è il corpo del piano composto da azioni esterne $a$, sotto-obiettivi ($!g$), obiettivi di test ($?g$) o aggiornamenti interni di credenze ($+b, -b$).
+
+\paragraph{Limitazioni Sintattiche dell'AgentSpeak(L) Originale:}
+Come si evince dall'Equazione~\eqref{eq:impl:agentspeak_original_bnf}, la specifica originaria era minimale e priva di svariati costrutti imprescindibili per lo sviluppo di agenti applicativi reali:
+\begin{itemize}
+    \item \textbf{Assenza di Annotazioni Epistemiche:} la sintassi originale di Rao trattava le credenze esclusivamente come predicati atomici standard del primo ordine $\mathit{at}$, privi di meccanismi per annotare metadati epistemici o di provenienza (quali \texttt{[source(percept)]} o \texttt{[source(sender)]}). Negli ambienti multi-agente, tracciare la provenienza è vitale per distinguere le percezioni sensoriali dirette dalle credenze comunicate da altri agenti o dalle ipotesi interne.
+    \item \textbf{Assenza di Regole di Horn Deduttive:} la grammatica originaria ammetteva unicamente fatti ground nella base di credenze. Non supportava regole di deduzione in stile Prolog con antecedenti (\texttt{literal :- context.}).
+    \item \textbf{Logica di Contesto Limitata:} le espressioni di contesto erano confinate a congiunzioni e negazioni atomiche; i confronti relazionali (ad es. \texttt{>}, \texttt{<=}) e le valutazioni aritmetiche risultavano del tutto assenti.
+    \item \textbf{Primitive Esecutive Ristrette:} il linguaggio del corpo era sprovvisto del supporto per la generazione concorrente/asincrona di sotto-obiettivi (\texttt{!!goal}), per le azioni interne architetturali (\texttt{.print}, \texttt{.send}) e per le strutture a lista composta (\texttt{[Head | Tail]}).
+\end{itemize}
+
+\paragraph{La Grammatica Estesa Lark (\texttt{Grammar.lark}):}
+Per superare tali limitazioni salvaguardando il rigore matematico, il transpilatore VESNAPRO implementa una grammatica EBNF estesa e moderna, compilata tramite il motore Lark. Il Listing~\ref{lst:impl:lark_grammar} presenta la specifica formale completa contenuta in \texttt{Grammar.lark}:
+
+\noindent
+\begin{lstlisting}[language=Python, caption={Specifica della grammatica estesa AgentSpeak per Lark (\texttt{Grammar.lark})}, label={lst:impl:lark_grammar}]
+?start: source
+
+source: (plan | belief | initial_goal)*
+
+initial_goal: "!" literal "."
+
+belief: literal [":-" context] "."
+
+plan: trigger ":" context _LARROW body "."
+_LARROW.2: "<-"
+
+trigger: TRIGGER_TYPE literal
+TRIGGER_TYPE: "+!" | "-!" | "+?" | "-?" | "+" | "-"
+
+literal: functor ["(" argument ("," argument)* ")"] [annotations]
+annotations: "[" literal ("," literal)* "]"
+functor: CNAME
+
+context: logical_expr
+       | "true" -> true_context
+
+?logical_expr: logical_conjunction
+             | logical_expr "|" logical_conjunction -> logical_or
+
+?logical_conjunction: logical_negation
+                    | logical_conjunction "&" logical_negation -> logical_and
+
+?logical_negation: ("not" | "~") logical_negation -> logical_not
+                 | primary_expr
+
+?primary_expr: literal -> belief_check
+             | comparison
+             | "(" logical_expr ")"
+
+comparison: arith_expr COMPARE_OP arith_expr
+COMPARE_OP: ">=" | "<=" | "==" | "\\==" | "\\=" | ">" | "<"
+
+body: step (";" step)*
+
+?step: parallel_goal
+     | achievement_goal
+     | test_goal
+     | mental_update
+     | internal_action
+     | external_action
+
+parallel_goal:    "!!" functor ["(" argument ("," argument)* ")"]
+achievement_goal: "!"  functor ["(" argument ("," argument)* ")"]
+test_goal:        "?"  functor ["(" argument ("," argument)* ")"]
+mental_update:    TRIGGER_TYPE functor ["(" argument ("," argument)* ")"]
+internal_action: "." functor ["(" argument ("," argument)* ")"]
+external_action:      functor ["(" argument ("," argument)* ")"]
+
+?argument: arith_expr
+
+?arith_expr: arith_term
+           | arith_expr "+" arith_term -> arith_add
+           | arith_expr "-" arith_term -> arith_sub
+
+?arith_term: arith_factor
+           | arith_term "*" arith_factor -> arith_mul
+           | arith_term "/" arith_factor -> arith_div
+
+?arith_factor: "-" arith_factor -> arith_neg
+             | arith_atom
+
+?arith_atom: VARIABLE -> var
+           | literal
+           | list_expr
+           | ESCAPED_STRING -> string_const
+           | NUMBER -> num_const
+
+list_expr: "[" [list_contents] "]"
+?list_contents: argument ("," argument)*
+              | argument "|" argument -> list_head_tail
+
+VARIABLE.2: /[A-Z_][a-zA-Z0-9_]*/
+
+%import common.CNAME
+%import common.ESCAPED_STRING
+%import common.NUMBER
+%import common.WS
+%import common.CPP_COMMENT
+%import common.C_COMMENT
+%ignore CPP_COMMENT
+%ignore C_COMMENT
+%ignore WS
+\end{lstlisting}
+
+\paragraph{Parsing Deterministico LALR(1) e il Modificatore di Priorità \texttt{.2}:}
+Una decisione tecnica essenziale in \texttt{Grammar.lark} consiste nell'impiego esplicito del modificatore di priorità \texttt{.2} associato a specifiche produzioni terminali, in particolare a \texttt{\_LARROW.2} e \texttt{VARIABLE.2}:
+\begin{itemize}
+    \item \textbf{Ambiguità Lessicale tra Freccia del Piano e Confronti Relazionali (\texttt{\_LARROW.2}):}
+    basandosi su un parser rigorosamente deterministico \textbf{LALR(1)}, il tokenizer analizza la sequenza di caratteri in ingresso in modo sequenziale avvalendosi di una finestra di lookahead a singolo carattere. Nella sintassi di AgentSpeak, l'operatore freccia sinistra \texttt{<-} delimita il passaggio dalla guardia di contesto al corpo operativo (\texttt{plan: trigger ":" context \_LARROW body "."}). Contemporaneamente, la condizione di contesto supporta espressioni di confronto relazionale contenenti l'operatore di minore standard \texttt{<} (\texttt{COMPARE\_OP: ... | "<"}).
+    
+    In assenza di una graduazione di priorità esplicita, quando il tokenizer incontra il carattere \texttt{<}, si trova di fronte a un conflitto immediato di prefisso: potrebbe emettere prematuramente il terminale \texttt{<} come operatore relazionale prima di verificare se il carattere successivo sia un trattino \texttt{-}. Una riduzione anticipata di questo genere interpreterebbe erroneamente la freccia del piano come un confronto incompleto, innescando un fallimento sintattico.
+    
+    L'assegnazione della priorità esplicita \texttt{.2} (\texttt{\_LARROW.2: "<-"}) prevale sulla priorità predefinita di Lark pari a \texttt{.1}. Essa impone all'analizzatore lessicale di accertare se la sequenza formi il token composito a due caratteri \texttt{<-} prima di cedere il passo all'operatore di confronto singolo \texttt{<}. Ciò assicura una tokenizzazione lineare, priva di conflitti e senza backtracking.
+
+    \item \textbf{Disambiguazione tra Variabili Logiche e Atomi Funtore (\texttt{VARIABLE.2}):}
+    un analogo dilemma lessicale insorge tra le variabili logiche in stile Prolog (che devono iniziare con una lettera maiuscola o un underscore, definite dal pattern regex \texttt{/[A-Z\_][a-zA-Z0-9\_]*/}) e gli identificatori alfanumerici generali importati tramite \texttt{common.CNAME}. L'attribuzione della priorità \texttt{.2} a \texttt{VARIABLE.2} garantisce che ogni token corrispondente allo schema maiuscolo venga catalogato come variabile logica destinata all'unificazione, anziché come costante atomica o funtore.
+\end{itemize}
+
+\subsection{Trasformazione dell'AST (\texttt{AgentSpeakToData.py})}
+\label{subsec:impl:agentspeaktodata}
+
+La classe \texttt{AgentSpeakToData} (situata in \texttt{TRANSPILER/AgentSpeakToData.py}) estende \texttt{lark.Transformer}. Essa elabora i token analizzati con una visita bottom-up, costruendo dizionari intermedi tipizzati che rispecchiano la gerarchia dell'AST.
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Attributi di classe e firme dei metodi in \texttt{AgentSpeakToData}}]
+from lark import Transformer
+
+class AgentSpeakToData(Transformer):
+    anon_counter: int
+    def __init__(self) -> None: ...
+    def var(self, m: list) -> dict: ...
+    def functor(self, m: list) -> str: ...
+    def string_const(self, m: list) -> dict: ...
+    def num_const(self, m: list) -> dict: ...
+    def list_expr(self, m: list) -> dict: ...
+    def list_head_tail(self, m: list) -> dict: ...
+    def literal(self, m: list) -> dict: ...
+    def annotations(self, m: list) -> list: ...
+    def belief(self, m: list) -> dict: ...
+    def true_context(self, m: list) -> dict: ...
+    def logical_and(self, m: list) -> dict: ...
+    def logical_or(self, m: list) -> dict: ...
+    def logical_not(self, m: list) -> dict: ...
+    def belief_check(self, m: list) -> dict: ...
+    def comparison(self, m: list) -> dict: ...
+    def arith_add(self, m: list) -> dict: ...
+    def arith_sub(self, m: list) -> dict: ...
+    def arith_mul(self, m: list) -> dict: ...
+    def arith_div(self, m: list) -> dict: ...
+    def arith_neg(self, m: list) -> dict: ...
+    def achievement_goal(self, m: list) -> dict: ...
+    def test_goal(self, m: list) -> dict: ...
+    def mental_update(self, m: list) -> dict: ...
+    def internal_action(self, m: list) -> dict: ...
+    def external_action(self, m: list) -> dict: ...
+    def parallel_goal(self, m: list) -> dict: ...
+    def body(self, m: list) -> list: ...
+    def trigger(self, m: list) -> dict: ...
+    def plan(self, m: list) -> dict: ...
+    def initial_goal(self, m: list) -> dict: ...
+\end{lstlisting}
+\end{minipage}
+
+\subsubsection{Schemi dei Nodi Semantici e Regole di Estrazione}
+
+I metodi di trasformazione in \texttt{AgentSpeakToData} scansionano i nodi dell'albero di derivazione dal basso verso l'alto, convertendoli in dizionari tipizzati. Anziché analizzare ciascun metodo helper isolatamente, la trasformazione dell'AST può essere strutturata in quattro categorie funzionali omogenee:
+\begin{enumerate}
+    \item \textbf{Termini Primitivi e Costanti:} estrae identificatori, stringhe e costanti numeriche. Le variabili logiche sono contrassegnate con \texttt{"variable"}; i caratteri jolly anonimi (\texttt{\_}) vengono sostituiti dinamicamente con identificatori sintetizzati (\texttt{\_\_anon\_k}) incrementando \texttt{anon\_counter}. Le sequenze tra parentesi quadre sono tradotte in liste omogenee o coppie testa-coda Prolog (\texttt{[H | T]}).
+    \item \textbf{Credenze Epistemiche e Regole:} assembla i letterali dei predicati associando funtore, argomenti e annotazioni di sorgente tra parentesi quadre (\texttt{[source(...)]}). Per le regole di Horn deduttive, il metodo \texttt{belief} preserva la premessa della regola come dizionario di guardia contestuale nidificato (\texttt{head :- context.}).
+    \item \textbf{Guardie Contestuali e Logica:} converte le guardie di contesto in formule booleane strutturate. I letterali isolati divengono interrogazioni epistemiche (\texttt{belief\_check}), gli operatori booleani (\texttt{\&}, \texttt{|}, \texttt{not}) sono mappati in nodi unari o binari, e i confronti relazionali (\texttt{>}, \texttt{<=}, ecc.) o aritmetici (\texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}) conservano i sottoalberi degli operandi per la sintesi delle espressioni in C++.
+    \item \textbf{Piani, Trigger e Passi Procedurali:} incapsula i trigger dei piani (\texttt{+!}, \texttt{-!}, \texttt{+?}, \texttt{-?}, \texttt{+}, \texttt{-}) e costruisce la sequenza dei passi del corpo: obiettivi di raggiungimento sincroni (\texttt{!}), obiettivi paralleli asincroni (\texttt{!!}), obiettivi di test (\texttt{?}), aggiornamenti mentali (\texttt{+b}, \texttt{-b}), azioni interne con prefisso a punto (\texttt{.print}) e azioni ambientali esterne.
+\end{enumerate}
+
+La \Cref{tab:ast_node_schemas} fornisce lo schema strutturale completo dei dizionari dei nodi AST intermedi generati attraverso queste quattro categorie.
+
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \small
+    \begin{tabularx}{\linewidth}{l l >{\raggedright\arraybackslash}X}
+        \toprule
+        \rowcolor{tableheader}
+        \textbf{Categoria Sintattica} & \textbf{Nodo \texttt{"type"}} & \textbf{Attributi del Dizionario e Schema} \\
+        \midrule
+        \textbf{Termini e Costanti} 
+            & \texttt{"variable"}            & \texttt{\{"name": str\}} (jolly $\to$ \texttt{"\_\_anon\_k"}) \\
+        \rowcolor{tablerowalt}
+            & \texttt{"string"}, \texttt{"number"} & \texttt{\{"value": str | float\}} \\
+            & \texttt{"list"}                & \texttt{\{"elements": list[dict]\}} \\
+        \rowcolor{tablerowalt}
+            & \texttt{"list\_head\_tail"}    & \texttt{\{"head": dict, "tail": dict\}} \\
+        \midrule
+        \textbf{Credenze Epistemiche}
+            & \texttt{"literal"}             & \texttt{\{"functor": str, "args": list, "annotations": list\}} \\
+        \rowcolor{tablerowalt}
+            & \texttt{"belief"}              & \texttt{\{"functor", "args", "annotations", "context": dict | None\}} \\
+        \midrule
+        \textbf{Guardie Contestuali}
+            & \texttt{"belief\_check"}       & \texttt{\{"literal": dict\}} (query epistemica sulla belief base) \\
+        \rowcolor{tablerowalt}
+            & \texttt{"logical\_and"}, \texttt{"\_or"} & \texttt{\{"left": dict, "right": dict\}} \\
+            & \texttt{"logical\_not"}        & \texttt{\{"expr": dict\}} (negation-as-failure) \\
+        \rowcolor{tablerowalt}
+            & \texttt{"comparison"}         & \texttt{\{"left": dict, "op": str, "right": dict\}} \\
+            & \texttt{"arith\_add"} \dots    & \texttt{\{"left": dict, "right": dict\}} \\
+        \midrule
+        \textbf{Piani e Passi}
+            & \texttt{"trigger"}             & \texttt{\{"trigger\_type": str, "literal": dict\}} \\
+        \rowcolor{tablerowalt}
+            & \texttt{"achievement\_goal"}   & \texttt{\{"functor": str, "args": list\}} (\texttt{!goal}) \\
+            & \texttt{"parallel\_goal"}      & \texttt{\{"functor": str, "args": list\}} (\texttt{!!goal}) \\
+        \rowcolor{tablerowalt}
+            & \texttt{"test\_goal"}          & \texttt{\{"functor": str, "args": list\}} (\texttt{?goal}) \\
+            & \texttt{"mental\_update"}      & \texttt{\{"op": str, "functor": str, "args": list\}} (\texttt{+b}, \texttt{-b}) \\
+        \rowcolor{tablerowalt}
+            & \texttt{"internal\_action"}    & \texttt{\{"functor": str, "args": list\}} (\texttt{.action}) \\
+            & \texttt{"external\_action"}    & \texttt{\{"functor": str, "args": list\}} \\
+        \rowcolor{tablerowalt}
+            & \texttt{"plan"}                & \texttt{\{"trigger": dict, "context": dict, "body": list\}} \\
+        \bottomrule
+    \end{tabularx}
+    \end{adjustbox}
+    \caption{Schemi dei nodi AST intermedi generati da \texttt{AgentSpeakToData}.}
+    \label{tab:ast_node_schemas}
+\end{table}
+
+\subsection{Normalizzazione del Contesto e Collegamento Logico (\texttt{Transpiler.py})}
+\label{subsec:impl:logic_norm}
+
+Una volta estratto l'AST intermedio, apposite funzioni di trasformazione semantica in \texttt{Transpiler.py} normalizzano le guardie di contesto, stabiliscono collegamenti con i genitori per il backtracking delle sostituzioni, garantiscono la presenza delle annotazioni epistemiche di sorgente e appiattiscono le clausole di Horn deduttive in premesse lineari. Ciascuna di queste quattro fasi di trasformazione è racchiusa in una funzione dedicata illustrata di seguito.
+
+\subsubsection{Normalizzazione delle Espressioni di Contesto (\texttt{normalize\_logic\_expr})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Implementazione di \texttt{normalize\_logic\_expr}}]
+def normalize_logic_expr(expr):
+    if not isinstance(expr, dict):
+        return expr
+
+    t = expr.get("type")
+    
+    if t == "literal":
+        return {
+            "type": "belief_check", 
+            **{k: v for k, v in expr.items() if k != "type"}
+        }
+        
+    if t in ("logical_and", "logical_or"):
+        expr["left"]  = normalize_logic_expr(expr["left"])
+        expr["right"] = normalize_logic_expr(expr["right"])
+    elif t == "logical_not":
+        expr["expr"] = normalize_logic_expr(expr["expr"])
+    return expr
+\end{lstlisting}
+\end{minipage}
+
+Nella sintassi di AgentSpeak, le guardie contestuali dei piani consentono a letterali isolati (come \texttt{dirty(R)}) di comparire direttamente come condizioni accanto a operatori relazionali ed espressioni aritmetiche. Semanticamente, questi letterali esprimono interrogazioni epistemiche da verificare sulla base di credenze dell'agente, anziché costanti booleane proposizionali.
+
+La funzione \texttt{normalize\_logic\_expr} compie una riscrittura ricorsiva dell'albero sintattico astratto dal basso verso l'alto prima della generazione del codice:
+\begin{itemize}
+    \item Quando visita un nodo AST con \texttt{type == "literal"}, lo converte in un dizionario esplicito \texttt{"belief\_check"} preservandone tutti gli attributi sintattici, inclusi funtore, argomenti posizionali e annotazioni epistemiche.
+    \item Quando incontra operatori booleani compositi (\texttt{"logical\_and"}, \texttt{"logical\_or"}), discende ricorsivamente nei rami \texttt{"left"} e \texttt{"right"}, assicurando che le sotto-espressioni nidificate siano riscritte in maniera uniforme.
+    \item Per la negazione unaria (\texttt{"logical\_not"}), normalizza ricorsivamente il nodo \texttt{"expr"} racchiuso. I nodi foglia, le costanti e i confronti relazionali rimangono invariati.
+\end{itemize}
+Questa trasformazione stabilisce uno schema di classificazione univoco per i template di generazione successivi: le interrogazioni dirette al database delle credenze sono instradate tramite \texttt{bb.query}, mentre le espressioni booleane e di confronto sono tradotte in istruzioni condizionali native C++.
+
+\subsubsection{Collegamento dell'Albero per il Backtracking (\texttt{link\_logic\_nodes})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Implementazione di \texttt{link\_logic\_nodes}}]
+def link_logic_nodes(expr, parent_and=None):
+    if not isinstance(expr, dict):
+        return
+
+    expr["_parent_and"] = parent_and
+
+    if expr["type"] == "logical_and":
+        link_logic_nodes(expr["left"],  expr)
+        link_logic_nodes(expr["right"], parent_and)
+    elif expr["type"] == "logical_or":
+        link_logic_nodes(expr["left"],  parent_and)
+        link_logic_nodes(expr["right"], parent_and)
+    elif expr["type"] == "logical_not":
+        link_logic_nodes(expr["expr"], None)
+\end{lstlisting}
+\end{minipage}
+
+La valutazione di espressioni di contesto booleane composte nei sistemi BDI richiede l'unificazione del primo ordine, nella quale le variabili vengono progressivamente vincolate rispetto alle credenze archiviate nella \texttt{bdi::BeliefBase}. In una congiunzione logica $A \land B$, le sostituzioni scoperte dimostrando $A$ vincolano lo spazio di ricerca per $B$. Se nessuna credenza unifica con $B$ sotto tali legami, l'ambiente di esecuzione deve retrocedere (backtracking), scartare i vincoli generati da $A$ ed esplorare soluzioni alternative.
+
+La funzione \texttt{link\_logic\_nodes} arricchisce ciascun nodo logico dell'AST con un attributo esplicito di riferimento all'indietro in memoria \texttt{\_parent\_and}:
+\begin{itemize}
+    \item In un nodo \texttt{logical\_and}, il figlio \texttt{left} stabilisce un riferimento diretto al nodo di congiunzione stesso, garantendo che un eventuale fallimento nei passi successivi annulli le sostituzioni fino al punto di scelta fissato dal termine sinistro. Il figlio \texttt{right} eredita il contesto esterno \texttt{parent\_and}.
+    \item In un nodo \texttt{logical\_or}, entrambi i rami ereditano autonomamente il riferimento \texttt{parent\_and} corrente, imponendo l'isolamento dei rami di ricerca affinché ipotesi alternative possano essere esplorate senza contaminare gli ambienti di sostituzione.
+    \item In un nodo \texttt{logical\_not}, viene assegnato esplicitamente \texttt{None} come contesto genitore. Ciò impone la semantica di negazione per fallimento di Jason circoscrivendo lo scope dell'espressione interna: le variabili valutate entro una formula negata non possono esportare legami verso le congiunzioni successive.
+\end{itemize}
+Questi puntatori strutturali consentono al codice C++ generato di comporre blocchi a scope lessicale nidificato dotati di mappe di sostituzione a visibilità controllata.
+
+\subsubsection{Iniezione delle Annotazioni Epistemiche di Provenienza (\texttt{ensure\_source\_annotation})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Implementazione di \texttt{ensure\_source\_annotation}}]
+def ensure_source_annotation(target, default_source="self"):
+    if isinstance(target, dict):
+        annotations = target.get("annotations", [])
+        for ann in annotations:
+            if isinstance(ann, dict) and \
+               ann.get("functor") == "source":
+                return annotations
+        new_ann = {
+            "type": "literal",
+            "functor": "source",
+            "args": [{
+                "type": "string",
+                "value": default_source
+            }],
+            "annotations": []
+        }
+        target["annotations"] = list(annotations) + [new_ann]
+        return target["annotations"]
+    elif isinstance(target, list):
+        for ann in target:
+            if isinstance(ann, dict) and \
+               ann.get("functor") == "source":
+                return target
+        new_ann = {
+            "type": "literal",
+            "functor": "source",
+            "args": [{
+                "type": "string",
+                "value": default_source
+            }],
+            "annotations": []
+        }
+        return list(target) + [new_ann]
+    return target
+\end{lstlisting}
+\end{minipage}
+
+Nei sistemi BDI multi-agente conformi alla semantica di Jason, le credenze sono arricchite con annotazioni epistemiche di provenienza che ne documentano l'origine, come \texttt{[source(percept)]} per le osservazioni sensoriali o \texttt{[source(agent\_id)]} per i messaggi comunicativi ricevuti. Nei programmi AgentSpeak, credenze e regole iniziali vengono sovente scritte senza annotazioni esplicite. Per convenzione, tali credenze rappresentano conoscenza interna generata dall'agente stesso, corrispondente a \texttt{[source(self)]}.
+
+La funzione \texttt{ensure\_source\_annotation} garantisce tale invariante su tutte le rappresentazioni dell'AST:
+\begin{itemize}
+    \item Accetta in ingresso sia il dizionario di un nodo predicativo, sia una lista grezza di annotazioni.
+    \item Ispeziona le annotazioni per verificare se un letterale con funtore \texttt{"source"} sia già presente. Se individuato, la lista esistente viene preservata senza alterazioni.
+    \item Qualora manchino indicazioni di sorgente, costruisce un nodo letterale canonico con funtore \texttt{"source"}, un unico argomento stringa pari a \texttt{default\_source} (\texttt{"self"}) e vettore di annotazioni vuoto, aggiungendolo alla collezione.
+\end{itemize}
+Questo stadio preliminare garantisce che tutte le asserzioni di credenze e le unificazioni C++ generate dal transpilatore operino su predicati epistemici completi e ben formati, senza richiedere controlli sui valori predefiniti a runtime.
+
+\subsubsection{Linearizzazione delle Clausole di Horn (\texttt{flatten\_rule\_body})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Implementazione di \texttt{flatten\_rule\_body}}]
+def flatten_rule_body(body_node):
+    if not isinstance(body_node, dict):
+        return []
+    if body_node.get("type") == "logical_and":
+        return (flatten_rule_body(body_node["left"]) + 
+                flatten_rule_body(body_node["right"]))
+    elif body_node.get("type") == "belief_check":
+        lit = body_node.get("literal", body_node)
+        return [{
+            "type": "literal",
+            "functor": lit.get("functor", ""),
+            "args": lit.get("args", []),
+            "annotations": lit.get("annotations", [])
+        }]
+    elif body_node.get("type") == "literal":
+        return [body_node]
+    elif body_node.get("type") == "logical_not":
+        inner = body_node["expr"]
+        if inner.get("type") == "belief_check":
+            inner = inner.get("literal", inner)
+        inner_lit = {
+            "type": "literal",
+            "functor": inner.get("functor", ""),
+            "args": inner.get("args", []),
+            "annotations": inner.get("annotations", [])
+        }
+        return [{
+            "type": "literal",
+            "functor": "~not~",
+            "args": [inner_lit],
+            "annotations": []
+        }]
+    return []
+\end{lstlisting}
+\end{minipage}
+
+Le regole di Horn deduttive in AgentSpeak adottano la forma canonica \texttt{Head :- Body.}, dove il corpo specifica una congiunzione di premesse che devono essere soddisfatte per inferire la testa. Mentre il parser Lark modella spontaneamente il corpo come un albero binario arbitrariamente annidato composto da nodi \texttt{logical\_and}, il motore di deduzione nativo C++ (\texttt{bdi::ResolutionEngine}) esige che le premesse siano organizzate come una lista sequenziale piatta di obiettivi atomici (\texttt{std::vector<bdi::Literal>}) su cui operare mediante la propria pila di risoluzione SLD.
+
+La funzione \texttt{flatten\_rule\_body} compie questa linearizzazione strutturale:
+\begin{itemize}
+    \item Attraversando un nodo \texttt{"logical\_and"}, scompone ricorsivamente sia il sottoalbero \texttt{"left"} sia quello \texttt{"right"}, concatenandone i risultati in una sequenza contigua.
+    \item Incontrando un nodo \texttt{"belief\_check"} o un \texttt{"literal"} grezzo, estrae le componenti del predicato (\texttt{functor}, \texttt{args} e \texttt{annotations}), normalizzandole in un dizionario atomico.
+    \item Risolvendo una condizione negata (\texttt{"logical\_not"}), sviluppa l'espressione racchiusa e la avvolge all'interno di uno speciale funtore riservato \texttt{"\textasciitilde not\textasciitilde"}, passando il letterale interno come unico argomento. Ciò consente all'algoritmo di risoluzione SLD in C++ di riconoscere le premesse negate ed eseguire le verifiche di negazione per fallimento (NAF) senza richiedere varianti sintattiche dedicate.
+\end{itemize}
+Questo appiattimento colma il divario tra la rappresentazione ad albero del parsing e il modello esecutivo lineare basato su punti di scelta impiegato nel backward chaining.
+
+\subsection{Sintesi del Codice Guidata da Template (\texttt{Cpp\_template.py})}
+\label{subsec:impl:templates}
+
+La fase di emissione del codice si avvale dei template Jinja2 gestiti da \texttt{Cpp\_template.py}. Tali template definiscono i modelli strutturali delle classi C++17 verso cui vengono renderizzate le strutture dati dell'AST normalizzato. Ciascun template presiede a uno specifico artefatto della compilazione, come illustrato di seguito.
+
+\subsubsection{Template di Sintesi della Classe di Piano (\texttt{Plan\_template.j2})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Caricamento di \texttt{cpp\_plan\_template\_logic} in \texttt{Cpp\_template.py}}]
+path = os.path.join(_DIR, "templates", "Plan_template.j2")
+with open(path, "r") as f:
+    cpp_plan_template_logic = f.read()
+\end{lstlisting}
+\end{minipage}
+
+La variabile stringa \texttt{cpp\_plan\_template\_logic} custodisce il sorgente grezzo di \texttt{Plan\_template.j2}. Essa costituisce il modello fondamentale del transpilatore, convertendo ciascun piano AgentSpeak in una classe C++ autonoma e fortemente tipizzata che eredita dall'interfaccia astratta \texttt{bdi::Plan}:
+\begin{itemize}
+    \item \textbf{Specializzazione Ahead-of-Time:} anziché interpretare i piani a runtime mediante visite dinamiche dell'AST, causa di miss nella cache, overhead di oggetti inscatolati e tempi di esecuzione imprevedibili, il template compila trigger, condizioni di contesto e istruzioni del corpo direttamente in codice C++ nativo.
+    \item \textbf{Funzioni Membro Sintetizzate:} ciascuna classe di piano generata implementa quattro metodi virtuali essenziali:
+    \begin{enumerate}
+        \item \texttt{match}: esegue l'unificazione sintattica tra gli eventi scatenanti in ingresso e la firma del trigger del piano tramite \texttt{bdi::Literal::unify\_with}.
+        \item \texttt{check\_context}: interroga la \texttt{bdi::BeliefBase} dell'agente e valuta le espressioni relazionali e aritmetiche con backtracking sulle sostituzioni.
+        \item \texttt{execute\_step}: realizza una macchina a stati finiti discreta e non bloccante che fa avanzare l'esecuzione tick dopo tick senza mai bloccare il loop principale.
+        \item \texttt{clone}: concretizza il pattern Prototype, consentendo alle intenzioni di generare istanze di esecuzione private su richiesta.
+    \end{enumerate}
+\end{itemize}
+
+\subsubsection{Template per l'Esecutore Standalone (\texttt{Main\_template.j2})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Caricamento di \texttt{cpp\_main\_template} in \texttt{Cpp\_template.py}}]
+path = os.path.join(_DIR, "templates", "Main_template.j2")
+with open(path, "r") as f:
+    cpp_main_template = f.read()
+\end{lstlisting}
+\end{minipage}
+
+La stringa \texttt{cpp\_main\_template} carica \texttt{Main\_template.j2}, che produce il punto di ingresso dell'eseguibile autonomo (\texttt{main.cpp}). Tale file funge da base per l'esecuzione headless, per i test automatizzati e per i benchmark prestazionali, del tutto svincolato da motori grafici esterni:
+\begin{itemize}
+    \item \textbf{Istanziazione dell'Agente e Inizializzazione Mentale:} istanzia l'entità cognitiva (\texttt{bdi::Agent}), popolando la sua \texttt{bdi::BeliefBase} con i fatti ground iniziali, le annotazioni epistemiche (con sorgente di default \texttt{source(self)}) e registrando le regole di Horn deduttive nel motore di risoluzione SLD (\texttt{bdi::ResolutionEngine}).
+    \item \textbf{Configurazione della Libreria dei Piani:} registra le istanze allocate sull'heap di tutte le classi di piano compilate all'interno della \texttt{PlanLibrary} dell'agente, fissando il catalogo completo dei comportamenti disponibili.
+    \item \textbf{Avvio Autonomo (Bootstrap):} accoda l'obiettivo iniziale di raggiungimento (\texttt{+!start}) nella coda degli eventi dell'agente per innescare la catena deliberativa primaria all'avvio del programma.
+    \item \textbf{Runtime Multi-Thread:} crea thread indipendenti del sistema operativo (\texttt{std::thread}) che eseguono cicli deliberativi continui (\texttt{agent.reasoningCycle()}), consentendo a molteplici agenti autonomi di operare simultaneamente in memoria condivisa.
+\end{itemize}
+
+\subsubsection{Template per il Nodo Wrapper GDExtension (\texttt{GDAgent\_template.j2})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Caricamento di \texttt{gd\_agent\_template} in \texttt{Cpp\_template.py}}]
+path = os.path.join(_DIR, "templates", "GDAgent_template.j2")
+with open(path, "r") as f:
+    gd_agent_template = f.read()
+\end{lstlisting}
+\end{minipage}
+
+La stringa \texttt{gd\_agent\_template} carica \texttt{GDAgent\_template.j2}, sintetizzando il file \texttt{generated\_agent\_setup.hpp} per integrare gli agenti compilati all'interno di Godot 4 per mezzo dell'ABI nativa C++ GDExtension:
+\begin{itemize}
+    \item \textbf{Funzioni di Configurazione per Agente:} per ciascuna specifica di agente definita nel sistema multi-agente (MAS), produce una funzione di configurazione C++ specializzata \texttt{setup\_agent\_<nome>(bdi::Agent* a, godot::BDIAgentNative* node)}.
+    \item \textbf{Attaccamento al Ciclo di Vita del Grafo di Scena:} quando Godot aggancia un nodo \texttt{BDIAgentNative} alla gerarchia della scena attiva, tale funzione ne inizializza lo stato mentale, le regole di Horn e la libreria dei piani, evitando qualsiasi riflessione o interpretazione dinamica a runtime.
+    \item \textbf{Collegamento delle Callback Ambientali:} associa le azioni deliberative native al dispatcher dei segnali GDScript di Godot, consentendo l'esecuzione di azioni fisiche (quali navigazione, collisioni o animazioni) in modo asincrono su molteplici fotogrammi visivi.
+\end{itemize}
+
+\subsubsection{Template per la Registrazione dei Moduli GDExtension (\texttt{GDRegister\_template.j2})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Caricamento di \texttt{gd\_register\_template} in \texttt{Cpp\_template.py}}]
+path = os.path.join(_DIR, "templates", "GDRegister_template.j2")
+with open(path, "r") as f:
+    gd_register_template = f.read()
+\end{lstlisting}
+\end{minipage}
+
+La variabile \texttt{gd\_register\_template} carica \texttt{GDRegister\_template.j2}, generando l'header globale di registrazione e dispatch dinamico \texttt{generated\_bdi\_register.hpp}:
+\begin{itemize}
+    \item \textbf{Funzione di Dispatch Globale:} genera la funzione di smistamento \texttt{setup\_agent\_by\_name(const std::string\& name, bdi::Agent* a, godot::BDIAgentNative* node)}, la quale analizza il nome dell'agente e instrada l'inizializzazione alla corretta routine \texttt{setup\_agent\_<nome>}.
+    \item \textbf{Disaccoppiamento tra Editor e Motore:} tale architettura svincola i game designer dai dettagli implementativi del C++: gli sviluppatori possono assegnare i nomi degli agenti direttamente nell'Inspector grafico di Godot (ad es. scegliendo \texttt{"cleaner\_robot"} o \texttt{"patrol\_drone"}), mentre il motore collega automaticamente il nodo alla propria logica compilata ad alte prestazioni sotto il cofano.
+\end{itemize}
+
+\subsection{Analisi Dettagliata del Template di Riferimento: \texttt{Plan\_template.j2}}
+\label{subsec:impl:plantemplate}
+
+Il template cardine della pipeline di generazione è \texttt{Plan\_template.j2}, il quale definisce le macro di trasformazione e la struttura della classe C++ compilata. Di seguito viene presentata la disamina approfondita di ciascuna macro e metodo generato, rispettando la sequenza di nome, codice e illustrazione tecnica.
+
+\subsubsection{Macro di Sintesi Inline dei Termini (\texttt{render\_term\_inline})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Implementazione di \texttt{render\_term\_inline} in \texttt{Plan\_template.j2}}]
+{%- macro render_term_inline(arg) -%}
+    {%- if arg.type == 'variable' -%}
+        bdi::Term("{{ arg.name }}", true)
+    {%- elif arg.type == 'string' -%}
+        bdi::Term("{{ arg.value }}")
+    {%- elif arg.type == 'number' -%}
+        bdi::Term({{ arg.value }})
+    {%- elif arg.type == 'list' and arg.elements|length == 1 
+             and arg.elements[0].type == 'list_head_tail' -%}
+        {{ render_term_inline(arg.elements[0]) }}
+    {%- elif arg.type == 'list' -%}
+        bdi::Term(std::vector<bdi::Term>{
+            {%- for e in arg.elements -%}
+            {{ render_term_inline(e) }}{{ "," if not loop.last }}
+            {%- endfor -%}
+        })
+    {%- elif arg.type == 'list_head_tail' -%}
+        bdi::Term(bdi::ListCons(
+            {{ render_term_inline(arg.head) }},
+            {{ render_term_inline(arg.tail) }}
+        ))
+    {%- elif arg.type == 'literal' and arg.args|length == 0 -%}
+        bdi::Term("{{ arg.functor }}")
+    {%- elif arg.type == 'literal' -%}
+        bdi::Term(bdi::Literal("{{ arg.functor }}", {
+            {%- for sub in arg.args -%}
+            {{ render_term_inline(sub) }}
+            {{- "," if not loop.last }}
+            {%- endfor -%}
+        }))
+    {%- else -%}
+        bdi::Term("")
+    {%- endif -%}
+{%- endmacro %}
+\end{lstlisting}
+\end{minipage}
+
+Questa macro Jinja2 traduce un dizionario di termine dell'AST (\texttt{arg}) in un'espressione C++ inline per la costruzione di \texttt{bdi::Term}. Essa viene impiegata ovunque siano richiesti modelli statici di termini privi di dereferenziazione di variabili, in particolare nelle dichiarazioni dei trigger dei piani, nelle firme di matching e negli argomenti dei letterali di credenza nidificati:
+\begin{itemize}
+    \item \textbf{Variabili:} se \texttt{arg.type == 'variable'}, emette \texttt{bdi::Term("{{ arg.name }}", true)}. Il parametro booleano \texttt{true} contrassegna esplicitamente il termine come variabile logica libera (rappresentata internamente come \texttt{bdi::Type::VARIABLE}), consentendo al motore di sostituzione basato su Disjoint-Set di stabilire i vincoli durante l'unificazione.
+    \item \textbf{Costanti e Valori Primitivi:} le stringhe generano \texttt{bdi::Term("value")}, i valori numerici producono \texttt{bdi::Term(value)} (come float a precisione doppia) e i valori vuoti generano istanze di termine di default.
+    \item \textbf{Strutture a Lista:} distingue tra vettori piatti e coppie testa-coda Prolog. Le liste standard assemblano vettori contigui tramite \texttt{bdi::Term(std::vector<bdi::Term>\{ ... \})}, inserendo ciascun elemento ricorsivamente. Le liste testa-coda (sintassi \texttt{[Head | Tail]}) istanziano \texttt{bdi::Term(bdi::ListCons(head, tail))}, preservando la semantica ricorsiva di decostruzione delle liste.
+    \item \textbf{Predicati Strutturati:} i termini composti sono costruiti ricorsivamente mediante \texttt{bdi::Term(bdi::Literal("functor", \{args\}))}. Se il letterale possiede arità zero, viene ottimizzato in una stringa di funtore atomica.
+\end{itemize}
+Questa macro assicura che le rappresentazioni a tempo di compilazione dei termini siano inserite direttamente nelle strutture C++ come varianti con tag contigue, senza richiedere parsing di stringhe a runtime.
+
+\subsubsection{Macro di Valutazione Aritmetica (\texttt{render\_term\_inline\_eval})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Implementazione di \texttt{render\_term\_inline\_eval} in \texttt{Plan\_template.j2}}]
+{%- macro render_term_inline_eval(arg, s='subst') -%}
+    {%- if arg.type == 'arith_add' -%}
+        (bdi::find_root(
+            {{ render_term_inline_eval(arg.left, s) }}, {{ s }}
+         ).as_double()
+         + bdi::find_root(
+            {{ render_term_inline_eval(arg.right, s) }}, {{ s }}
+         ).as_double())
+    {%- elif arg.type == 'arith_sub' -%}
+        (bdi::find_root(
+            {{ render_term_inline_eval(arg.left, s) }}, {{ s }}
+         ).as_double()
+         - bdi::find_root(
+            {{ render_term_inline_eval(arg.right, s) }}, {{ s }}
+         ).as_double())
+    {%- elif arg.type == 'arith_mul' -%}
+        (bdi::find_root(
+            {{ render_term_inline_eval(arg.left, s) }}, {{ s }}
+         ).as_double()
+         * bdi::find_root(
+            {{ render_term_inline_eval(arg.right, s) }}, {{ s }}
+         ).as_double())
+    {%- elif arg.type == 'arith_div' -%}
+        (bdi::find_root(
+            {{ render_term_inline_eval(arg.left, s) }}, {{ s }}
+         ).as_double()
+         / bdi::find_root(
+            {{ render_term_inline_eval(arg.right, s) }}, {{ s }}
+         ).as_double())
+    {%- elif arg.type == 'arith_neg' -%}
+        (-bdi::find_root(
+            {{ render_term_inline_eval(arg.operand, s) }},
+            {{ s }}
+        ).as_double())
+    {%- else -%}
+        bdi::find_root({{ render_term_inline(arg) }}, {{ s }})
+    {%- endif -%}
+{%- endmacro %}
+\end{lstlisting}
+\end{minipage}
+
+Questa macro sintetizza il codice C++ per la valutazione aritmetica ricorsiva, raccordando i termini logici simbolici con il calcolo matematico nativo. In AgentSpeak, le espressioni aritmetiche compaiono frequentemente nelle guardie di contesto (ad es. \texttt{Battery < 20 + 5}) e nei parametri delle azioni (ad es. \texttt{move\_to(X + 1, Y)}):
+\begin{itemize}
+    \item \textbf{Operatori Algebrici Binari:} espande ricorsivamente i nodi aritmetici binari (\texttt{arith\_add}, \texttt{arith\_sub}, \texttt{arith\_mul}, \texttt{arith\_div}) in espressioni aritmetiche native C++ (\texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}).
+    \item \textbf{Negazione Unaria:} trasforma \texttt{arith\_neg} in un'espressione negata a precisione doppia \texttt{(-bdi::find\_root(...).as\_double())}.
+    \item \textbf{Dereferenziazione delle Variabili tramite \texttt{find\_root}:} poiché i termini sono archiviati come varianti con tag e le variabili possono comparire nelle espressioni matematiche, ciascun operando foglia viene avvolto in una chiamata a \texttt{bdi::find\_root(term, s)}. Essa esegue la compressione di cammino sulla mappa di sostituzione \texttt{s}, dereferenzia le variabili vincolate estraendone i valori concreti e ne ricava il valore float a precisione doppia tramite \texttt{.as\_double()}.
+\end{itemize}
+Compilando le espressioni matematiche in operazioni aritmetiche native a virgola mobile, questa macro ottiene una valutazione quasi istantanea eseguita direttamente nei registri floating-point della CPU.
+
+\subsubsection{Macro di Risoluzione Dinamica degli Argomenti (\texttt{render\_term})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Implementazione di \texttt{render\_term} in \texttt{Plan\_template.j2}}]
+{%- macro render_term(arg) -%}
+    {%- if arg.type == 'variable' -%}
+        args.push_back(
+            bdi::find_root(
+                bdi::Term("{{ arg.name }}", true), subst
+            )
+        );
+    {%- elif arg.type == 'string' -%}
+        args.push_back(bdi::Term("{{ arg.value }}"));
+    {%- elif arg.type == 'number' -%}
+        args.push_back(bdi::Term({{ arg.value }}));
+    {%- elif arg.type == 'list' -%}
+    {
+        std::vector<bdi::Term> _list_elems;
+        {%- for e in arg.elements %}
+            _list_elems.push_back({{ render_term_inline(e) }});
+        {%- endfor %}
+        args.push_back(bdi::Term(_list_elems));
+    }
+    {%- elif arg.type == 'list_head_tail' -%}
+        args.push_back(bdi::Term(bdi::ListCons(
+            {{ render_term_inline(arg.head) }},
+            {{ render_term_inline(arg.tail) }}
+        )));
+    {%- elif arg.type in (
+            'arith_add', 'arith_sub', 'arith_mul', 
+            'arith_div', 'arith_neg') -%}
+        args.push_back(
+            bdi::Term({{ render_term_inline_eval(arg) }})
+        );
+    {%- elif arg.type == 'literal' -%}
+    {%- if arg.args|length == 0 -%}
+        args.push_back(bdi::Term("{{ arg.functor }}"));
+    {%- else -%}
+    {
+        std::vector<bdi::Term> lit_step_args;
+        {{ render_literal_internal("lit_step", arg) }}
+        args.push_back(bdi::Term(
+            bdi::Literal("{{ arg.functor }}", lit_step_args)
+        ));
+    }
+    {%- endif -%}
+    {%- endif -%}
+{%- endmacro %}
+\end{lstlisting}
+\end{minipage}
+
+Questa macro genera le istruzioni C++ di inserimento (\texttt{push\_back}) nel buffer locale degli argomenti (\texttt{std::vector<bdi::Term> args;}) allestito prima dell'esecuzione di ciascun passo di piano:
+\begin{itemize}
+    \item \textbf{Risoluzione Dinamica vs. Inlining Statico:} mentre \texttt{render\_term\_inline} genera modelli sintattici statici in cui le variabili logiche restano segnaposto astratti, \texttt{render\_term} calcola i parametri runtime concreti per l'esecuzione del passo.
+    \item \textbf{Dereferenziazione del Valore Ground:} se un argomento è una variabile (\texttt{arg.type == 'variable'}), la macro la risolve rispetto all'ambiente di sostituzione dell'intenzione attiva tramite \texttt{bdi::find\_root(bdi::Term("VarName", true), subst)}. Ciò garantisce che le azioni interne (ad es. \texttt{.print(X)}), i sotto-obiettivi (ad es. \texttt{!dock(Location)}) e i comandi ambientali ricevano valori ground unificati anziché nomi di variabile irrisolti.
+    \item \textbf{Integrazione con la Valutazione Aritmetica:} per le espressioni aritmetiche, invoca \texttt{render\_term\_inline\_eval} per calcolare il valore numerico scalare finale, incapsulandolo in un \texttt{bdi::Term} concreto. Liste strutturate e predicati composti vengono assemblati e aggiunti in sequenza.
+\end{itemize}
+Ciò assicura che le azioni inoltrate al confine GDExtension di Godot ricevano parametri puliti, pienamente dereferenziati e pronti per l'uso nel motore di gioco.
+
+\subsubsection{Macro di Compilazione delle Guardie Logiche (\texttt{render\_logic})}
+
+\noindent
+\begin{lstlisting}[language=Python, caption={Implementazione di \texttt{render\_logic} in \texttt{Plan\_template.j2}}]
+{%- macro render_logic(expr) -%}
+{
+    {%- if expr.type == 'belief_check' %}
+        bdi::Literal query_lit("{{ expr.literal.functor }}", {
+            {%- for arg in expr.literal.args %} 
+                {{ render_term_inline(arg) }}, 
+            {%- endfor %}
+        }, {
+            {%- for ann in expr.literal.annotations %} 
+                {{ render_term_inline(ann) }},
+            {%- endfor %}
+        });
+        for (auto& sol : bb.query(query_lit, current_subst)) {
+            bdi::Substitution current_subst = sol;
+            {{ render_logic_next(expr) }}
+        }
+    {%- elif expr.type == 'logical_and' %}
+        {{ render_logic(expr.left) }}
+    {%- elif expr.type == 'logical_or' %}
+        {
+            bdi::Substitution or_base = current_subst;
+            {
+                bdi::Substitution current_subst = or_base;
+                {{ render_logic(expr.left) }}
+            }
+            {
+                bdi::Substitution current_subst = or_base;
+                {{ render_logic(expr.right) }}
+            }
+        }
+    {%- elif expr.type == 'comparison' %}
+        {
+            bdi::Term left  = {{ render_term_inline_eval( expr.left, 'current_subst') }};
+            bdi::Term right = {{ render_term_inline_eval( expr.right, 'current_subst') }};
+            bool ok = false;
+            {%- if expr.op == '>' %} ok = left.as_double() > right.as_double();
+            {%- elif expr.op == '<' %} ok = left.as_double() < right.as_double();
+            {%- elif expr.op == '>=' %} ok = left.as_double() >= right.as_double();
+            {%- elif expr.op == '<=' %} ok = left.as_double() <= right.as_double();
+            {%- elif expr.op == '==' %} ok = left == right;
+            {%- elif expr.op == '\\=' or expr.op == '\\==' %} ok = left != right;
+            {%- endif %}
+            if (ok) { {{ render_logic_next(expr) }} }
+        }
+    {%- elif expr.type == 'logical_not' %}
+        if ([&]() -> bool {
+            bdi::Substitution local_subst = current_subst;
+            bdi::Substitution& subst = local_subst;
+            bdi::Substitution current_subst = local_subst;
+            {{ render_logic(expr.expr) }}
+            return false;
+        }()) {} else { {{ render_logic_next(expr) }} }
+    {%- endif %}
+}
+{%- endmacro -%}
+\end{lstlisting}
+
+Questa macro compila le guardie di contesto della logica del primo ordine in blocchi di controllo C++ strutturati e provvisti di backtracking, senza richiedere interpreti esterni:
+\begin{itemize}
+    \item \textbf{Loop di Interrogazione delle Credenze (\texttt{belief\_check}):} costruisce un letterale di query \texttt{query\_lit} e interroga la base di credenze tramite \texttt{bb.query(query\_lit, current\_subst)}. Itera sulle sostituzioni unificate (\texttt{for (auto\& sol : ...)}), aggiorna \texttt{current\_subst = sol} e prosegue alla condizione successiva mediante \texttt{render\_logic\_next}.
+    \item \textbf{Congiunzioni (\texttt{logical\_and}):} genera scope lessicali annidati. Il blocco esterno soddisfa il membro sinistro; individuata una sostituzione valida, il controllo passa direttamente al blocco interno che valuta il membro destro sotto tale sostituzione accumulata.
+    \item \textbf{Disgiunzioni (\texttt{logical\_or}):} salva un'istantanea di sostituzione di base \texttt{bdi::Substitution or\_base = current\_subst;}. Valuta il ramo sinistro con una copia locale; separatamente, valuta il ramo destro sotto \texttt{or\_base}. Ciò garantisce che ipotesi alternative vengano esplorate senza contaminare gli ambienti di sostituzione.
+    \item \textbf{Confronti Relazionali (\texttt{comparison}):} calcola le espressioni destra e sinistra tramite \texttt{render\_term\_inline\_eval} ed esegue i confronti nativi C++ (\texttt{>}, \texttt{<}, \texttt{>=}, \texttt{<=}, \texttt{==}, \texttt{!=}). Se il test relazionale ha esito positivo, prosegue con le condizioni a valle.
+    \item \textbf{Negazione per Fallimento (\texttt{logical\_not}):} racchiude la formula negata all'interno di una chiusura lambda C++ immediatamente invocata (\texttt{[\&]() -> bool \{ ... \}())}. La lambda valuta la query interna: se viene individuata una credenza unificabile, rende \texttt{false} (la negazione fallisce). Solo se lo spazio di ricerca si esaurisce senza riscontri la lambda si conclude positivamente, consentendo all'esecuzione di imboccare il ramo di successo.
+\end{itemize}
+Questa traduzione sostituisce i loop interpretati di risoluzione con iterazioni native C++ ottimizzate dal compilatore, garantendo verifiche di contesto sub-microsecondo.
+
+\subsubsection{Metodo di Corrispondenza del Trigger (\texttt{match})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Metodo \texttt{match} generato nella classe di piano C++}]
+bool match(
+    const bdi::Event& event,
+    bdi::Substitution& subst
+) override {
+    if (event.trigger_type != "{{ data.trigger.trigger_type }}")
+        return false;
+    return bdi::Literal("{{ data.trigger.literal.functor }}", {
+        {%- for arg in data.trigger.literal.args %}
+        {{ render_term_inline(arg) }},
+        {%- endfor %}
+    }, {
+        {%- for ann in data.trigger.literal.annotations %}
+        {{ render_term_inline(ann) }},
+        {%- endfor %}
+    }).unify_with(event.literal, subst);
+}
+\end{lstlisting}
+\end{minipage}
+
+Questo metodo implementa lo Stadio 4 del ciclo deliberativo BDI: \textbf{Filtraggio dei Piani Rilevanti}. Esso determina se un evento in arrivo corrisponda alla condizione di attivazione del piano:
+\begin{itemize}
+    \item \textbf{Verifica del Tipo di Trigger:} controlla preliminarmente se \texttt{event.trigger\_type} coincida con l'operatore del piano (\texttt{+!} per obiettivi di raggiungimento, \texttt{+} per credenze asserite, \texttt{-} per credenze rimosse o \texttt{-!} per il recupero dai fallimenti). In caso di discrepanza rende immediatamente \texttt{false}, evitando il controllo dei parametri.
+    \item \textbf{Unificazione del Letterale:} instanzia il letterale modello del trigger (usando \texttt{render\_term\_inline} per codificare funtori, argomenti e annotazioni) e invoca \texttt{unify\_with(event.literal, subst)}.
+    \item \textbf{Accumulo delle Sostituzioni:} se l'unificazione ha successo, le variabili dichiarate nel trigger vengono vincolate agli argomenti effettivi dell'evento in \texttt{subst} e il metodo rende \texttt{true}, contrassegnando il piano come rilevante per la successiva verifica del contesto.
+\end{itemize}
+
+\subsubsection{Metodo di Applicabilità del Contesto (\texttt{check\_context})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Metodo \texttt{check\_context} generato nella classe di piano C++}]
+bool check_context(
+    bdi::Substitution& subst, 
+    const bdi::BeliefBase& bb
+) override {
+    bdi::Substitution current_subst = subst;
+    {%- if data.context.type == 'true' %}
+    return true;
+    {%- else %}
+    {{ render_logic(data.context) }}
+    return false;
+    {%- endif %}
+}
+\end{lstlisting}
+\end{minipage}
+
+Questo metodo realizza lo Stadio 5 del ciclo deliberativo BDI: \textbf{Verifica dell'Applicabilità dei Piani}. Esso accerta se le precondizioni di un piano rilevante siano verificate nello stato corrente delle credenze dell'agente:
+\begin{itemize}
+    \item \textbf{Precondizioni Banali:} se il contesto è dichiarato incondizionatamente \texttt{true} (ad es. \texttt{+!start : true <- ...}), il metodo rende immediatamente \texttt{true}, senza sostenere alcun costo di ricerca a runtime.
+    \item \textbf{Esecuzione delle Query di Contesto:} per guardie complesse, crea una copia locale della sostituzione \texttt{current\_subst = subst} (conservando i legami ottenuti in \texttt{match}) ed esegue il codice emesso da \texttt{render\_logic}.
+    \item \textbf{Accettazione per Applicabilità:} se un insieme coerente di credenze ed espressioni relazionali soddisfa tutte le condizioni, il ramo più interno aggiorna \texttt{subst = current\_subst} con i nuovi vincoli inferiti e rende \texttt{true}, qualificando il piano come applicabile per l'adozione dell'intenzione.
+    \item \textbf{Rifiuto per Esaurimento:} se la base di credenze non è in grado di soddisfare la guardia sotto alcuna sostituzione, l'esecuzione approda a fine blocco e restituisce \texttt{false}.
+\end{itemize}
+
+\subsubsection{Metodo Esecutivo della Macchina a Stati (\texttt{execute\_step})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Metodo \texttt{execute\_step} generato nella classe di piano C++}]
+bdi::ExecutionStatus execute_step(
+    bdi::Substitution& subst, 
+    bdi::AgentContext& ctx
+) override {
+    switch (current_step) {
+    {%- for step in data.body %}
+        case {{ loop.index0 }}: {
+            std::vector<bdi::Term> args;
+            {%- for arg in step.args %} {{ render_term(arg) }} {%- endfor %}
+            {%- if step.type == 'internal_action' %}
+            if (!bdi::execute_internal_action( "{{ step.functor }}", args, subst, ctx))
+                return bdi::ExecutionStatus::FAILED;
+            current_step = {{ loop.index }};
+            return bdi::ExecutionStatus::RUNNING;
+            {%- elif step.type == 'achievement_goal' %}
+            if (!subgoal_posted) {
+                ctx.post_event( bdi::Event("+!", "{{ step.functor }}", args));
+                subgoal_posted = true;
+                return bdi::ExecutionStatus::RUNNING;
+            }
+            if (ctx.has_active_goal("{{ step.functor }}")) return bdi::ExecutionStatus::RUNNING;
+            if (ctx.has_failed_goal("{{ step.functor }}")) {
+                subgoal_posted = false;
+                return bdi::ExecutionStatus::FAILED;
+            }
+            subgoal_posted = false;
+            current_step = {{ loop.index }};
+            return bdi::ExecutionStatus::RUNNING;
+            {%- elif step.type == 'mental_update' %}
+            {% if step.op == '+' %}
+            ctx.add_belief("{{ step.functor }}", args);
+            {% else %}
+            ctx.remove_belief("{{ step.functor }}", args);
+            {% endif %}
+            current_step = {{ loop.index }};
+            return bdi::ExecutionStatus::RUNNING;
+            {%- elif step.type == 'external_action' %}
+            if (!ctx.is_action_started()) {
+                ctx.act_on_environment( "{{ step.functor }}", args);
+                return bdi::ExecutionStatus::RUNNING;
+            }
+            if (ctx.is_action_completed()) {
+                current_step = {{ loop.index }};
+                ctx.reset_action_status();
+                return bdi::ExecutionStatus::RUNNING;
+            }
+            return bdi::ExecutionStatus::RUNNING;
+            {%- endif %}
+        }
+    {%- endfor %}
+        default: return bdi::ExecutionStatus::SUCCESS;
+    }
+}
+\end{lstlisting}
+\end{minipage}
+
+Questo metodo costituisce il motore runtime per le istanze di piano attive. Anziché ricorrere a sospensioni di thread o coroutine a copia di stack, modella il corpo procedurale del piano come una macchina a stati finiti non bloccante regolata dall'indice intero \texttt{current\_step}:
+\begin{itemize}
+    \item \textbf{Azioni Interne (\texttt{internal\_action}):} invoca azioni della libreria standard (come logging con \texttt{.print}, messaggi inter-agente con \texttt{.send} o funzioni matematiche). Se l'operazione ha successo, avanza \texttt{current\_step} e rende \texttt{RUNNING}; in caso di errore rende \texttt{FAILED}.
+    \item \textbf{Invocazione di Sotto-Obiettivi (\texttt{achievement\_goal}):} al primo tick, accoda l'evento di sotto-obiettivo (\texttt{+!subgoal}) tramite \texttt{ctx.post\_event} e imposta \texttt{subgoal\_posted = true}. Nei cicli successivi interroga lo scheduler delle intenzioni: finché il sotto-obiettivo è attivo, rende \texttt{RUNNING}; se fallisce rende \texttt{FAILED}; quando si conclude con successo, avanza \texttt{current\_step} e prosegue.
+    \item \textbf{Aggiornamenti dello Stato Mentale (\texttt{mental\_update}):} asserisce (\texttt{+belief}) o ritratta (\texttt{-belief}) fatti nella base di conoscenza tramite \texttt{ctx.add\_belief} e \texttt{ctx.remove\_belief}, avanzando \texttt{current\_step} e rendendo \texttt{RUNNING}.
+    \item \textbf{Azioni Esterne Durative (\texttt{external\_action}):} si interfaccia con la simulazione del game engine. Al tick iniziale invia l'azione tramite \texttt{ctx.act\_on\_environment}. Mentre navigazione, pathfinding o animazioni si compiono su molteplici fotogrammi grafici, cede il controllo rendendo \texttt{RUNNING}. Ricevuto il segnale di completamento da Godot, reimposta lo stato dell'azione, avanza \texttt{current\_step} e continua.
+    \item \textbf{Terminazione del Piano:} terminati tutti i passi, il controllo giunge al ramo \texttt{default}, che rende \texttt{SUCCESS} per archiviare l'intenzione completata.
+\end{itemize}
+
+\subsubsection{Metodo Factory Prototype (\texttt{clone})}
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Metodo \texttt{clone} generato nella classe di piano C++}]
+std::unique_ptr<bdi::Plan> clone() const override {
+    return std::make_unique<Plan_Static_{{ plan_id }}>(*this);
+}
+\end{lstlisting}
+\end{minipage}
+
+Questo metodo applica il \textbf{Pattern Prototype} per l'istanziazione dei piani. In un sistema multi-agente BDI, molteplici intenzioni possono eseguire lo stesso piano simultaneamente, oppure un agente può invocare un piano ricorsivamente come sotto-obiettivo annidato:
+\begin{itemize}
+    \item La \texttt{PlanLibrary} dell'agente conserva istanze master immutabili in sola lettura delle classi di piano compilate.
+    \item Quando un piano applicabile viene adottato per rispondere a un evento, il motore deliberativo invoca \texttt{clone()} per duplicare il piano come \texttt{std::unique\_ptr<bdi::Plan>}.
+    \item Ciò fornisce alla nuova intenzione un proprio stato esecutivo privato (\texttt{current\_step}, \texttt{subgoal\_posted}), scongiurando ricompilazioni dinamiche, duplicazioni dell'AST o collisioni di memoria condivisa.
+\end{itemize}
+
+\subsection{Orchestratore della Pipeline di Compilazione (\texttt{Transpiler.py})}
+\label{subsec:impl:pipeline}
+
+L'intero processo di compilazione è guidato dalla funzione orchestratrice \texttt{compile\_mas} in \texttt{Transpiler.py}. Essa coordina la pipeline di transpilazione a più stadi, elaborando insiemi eterogenei di file sorgente AgentSpeak (\texttt{.asl}) e sintetizzando implementazioni native C++17 ottimizzate per l'esecuzione autonoma o per l'integrazione GDExtension in Godot Engine 4.
+
+\subsubsection{Flusso Operativo dell'Orchestrazione della Pipeline}
+
+Anziché compiere una traduzione monolitica, \texttt{compile\_mas} struttura la compilazione in cinque fasi architetturali distinte:
+
+\begin{enumerate}
+    \item \textbf{Parsing Lessicale ed Estrazione dell'AST Semantico:}
+    per ciascuna specifica di agente presente nell'elenco dei file bersaglio, la pipeline elabora il testo sorgente AgentSpeak rispetto alla grammatica LALR tramite Lark, istanziando il trasformatore \texttt{AgentSpeakToData}. Come stabilito nella Sezione~\ref{subsec:impl:agentspeaktodata}, questa fase costruisce una rappresentazione intermedia dell'AST ripartendo le dichiarazioni tra piani reattivi, credenze fattuali iniziali e regole di Horn deduttive.
+
+    \item \textbf{Normalizzazione delle Guardie e Scoping per il Backtracking:}
+    le guardie contestuali dei piani vengono normalizzate tramite \texttt{normalize\_logic\_expr}, trasformando le condizioni a letterale isolato in verifiche esplicite di credenza. Subito dopo, \texttt{link\_logic\_nodes} inserisce i riferimenti ai nodi congiuntivi genitori nell'albero delle espressioni, stabilendo gli scope lessicali necessari per il ripristino delle sostituzioni durante il backtracking.
+
+    \item \textbf{Provenienza Epistemica e Appiattimento delle Regole:}
+    la conoscenza dichiarativa viene scissa in fatti ground atomici e regole di Horn condizionali. Ciascun predicato di credenza riceve un'annotazione di provenienza epistemica (con default pari a \texttt{[source(self)]}). Per le regole condizionali, \texttt{flatten\_rule\_body} linearizza l'espressione antecedente, traducendo i costrutti di negazione per fallimento in letterali annotati con il funtore riservato \texttt{"\textasciitilde not\textasciitilde"}.
+
+    \item \textbf{Sintesi Ahead-of-Time delle Classi di Piano:}
+    l'orchestratore istanzia il motore Jinja2 caricato con \texttt{cpp\_plan\_template\_logic}. Per ogni piano dichiarato in tutti gli agenti, sintetizza una classe C++ dedicata che estende \texttt{bdi::Plan} (ad es. \texttt{Plan\_Static\_<agente>\_<i>}), emettendo il file sorgente unificato \texttt{generated\_agent\_plans.cpp}.
+
+    \item \textbf{Generazione a Doppio Bersaglio (Dual-Target):}
+    a seconda della piattaforma di destinazione selezionata da riga di comando (tramite il flag \texttt{--godot}), \texttt{compile\_mas} emette i file di integrazione opportuni:
+    \begin{itemize}
+        \item \textbf{Modalità Godot Engine (\texttt{--godot}):} sintetizza \texttt{generated\_agent\_setup.hpp} e \texttt{generated\_bdi\_register.hpp}, registrando i tipi degli agenti nel livello di riflessione GDExtension e generando le routine di fabbrica per il grafo di scena di Godot.
+        \item \textbf{Modalità Esecuzione Standalone:} produce un punto di ingresso \texttt{main.cpp} nativo che configura credenze iniziali, piani e thread di esecuzione per benchmark headless o ambienti embedded.
+    \end{itemize}
+\end{enumerate}
+
+\section{Motore Runtime Nativo BDI Core (C++)}
+\label{sec:impl:cpp}
+
+La libreria di runtime nativa (\texttt{bdi\_core}) implementa un motore esecutivo C++17 autonomo con architettura header-first. Essa combina la rappresentazione dei termini della logica del primo ordine con semantica di valore, l'aliasing delle variabili mediante insiemi disgiunti, una base di credenze indicizzata, un motore di risoluzione SLD iterativo e un ciclo deliberativo BDI a 10 passi deterministico. I paragrafi seguenti illustrano gli attributi strutturali e le firme dei metodi delle sue classi cardine.
+
+\subsection{\texttt{bdi::Term}: Rappresentazione Universale dei Termini}
+\label{subsec:impl:term}
+
+La struttura \texttt{bdi::Term} (dichiarata in \texttt{types/Term.hpp}) costituisce la rappresentazione polimorfica fondamentale per tutti i termini della logica del primo ordine all'interno del motore cognitivo. Essa incapsula variabili, scalari numerici, stringhe, strutture a lista e predicati composti in un unico tipo con semantica di valore.
+
+\subsubsection{Layout di \texttt{bdi::Term} e Semantica di Valore Polimorfica}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Attributi principali e interfaccia di unificazione in \texttt{bdi::Term}}]
+namespace bdi {
+struct Term {
+    using Value = std::variant<
+        std::string,
+        double,
+        std::vector<Term>,
+        std::shared_ptr<ListCons>,
+        std::shared_ptr<Literal>
+    >;
+
+    Type  type;
+    Value value;
+
+    // Costruttori per variabili, scalari, liste e composti
+    Term();
+    explicit Term(std::string var_name, bool is_var);
+    explicit Term(std::string str);
+    explicit Term(double num);
+    explicit Term(std::vector<Term> lst);
+    explicit Term(Literal comp);
+
+    // Discriminatori di tipo e metodi di accesso
+    bool is_variable() const;
+    bool is_number()   const;
+    bool is_literal()  const;
+    const std::string& as_string() const;
+    double             as_double() const;
+
+    // Operazioni di unificazione e sostituzione
+    bool unify_with(const Term& other, Substitution& subst) const;
+    Term apply_subst(const Substitution& subst) const;
+    std::string to_string() const;
+};
+}
+\end{lstlisting}
+
+Nei sistemi logici dichiarativi, i termini possono denotare entità eterogenee: variabili logiche libere, costanti primitive ground, espressioni con funtori annidati o celle cons testa-coda ricorsive per le liste. Anziché adottare una gerarchia polimorfica classica a oggetti con classi base astratte e dispatch virtuale (che comporterebbe un overhead di 8 byte per il puntatore vtable su ogni nodo e provocherebbe continui miss nella cache per via del pointer chasing), \texttt{bdi::Term} realizza un'unione con tag ad alte prestazioni tramite \texttt{std::variant} in C++17:
+\begin{itemize}
+    \item \textbf{Impronta di Memoria e Semantica di Valore:} la variante \texttt{Value} alloca i tipi primitivi (\texttt{std::string}, \texttt{double} e \texttt{std::vector<Term>}) direttamente in memoria contigua, escludendo l'indirezione sull'heap per i termini scalari. Le strutture ricorsive, quali le coppie testa-coda (\texttt{ListCons}) e i predicati annidati (\texttt{Literal}), sono racchiuse in \texttt{std::shared\_ptr} per consentire l'annidamento ricorsivo senza dilatazione indefinita della dimensione della struttura.
+    \item \textbf{Discriminazione di Tipo:} l'enumerazione \texttt{type} e i relativi metodi ausiliari (\texttt{is\_variable()}, \texttt{is\_number()}, \texttt{is\_literal()}) consentono un'ispezione immediata del tipo senza l'overhead delle informazioni sui tipi a runtime (RTTI). Gli estrattori sicuri (\texttt{as\_string()}, \texttt{as\_double()}) accedono alla variante attiva con garanzie controllate.
+    \item \textbf{Unificazione Sintattica del Primo Ordine (\texttt{unify\_with}):} determina se due termini possano essere unificati all'interno di un contesto di sostituzione accumulato (\texttt{subst}). Se uno dei termini è una variabile, registra o risolve i vincoli nella foresta di insiemi disgiunti. Per le strutture composte, unifica ricorsivamente gli elementi e i sotto-termini a coppie.
+    \item \textbf{Applicazione delle Sostituzioni Ground (\texttt{apply\_subst}):} sostituisce ricorsivamente ogni occorrenza di variabile vincolata con il corrispondente valore dereferenziato estratto da \texttt{subst}, generando un termine ground o parzialmente istanziato idoneo all'invio all'ambiente di gioco.
+\end{itemize}
+
+\subsection{\texttt{bdi::Literal}: Predicati e Annotazioni Epistemiche}
+\label{subsec:impl:literal}
+
+La struttura \texttt{bdi::Literal} (dichiarata in \texttt{types/Literal.hpp}) rappresenta le formule atomiche e gli atteggiamenti mentali del primo ordine. Essa abbina un simbolo di funtore, un vettore di termini argomento posizionali e una collezione esplicita di annotazioni di metadati epistemici.
+
+\subsubsection{Struttura di \texttt{bdi::Literal} e Provenienza Epistemica}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Attributi membri e firme dei metodi in \texttt{bdi::Literal}}]
+namespace bdi {
+struct Literal {
+    std::string       functor;
+    std::vector<Term> args;
+    std::vector<Term> annotations;
+
+    Literal() = default;
+    Literal(std::string f,
+            std::vector<Term> a,
+            std::vector<Term> ann = {});
+
+    std::string to_string() const;
+    bool operator==(const Literal& other) const;
+    bool operator!=(const Literal& other) const;
+
+    bool unify_with(const Literal& other, Substitution& subst) const;
+    Literal apply_subst(const Substitution& subst) const;
+};
+}
+\end{lstlisting}
+
+\texttt{bdi::Literal} costituisce il nucleo operativo per la rappresentazione della conoscenza in AgentSpeak, modellando le credenze fattuali nella \texttt{BeliefBase}, i sotto-obiettivi nei piani e gli eventi scatenanti accodati nella \texttt{EventQueue}:
+\begin{itemize}
+    \item \textbf{Anatomia del Predicato:} il letterale archivia una stringa identificatrice (\texttt{functor}), una lista ordinata di termini argomento (\texttt{args}) e una lista di annotazioni di provenienza (\texttt{annotations}). Ad esempio, la percezione \texttt{temperature(kitchen, 24.5)[source(sensor)]} presenta il funtore \texttt{"temperature"}, gli argomenti \texttt{["kitchen", 24.5]} e l'annotazione epistemica \texttt{source(sensor)}.
+    \item \textbf{Tracciamento della Provenienza Epistemica:} conformemente alla semantica di Jason e dei sistemi BDI, le annotazioni descrivono l'origine della conoscenza. Le conclusioni interne recano \texttt{source(self)}, le percezioni ambientali recano \texttt{source(percept)} e i messaggi comunicati riportano l'identificativo del mittente (ad es. \texttt{source(ag\_leader)}).
+    \item \textbf{Semantica di Unificazione dei Letterali:} il metodo \texttt{unify\_with} confronta innanzitutto la stringa del funtore e accerta l'uguaglianza dell'arità degli argomenti (\texttt{args.size() == other.args.size()}). Procede quindi a unificare sequenzialmente ciascun argomento per mezzo della mappa \texttt{Substitution}. Se sono presenti annotazioni, anch'esse vengono unificate nello stesso contesto, consentendo alle interrogazioni di filtrare le credenze in base alla loro provenienza epistemica.
+    \item \textbf{Mappatura delle Sostituzioni Ground (\texttt{apply\_subst}):} attraversa sia \texttt{args} sia \texttt{annotations}, invocando \texttt{Term::apply\_subst} su ogni nodo figlio e restituendo un letterale clonato in cui le variabili vincolate sono rimpiazzate dalle relative assegnazioni ground.
+\end{itemize}
+
+\subsection{\texttt{bdi::UnionFind}: Motore di Sostituzione a Insiemi Disgiunti}
+\label{subsec:impl:unionfind}
+
+La classe \texttt{bdi::UnionFind} (dichiarata in \texttt{types/UnionFind.hpp}) funge da motore di sostituzione per i vincoli delle variabili logiche durante l'unificazione e la deliberazione dei piani. Essa implementa una struttura Disjoint-Set Union (DSU) dotata di compressione di cammino iterativa a due passate e propagazione dei valori vincolati.
+
+\subsubsection{Struttura Dati Disjoint-Set in \texttt{bdi::UnionFind}}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Dichiarazione della classe \texttt{bdi::UnionFind}}]
+namespace bdi {
+class UnionFind {
+private:
+    struct Node {
+        std::string           name;
+        int                   parent;
+        std::shared_ptr<Term> bound_value;
+        Node(std::string n, int p);
+    };
+
+    std::vector<Node>                    nodes;
+    std::unordered_map<std::string, int> name_to_id;
+
+public:
+    int get_or_create(const std::string& name);
+    int find_set(int i);
+    void unite(int i, int j);
+    void bind(int i, const Term& val);
+    const std::shared_ptr<Term>& get_bound_value(int i);
+    bool has_var(const std::string& name) const;
+    int get_id(const std::string& name) const;
+    std::vector<std::pair<std::string, Term>> get_bindings();
+};
+
+using Substitution = UnionFind;
+}
+\end{lstlisting}
+
+\subsubsection{Algoritmi di Compressione di Cammino e Unione di Insiemi}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Compressione di cammino e unione di insiemi in \texttt{UnionFind}}]
+int find_set(int i) {
+    int root = i;
+    while (root != nodes[root].parent) {
+        root = nodes[root].parent;
+    }
+    int curr = i;
+    while (curr != root) {
+        int next = nodes[curr].parent;
+        nodes[curr].parent = root;
+        curr = next;
+    }
+    return root;
+}
+
+void unite(int i, int j) {
+    int root_i = find_set(i);
+    int root_j = find_set(j);
+    if (root_i != root_j) {
+        if (nodes[root_i].bound_value && !nodes[root_j].bound_value) {
+            nodes[root_j].parent = root_i;
+        } else {
+            nodes[root_i].parent = root_j;
+        }
+    }
+}
+\end{lstlisting}
+
+Negli interpreti logici classici, le sostituzioni sono sovente realizzate come mappe associative da nomi di variabile a termini. Durante l'unificazione iterativa, il concatenamento di legami variabile-variabile (ad es. $X \mapsto Y, Y \mapsto Z, Z \mapsto 42$) richiede la risalita ricorsiva di puntatori o onerose ricerche in mappa, generando un pesante decadimento prestazionale nei loop real-time.
+
+La classe \texttt{bdi::UnionFind} riformula le sostituzioni delle variabili come classi di equivalenza su una foresta di insiemi disgiunti:
+\begin{itemize}
+    \item \textbf{Indicizzazione Contigua tramite \texttt{name\_to\_id}:} i nomi delle variabili sono registrati in una mappa hash stringa-intero \texttt{name\_to\_id}. Una volta mappate, le operazioni successive escludono l'hashing di stringhe, indirizzando i nodi direttamente tramite indici interi entro il vettore contiguo \texttt{nodes}.
+    \item \textbf{Compressione di Cammino Iterativa a Due Passate:} la routine \texttt{find\_set} risale i puntatori genitore per individuare il rappresentante canonico della classe di equivalenza. Fondamentalmente, adotta un algoritmo iterativo a due passate: il primo ciclo identifica la radice, mentre il secondo aggiorna il puntatore genitore di ciascun nodo attraversato collegandolo direttamente a tale radice. Ciò azzera l'overhead dello stack e assicura che le ricerche successive si compiano in tempo ammortizzato $\mathcal{O}(\alpha(N))$, dove $\alpha$ è la funzione inversa di Ackermann (in pratica costante per qualsiasi dimensione reale).
+    \item \textbf{Propagazione dei Valori in \texttt{unite}:} unificando due variabili con \texttt{unite}, la routine fonde i rispettivi insiemi. Se una classe di equivalenza reca già un termine concreto vincolato (\texttt{bound\_value}) mentre l'altra è libera, il legame viene preservato e promosso a radice comune.
+    \item \textbf{Alias Diretto \texttt{using Substitution = UnionFind}:} definire \texttt{Substitution} direttamente come alias di \texttt{UnionFind} evita costose conversioni intermedie durante i passi di unificazione, garantendo un ambiente di sostituzione leggero ed eccezionalmente compatto per la cache.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \begin{tikzpicture}[
+        cnode/.style={circle, draw=blue!85!black, fill=blue!12, thick, minimum size=0.92cm, font=\small\bfseries},
+        rootnode/.style={circle, draw=orange!90!black, fill=orange!25, thick, minimum size=0.98cm, font=\small\bfseries},
+        valnode/.style={rectangle, draw=green!70!black, fill=green!15, thick, rounded corners=3pt, minimum width=1.5cm, minimum height=0.72cm, font=\footnotesize\ttfamily},
+        arrow/.style={thick, ->, >=stealth, draw=black!80},
+        title/.style={font=\small\bfseries, align=center, text width=5.6cm}
+    ]
+        % =====================================================================
+        % (a) Prima della compressione di cammino: catena lineare
+        % =====================================================================
+        \node [title, text=blue!90!black] at (2.8, 1.4) {(a) Catena di Vincoli\\[2pt]{\footnotesize\normalfont\color{black!75}(Prima della Compressione)}};
+        \node [font=\scriptsize\itshape, text=black!60, text width=5.4cm, align=center] at (2.8, 0.55) {Risoluzione sequenziale: profondità $d = 3$};
+
+        \node (x1)    [cnode]    at (0.4, -0.7) {$X_1$};
+        \node (x2)    [cnode]    at (2.0, -0.7) {$X_2$};
+        \node (x3)    [cnode]    at (3.6, -0.7) {$X_3$};
+        \node (root1) [rootnode] at (5.2, -0.7) {$X_{\text{radice}}$};
+        \node (val1)  [valnode]  at (5.2, -2.1) {Val: 42};
+
+        \draw [arrow] (x1) -- (x2);
+        \draw [arrow] (x2) -- (x3);
+        \draw [arrow] (x3) -- (root1);
+        \draw [arrow, dashed, line width=1.1pt, draw=green!60!black] (root1) -- node[right=2pt, font=\scriptsize\ttfamily] {legame} (val1);
+
+        % Linea divisoria tratteggiata
+        \draw [dashed, draw=black!35, thick] (6.4, 1.8) -- (6.4, -2.5);
+
+        % =====================================================================
+        % (b) Dopo la compressione di cammino: albero a stella appiattito
+        % =====================================================================
+        \node [title, text=orange!90!black] at (10.2, 1.4) {(b) Albero Appiattito\\[2pt]{\footnotesize\normalfont\color{black!75}(Dopo la Compressione)}};
+        \node [font=\scriptsize\itshape, text=black!60, text width=5.4cm, align=center] at (10.2, 0.55) {Puntatori diretti: profondità $d = 1$, $\mathcal{O}(\alpha(N))$};
+
+        \node (root2) [rootnode] at (9.8, -0.4) {$X_{\text{radice}}$};
+        \node (val2)  [valnode]  at (12.3, -0.4) {Val: 42};
+
+        \node (x1b)   [cnode]    at (7.8, -2.1) {$X_1$};
+        \node (x2b)   [cnode]    at (9.8, -2.1) {$X_2$};
+        \node (x3b)   [cnode]    at (11.8, -2.1) {$X_3$};
+
+        \draw [arrow] (x1b) -- (root2);
+        \draw [arrow] (x2b) -- (root2);
+        \draw [arrow] (x3b) -- (root2);
+        \draw [arrow, dashed, line width=1.1pt, draw=green!60!black] (root2) -- node[above=2pt, font=\scriptsize\ttfamily] {legame} (val2);
+    \end{tikzpicture}
+    \end{adjustbox}
+    \vspace{0.45cm}
+    \caption{Albero delle sostituzioni Disjoint-Set (Union-Find) con compressione di cammino.}
+    \label{fig:union_find_compression}
+\end{figure}
+
+\subsection{\texttt{bdi::BeliefBase}: Archiviazione Indicizzata dei Fatti}
+\label{subsec:impl:beliefbase}
+
+La classe \texttt{bdi::BeliefBase} (dichiarata in \texttt{agent/BeliefBase.hpp}) fornisce la memoria epistemica dinamica dell'agente. Essa organizza le credenze ground in un contenitore associativo indicizzato per supportare ricerche di fatti in tempo logaritmico, delegando trasparentemente le interrogazioni deduttive a un motore di risoluzione SLD collegato.
+
+\subsubsection{Layout di Memoria e Interfaccia di \texttt{bdi::BeliefBase}}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Dichiarazione della classe \texttt{bdi::BeliefBase}}]
+namespace bdi {
+class ResolutionEngine;
+
+class BeliefBase {
+private:
+    std::multimap<std::string, Literal> facts;
+    ResolutionEngine*                   resolution_engine_ptr = nullptr;
+
+public:
+    void setResolutionEngine(ResolutionEngine* re);
+    void add(const std::string& functor,
+             const std::vector<Term>& args,
+             std::vector<Term> annots = {});
+    bool remove(const Literal& target_literal);
+    void clear();
+
+    std::vector<Substitution> query_facts(
+        const Literal& q,
+        const Substitution& initial_subst = {}) const;
+    std::vector<Substitution> query(
+        const Literal& q,
+        const Substitution& initial_subst = {}) const;
+
+    bool contains(const Literal& q) const;
+    std::vector<Literal> get_all_facts() const;
+};
+}
+\end{lstlisting}
+
+\subsubsection{Recupero Indicizzato dei Fatti e Fallback Deduttivo}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Ricerca indicizzata dei fatti e deduzione ibrida in \texttt{BeliefBase}}]
+std::vector<Substitution> query_facts(
+    const Literal& q,
+    const Substitution& initial_subst = {}
+) const {
+    std::vector<Substitution> results;
+    auto range = facts.equal_range(q.functor);
+    for (auto it = range.first; it != range.second; ++it) {
+        Substitution s = initial_subst;
+        if (q.unify_with(it->second, s)) {
+            results.push_back(s);
+        }
+    }
+    return results;
+}
+
+std::vector<Substitution> query(
+    const Literal& q,
+    const Substitution& initial_subst = {}
+) const {
+    std::vector<Substitution> results = query_facts(q, initial_subst);
+    if (results.empty() && resolution_engine_ptr) {
+        Substitution s = initial_subst;
+        if (resolution_engine_ptr->query(q, s)) {
+            results.push_back(s);
+        }
+    }
+    return results;
+}
+\end{lstlisting}
+
+La base di credenze modella la percezione dell'ambiente e lo stato cognitivo interno dell'agente. Negli scenari multi-agente ad elevata volatilità, scansionare linearmente l'intera base di conoscenza risulta proibitivo:
+\begin{itemize}
+    \item \textbf{Ricerca Indicizzata per Funtore (\texttt{std::multimap}):} indicizzare i fatti in base al nome del funtore partiziona lo spazio di ricerca. Invocare \texttt{facts.equal\_range(q.functor)} circoscrive i candidati all'unificazione alla sola porzione di credenze che condividono il medesimo funtore, conseguendo una complessità pari a $\mathcal{O}(\log K + M)$, dove $K$ è il numero dei funtori distinti ed $M$ è il conteggio delle occorrenze corrispondenti, escludendo qualsiasi scansione globale $\mathcal{O}(N)$.
+    \item \textbf{Molteplici Rami di Sostituzione per il Backtracking:} interrogando un pattern che include variabili logiche libere, molteplici credenze possono unificare con successo. Come mostrato in \texttt{query\_facts}, ogni riscontro genera un'istanza autonoma di \texttt{Substitution} clonata da \texttt{initial\_subst}. La restituzione di un \texttt{std::vector<Substitution>} consente alle guardie di piano di esplorare soluzioni alternative.
+    \item \textbf{Interrogazione Ibrida con Risoluzione SLD Deduttiva:} il metodo \texttt{query} esamina inizialmente le asserzioni ground dirette per mezzo di \texttt{query\_facts}. Se non emerge alcuna corrispondenza e risulta collegato un \texttt{resolution\_engine\_ptr}, attiva il backward chaining SLD sulle regole di Horn compilate, restituendo le conclusioni dedotte.
+    \item \textbf{Garanzia delle Annotazioni Epistemiche in \texttt{add}:} all'inserimento di un'asserzione, \texttt{add} accerta se sia presente un'annotazione esplicita \texttt{source(...)}. In sua assenza, inietta automaticamente \texttt{source(self)}, assicurando metadati di provenienza completi senza sovraccaricare il runtime.
+    \item \textbf{Ritrattazione Basata su Pattern (\texttt{remove}):} individua i candidati nell'intervallo del funtore, compie l'unificazione con \texttt{target\_literal} ed elimina la voce corrispondente, aggiornando la base attiva.
+\end{itemize}
+
+\subsection{\texttt{bdi::ResolutionEngine}: Risoluzione SLD con Backtracking}
+\label{subsec:impl:resolution}
+
+La classe \texttt{bdi::ResolutionEngine} (dichiarata in \texttt{resolution/Resolution.hpp}) esegue la risoluzione SLD in stile Prolog su clausole di Horn compilate, fornendo l'inferenza deduttiva a ritroso (backward chaining) per supportare le verifiche di contesto dell'agente.
+
+\subsubsection{Motore di Risoluzione SLD e Architettura della Pila dei Punti di Scelta}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={\texttt{bdi::ResolutionEngine} e strutture di supporto}]
+namespace bdi {
+struct Clause {
+    Literal              head;
+    std::vector<Literal> body;
+    Clause(Literal h, std::vector<Literal> b = {});
+};
+
+class ResolutionEngine {
+public:
+    struct ChoicePoint {
+        size_t               next_clause_idx;
+        std::vector<Literal> goals;
+        Substitution         subst;
+    };
+
+private:
+    std::vector<Clause> database;
+    using FactQueryCb = std::function<
+        std::vector<Substitution>(const Literal&, const Substitution&)>;
+    FactQueryCb fact_query_cb;
+    Clause standardize_apart(const Clause& clause);
+
+public:
+    void add_clause(const Clause& c);
+    void add_rule(const Literal& head, const std::vector<Literal>& body);
+    void add_fact(const Literal& fact);
+    void clear_database();
+    void set_fact_query_cb(FactQueryCb cb);
+
+    std::vector<Substitution> query_all(
+        const Literal& query,
+        const Substitution& initial_subst = {});
+    bool query(const Literal& query, Substitution& out_subst);
+    bool resolve(std::vector<Literal> goals,
+                 Substitution current_subst,
+                 std::vector<Substitution>& solutions,
+                 bool find_all);
+};
+}
+\end{lstlisting}
+
+I programmi AgentSpeak formalizzano sovente la conoscenza di dominio mediante regole deduttive nella forma \texttt{Head :- Premise\_1 \& ... \& Premise\_N.}. Nella valutazione delle guardie di contesto, l'agente deve verificare se la testa risulti vera dimostrando ricorsivamente le sue premesse:
+\begin{itemize}
+    \item \textbf{Risoluzione SLD con Pila dei Punti di Scelta:} anziché implementare il backward chaining mediante chiamate ricorsive di funzione in C++ (che rischierebbero di saturare lo stack hardware su derivazioni profonde o predicati ricorsivi), il metodo \texttt{ResolutionEngine::resolve} amministra un vettore esplicito di record \texttt{ChoicePoint} allocato sull'heap. Ciascun punto di scelta memorizza la lista degli obiettivi correnti, lo stato di sostituzione attivo e l'indice della clausola alternativa successiva da esplorare nel backtracking.
+    \item \textbf{Standardizzazione delle Variabili (\texttt{standardize\_apart}):} quando una regola viene estratta dal database per risolvere un obiettivo attivo, le sue variabili non devono collidere con i vincoli dell'ambiente chiamante. La routine \texttt{standardize\_apart} ridenomina dinamicamente tutte le variabili della regola applicando un identificatore numerico crescente (ad es. \texttt{X\_G1}, \texttt{Y\_G2}), scongiurando collisioni accidentali tra invocazioni ricorsive.
+    \item \textbf{Integrazione della Negazione per Fallimento (NAF):} i sotto-obiettivi contrassegnati con il funtore riservato \texttt{"\textasciitilde not\textasciitilde"} denotano premesse negate. Durante la risoluzione, il motore isola il letterale interno in un contesto di ricerca temporaneo. Se l'obiettivo positivo fallisce finitamente senza trovare alcuna sostituzione, l'obiettivo negato ha successo; viceversa, se l'obiettivo positivo è dimostrato vero, il ramo negato fallisce immediatamente.
+    \item \textbf{Interoperabilità con la Callback dei Fatti (\texttt{fact\_query\_cb}):} il motore invoca la callback \texttt{fact\_query\_cb} per consultare i fatti ground archiviati nella \texttt{BeliefBase} collegata, unificando i predicati di base senza duplicarne la memorizzazione nella base delle clausole di risoluzione.
+\end{itemize}
+
+\subsection{\texttt{bdi::Agent}: L'Entità Cognitiva Centrale}
+\label{subsec:impl:agent}
+
+La classe \texttt{bdi::Agent} (dichiarata in \texttt{agent/Agent.hpp}) funge da coordinatore cognitivo primario all'interno del runtime C++. Essa custodisce l'intero stato mentale dell'agente, comprendendo la base di credenze, la libreria dei piani compilati, la coda degli eventi reattivi, le pile delle intenzioni attive e la casella postale, e guida ininterrottamente il ciclo deliberativo.
+
+\subsubsection{Incapsulamento dello Stato dell'Agente e Strutture Dati}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Stato centrale e interfaccia operativa di \texttt{bdi::Agent}}]
+namespace bdi {
+class Agent {
+private:
+    std::string                             name;
+    BeliefBase                              belief_base;
+    std::vector<std::unique_ptr<Plan>>      plan_library;
+    std::deque<Event>                       event_queue;
+    mutable std::mutex                      event_queue_mutex;
+    std::vector<std::unique_ptr<Intention>> intentions;
+    size_t                                  next_intention_idx = 0;
+    ResolutionEngine                        resolution_engine;
+    std::set<std::string>                   failed_goals;
+    std::deque<Message>                     mailbox;
+    mutable std::mutex                      mailbox_mutex;
+
+public:
+    explicit Agent(std::string n);
+    ~Agent();
+
+    void addBelief(const std::string& functor, const std::vector<Term>& args, std::vector<Term> annots = {});
+    void removeBelief(const std::string& functor, const std::vector<Term>& args);
+    void postEvent(const Event& e);
+    void postMessage(const Message& msg);
+    
+    void reasoningCycle();
+    bool hasPendingWork() const;
+};
+}
+\end{lstlisting}
+
+\subsubsection{Il Ciclo Deliberativo (\texttt{reasoningCycle})}
+
+La semantica operativa dell'agente nativo è governata dal metodo \texttt{reasoningCycle()}, che traduce il sistema formale di transizione BDI di Rao-Georgeff in un passo deliberativo deterministico e non bloccante. A differenza delle architetture multi-thread tradizionali che assegnano thread dedicati del sistema operativo a ciascuna intenzione, incorrendo in pesanti overhead di context-switching, invalidazione della cache e sincronizzazione, il motore realizza uno scheduler cooperativo round-robin guidato dagli eventi.
+
+A ciascuna invocazione di \texttt{reasoningCycle()}, l'agente fa progredire il proprio stato cognitivo attraverso cinque fasi rigidamente ordinate:
+
+\paragraph{Fase 1: Consumo dei Messaggi e Decodifica FIPA-ACL}
+Il ciclo si apre acquisendo un mutex a granularità fine sulla casella postale in ingresso (\texttt{mailbox\_mutex}) ed estraendo l'atto comunicativo più anziano. Il messaggio viene interpretato secondo la propria performativa FIPA-ACL:
+\begin{itemize}
+    \item \textbf{Atti Informativi (\texttt{"tell"}, \texttt{"untell"}):} un'asserzione aggiorna direttamente la \texttt{BeliefBase} ed emette un evento interno di aggiunta \texttt{+}, mentre una ritrattazione elimina il fatto corrispondente e accoda un evento di rimozione \texttt{-}. In entrambi i casi, l'identificativo del mittente viene automaticamente allegato come annotazione di provenienza epistemica (\texttt{[source(sender)]}).
+    \item \textbf{Atti di Richiesta e Interrogazione (\texttt{"achieve"}, \texttt{"askOne"}):} le richieste esterne volte a compiere compiti o interrogare stati epistemici vengono convertite direttamente in eventi di adozione obiettivo (\texttt{+!} o \texttt{+?}), inserendoli nella coda \texttt{event\_queue} per la successiva deliberazione dei piani.
+\end{itemize}
+
+\paragraph{Fase 2: Selezione dell'Evento e Filtro dei Piani Rilevanti}
+Sotto la protezione di \texttt{event\_queue\_mutex}, l'agente estrae dalla coda l'evento scatenante a più alta priorità. Interroga quindi la propria \texttt{plan\_library} statica per identificare i \emph{piani rilevanti}, ovvero i piani la cui firma di trigger unifica sintatticamente con l'evento in ingresso:
+\begin{equation}
+    \text{Relevant}(e) = \{ p \in \text{PlanLibrary} \mid \exists \theta : p.\text{trigger} \cdot \theta = e.\text{trigger} \}
+\end{equation}
+Essendo i trigger compilati in metodi C++ di pattern-matching nativo (\texttt{p->match(e, subst)}), la verifica di rilevanza opera a velocità nativa senza allocare nodi AST intermedi né percorrere alberi dinamici.
+
+\paragraph{Fase 3: Applicabilità del Contesto e Risoluzione Deduttiva SLD}
+Per ciascun piano rilevante, il motore valuta la guardia contestuale rispetto alle credenze correnti (\texttt{p->check\_context(subst, belief\_base)}). La condizione può comportare verifiche fattuali dirette o complesse deduzioni mediante clausole di Horn. Come illustrato nella Sezione~\ref{subsec:impl:beliefbase}, l'interrogazione consulta la \texttt{BeliefBase} indicizzata in tempo $\mathcal{O}(\log K + M)$. Qualora intervengano regole deduttive, il \texttt{ResolutionEngine} collegato intraprende trasparentemente la risoluzione SLD a ritroso per verificare se le premesse sussistano nell'ambiente di sostituzione corrente. Il primo piano il cui contesto risulta soddisfatto viene prescelto come \emph{piano applicabile}.
+
+\paragraph{Fase 4: Adozione dell'Intenzione tramite il Pattern Prototype}
+Individuato il piano applicabile, l'agente lo assume come impegno vincolante attivo. Invocando \texttt{p->clone()} duplica l'istanza del piano compilato mediante il Pattern Prototype, dotando la nuova intenzione di un contatore privato isolato per la propria macchina a stati (\texttt{current\_step}). L'agente avvolge il piano clonato e le sostituzioni di variabili accumulate (\texttt{subst}) all'interno di uno \texttt{std::unique\_ptr<Intention>}, accodandolo all'insieme attivo \texttt{intentions}.
+
+\paragraph{Fase 5: Scheduling Cooperativo Round-Robin e Gestione dei Fallimenti}
+Se l'insieme delle intenzioni non è vuoto, lo scheduler fa avanzare esattamente di un singolo passo l'intenzione indicata da \texttt{next\_intention\_idx} invocando \texttt{intention->run\_step()}:
+\begin{itemize}
+    \item \textbf{Cessione Continua del Controllo (\texttt{RUNNING}):} se il passo comanda un'azione durativa asincrona nel motore di gioco (ad es. la navigazione del personaggio in Godot), l'intenzione cede l'esecuzione e il puntatore round-robin avanza alla successiva intenzione concorrente.
+    \item \textbf{Completamento con Successo (\texttt{SUCCESS}):} al raggiungimento del passo finale, l'intenzione viene archiviata e rimossa dall'insieme attivo.
+    \item \textbf{Fallimento e Attivazione del Fallback (\texttt{FAILED}):} se un'azione ambientale fallisce o una precondizione intermedia viene violata, l'obiettivo viene registrato in \texttt{failed\_goals} e un evento di fallimento (\texttt{-!goal}) viene immediatamente inserito nella \texttt{event\_queue}. Ciò permette ai piani di emergenza che intercettano tale trigger di attivarsi autonomamente, realizzando meccanismi di self-healing robusti.
+\end{itemize}
+
+Strutturando ciascuna iterazione come un time-slice atomico e non bloccante, l'intero metodo \texttt{reasoningCycle()} viene completato con latenze sub-microsecondo ($\sim 1.0\text{--}1.5\,\mu s$), eliminando i colli di bottiglia della sincronizzazione tra thread e garantendo piena compatibilità con i vincoli dei motori di gioco ad alto frame rate.
+
+\subsection{\texttt{bdi::Plan}: Classe Base Astratta per i Piani Compilati}
+\label{subsec:impl:plan}
+
+La classe \texttt{bdi::Plan} (dichiarata in \texttt{agent/Plan.hpp}) stabilisce l'interfaccia operativa puramente virtuale implementata da tutte le classi di piano C++ sintetizzate.
+
+\subsubsection{Contratto dell'Interfaccia Polimorfica di \texttt{bdi::Plan}}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Interfaccia puramente virtuale \texttt{bdi::Plan}}]
+namespace bdi {
+class Plan {
+public:
+    virtual ~Plan() = default;
+
+    virtual bool match(const Event& event,
+                       Substitution& subst) = 0;
+    virtual bool check_context(Substitution& subst,
+                               const BeliefBase& bb) = 0;
+    virtual ExecutionStatus execute_step(
+        Substitution& subst,
+        AgentContext& ctx) = 0;
+    virtual std::unique_ptr<Plan> clone() const = 0;
+};
+}
+\end{lstlisting}
+
+Nelle architetture BDI interpretate convenzionali, i piani risiedono in memoria come alberi sintattici attraversati ricorsivamente a runtime. In \emph{VESNAPRO}, ciascun piano AgentSpeak viene tradotto a monte in una classe C++ nativa conforme al contratto di \texttt{bdi::Plan}:
+\begin{itemize}
+    \item \textbf{Matching Sintattico (\texttt{match}):} accerta se la firma dell'evento in ingresso coincida con il trigger del piano. L'unificazione vincola gli argomenti dell'evento ai parametri formali del piano, registrandoli in \texttt{subst}.
+    \item \textbf{Verifica dell'Applicabilità (\texttt{check\_context}):} valuta le guardie di contesto direttamente rispetto a \texttt{bb}. Le sostituzioni identificate nelle query di credenza vengono propagate lungo la guardia.
+    \item \textbf{Esecuzione Procedurale Non Bloccante (\texttt{execute\_step}):} incapsula il corpo procedurale come una macchina a stati regolata da un intero (\texttt{current\_step}). Ciascuna invocazione compie esattamente un passo atomico (azione interna, aggiornamento mentale, emissione di sotto-obiettivo o comando esterno) e restituisce lo stato esecutivo (\texttt{RUNNING}, \texttt{SUCCESS} o \texttt{FAILED}).
+    \item \textbf{Il Pattern Prototype (\texttt{clone}):} restituisce una copia polimorfica incapsulata in uno \texttt{std::unique\_ptr<Plan>}. La \texttt{PlanLibrary} custodisce le istanze modello immutabili; all'attivazione di un piano applicabile, \texttt{clone()} ne genera un'istanza esecutiva isolata provvista di un proprio contatore \texttt{current\_step}.
+\end{itemize}
+
+\subsection{\texttt{bdi::Intention}: Istanza di Esecuzione Attiva del Piano}
+\label{subsec:impl:intention}
+
+La classe \texttt{bdi::Intention} (dichiarata in \texttt{agent/Intention.hpp}) governa lo stato di esecuzione a runtime di un piano adottato, implementando l'interfaccia façade \texttt{bdi::AgentContext} per consentire al piano in esecuzione un accesso controllato all'agente proprietario.
+
+\subsubsection{Stato di Esecuzione a Runtime e Façade in \texttt{bdi::Intention}}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Stato esecutivo e ciclo di vita in \texttt{bdi::Intention}}]
+namespace bdi {
+class Intention : public AgentContext {
+private:
+    std::string           agent_name;
+    std::unique_ptr<Plan> plan;
+    Agent*                owner;
+    bool                  action_started   = false;
+    bool                  action_completed = false;
+    bool                  action_failed    = false;
+    long long             wake_up_time     = 0;
+
+public:
+    Substitution          subst;
+    Event                 triggering_event;
+
+    Intention(std::string name, std::unique_ptr<Plan> p, Substitution s, Agent* a, Event trig);
+
+    // Fa avanzare la macchina a stati dell'intenzione eseguendo esattamente un'istruzione
+    ExecutionStatus run_step();
+
+    // Implementazione della facade AgentContext
+    BeliefBase& getBeliefBase() override;
+    void addBelief(const std::string& functor, const std::vector<Term>& args, std::vector<Term> annots = {}) override;
+    void executeEnvironmentAction(const std::string& action_name, const std::vector<Term>& args) override;
+};
+}
+\end{lstlisting}
+
+Un'intenzione incarna un piano deliberato che l'agente sta attivamente perseguendo:
+\begin{itemize}
+    \item \textbf{Façade di Accesso all'Agente (\texttt{AgentContext}):} implementando l'interfaccia astratta \texttt{AgentContext}, l'intenzione opera come tramite sicuro tra il piano e l'agente proprietario (\texttt{bdi::Agent}). I piani eseguono asserzioni di credenze, emissioni di sotto-obiettivi e azioni ambientali per mezzo del contesto, senza accedere direttamente ai puntatori interni dell'agente.
+    \item \textbf{Ciclo di Vita delle Azioni Durative Asincrone:} le azioni negli ambienti di simulazione (come la navigazione o le animazioni) si sviluppano su svariati fotogrammi. Indicatori booleani dedicati (\texttt{action\_started}, \texttt{action\_completed}, \texttt{action\_failed}) consentono all'intenzione di rilasciare il controllo con stato \texttt{RUNNING} lungo i tick di gioco, finché i sistemi esterni non ne segnalano la conclusione.
+    \item \textbf{Persistenza dello Stato tra i Cicli di Calcolo:} l'intenzione preserva l'ambiente di sostituzione \texttt{subst} e l'evento scatenante originario \texttt{triggering\_event}, garantendo che i legami stabiliti nei passi precedenti permangano validi nei successivi tick deliberativi.
+\end{itemize}
+
+\subsection{\texttt{bdi::Event} e \texttt{bdi::Message}: Strutture di Comunicazione}
+\label{subsec:impl:event_message}
+
+Le strutture \texttt{bdi::Event} e \texttt{bdi::Message} (dichiarate rispettivamente in \texttt{agent/Event.hpp} e \texttt{agent/Message.hpp}) formalizzano i meccanismi di segnalazione asincrona che attivano la deliberazione e la comunicazione multi-agente.
+
+\subsubsection{Strutture per Eventi e Messaggi FIPA-ACL}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Definizione delle strutture \texttt{bdi::Event} e \texttt{bdi::Message}}]
+namespace bdi {
+struct Event {
+    std::string trigger_type;
+    Literal     literal;
+
+    Event() = default;
+    Event(std::string t,
+          std::string f,
+          std::vector<Term> a = {},
+          std::vector<Term> ann = {});
+    Event(std::string t, Literal lit);
+
+    bool operator==(const Event& other) const;
+    std::string to_string() const;
+};
+
+struct Message {
+    std::string sender;
+    std::string receiver;
+    std::string performative;
+    Term        content;
+};
+}
+\end{lstlisting}
+
+\texttt{bdi::Event} e \texttt{bdi::Message} incapsulano gli stimoli reattivi del sistema cognitivo:
+\begin{itemize}
+    \item \textbf{\texttt{bdi::Event} e Tipologie Operative di Trigger:} gli eventi rappresentano mutamenti dello stato mentale che esigono una risposta deliberativa. La stringa \texttt{trigger\_type} codifica la natura dello stimolo: \texttt{"+"} (aggiunta credenza), \texttt{"-"} (rimozione credenza), \texttt{"+!"} (adozione obiettivo di raggiungimento), \texttt{"-!"} (fallimento obiettivo), \texttt{"+?"} (query di test) e \texttt{"-?"} (fallimento del test). Il letterale associato (\texttt{literal}) veicola il predicato con le relative annotazioni epistemiche.
+    \item \textbf{\texttt{bdi::Message} e Conformità FIPA-ACL:} realizza la semantica standard per la comunicazione tra agenti. Ciascun messaggio specifica l'agente mittente (\texttt{sender}), la destinazione designata (\texttt{receiver}), l'intento dell'atto comunicativo (\texttt{performative}, come \texttt{"tell"}, \texttt{"untell"} o \texttt{"askOne"}) e il carico utile (\texttt{content}) espresso come termine della logica del primo ordine \texttt{bdi::Term}.
+\end{itemize}
+
+\section{Integrazione con il Game Engine: Bridge GDExtension}
+\label{sec:impl:game_engine}
+
+Uno degli obiettivi primari di \emph{VESNAPRO C++} risiede nell'assicurare un'interoperabilità a zero overhead con i moderni motori di gioco in tempo reale. Il framework si integra nativamente con il motore \textbf{Godot 4} per mezzo dell'interfaccia C++ ad alte prestazioni \textbf{GDExtension}. Questa sezione espone nel dettaglio l'architettura e l'implementazione del ponte di comunicazione tra il runtime BDI cognitivo e la simulazione di gioco.
+
+\subsection{Architettura del Bridge GDExtension}
+\label{subsec:impl:gdextension_arch}
+
+Anziché incorporare un runtime di scripting esterno o comunicare tra processi distinti per mezzo di socket TCP/IPC (scelta che imporrebbe pesanti penalità di serializzazione e latenze di context-switching), il motore BDI viene compilato direttamente in una libreria dinamica condivisa (\texttt{.so} su Linux, \texttt{.dll} su Windows).
+All'avvio del motore, Godot carica la libreria ed esegue il punto d'ingresso \texttt{bdi\_library\_init}, registrando le classi native personalizzate nel database di riflessione a runtime (\texttt{ClassDB}) durante la fase \texttt{MODULE\_INITIALIZATION\_LEVEL\_SCENE}. In questo modo, l'agente cognitivo diviene accessibile come nodo nativo di prima classe direttamente all'interno dell'Editor di Godot e nella gerarchia del grafo di scena (SceneTree).
+
+L'architettura del bridge risolve tre sfide di integrazione di sistema cardine:
+\begin{enumerate}
+    \item \textbf{Ciclo di Vita e Scheduling per Fotogramma:} incorporare il ciclo deliberativo dell'agente nel loop di rendering di Godot salvaguardando il vincolo temporale dei 60~FPS.
+    \item \textbf{Azioni Durative Asincrone:} dirimere la divergenza temporale tra i passi logici discreti istantanei dei piani e le azioni fisiche continue articolate su molteplici fotogrammi grafici nel mondo di gioco (come animazioni e navigazione lungo navmesh).
+    \item \textbf{Marshalling Bidirezionale dei Tipi:} conversione efficiente e a basso overhead tra i termini logici del primo ordine in C++ (\texttt{bdi::Term}) e le varianti dinamiche del motore di gioco (\texttt{godot::Variant}).
+\end{enumerate}
+
+\subsection{\texttt{godot::BDIAgentNative}: Il Nodo Agente nel Grafo di Scena}
+\label{subsec:impl:bdiagentalnative}
+
+La classe \texttt{godot::BDIAgentNative} (dichiarata in \texttt{godot\_bdi\_plugin/src/bdi\_agent\_node.hpp}) estende la classe nativa \texttt{Node} di Godot. Essa accoglie un'entità cognitiva \texttt{bdi::Agent} all'interno della gerarchia della scena, governandone il ciclo di vita ed esponendo un'API di ispezione e controllo verso GDScript.
+
+\subsubsection{Architettura del Nodo \texttt{BDIAgentNative} e API per GDScript}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Dichiarazione della classe \texttt{godot::BDIAgentNative}}]
+namespace godot {
+class BDIAgentNative : public Node {
+    GDCLASS(BDIAgentNative, Node)
+
+private:
+    String      agent_name       = "cleaner_robot";
+    int         cycles_per_frame = 1;
+    bool        active           = true;
+    bdi::Agent* agent            = nullptr;
+
+protected:
+    static void _bind_methods();
+
+public:
+    BDIAgentNative();
+    ~BDIAgentNative();
+
+    void _ready() override;
+    void _process(double delta) override;
+
+    void set_agent_name(const String& p_name);
+    String get_agent_name() const;
+    void set_cycles_per_frame(int p_cycles);
+    int get_cycles_per_frame() const;
+    void set_active(bool p_active);
+    bool is_active() const;
+
+    void add_belief(const String& functor, const Array& args);
+    void remove_belief(const String& functor, const Array& args);
+    bool check_belief(const String& functor, const Array& args);
+    void post_event(const String& trigger_type,
+                    const String& functor,
+                    const Array& args);
+
+    void handle_env_action(
+        const std::string& action,
+        const std::vector<bdi::Term>& args,
+        bdi::Intention* intention);
+};
+}
+\end{lstlisting}
+
+\subsubsection{Ciclo di Vita nel Grafo di Scena e Deliberazione Controllata}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Inizializzazione del ciclo di vita e stepping a ogni frame in \texttt{BDIAgentNative}}]
+void BDIAgentNative::_ready() {
+    if (Engine::get_singleton()->is_editor_hint()) return;
+
+    std::string name_std = agent_name.utf8().get_data();
+    agent = new bdi::Agent(name_std);
+
+    if (!setup_agent_by_name(name_std, agent, this)) {
+        UtilityFunctions::printerr(
+            "[BDI Plugin] Impossibile trovare la configurazione per: ", agent_name);
+    }
+
+    agent->setEnvActionCallback(
+        [this](const std::string& action, 
+               const std::vector<bdi::Term>& args, 
+               bdi::Intention* intention) {
+            this->handle_env_action(action, args, intention);
+        }
+    );
+
+    agent->postEvent(bdi::Event("+!", "start", {}));
+}
+
+void BDIAgentNative::_process(double delta) {
+    if (Engine::get_singleton()->is_editor_hint()) return;
+    if (!active || !agent) return;
+
+    for (int i = 0; i < cycles_per_frame; ++i) {
+        agent->reasoningCycle();
+    }
+}
+\end{lstlisting}
+
+\texttt{BDIAgentNative} collega il motore cognitivo astratto direttamente alla gerarchia di scene di Godot 4:
+\begin{itemize}
+    \item \textbf{Integrazione nel Grafo di Scena (\texttt{\_ready}):} all'ingresso del nodo nella scena attiva, il metodo \texttt{\_ready} instanzia l'agente C++ \texttt{bdi::Agent}. Interroga il dispatcher globale \texttt{setup\_agent\_by\_name} per registrare credenze iniziali, regole di Horn e template di piani associati al nome \texttt{agent\_name} specificato nell'Inspector di Godot. Connette la callback delle azioni e inserisce l'evento di avvio \texttt{+!start} nella coda degli eventi.
+    \item \textbf{Deliberazione Controllata per Fotogramma (\texttt{\_process}):} a ogni tick di rendering grafico, \texttt{\_process} compie fino a \texttt{cycles\_per\_frame} cicli deliberativi invocando \texttt{agent->reasoningCycle()}. Questo parametro permette allo sviluppatore di circoscrivere con precisione l'impegno di calcolo dell'IA, garantendo che il ragionamento cognitivo permanga sincronizzato con il rendering senza mai eccedere il budget di 16.6~ms a 60~FPS.
+    \item \textbf{API Bidirezionale di Percezione per GDScript:} il nodo rende disponibili a GDScript i metodi \texttt{add\_belief}, \texttt{remove\_belief}, \texttt{check\_belief} e \texttt{post\_event} tramite il sistema di riflessione \texttt{ClassDB}. Gli script collegati a corpi fisici, raycast o aree di trigger possono così aggiornare la base epistemica dell'agente in tempo reale in risposta a collisioni, visibilità o azioni del giocatore.
+\end{itemize}
+
+\subsection{\texttt{godot::BDIActionHandle}: Ponte per Azioni Durative Asincrone}
+\label{subsec:impl:bdiactionhandle}
+
+La semantica formale BDI presuppone che le azioni si compiano come transizioni di stato istantanee. Nei videogiochi reali, le azioni fisiche (come percorrere un tragitto calcolato da un navmesh, eseguire animazioni complesse o manipolare corpi rigidi) richiedono svariati secondi e centinaia di fotogrammi di rendering. La classe \texttt{godot::BDIActionHandle} risolve questo disallineamento temporale.
+
+\subsubsection{Struttura con Conteggio dei Riferimenti di \texttt{BDIActionHandle}}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Dichiarazione della classe \texttt{godot::BDIActionHandle}}]
+namespace godot {
+class BDIAgentNative;
+
+class BDIActionHandle : public RefCounted {
+    GDCLASS(BDIActionHandle, RefCounted)
+
+private:
+    bdi::Intention* intention  = nullptr;
+    BDIAgentNative* agent_node = nullptr;
+    bool            resolved   = false;
+
+protected:
+    static void _bind_methods();
+
+public:
+    BDIActionHandle() = default;
+    void init(bdi::Intention* p_intention, BDIAgentNative* p_node);
+    void complete();
+    void fail();
+    bool is_resolved() const;
+};
+}
+\end{lstlisting}
+
+\subsubsection{Gestione Asincrona dei Segnali di Risoluzione}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Segnalazione del completamento dell'azione in \texttt{BDIActionHandle}}]
+void BDIActionHandle::complete() {
+    if (resolved || !intention) return;
+    intention->action_completed = true;
+    resolved = true;
+}
+
+void BDIActionHandle::fail() {
+    if (resolved || !intention) return;
+    intention->action_completed = true;
+    intention->action_failed = true;
+    resolved = true;
+}
+\end{lstlisting}
+
+\texttt{godot::BDIActionHandle} sfrutta il modello a conteggio dei riferimenti di Godot (\texttt{RefCounted}) per gestire le azioni durative in maniera asincrona:
+\begin{itemize}
+    \item \textbf{Sospensione dell'Intenzione:} quando un piano in esecuzione incontra un'azione fisica esterna (ad es. \texttt{move\_to(X, Y)}), il piano delega a \texttt{ctx.executeEnvironmentAction}. L'intenzione imposta \texttt{action\_started = true} e rilascia il controllo con stato \texttt{RUNNING}, cedendo cicli di CPU affinché l'agente possa avanzare le altre intenzioni concorrenti.
+    \item \textbf{Emissione del Segnale con Riferimento all'Handle:} il nodo nativo dell'agente instanzia un \texttt{BDIActionHandle} legato all'intenzione sospesa ed emette il segnale Godot \texttt{environment\_action(action\_name, args, handle)}.
+    \item \textbf{Esecuzione e Risoluzione nel Game Engine:} GDScript intercetta il segnale, intraprende l'azione fisica (ad es. invocando \texttt{NavigationAgent3D.set\_target\_position()}) e conserva l'handle. Concluso il movimento o rilevata una collisione, GDScript invoca \texttt{handle.complete()} o \texttt{handle.fail()}.
+    \item \textbf{Avanzamento dell'Esecuzione:} nel successivo tick deliberativo, l'intenzione rileva che \texttt{action\_completed} è impostato su true, azzera i flag di stato e fa progredire il contatore della macchina a stati \texttt{current\_step} all'istruzione successiva.
+\end{itemize}
+
+\subsection{Marshalling Bidirezionale dei Tipi}
+\label{subsec:impl:type_marshalling}
+
+Al fine di raccordare le strutture logiche fortemente tipizzate in C++ con l'architettura a varianti dinamiche di Godot, funzioni di conversione dedicate gestiscono il passaggio dei dati attraverso il confine dell'ABI GDExtension.
+
+\subsubsection{Routine di Marshalling dei Tipi da Logica a Varianti}
+
+\noindent
+\begin{lstlisting}[language=C++, caption={Conversioni di tipo GDExtension e firme di registrazione del modulo}]
+namespace godot {
+Variant   bdi_term_to_variant(const bdi::Term& term);
+bdi::Term variant_to_bdi_term(const Variant& var);
+void initialize_bdi_module(ModuleInitializationLevel p_level);
+void uninitialize_bdi_module(ModuleInitializationLevel p_level);
+}
+\end{lstlisting}
+
+Le routine di marshalling convertono i termini logici del primo ordine nelle varianti dinamiche di Godot senza alcuna perdita di metadati sintattici o semantici:
+\begin{itemize}
+    \item \textbf{\texttt{bdi\_term\_to\_variant}:} ispeziona la variante attiva in \texttt{bdi::Term::value}:
+    \begin{itemize}
+        \item Stringhe primitive e valori a virgola mobile sono mappati direttamente in \texttt{godot::String} e \texttt{double}.
+        \item I vettori di termini (\texttt{std::vector<bdi::Term>}) e le coppie testa-coda (\texttt{ListCons}) vengono convertiti ricorsivamente in \texttt{godot::Array}.
+        \item I predicati composti (\texttt{Literal}) vengono serializzati in un \texttt{godot::Dictionary} strutturato contenente la chiave \texttt{"functor"} (la stringa del funtore) e la chiave \texttt{"args"} (un \texttt{Array} di argomenti convertiti ricorsivamente).
+    \end{itemize}
+    \item \textbf{\texttt{variant\_to\_bdi\_term}:} riconverte i parametri ricevuti dagli script di Godot in termini logici:
+    \begin{itemize}
+        \item Interi e float sono mappati in termini numerici \texttt{bdi::Term(double(var))}.
+        \item Gli array compongono ricorsivamente vettori di termini.
+        \item Le stringhe vengono sottoposte ad analisi lessicale: se la stringa inizia con un carattere maiuscolo (ad es. \texttt{"TargetX"}), viene classificata come variabile logica \texttt{bdi::Term(s, true)}, preservando la facoltà di unificazione per le query dinamiche originate da GDScript. Altrimenti, viene memorizzata come costante atomica stringa ground.
+    \end{itemize}
+\end{itemize}
+
+\section{Sintesi dell'Implementazione}
+\label{sec:impl:summary}
+
+Le classi e le architetture illustrate nelle \Cref{sec:impl:python,sec:impl:cpp,sec:impl:game_engine} realizzano complessivamente un'implementazione BDI robusta, type-safe e attenta alla cache della CPU. Sostituendo gli interpreti dinamici ad attraversamento dell'albero con classi di piano sintetizzate Ahead-of-Time in C++ ed affiancandovi termini come unioni con tag in memoria contigua, risoluzione SLD iterativa e un bridge GDExtension nativo per Godot 4, il framework consegue latenze di ragionamento sub-microsecondo pienamente compatibili con i rigidi budget temporali a 60~FPS dei moderni motori di gioco.

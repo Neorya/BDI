@@ -1,9 +1,9 @@
 // Logic & Lists Agent
-valore(10).
-valore(5).
-valore(20).
+value(10).
+value(5).
+value(20).
 
-greater_than_eight(X) :- valore(X) & X > 8 .
+greater_than_eight(X) :- value(X) & X > 8 .
 
 +!start : true <-
     .print("LogicAgent: Starting logic and lists test...");
@@ -11,9 +11,9 @@ greater_than_eight(X) :- valore(X) & X > 8 .
     !test_lists.
 
 +!test_findall : true <-
-    .findall(X, greater_than_eight(X), Lista);
+    .findall(X, greater_than_eight(X), ResultList);
     .count(greater_than_eight(_), C);
-    .print("LogicAgent: Elements found > 8:", Lista, "Count:", C).
+    .print("LogicAgent: Elements found > 8:", ResultList, "Count:", C).
 
 +!test_lists : true <-
     .length([10, 20, 30], L);

@@ -1,0 +1,782 @@
+\chapter{Fondamenti Teorici}
+\label{ch:background}
+
+Il presente capitolo introduce l'architettura \textbf{Belief-Desire-Intention} (BDI), la quale costituisce il principale modello cognitivo impiegato per lo sviluppo degli agenti nel corso di questa tesi.
+
+In primo luogo vengono stabiliti i concetti fondamentali dei \textbf{Sistemi Multi-Agente} (MAS) e viene ripercorsa l'evoluzione del modello BDI, dalle sue origini filosofiche fino alla rigorosa formalizzazione logico-matematica. Successivamente, vengono esaminati i fondamenti teorici necessari per l'implementazione software dei sistemi BDI, focalizzandosi sulla \textbf{programmazione logica}, sulle \textbf{clausole di Horn}, sugli \textbf{algoritmi di unificazione dei termini} e sulla \textbf{risoluzione SLD}.
+
+Facendo leva su queste basi, vengono analizzati gli standard di riferimento per la modellazione BDI dichiarativa (il linguaggio di programmazione \textbf{AgentSpeak} e la piattaforma \textbf{Jason}), esplorandone in dettaglio i meccanismi interni e i cicli di esecuzione. Vengono poi introdotti i principi della teoria dei compilatori per la transpilazione sorgente-sorgente, unitamente all'analisi dell'architettura dei motori di gioco e della gestione del frame budget in tempo reale. Infine, si stabiliscono le basi teoriche del \textbf{Data-Oriented Design} (DOD) e delle moderne architetture di memoria cache-conscious.
+
+\section{Sistemi Multi-Agente}
+\label{sec:bg:mas}
+
+Prima di approfondire il modello BDI, introduciamo i concetti fondanti dei sistemi multi-agente \autocite{wooldridge2009introduction}.
+
+Un \textbf{Sistema Multi-Agente} (MAS) è un sistema computazionale distribuito composto da molteplici agenti autonomi interagenti, collocati all'interno di un ambiente condiviso. Insieme, essi cooperano per risolvere problemi complessi e decentralizzati che risulterebbero intrattabili per un singolo agente isolato.
+
+In tale contesto, un \textbf{agente} è un'entità computazionale fisica o virtuale situata in un ambiente, capace di percepire ciò che la circonda e di agire su di esso in maniera autonoma, senza richiedere l'intervento diretto umano o di processi esterni \autocite{wooldridge1995intelligent}.
+
+Le proprietà essenziali convenzionalmente associate a un agente intelligente includono:
+\begin{itemize}
+    \item \textbf{Autonomia:} l'agente opera senza il controllo diretto di esseri umani o processi esterni, mantenendo la piena autorità sul proprio stato interno e sulle proprie azioni.
+    \item \textbf{Reattività:} l'agente percepisce i mutamenti dell'ambiente e vi risponde in modo tempestivo e contestualizzato.
+    \item \textbf{Proattività:} l'agente non si limita a reagire a stimoli esterni, ma assume attivamente l'iniziativa per perseguire i propri obiettivi a lungo termine.
+    \item \textbf{Abilità Sociale:} l'agente interagisce e coopera con altri agenti attraverso un linguaggio o un protocollo di comunicazione strutturato.
+\end{itemize}
+
+All'interno di un sistema multi-agente, ciascun agente mantiene una propria base di conoscenza privata, propri obiettivi e capacità operative. Il vantaggio primario dell'adozione di un'architettura multi-agente risiede nella capacità di connettere entità indipendenti, consentendo loro di cooperare, negoziare e coordinare i propri piani al fine di realizzare sia gli obiettivi globali del sistema sia i traguardi individuali \autocite{sycara1998multiagent}.
+
+La cooperazione tra agenti si articola attraverso molteplici meccanismi distinti:
+\begin{itemize}
+    \item \textbf{Scambio Diretto di Messaggi (Message Passing):} i messaggi vengono trasmessi direttamente da un agente all'altro impiegando protocolli comunicativi strutturati.
+    \item \textbf{Modifica dell'Ambiente (Stigmergia):} gli agenti interagiscono indirettamente alterando l'ambiente condiviso. Ad esempio, un agente può rilasciare tracce o marcatori nel terreno; tali modifiche vengono successivamente percepite dagli altri agenti nei rispettivi cicli di ragionamento per aggiornare le proprie basi di credenze.
+    \item \textbf{Strutture Organizzative Gerarchiche:} gli agenti vengono inquadrati all'interno di ruoli formali e gerarchie organizzative che ne partizionano le responsabilità e la delega dei compiti.
+\end{itemize}
+
+Al fine di formalizzare la comunicazione diretta tra agenti autonomi, la Foundation for Intelligent Physical Agents ha istituito lo standard internazionale \textbf{FIPA-ACL} (Agent Communication Language) \autocite{fipa2002spec}. A differenza dei paradigmi imperativi tradizionali (come le API REST, le chiamate RPC o le invocazioni dirette di funzioni), la comunicazione tra agenti autonomi non può forzare il destinatario a eseguire un'azione in contrasto con i propri obiettivi interni o le proprie credenze correnti.
+
+Per questa ragione, FIPA-ACL si fonda sulla \textbf{Teoria degli Atti Linguistici} (\emph{Speech Act Theory}) \autocite{searle1969speech}, dove la trasmissione di un messaggio è trattata come un atto illocutorio che esprime l'intenzione comunicativa del mittente senza violare l'autonomia del destinatario. In FIPA-ACL, ogni messaggio specifica un intento comunicativo denominato \textbf{performativa}.
+
+Le principali performative utilizzate nei sistemi BDI derivano direttamente dalle primitive FIPA \autocite{fipa2002spec}:
+\begin{itemize}
+    \item \textbf{\texttt{inform} / \texttt{tell}:} il mittente informa il destinatario circa una proposizione, con l'effetto razionale di indurre il ricevente a crederla vera.
+    \item \textbf{\texttt{untell}:} il mittente notifica al destinatario che una proposizione precedentemente comunicata non è più ritenuta vera.
+    \item \textbf{\texttt{request} / \texttt{achieve}:} il mittente richiede al destinatario di adottare e perseguire un obiettivo specifico.
+    \item \textbf{\texttt{askOne} / \texttt{askHow}:} il mittente interroga il destinatario per verificare una credenza o per richiedere un piano operativo.
+    \item \textbf{\texttt{cfp} (Call for Proposal):} il mittente avvia un protocollo di negoziazione o asta per la ripartizione di compiti tra diversi agenti candidati.
+\end{itemize}
+
+Attraverso tali performative, gli agenti comunicano e collaborano efficacemente preservando la rispettiva autonomia operativa. Nella presente tesi, ciascun Personaggio Non Giocante (NPC) è modellato come un singolo agente BDI capace di prendere parte a più ampi ecosistemi multi-agente all'interno del motore di gioco.
+
+\section{Il Paradigma Belief-Desire-Intention}
+\label{sec:bg:bdi}
+
+Questa sezione analizza l'architettura Belief-Desire-Intention (BDI), esaminandone le origini filosofiche, la formalizzazione logico-matematica e l'architettura operativa astratta.
+
+\subsection{Origini Filosofiche}
+\label{sec:bg:bdi:origins}
+
+Il modello BDI trova le proprie radici filosofiche nell'opera seminale di Michael E. Bratman, \emph{"Intention, Plans, and Practical Reasoning"} \autocite{bratman1987intention}.
+
+Prima dei contributi di Bratman, la teoria dell'azione e la teoria classica delle decisioni modellavano il comportamento razionale esclusivamente attraverso l'interazione duale tra \textbf{credenze} (ciò che l'agente reputa vero o falso riguardo al mondo) e \textbf{desideri} (gli stati del mondo che l'agente desidera o giudica vantaggiosi).
+
+Bratman individuò una lacuna critica in questo modello duale se applicato ad \textbf{agenti con risorse limitate} (\emph{resource-bounded agents}): un agente calato nel mondo fisico possiede una capacità computazionale, una memoria e un tempo strettamente finiti. Se l'agente dovesse continuamente ricalcolare da zero il piano d'azione ottimale tra tutti i desideri concorrenti a ogni minimo mutamento ambientale, incorrerebbe inevitabilmente in un blocco deliberativo (\textbf{deliberative deadlock}, in cui il tempo impiegato per deliberare supererebbe la finestra utile per agire).
+
+Per superare tale limitazione, Bratman introdusse il concetto di \textbf{Intenzione} come stato mentale distinto e irriducibile. Un'intenzione è un piano d'azione verso cui l'agente ha assunto un impegno formale (\emph{commitment}) e stabile, fungendo da atteggiamento esecutivo vincolante anziché da semplice desiderio astratto.
+
+Le intenzioni svolgono tre ruoli funzionali cruciali nel ciclo di ragionamento pratico dell'agente:
+\begin{itemize}
+    \item \textbf{Filtro di Ammissibilità (Screen of Admissibility):} le intenzioni già adottate operano come filtro di potatura. Quando l'agente prende in esame nuove opzioni o desideri, qualsiasi piano candidato che sia logicamente o praticamente incompatibile con le intenzioni preesistenti viene scartato all'istante, evitando deliberazioni ridondanti.
+    \item \textbf{Guida Mezzi-Fini (Means-End Driving):} poiché le intenzioni sono tipicamente piani parziali o ad alto livello (che richiedono il soddisfacimento di svariati sotto-obiettivi), l'adozione di un'intenzione costringe l'agente a formulare mezzi concreti per conseguire il fine prefissato. L'agente è così spinto a selezionare sotto-obiettivi operativi e azioni fisiche orientate all'avanzamento del piano complessivo.
+    \item \textbf{Non-Riconsiderazione Predefinita (Non-Reconsideration by Default):} una volta impegnatosi in un'intenzione, l'agente non la revoca arbitrariamente a ogni ciclo di clock. L'intenzione manifesta una naturale inerzia razionale: viene riconsiderata unicamente al verificarsi di eventi ambientali imprevisti e significativi, che ne invalidino le premesse o indichino il successo o il fallimento definitivo dell'obiettivo.
+\end{itemize}
+
+L'intuizione filosofica di Bratman ha fornito alla comunità informatica la giustificazione cognitiva per vincolare lo spazio di ricerca combinatorio negli agenti artificiali razionali, aprendo la strada alla modellazione logica formale.
+
+\subsection{Formalizzazione Logico-Matematica del Modello BDI}
+\label{sec:bg:bdi:formal}
+
+Sulla scorta della teoria di Bratman, Anand S. Rao e Michael P. Georgeff hanno elaborato la formalizzazione logico-matematica canonica del modello BDI \autocite{rao1995bdi}.
+
+La loro formulazione si fonda sul \textbf{Paradigma del Tempo Ramificato} (\emph{Branching-Time Paradigm}). Anziché concepire il tempo come un'unica sequenza lineare di eventi, il tempo è modellato come una struttura ad albero infinito in cui ciascun nodo rappresenta un distinto stato del mondo e ciascun arco uscente costituisce una transizione generata da un'azione dell'agente o da un evento ambientale. Non essendo onnisciente, l'agente non può determinare con certezza assoluta quale nodo corrisponda all'esatto stato corrente, né prevedere la traiettoria futura univoca del mondo.
+
+Per valutare le linee di condotta praticabili, l'agente filtra questi infiniti futuri attraverso tre relazioni di accessibilità epistemica:
+\begin{itemize}
+    \item \textbf{Accessibilità delle Credenze ($\mathcal{R}_B$):} tutti i mondi futuri possibili che l'agente reputa logicamente plausibili alla luce delle informazioni correntemente disponibili.
+    \item \textbf{Accessibilità dei Desideri ($\mathcal{R}_D$):} tutti i mondi futuri che l'agente gradirebbe realizzare.
+    \item \textbf{Accessibilità delle Intenzioni ($\mathcal{R}_I$):} tutti i mondi futuri che l'agente si è attivamente impegnato a concretizzare.
+\end{itemize}
+
+Al fine di formalizzare il filtro di ammissibilità di Bratman, la relazione tra queste tre componenti mentali è definita tramite inclusione insiemistica (proprietà nota come \textbf{Realismo Forte} o \emph{Strong Realism}):
+\begin{equation}
+    \label{eq:bdi:relation}
+    \mathcal{R}_I \subseteq \mathcal{R}_D \subseteq \mathcal{R}_B
+\end{equation}
+L'equazione~\ref{eq:bdi:relation} impone che un agente non possa impegnarsi verso un'intenzione che non desideri, né possa desiderare un esito che giudichi impossibile da realizzare.
+
+Per esprimere proprietà lungo il tempo ramificato, Rao e Georgeff hanno esteso la logica ad albero di computazione \textbf{Computation Tree Logic} ($CTL^*$). $CTL^*$ modella il tempo come un albero infinito combinando quantificatori di cammino e operatori temporali lineari:
+\begin{itemize}
+    \item \textbf{Nodi (Stati):} rappresentano le situazioni del mondo all'interno dell'albero.
+    \item \textbf{Archi (Transizioni):} rappresentano transizioni di stato valide a partire dal nodo corrente.
+    \item \textbf{Nodi di Decisione:} punti di ramificazione governati dalle azioni deliberate dell'agente.
+    \item \textbf{Nodi di Caso:} punti di ramificazione determinati dalla stocasticità dell'ambiente o dalle azioni di altri agenti.
+\end{itemize}
+
+I quantificatori di cammino quantificano sui percorsi di esecuzione che si diramano da un determinato stato:
+\begin{itemize}
+    \item \textbf{A (All):} la proprietà temporale sussiste lungo \emph{tutti} i percorsi che si originano dallo stato corrente.
+    \item \textbf{E (Exists):} esiste \emph{almeno un} percorso originatosi dallo stato corrente lungo il quale la proprietà è verificata.
+\end{itemize}
+
+Gli operatori temporali lineari valutano le proprietà degli stati lungo un singolo percorso prescelto:
+\begin{itemize}
+    \item \textbf{X (Next):} vero se la formula è verificata nello stato immediatamente successivo lungo il percorso.
+    \item \textbf{F (Future / Eventually):} vero se la formula sussiste in almeno uno stato futuro lungo il percorso.
+    \item \textbf{G (Globally / Always):} vero se la formula è verificata in tutti gli stati lungo il percorso.
+    \item \textbf{U (Until):} denotato con $\phi \, \mathcal{U} \, \psi$, indica che $\phi$ rimane vera ininterrottamente fino a quando $\psi$ diviene vera.
+\end{itemize}
+
+Infine, vengono introdotti tre operatori modali per denotare gli atteggiamenti mentali dell'agente:
+\begin{itemize}
+    \item \textbf{$\mathcal{B}(\phi)$:} l'agente crede che $\phi$ sia vera.
+    \item \textbf{$\mathcal{D}(\phi)$:} l'agente desidera che $\phi$ venga realizzata.
+    \item \textbf{$\mathcal{I}(\phi)$:} l'agente intende (è impegnato a) far sì che $\phi$ si verifichi in un futuro possibile.
+\end{itemize}
+
+Combinando quantificatori di cammino, operatori temporali e operatori modali, Rao e Georgeff hanno potuto formalizzare matematicamente molteplici strategie di impegno razionale. Ad esempio, impiegando l'operatore Until ($\mathcal{U}$), hanno formulato l'impegno inflessibile (\textbf{Single-Minded Commitment}): un agente mantiene la propria intenzione $\mathcal{I}(\phi)$ finché non crede che l'obiettivo sia stato conseguito ($\mathcal{B}(\phi)$) oppure che l'obiettivo sia divenuto definitivamente irraggiungibile ($\neg \mathcal{B}(\mathbf{E}\mathbf{F}\phi)$).
+
+\paragraph{Dalla Logica Teorica all'Architettura Astratta:}
+Sebbene matematicamente elegante, la verifica di formule modali su alberi di futuro infiniti a ogni frame risulta intrattabile per sistemi operanti in tempo reale. Per colmare tale discrepanza, la seconda parte del lavoro di Rao e Georgeff definisce un'\textbf{Architettura Astratta} \autocite{rao1995bdi}, proiettando le modalità matematiche direttamente su strutture dati concrete ed efficienti:
+\begin{itemize}
+    \item \textbf{Credenze $\rightarrow$ Base di Credenze (Database):} le credenze dell'agente sono archiviate come una base di dati relazionale indicizzata, contenente fatti atomici chiusi e regole di Horn (ad es. \texttt{health(100)}).
+    \item \textbf{Desideri $\rightarrow$ Coda degli Eventi / Obiettivi:} i desideri vengono tradotti in una coda operativa di eventi scatenanti e obiettivi pendenti in attesa di selezione.
+    \item \textbf{Intenzioni $\rightarrow$ Pila delle Intenzioni (Intention Stack):} l'impegno è implementato tramite una pila LIFO (Last-In, First-Out) di istanze di piani procedurali parzialmente eseguiti.
+\end{itemize}
+
+In luogo di un proibitivo model-checking modale, il ciclo deliberativo dell'agente (\textbf{Ciclo di Ragionamento BDI}) procede per passi deterministici: estrae un evento o obiettivo dalla coda, interroga la Base di Credenze per identificare i piani applicabili all'interno della Libreria dei Piani, istanzia il piano prescelto sulla Pila delle Intenzioni ed esegue le sue istruzioni attive passo dopo passo.
+
+\section{Fondamenti di Programmazione Logica}
+\label{sec:bg:agentspeak:foundations}
+
+Questa sezione introduce il livello logico che connette l'architettura BDI astratta al codice eseguibile dell'agente. Al di sotto della sintassi dichiarativa di AgentSpeak, il motore di inferenza poggia interamente sui principi della \textbf{Programmazione Logica del Primo Ordine}.
+
+Vengono qui esaminati i concetti cardine della programmazione logica, a partire dai suoi costituenti essenziali (\textbf{clausole di Horn}) e dai due algoritmi fondamentali che guidano il ragionamento: l'\textbf{Unificazione dei Termini} e la \textbf{Risoluzione SLD}.
+
+\subsection{Clausole di Horn}
+\label{sec:bg:agentspeak:foundations:horn}
+
+Le clausole di Horn costituiscono la base sintattica della programmazione logica. Nella logica matematica, una clausola di Horn è una clausola (una disgiunzione di letterali) contenente al più un letterale positivo \autocite{vanemden1976semantics}. Questa restrizione sintattica rende le clausole di Horn computazionalmente trattabili per la rappresentazione della conoscenza, la deduzione mediante regole e le basi di dati fattuali in linguaggi come Prolog e AgentSpeak.
+
+Le clausole di Horn si suddividono in tre categorie principali:
+\begin{itemize}
+    \item \textbf{Fatti (Clausole Definite Unitarie):} clausole contenenti esattamente un letterale positivo e nessun letterale negativo (ad es. $A \leftarrow \text{true}$, oppure \texttt{health(100).}).
+    \item \textbf{Regole (Clausole Definite con Antecedenti):} clausole contenenti esattamente un letterale positivo (la Testa) e uno o più letterali negativi (il Corpo), convenzionalmente scritte come implicazioni:
+    \begin{equation}
+        A \leftarrow B_1 \land \dots \land B_n \quad \equiv \quad \texttt{A :- B1, ..., Bn.}
+    \end{equation}
+    \item \textbf{Obiettivi (Clausole Negative / Query):} clausole costituite esclusivamente da letterali negativi, adoperate per interrogare lo stato della base di conoscenza (ad es. $\leftarrow G_1 \land \dots \land G_m$ oppure \texttt{?- A, B.}).
+\end{itemize}
+
+Il pregio fondamentale del vincolo a un solo letterale positivo risiede nell'efficienza computazionale \autocite{vanemden1976semantics}. Nella logica del primo ordine generale, la dimostrazione automatica di teoremi è semi-decidibile ed esposta a esplosione combinatoria. Con la restrizione alle clausole di Horn, l'inferenza deduttiva è ricondotta a una complessità polinomiale, consentendo un ragionamento goal-directed deterministico ed efficiente per mezzo della risoluzione SLD \autocite{kowalski1974predicate,apt1982contributions}.
+
+\subsection{Algoritmi di Unificazione}
+\label{sec:bg:agentspeak:foundations:procedural}
+
+L'unificazione rappresenta la primitiva fondamentale di pattern matching nella programmazione logica. Essa confronta due termini logici e calcola una sostituzione minimale di variabili in grado di renderli sintatticamente identici. Due termini si dicono unificabili se esiste un'assegnazione di variabili $\theta$ tale che $s\theta = t\theta$ (ad esempio, il termine $A(X)$ unifica con $A(12)$ sotto la sostituzione $\{X \mapsto 12\}$).
+
+Numerosi algoritmi di unificazione sono stati formulati nella letteratura scientifica \autocite{knight1989unification,baader2001unification}. In questa sede analizziamo i tre algoritmi più significativi confrontandone i trade-off computazionali: l'\textbf{Algoritmo di Robinson}, l'\textbf{Algoritmo di Martelli-Montanari} e l'\textbf{Algoritmo Disjoint-Set Union-Find di Tarjan}.
+
+\subsubsection{Algoritmo di Robinson}
+\label{sec:bg:agentspeak:foundations:unification:robinson}
+
+Introdotto nel 1965 da J. Alan Robinson, questo algoritmo consiste in una procedura sintattica ricorsiva progettata per confrontare due termini del primo ordine $s$ e $t$ e calcolare il loro \textbf{Più Generale Unificatore} (MGU, \emph{Most General Unifier}). Intuitivamente, l'algoritmo effettua una scansione da sinistra a destra di entrambi i termini verificando la loro uguaglianza e sostituendo le variabili non appena riscontra una divergenza.
+
+La procedura si articola in quattro passaggi concettuali:
+\begin{itemize}
+    \item \textbf{Verifica di Identità:} se i due termini sono sintatticamente coincidenti ($s = t$), l'algoritmo termina con successo restituendo la sostituzione accumulata.
+    \item \textbf{Identificazione dell'Insieme di Disaccordo (Disagreement Set):} se i termini differiscono, l'algoritmo avanza nella scansione da sinistra verso destra individuando il primo punto di divergenza, definito insieme di disaccordo $\{d_1, d_2\}$.
+    \item \textbf{Validazione di Funtore e Arità:} due termini composti possono unificare unicamente se condividono lo stesso simbolo di funtore e la medesima arità. Qualora i funtori o il numero degli argomenti differiscano, l'unificazione fallisce.
+    \item \textbf{Legame di Variabile e Occurs Check:} se l'insieme di disaccordo è composto da una variabile $X$ e da un termine $t$, viene eseguito un controllo di occorrenza (\emph{Occurs Check}) per accertare che $X$ non compaia all'interno di $t$. Se il controllo ha esito positivo, viene registrata la sostituzione $\{X \mapsto t\}$, applicata ai termini residui e composta con i legami precedenti.
+\end{itemize}
+
+\paragraph{Esempio di Esecuzione Passo-Passo:}
+Si consideri l'unificazione dei due termini $s = A(X, b)$ e $t = A(a, Y)$:
+\begin{enumerate}
+    \item \textbf{Stato Iniziale:} $s_0 = A(X, b)$, $t_0 = A(a, Y)$, $\theta_0 = \{\}$.
+    \item \textbf{Validazione del Funtore:} entrambi i termini condividono il funtore $A$ con arità 2.
+    \item \textbf{Primo Insieme di Disaccordo:} la scansione individua la coppia $\{X, a\}$. Essendo $X$ una variabile ed essendo $a$ privo di occorrenze di $X$ (\emph{Occurs Check} superato), viene registrata $\sigma_1 = \{X \mapsto a\}$, producendo $s_1 = A(a, b)$ e $t_1 = A(a, Y)$.
+    \item \textbf{Secondo Insieme di Disaccordo:} proseguendo la scansione si incontra $\{b, Y\}$. Poiché $Y$ è una variabile e $b$ non contiene $Y$, viene registrata $\sigma_2 = \{Y \mapsto b\}$, ottenendo $s_2 = A(a, b)$ e $t_2 = A(a, b)$.
+    \item \textbf{Terminazione:} i termini $s_2$ e $t_2$ risultano ora sintatticamente identici. L'algoritmo si conclude con successo, restituendo l'MGU composto $\theta = \{X \mapsto a, Y \mapsto b\}$.
+\end{enumerate}
+
+Il limite principale dell'algoritmo di Robinson consiste nella complessità temporale esponenziale nel caso peggiore, pari a $\mathcal{O}(2^n)$, scaturita dalla ripetuta duplicazione di stringhe durante la composizione delle sostituzioni e dai controlli di occorrenza a cascata.
+
+\subsubsection{Algoritmo di Martelli-Montanari}
+\label{sec:bg:agentspeak:foundations:unification:martelli_montanari}
+
+Introdotto nel 1982 da Alberto Martelli e Ugo Montanari \autocite{martelli1982unification}, questo algoritmo propone una formulazione ottimizzata dell'unificazione. L'innovazione di Martelli-Montanari consiste nel riformulare l'unificazione non come una scansione sintattica ricorsiva di stringhe, bensì come la risoluzione algebrica di un sistema di equazioni multivariabili tra termini.
+
+Partendo da un sistema iniziale di equazioni $E_0 = \{s \doteq t\}$, l'algoritmo applica iterativamente quattro regole di trasformazione fino al raggiungimento di una forma triangolare risolta:
+\begin{itemize}
+    \item \textbf{Delete (Eliminazione):} rimuove le equazioni di identità banali che non apportano nuovi vincoli: $X \doteq X \implies \emptyset$.
+    \item \textbf{Decompose (Decomposizione):} se entrambi i membri presentano lo stesso funtore e la medesima arità, decompone l'equazione in sotto-equazioni per ciascuna coppia di argomenti corrispondenti:
+    \begin{equation}
+        f(s_1, \dots, s_n) \doteq f(t_1, \dots, t_n) \implies s_1 \doteq t_1, \dots, s_n \doteq t_n
+    \end{equation}
+    \item \textbf{Orient (Scambio):} se il membro destro è una variabile e il sinistro non lo è, inverte l'equazione: $t \doteq X \implies X \doteq t$.
+    \item \textbf{Eliminate (Sostituzione):} se il membro sinistro è una variabile $X$ che non occorre in $t$ ($X \notin \text{vars}(t)$), sostituisce $X$ con $t$ in tutte le restanti equazioni del sistema.
+\end{itemize}
+
+Questo approccio evita visite ricorsive ridondanti e copie di termini, riducendo la complessità dell'unificazione da esponenziale $\mathcal{O}(2^n)$ a polinomiale $\mathcal{O}(n \log n)$ o $\mathcal{O}(n^2)$ a seconda della rappresentazione a grafo e delle strategie di occurs check \autocite{martelli1982unification}.
+
+\subsubsection{Algoritmo Disjoint-Set Union-Find di Tarjan}
+\label{sec:bg:agentspeak:foundations:unification:union_find}
+
+La formulazione asintoticamente più efficiente per l'unificazione di termini si basa sulla struttura dati \textbf{Disjoint-Set (Union-Find)} formalizzata da Robert E. Tarjan \autocite{tarjan1975unionfind,huet1976resolution}.
+
+Il principio fondamentale consiste nel rappresentare lo stato dell'unificazione come una \textbf{Foresta di Insiemi Disgiunti}, dove ciascuna variabile e ciascun termine costituiscono un nodo della foresta. L'intero procedimento è guidato da due operazioni cardine:
+\begin{itemize}
+    \item \textbf{Find:} risale i puntatori padre per individuare il rappresentante radice canonico dell'insieme, applicando la compressione di cammino (\emph{path compression}) per appiattire l'albero a vantaggio delle interrogazioni successive.
+    \item \textbf{Union:} fonde due classi di equivalenza quando i rispettivi termini devono essere unificati, collegando la radice dell'albero di rango inferiore alla radice di rango superiore.
+\end{itemize}
+
+\paragraph{Esempio di Esecuzione Passo-Passo:}
+Supponiamo di unificare $f(X, Y, X)$ con $f(Y, Z, a)$, il che genera le equazioni $X \doteq Y$, $Y \doteq Z$ e $X \doteq a$:
+\begin{enumerate}
+    \item \textbf{Stato Iniziale:} ogni variabile e costante risiede in un insieme disgiunto: $\{X\}$, $\{Y\}$, $\{Z\}$, $\{a\}$.
+    \item \textbf{Unificazione di $X$ e $Y$:} l'algoritmo esegue \texttt{Find(X)} e \texttt{Find(Y)}, seguiti da \texttt{Union(X, Y)}, stabilendo il puntatore $X \to Y$.
+    \item \textbf{Unificazione di $Y$ e $Z$:} l'esecuzione di \texttt{Union(Y, Z)} estende la catena di equivalenza a $X \to Y \to Z$.
+    \item \textbf{Unificazione di $X$ e $a$:} la chiamata a \texttt{Find(X)} attraversa la catena fino a $Z$ e applica la compressione di cammino, collegando direttamente $X \to Z$. Successivamente \texttt{Union(Z, a)} lega la radice $Z$ alla costante $a$.
+    \item \textbf{Risultato Finale:} sia \texttt{Find(X)} sia \texttt{Find(Y)} risolvono direttamente ad $a$, producendo la sostituzione $\{X \mapsto a, Y \mapsto a, Z \mapsto a\}$ senza alcuna allocazione né duplicazione di termini.
+\end{enumerate}
+
+Sfruttando la struttura Union-Find, questa soluzione raggiunge una complessità quasi-lineare pari a $\mathcal{O}(n \cdot \alpha(n))$, dove $\alpha(n)$ è la funzione inversa di Ackermann ($\alpha(n) \le 4$ per ogni dimensione di input pratica), rendendola ottimale per motori BDI nativi ad alte prestazioni in C++.
+
+\subsection{Risoluzione SLD}
+\label{sec:bg:agentspeak:foundations:sld}
+
+Mentre l'unificazione costituisce la primitiva atomica di pattern matching nella programmazione logica, la \textbf{Risoluzione SLD} (\emph{Selective Linear Definite clause resolution}) incarna il motore di inferenza deduttiva di alto livello \autocite{vanemden1976semantics}.
+
+La distinzione fondamentale tra i due meccanismi risiede nel loro raggio d'azione:
+\begin{itemize}
+    \item \textbf{Unificazione:} un'operazione locale e di basso livello che confronta due singoli letterali per calcolare la sostituzione minimale $\theta$ che li rende identici.
+    \item \textbf{Risoluzione SLD:} l'algoritmo globale di ricerca e controllo che dimostra se una determinata query possa essere derivata logicamente da una base di conoscenza. Partendo da un obiettivo iniziale $G_0$, seleziona i sotto-obiettivi, invoca l'unificazione rispetto alle clausole della base di dati a ogni passaggio e gestisce il backtracking in caso di fallimento.
+\end{itemize}
+
+\subsubsection{Evoluzione Storica: Dalla Risoluzione Generale a SLD}
+\label{sec:bg:agentspeak:foundations:sld:history}
+
+Il principio di risoluzione per la dimostrazione automatica dei teoremi fu introdotto nel 1965 da J. Alan Robinson \autocite{robinson1965resolution}. Il principio di risoluzione generale opera su clausole arbitrarie in Forma Normale Congiuntiva (CNF): dati due letterali complementari $A$ e $\neg B$ unificabili tramite MGU $\theta$, la regola elimina entrambi i letterali e fonde i restanti disgiunti in un risolvente.
+
+Benché completa per confutazione, la risoluzione generale soffre di una pesante esplosione combinatoria, poiché tenta di risolvere indiscriminatamente tra qualsiasi coppia di clausole unificabili nella base di conoscenza. Per trasformare la dimostrazione automatica in un paradigma di programmazione praticabile, Robert Kowalski formalizzò la logica dei predicati come linguaggio di programmazione \autocite{kowalski1974predicate} e, congiuntamente a Maarten van Emden, ne restrinse il dominio operativo alle \textbf{Clausole di Horn Definite} \autocite{vanemden1976semantics}. Nacque così la \textbf{Risoluzione SLD} \autocite{apt1982contributions}, un algoritmo di ricerca guidato dall'obiettivo che garantisce derivazioni deterministiche, lineari ed efficienti.
+
+\subsubsection{Il Meccanismo della Risoluzione SLD}
+\label{sec:bg:agentspeak:foundations:sld:mechanism}
+
+L'acronimo \textbf{SLD} sintetizza le tre proprietà operative dell'algoritmo:
+\begin{itemize}
+    \item \textbf{S (Selective):} a ogni passo di derivazione, una regola di selezione deterministica sceglie un letterale obiettivo specifico $L_k$ da risolvere.
+    \item \textbf{L (Linear):} la sequenza di derivazione è lineare; ogni passaggio combina l'obiettivo corrente $G_i$ con una singola clausola del programma per produrre l'obiettivo successivo $G_{i+1}$.
+    \item \textbf{D (Definite clauses):} opera esclusivamente su clausole di Horn definite (ciascuna dotata di esattamente un letterale positivo nella testa).
+\end{itemize}
+
+Dato un obiettivo iniziale $G_0 = \leftarrow L_1, L_2, \dots, L_m$, l'algoritmo ripete ciclicamente una sequenza a tre fasi:
+\begin{enumerate}
+    \item \textbf{Selezione dell'Obiettivo:} la regola di selezione estrae un letterale $L_k$ dalla query corrente $G_i$ (tipicamente il primo a sinistra).
+    \item \textbf{Unificazione con la Clausola:} il motore ricerca nel programma una clausola $H \leftarrow B_1, \dots, B_n$ la cui testa $H$ unifichi con $L_k$ tramite l'MGU $\theta = \text{mgu}(L_k, H)$, dopo aver rinominato le variabili per evitare collisioni (\emph{standardizing apart}).
+    \item \textbf{Riduzione dell'Obiettivo:} il letterale selezionato $L_k$ viene sostituito dal corpo della regola $B_1, \dots, B_n$, propagando la sostituzione $\theta$ sull'intero risolvente:
+    \begin{equation}
+        G_{i+1} = \theta(L_1, \dots, L_{k-1}, B_1, \dots, B_n, L_{k+1}, \dots, L_m)
+    \end{equation}
+\end{enumerate}
+
+Se la clausola vuota $\square$ viene derivata con successo, la query ha esito positivo e la composizione dei singoli unificatori $\Theta = \theta_1 \circ \dots \circ \theta_k$ ristretta alle variabili della query fornisce la risposta computata. Se in un dato passaggio nessuna clausola unifica con $L_k$, l'algoritmo retrocede all'ultimo punto di scelta (\emph{ChoicePoint}), ripristinando lo stato delle variabili ed esplorando le clausole candidate alternative.
+
+\subsubsection{Esempio di Esecuzione Passo-Passo}
+\label{sec:bg:agentspeak:foundations:sld:example}
+
+Si consideri una base di conoscenza contenente il fatto \texttt{dirty(kitchen).} e la regola \texttt{clean(X) :- dirty(X).}, e si desideri dimostrare la query $G_0 = \text{\texttt{?- clean(kitchen)}}.$:
+\begin{enumerate}
+    \item \textbf{Passo 1 (Selezione e Unificazione):} l'obiettivo selezionato è $L_1 = \text{\texttt{clean(kitchen)}}$, che corrisponde alla regola \texttt{clean(X) :- dirty(X)}. L'unificazione di \texttt{clean(kitchen)} con \texttt{clean(X)} produce l'MGU $\theta_1 = \{X \mapsto \text{\texttt{kitchen}}\}$.
+    \item \textbf{Passo 2 (Riduzione):} l'obiettivo iniziale viene sostituito dal corpo della regola sotto $\theta_1$, generando il nuovo risolvente $G_1 = \text{\texttt{?- dirty(kitchen)}}.$
+    \item \textbf{Passo 3 (Corrispondenza con il Fatto):} il sotto-obiettivo $L_1' = \text{\texttt{dirty(kitchen)}}$ unifica direttamente con il fatto presente nel database con sostituzione vuota $\theta_2 = \{\}$.
+    \item \textbf{Esito:} tutti i sotto-obiettivi sono stati risolti conducendo alla clausola vuota $\square$. La dimostrazione ha successo.
+\end{enumerate}
+
+\subsubsection{La Risoluzione SLD negli Agenti BDI e in AgentSpeak}
+\label{sec:bg:agentspeak:foundations:sld:bdi}
+
+Negli agenti BDI programmati in AgentSpeak, la risoluzione SLD costituisce il motore di valutazione cognitiva del ciclo deliberativo. Al verificarsi di un evento, l'agente deve selezionare un piano applicabile dalla propria libreria. Ogni piano assume la forma:
+\begin{equation}
+    \text{\texttt{+!event : context <- body.}}
+\end{equation}
+Per verificare se un piano candidato sia applicabile nello stato corrente, l'agente esegue la risoluzione SLD trattando il \texttt{context} del piano come una query logica da dimostrare rispetto alla propria Base di Credenze. Solo se la risoluzione SLD ha successo (producendo legami validi per le variabili del contesto), il piano è giudicato applicabile, viene adottato e inserito sulla pila delle intenzioni.
+
+\section{AgentSpeak}
+\label{sec:bg:agentspeak}
+
+AgentSpeak è un linguaggio formale di programmazione logica concepito espressamente per lo sviluppo di agenti BDI reattivi e guidati da obiettivi \autocite{rao1996agentspeak}.
+
+Introdotto originariamente da Anand S. Rao come anello di congiunzione tra i linguaggi a oggetti e i formalismi di ragionamento pratico, AgentSpeak(L) definisce un'architettura in cui le credenze dichiarative regolano l'adozione e l'esecuzione di piani procedurali.
+
+\subsection{Struttura e Componenti dello Stato Cognitivo}
+\label{sec:bg:agentspeak:components}
+
+Lo stato cognitivo di un agente AgentSpeak è definito da tre strutture dati primarie:
+\begin{itemize}
+    \item \textbf{Base di Credenze (Belief Base)}: un insieme dinamico di fatti atomici chiusi (ad es. \texttt{health(100).}) e di regole di deduzione del tipo $H \leftarrow B_1, \dots, B_n$. Rappresenta la conoscenza corrente dell'agente circa l'ambiente e se stesso.
+    \item \textbf{Coda degli Eventi (Event Queue)}: una coda in cui confluiscono sia gli aggiornamenti di credenze originati dalle percezioni sensoriali ($+b, -b$), sia gli eventi interni generati dall'adozione o dal fallimento di obiettivi (come gli obiettivi di raggiungimento $+!g$ o di test $+?g$).
+    \item \textbf{Libreria dei Piani (Plan Library)}: una collezione predefinita di piani procedurali programmati per governare il comportamento dell'agente in risposta a specifici eventi scatenanti.
+\end{itemize}
+
+\subsection{Sintassi e Anatomia dei Piani}
+\label{sec:bg:agentspeak:plans}
+
+Un piano in AgentSpeak descrive la risposta procedurale dell'agente a una situazione designata o a un evento scatenante.
+
+La sintassi formale di un piano adotta la seguente struttura standard:
+\begin{equation}
+    \text{\texttt{+trigger : context <- body.}}
+\end{equation}
+Ciascuna componente stabilisce se il piano risulti applicabile e ne governa il comportamento all'attivazione:
+\begin{enumerate}
+    \item \textbf{Evento Scatenante (Trigger Event)}: specifica lo stimolo mentale che attiva il piano. I trigger si articolano in tre categorie:
+    \begin{itemize}
+        \item \textbf{Aggiornamenti di credenze} ($+b$, $-b$): l'aggiunta ($+b$) o la rimozione ($-b$) di una credenza inserisce un corrispondente evento nella Coda degli Eventi per essere elaborato nel successivo ciclo di ragionamento.
+        \item \textbf{Obiettivi di raggiungimento} ($+!g$): la richiesta per l'agente di raggiungere lo stato obiettivo $g$. L'evento viene accodato e l'agente scansiona la Libreria dei Piani per identificare i piani idonei a soddisfarlo.
+        \item \textbf{Obiettivi di verifica} ($+?g$): un'interrogazione rivolta alla Base di Credenze corrente per validare se una determinata proposizione risulti verificata. Se il test fallisce, viene generato un evento di fallimento anziché arrestare l'esecuzione.
+    \end{itemize}
+    \item \textbf{Contesto (Guardia Logica)}: una congiunzione di letterali che funge da precondizione logica. Un piano è \emph{applicabile} solo se (i) il suo evento di trigger unifica con l'evento estratto dalla Coda degli Eventi, e (ii) il suo contesto può essere dimostrato sulla Base di Credenze corrente mediante risoluzione SLD. In caso di successo, i legami di variabile ricavati durante la valutazione del contesto vengono propagati nel corpo del piano.
+    \item \textbf{Corpo (Body)}: una sequenza finita e ordinata di passi procedurali eseguiti sequenzialmente:
+    \begin{itemize}
+        \item \textbf{Azioni Ambientali}: azioni fisiche o modifiche nel mondo di gioco (ad es. \texttt{move\_to(X, Y)}).
+        \item \textbf{Aggiornamenti Mentali}: asserzione o ritrattazione di credenze interne ($+b$, $-b$).
+        \item \textbf{Sotto-Obiettivi}: invocazione di obiettivi di raggiungimento subordinati ($!g$) da risolvere tramite ulteriori piani gerarchici.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Semantica Operativa e Ciclo di Ragionamento BDI}
+\label{sec:bg:agentspeak:cycle}
+
+La semantica operativa di AgentSpeak formalizza l'evoluzione temporale dell'agente attraverso un ciclo di ragionamento ininterrotto:
+\begin{enumerate}
+    \item \textbf{Percezione e Aggiornamento delle Credenze}: l'agente riceve gli input sensoriali dall'ambiente, aggiorna la propria Base di Credenze e genera i corrispondenti eventi di aggiunta o rimozione ($+b, -b$).
+    \item \textbf{Selezione dell'Evento}: una funzione di selezione degli eventi ($S_E$) preleva un evento dalla Coda degli Eventi per l'elaborazione nel ciclo corrente.
+    \item \textbf{Ricerca dei Piani Rilevanti e Applicabili}: l'agente confronta l'evento selezionato con i trigger dei piani nella libreria per isolare i piani rilevanti. Esegue poi la risoluzione SLD sui rispettivi contesti rispetto alla Base di Credenze per filtrare i piani applicabili.
+    \item \textbf{Selezione dell'Opzione e dell'Intenzione}: una funzione di selezione dell'opzione ($S_O$) individua un piano applicabile. Se il piano risponde a un obiettivo esterno, viene generata una nuova pila di intenzione; se risponde a un sotto-obiettivo, viene impilato in cima all'intenzione esistente.
+    \item \textbf{Esecuzione del Passo d'Azione}: una funzione di selezione dell'intenzione ($S_I$) sceglie un'intenzione attiva ed esegue la prima istruzione nel corpo del piano collocato in cima alla pila. Le azioni fisiche vengono inviate all'esterno, mentre i sotto-obiettivi interni generano nuovi eventi processati ricorsivamente.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \begin{tikzpicture}[
+        node distance=1.1cm and 1.5cm,
+        box/.style={rectangle, draw=black!80, fill=blue!8, thick, rounded corners=3pt, minimum width=4.5cm, minimum height=0.85cm, align=center, font=\footnotesize\bfseries},
+        store/.style={cylinder, shape border rotate=90, draw=black!80, fill=orange!15, aspect=0.25, minimum width=2.4cm, minimum height=0.9cm, align=center, font=\scriptsize},
+        arrow/.style={thick, ->, >=stealth}
+    ]
+        \node (percept)   [box, fill=gray!15] {1. Percezione \& Aggiornamento Credenze};
+        \node (bb)        [store, right=1.2cm of percept] {Base Credenze ($\mathcal{B}$)};
+        
+        \node (eventsel)  [box, below=0.8cm of percept] {2. Selezione Evento ($S_E$)};
+        \node (eq)        [store, right=1.2cm of eventsel] {Coda Eventi ($\mathcal{E}$)};
+        
+        \node (relapp)    [box, below=0.8cm of eventsel] {3. Filtro Piani Rilevanti / Applicabili};
+        \node (pl)        [store, right=1.2cm of relapp] {Libreria Piani ($\mathcal{P}$)};
+        
+        \node (optsel)    [box, below=0.8cm of relapp] {4. Selezione Opzione ($S_O$)};
+        \node (intsel)    [box, below=0.8cm of optsel] {5. Esecuzione Intenzione ($S_I$)};
+        \node (ints)      [store, right=1.2cm of intsel] {Insieme Intenzioni ($\mathcal{I}$)};
+        
+        \draw [arrow] (percept) -- (bb);
+        \draw [arrow] (percept) -- (eventsel);
+        \draw [arrow] (eq) -- (eventsel);
+        \draw [arrow] (eventsel) -- (relapp);
+        \draw [arrow] (pl) -- (relapp);
+        \draw [arrow] (bb) |- (relapp);
+        \draw [arrow] (relapp) -- (optsel);
+        \draw [arrow] (optsel) -- (intsel);
+        \draw [arrow] (intsel) -- (ints);
+        \draw [arrow] (ints.east) -- ++(0.8,0) |- node[pos=0.25, right, font=\scriptsize] {Ciclo Deliberativo Succ.} (percept.east);
+    \end{tikzpicture}
+    \end{adjustbox}
+    \vspace{0.4cm}
+    \caption{Il Ciclo Operativo di Ragionamento in AgentSpeak(L).}
+    \label{fig:agentspeak_cycle}
+\end{figure}
+
+\section{L'Architettura di JASON}
+\label{sec:bg:jason:architecture}
+
+Jason \autocite{bordini2007jason} costituisce la piattaforma open source di riferimento per lo sviluppo e l'esecuzione di Sistemi Multi-Agente programmati in AgentSpeak.
+
+Sviluppato in Java da Rafael H. Bordini e Jomi F. Hübner, Jason traduce il modello teorico BDI in una piattaforma software operativa. Anziché implementare l'interprete come un motore monolitico, Jason ripartisce l'esecuzione cognitiva tra classi Java specializzate che rispecchiano fedelmente i costrutti formali BDI e la semantica operativa.
+
+\subsection{Componenti Principali e Struttura delle Classi}
+\label{sec:bg:jason:components}
+
+Per comprendere i meccanismi runtime di Jason, la sua architettura può essere esaminata attraverso le sue cinque classi primarie: \texttt{Agent}, \texttt{Circumstance}, \texttt{TransitionSystem}, \texttt{AgArch} e \texttt{Environment}.
+
+\subsubsection{Nucleo Cognitivo dell'Agente (\texttt{jason.asSemantics.Agent})}
+
+In Jason, lo stato mentale del singolo agente e le sue primitive deliberative sono incapsulati nella classe principale \texttt{Agent} (denotata formalmente come $\mathit{Ag}$), illustrata nel Listing~\ref{lst:jason_agent}.
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Java, caption={Struttura del nucleo cognitivo (\texttt{Agent.java})}, label={lst:jason_agent}]
+package jason.asSemantics;
+
+public class Agent implements Serializable {
+
+    protected BeliefBase       bb;
+    protected PlanLibrary      pl;
+    protected TransitionSystem ts;
+
+    public int buf(Collection<Literal> percepts) { ... }
+
+    public Event     selectEvent(Queue<Event> events) { ... }
+    public Option    selectOption(List<Option> options) { ... }
+    public Intention selectIntention(Queue<Intention> intentions) { ... }
+    public Message   selectMessage(Queue<Message> mailbox) { ... }
+}
+\end{lstlisting}
+\end{minipage}
+
+\noindent
+La classe \texttt{Agent} coordina quattro sotto-sistemi primari:
+\begin{itemize}
+    \item \textbf{Base di Credenze (\texttt{bb})}: archivia i fatti del primo ordine e le regole deduttive in stile Prolog. Jason arricchisce ogni credenza con una lista esplicita di annotazioni tra parentesi quadre che tracciano l'origine della conoscenza (ad es. \texttt{[source(percept)]} per le percezioni o \texttt{[source(ag1)]} per i messaggi).
+    \item \textbf{Libreria dei Piani (\texttt{pl})}: il repertorio di piani AgentSpeak predefiniti, indicizzati per evento scatenante ($+!g, +b, -b$).
+    \item \textbf{Funzione di Aggiornamento delle Credenze (\texttt{buf})}: confronta le percezioni esterne con l'insieme di percezioni attuali in \texttt{bb}. Ritrattata le percezioni svanite (generando eventi di rimozione $-b$) e asserisce i nuovi percetti annotati con \texttt{[source(percept)]} (generando eventi di aggiunta $+b$).
+    \item \textbf{Funzioni di Selezione}: forniscono implementazioni deterministiche predefinite per la selezione degli eventi ($S_E$), dei piani applicabili ($S_O$), delle intenzioni attive ($S_I$) e dei messaggi in arrivo ($S_M$). Lo sviluppatore può personalizzare le politiche deliberative estendendo \texttt{Agent} e sovrascrivendo questi metodi.
+\end{itemize}
+
+\subsubsection{La Circostanza Operativa (\texttt{jason.asSemantics.Circumstance})}
+
+Mentre la classe \texttt{Agent} incapsula la conoscenza statica e le politiche di selezione, lo stato dinamico a runtime è rappresentato dalla classe \texttt{Circumstance} ($\mathcal{C}$):
+\begin{equation}
+    \mathcal{C} = \langle E, I, A, M, I_A, I_M \rangle
+\end{equation}
+Il Listing~\ref{lst:jason_circumstance} evidenzia come questa tupla formale trovi diretta corrispondenza nelle collezioni Java interne all'interprete.
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Java, caption={Strutture dati principali dello stato operativo (\texttt{Circumstance.java})}, label={lst:jason_circumstance}]
+package jason.asSemantics;
+
+public class Circumstance implements Serializable {
+    private Queue<Event>             E;
+    private Queue<Intention>         I;
+    private Queue<Message>           MB;
+    protected ActionExec             A;
+
+    private Map<Integer, ActionExec> PA;
+    private Map<String, Intention>   PI;
+    private Queue<ActionExec>        FA;
+}
+\end{lstlisting}
+\end{minipage}
+
+\noindent
+Ciascun campo rende operativo un elemento teorico del modello BDI:
+\begin{itemize}
+    \item \textbf{\texttt{E} (Coda degli Eventi)}: accoglie gli eventi pendenti di aggiunta/rimozione credenze ($+b, -b$) e gli eventi di adozione obiettivo ($+!g, +?g$) in attesa di deliberazione.
+    \item \textbf{\texttt{I} (Insieme delle Intenzioni)}: racchiude le intenzioni attive. Ciascuna intenzione è una pila LIFO di \texttt{IntendedMeans} (corpi di piano parzialmente istanziati e unificatori che rappresentano il raggiungimento gerarchico di sotto-obiettivi).
+    \item \textbf{\texttt{A} \& \texttt{PA} ($I_A$)}: in Jason, le azioni fisiche da inviare all'ambiente esterno risiedono in \texttt{A}. All'invio, l'intenzione associata viene sospesa e indicizzata nella mappa delle azioni pendenti (\texttt{PA}) fino alla ricezione del riscontro di completamento tramite \texttt{FA}.
+    \item \textbf{\texttt{MB} ($M$) \& \texttt{PI} ($I_M$)}: \texttt{MB} riceve gli atti comunicativi in ingresso. La mappa delle intenzioni pendenti (\texttt{PI}) conserva le intenzioni sospese in attesa di risposta (ad es. query sincrone \texttt{.send(..., askOne, ...)}) o segnali di sincronizzazione.
+\end{itemize}
+
+\subsubsection{Il Motore del Ciclo di Ragionamento (\texttt{jason.asSemantics.TransitionSystem})}
+
+La semantica di esecuzione di AgentSpeak è implementata dalla classe \texttt{TransitionSystem}. Essa guida l'agente attraverso una sequenza deterministica di stati di transizione formali, raggruppati in tre macro-fasi: \texttt{sense()}, \texttt{deliberate()} e \texttt{act()}, come delineato nel Listing~\ref{lst:jason_ts}.
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Java, caption={Ciclo di ragionamento e transizioni di stato (\texttt{TransitionSystem.java})}, label={lst:jason_ts}]
+package jason.asSemantics;
+
+public class TransitionSystem {
+
+    public enum State {
+        StartRC, SelEv, RelPl, ApplPl, SelAppl, FindOp, AddIM, ProcAct, SelInt, ExecInt, ClrInt
+    }
+
+    public void reasoningCycle() {
+        sense();
+        deliberate();
+        act();
+    }
+}
+\end{lstlisting}
+\end{minipage}
+
+\noindent
+Il motore esegue otto stadi di transizione sequenziali durante ogni ciclo:
+\begin{enumerate}
+    \item \textbf{Percezione (\texttt{ProcAgPercepts})}: l'architettura acquisisce le percezioni dall'ambiente mediante \texttt{getAgArch().perceive()} ed esegue \texttt{ag.buf(...)} per inserire eventi $+b$ e $-b$ in $E$.
+    \item \textbf{Elaborazione dei Messaggi (\texttt{RecMsg} / \texttt{applyProcMsg})}: ispeziona la casella postale $M$; i messaggi in arrivo vengono convertiti in aggiornamenti di credenze o eventi obiettivo in $E$, oppure risvegliano intenzioni sospese in \texttt{PI}.
+    \item \textbf{Selezione dell'Evento (\texttt{SelEv})}: $S_E$ estrae un evento $e \in E$ per la deliberazione attiva.
+    \item \textbf{Recupero dei Piani Rilevanti (\texttt{RelPl})}: $PL$ viene interrogata alla ricerca dei piani il cui evento scatenante unifichi con $e$.
+    \item \textbf{Risoluzione dei Piani Applicabili (\texttt{ApplPl})}: la risoluzione SLD valuta i contesti dei piani candidati rispetto a $BB$ sotto l'unificatore corrente per filtrare i piani applicabili.
+    \item \textbf{Selezione dell'Opzione (\texttt{SelAppl})}: $S_O$ sceglie un piano applicabile dall'insieme dei candidati.
+    \item \textbf{Gestione dell'Intenzione (\texttt{AddIM})}: crea una nuova intenzione in $I$ se $e$ è un evento esterno, oppure impila il piano selezionato in cima all'intenzione esistente se $e$ è stato generato da un sotto-obiettivo interno.
+    \item \textbf{Esecuzione dell'Intenzione (\texttt{SelInt} \& \texttt{ExecInt})}: $S_I$ sceglie un'intenzione attiva $i \in I$ e fa avanzare l'istruzione del piano in cima alla pila. Le azioni ambientali confluiscono in \texttt{A} e vengono inviate tramite \texttt{AgArch.act()}, le azioni interne (ad es. \texttt{.print}) sono eseguite localmente e i sotto-obiettivi ($!g$) inseriscono nuovi eventi interni.
+\end{enumerate}
+
+\subsubsection{Il Bridge Architetturale (\texttt{jason.architecture.AgArch})}
+
+Per garantire un rigoroso disaccoppiamento tra il ragionamento BDI e l'infrastruttura esterna, Jason adotta il pattern Adapter attraverso la classe \texttt{AgArch} (Listing~\ref{lst:jason_agarch}).
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Java, caption={Livello di astrazione infrastrutturale (\texttt{AgArch.java})}, label={lst:jason_agarch}]
+package jason.architecture;
+
+public class AgArch {
+
+    public Collection<Literal> perceive() { ... }
+    public void                checkMail() { ... }
+    public void                sendMsg(Message m) throws Exception { ... }
+
+    public void act(ActionExec action) { ... }
+    public void actionExecuted(ActionExec act) {
+        getTS().getC().addFeedbackAction(act);
+        wakeUpAct();
+    }
+}
+\end{lstlisting}
+\end{minipage}
+
+\noindent
+Il livello \texttt{AgArch} astrae le operazioni di I/O, il networking e la gestione dei thread specifiche della piattaforma. Sia che un agente venga eseguito in una JVM simulata, sia su una rete distribuita JADE/HTTP o a bordo di hardware robotico reale (ad es. tramite ROS), il nucleo cognitivo rimane invariato; unicamente \texttt{AgArch} viene adattata per instradare \texttt{perceive()}, \texttt{act()} e \texttt{sendMsg()}.
+
+\subsubsection{Ambiente di Simulazione Esterno (\texttt{jason.environment.Environment})}
+
+I mondi esterni, fisici o simulati, sono modellati estendendo la classe \texttt{Environment}, come mostrato nel Listing~\ref{lst:jason_env}.
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Java, caption={Interfaccia dell'ambiente di simulazione (\texttt{Environment.java})}, label={lst:jason_env}]
+package jason.environment;
+
+public class Environment {
+
+    public Collection<Literal> getPercepts(String agName) { ... }
+
+    public boolean executeAction(String agName, Structure act) {
+
+        return false;
+    }
+}
+\end{lstlisting}
+\end{minipage}
+
+\noindent
+Lo sviluppatore dell'ambiente sovrascrive il metodo \texttt{executeAction(agName, act)} per implementare gli effetti fisici delle azioni degli agenti (come il movimento su una griglia o il controllo di attuatori) e gestisce l'elenco dei percetti accessibile da \texttt{getPercepts(agName)}.
+
+\subsection{Gestione dei Messaggi e Atti Comunicativi}
+\label{sec:bg:jason:communication}
+
+La comunicazione inter-agente in Jason affonda le radici nella teoria degli atti linguistici, ispirandosi ai principi di FIPA-ACL \autocite{fipa2002spec} e KQML. Ciascun messaggio scambiato è modellato come una tupla formale in \texttt{jason.asSemantics.Message}:
+\begin{equation}
+    \langle \text{sender}, \text{receiver}, \text{performative}, \text{content} \rangle
+\end{equation}
+in cui la \emph{performativa} (forza illocutoria) indica al destinatario la modalità con cui interpretare il contenuto.
+
+\subsubsection{Atti Comunicativi Supportati}
+
+Jason supporta nativamente piani standardizzati (definiti in \texttt{kqmlPlans.asl}) per la gestione delle principali performative comunicative:
+\begin{itemize}
+    \item \textbf{\texttt{tell}}: informa il destinatario che una proposizione è creduta vera. La proposizione viene aggiunta alla base $BB$ del ricevente con annotazioni di provenienza (quali \texttt{[source(agent1)]}).
+    \item \textbf{\texttt{untell}}: informa il ricevente che una proposizione non è più ritenuta vera, rimuovendola dalla base $BB$.
+    \item \textbf{\texttt{achieve}}: richiede al destinatario di adottare un obiettivo di raggiungimento, inserendo un evento $+!g$ (annotato con la relativa sorgente) in $E$ e attivando la risoluzione dei piani.
+    \item \textbf{\texttt{unachieve}}: richiede la cancellazione di un obiettivo precedentemente richiesto, attivando \texttt{.drop\_desire}.
+    \item \textbf{\texttt{askOne} / \texttt{askAll}}: interroga in modo sincrono o asincrono la base $BB$ del destinatario mediante obiettivi di test con unificazione ($?g$), replicando con un corrispondente messaggio \texttt{tell}.
+\end{itemize}
+
+\subsubsection{Trasmissione dei Messaggi tramite \texttt{.send}}
+
+Un agente avvia la comunicazione impiegando l'azione interna predefinita \texttt{.send}:
+\begin{equation}
+    \text{\texttt{.send(recipient, performative, content)}}
+\end{equation}
+L'esecuzione di \texttt{.send} delega la costruzione del pacchetto al modulo \texttt{jason.\allowbreak stdlib.\allowbreak send}, che invia il messaggio tramite \texttt{AgArch.sendMsg(m)}. L'architettura del destinatario deposita il messaggio nella casella $M$, dove \texttt{RecMsg} ne effettua il disimballaggio durante la successiva fase di percezione.
+
+\section{Teoria dei Compilatori e Pipeline del Transpilatore}
+\label{sec:bg:compiler:pipeline}
+
+Per superare l'overhead dell'interpretazione a runtime e le pause non deterministiche del Garbage Collector della JVM negli ambienti interattivi, l'architettura sviluppata in questa tesi adotta un approccio basato sulla \textbf{transpilazione sorgente-sorgente}: tradurre Ahead-Of-Time (AOT) il codice dichiarativo AgentSpeak direttamente in codice C++17 nativo e fortemente tipizzato.
+
+La pipeline di transpilazione si fonda sui principi classici della teoria dei linguaggi formali e della costruzione dei compilatori \autocite{aho2006compilers}, come illustrato nella Figura~\ref{fig:transpiler:pipeline}:
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[
+		node distance = 1.3cm and 0cm,
+		auto,
+		stage/.style = {
+			rectangle, 
+			draw=black!80, 
+			fill=blue!6, 
+			thick,
+			rounded corners=2pt,
+			text width=8.5cm, 
+			minimum height=1cm, 
+			align=center,
+			font=\small
+		},
+		artifact/.style = {
+			font=\scriptsize\ttfamily, 
+			text=black!70, 
+			fill=white, 
+			inner sep=2pt
+		},
+		arrow/.style = {
+			-{Stealth[scale=1.1]}, 
+			thick, 
+			draw=black!75
+		}
+		]
+		
+		\node (src) [stage, fill=gray!10, dashed] 
+		{\textbf{Codice Sorgente AgentSpeak} (\texttt{.asl})};
+		
+		\node (lex) [stage, below=of src] 
+		{\textbf{1. Analisi Lessicale (Lexer / DFA)}};
+		
+		\node (parse) [stage, below=of lex] 
+		{\textbf{2. Analisi Sintattica (Parser / LALR o Earley)}};
+		
+		\node (ast) [stage, below=of parse] 
+		{\textbf{3. Costruzione dell'AST}};
+		
+		\node (sem) [stage, below=of ast] 
+		{\textbf{4. Analisi Semantica \& Controllo dei Tipi}};
+		
+		\node (codegen) [stage, below=of sem] 
+		{\textbf{5. Generazione del Codice Basata su Template}};
+		
+		\node (target) [stage, below=of codegen, fill=green!8, draw=green!60!black] 
+		{\textbf{Codice Finale Nativo C++17}};
+		
+		\draw [arrow] (src)     -- node[artifact] {Flusso Caratteri} (lex);
+		\draw [arrow] (lex)     -- node[artifact] {Flusso Token Tipizzati} (parse);
+		\draw [arrow] (parse)   -- node[artifact] {Albero di Derivazione Concreto} (ast);
+		\draw [arrow] (ast)     -- node[artifact] {Albero Sintattico Astratto (AST)} (sem);
+		\draw [arrow] (sem)     -- node[artifact] {AST Decorato / Validato} (codegen);
+		\draw [arrow] (codegen) -- node[artifact] {Emissione Classi} (target);
+		
+	\end{tikzpicture}
+	\vspace{0.4cm}
+	\caption{Pipeline del Transpilatore Sorgente-Sorgente: da AgentSpeak a C++17 nativo.}
+	\label{fig:transpiler:pipeline}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Definizione della Grammatica Non Contestuale (CFG)}:
+    la sintassi formale di AgentSpeak è definita come una quadrupla di grammatica non contestuale $G = \langle V, \Sigma, R, S \rangle$, in cui:
+    \begin{itemize}
+        \item $V$ rappresenta l'insieme delle \emph{variabili non terminali} (ad es. \texttt{plan}, \texttt{trigger}, \texttt{context}, \texttt{body});
+        \item $\Sigma$ indica l'alfabeto dei \emph{token terminali} (operatori logici, identificatori, letterali);
+        \item $R$ costituisce l'insieme finito delle \emph{regole di produzione};
+        \item $S \in V$ è il \emph{simbolo iniziale} della grammatica.
+    \end{itemize}
+
+    \item \textbf{Analisi Lessicale (Lexing)}:
+    il flusso grezzo di caratteri del file sorgente \texttt{.asl} viene analizzato da un lexer fondato su \textbf{Automi a Stati Finiti Deterministici} (DFA). Esso converte le sequenze di caratteri in token atomici categorizzati (funtori, variabili logiche maiuscole, costanti stringa, valori numerici e delimitatori di punteggiatura), scartando spazi bianchi e commenti.
+
+	\item \textbf{Analisi Sintattica (Parsing): Algoritmi LALR vs. Earley}:
+	il parser valida e organizza la sequenza di token in conformità con le produzioni grammaticali. Due paradigmi di parsing risultano dominanti nella teoria dei compilatori:
+	\begin{itemize}
+		\item \textbf{Parser LALR(1) (Look-Ahead LR)}: analisi bottom-up shift-reduce deterministica con lookahead a un singolo token. Offre complessità temporale strettamente lineare $\mathcal{O}(n)$ e ridotto consumo di memoria, ma richiede una grammatica non ambigua priva di conflitti shift/reduce. Il parser inserisce i token in ingresso su uno stack e li riduce non appena corrispondono a una regola di produzione; di conseguenza, non può esplorare molteplici percorsi di derivazione in parallelo e fallisce qualora sorgano ambiguità sintattiche.
+		
+		\item \textbf{Parser di Earley}: algoritmo di programmazione dinamica capace di analizzare qualsiasi grammatica non contestuale (comprese quelle ambigue o con ricorsione a sinistra) con una complessità nel caso peggiore pari a $\mathcal{O}(n^3)$, pur operando in tempo lineare $\mathcal{O}(n)$ su grammatiche deterministiche. A differenza dei parser deterministici basati su stack, tiene traccia simultaneamente di tutti gli stati di derivazione candidati lungo il flusso di input, scartando via via i rami invalidi con il consumo dei token; ciò lo rende universale ma computazionalmente più oneroso.
+	\end{itemize}
+    Nel nostro transpilatore, la grammatica AgentSpeak è stata concepita appositamente per essere analizzata in modo deterministico ed efficiente generando un albero di derivazione concreto; pertanto, è stato adottato l'algoritmo \textbf{LALR(1)}.
+
+    \item \textbf{Costruzione dell'Albero Sintattico Astratto (AST)}:
+    l'albero sintattico concreto conserva simboli di punteggiatura ridondanti (delimitatori, parentesi, frecce \texttt{<-}). La fase successiva sintetizza un \textbf{Albero Sintattico Astratto} (AST): una struttura dati gerarchica pura in cui ciascun nodo rappresenta un'entità cognitiva (il nodo radice Agent, nodi figli per Credenze iniziali, Regole di Horn e dichiarazioni di Piano corredate da Trigger, espressioni di Contesto e sequenze di passi del Corpo).
+
+    \item \textbf{Analisi Semantica e Controllo dei Tipi}:
+    l'AST viene percorso per garantire la coerenza logica: verifica dell'uniformità di arità dei funtori, controllo della correttezza degli operatori nelle espressioni aritmetiche e analisi dello scope delle variabili (distinguendo le variabili vincolate nel trigger/contesto da quelle non istanziate introdotte nei sotto-obiettivi).
+
+    \item \textbf{Generazione del Codice Basata su Template}:
+    la generazione del codice impiega un motore di templating strutturato (\textbf{Jinja2}). L'AST validato viene trasformato in rappresentazioni intermedie e iniettato in template C++ predefiniti, generando una classe C++ indipendente per ogni piano (come descritto nel Capitolo~\ref{ch:architecture}, ciascuna classe di piano fornisce metodi dedicati per la valutazione del contesto, l'interazione con l'ambiente e l'esecuzione cooperativa a coroutine). Il codice risultante è in standard moderno \textbf{C++17}, pienamente ottimizzabile dai compilatori statici di sistema (GCC, Clang, MSVC) con un overhead di interpretazione pari a zero.
+\end{enumerate}
+
+\section{Architettura dei Motori di Gioco e Frame Budgeting}
+\label{sec:bg:game:engine}
+
+L'integrazione di agenti cognitivi BDI nei moderni motori di gioco (quali Godot Engine, Unreal Engine o Unity) richiede di armonizzare il ciclo di ragionamento deliberativo dell'agente con il battito operativo del motore ospite: il \textbf{Game Loop}.
+
+\subsection{Struttura del Game Loop}
+
+Un motore di gioco in tempo reale esegue ininterrottamente un ciclo basato su singoli fotogrammi (frame). A ogni iterazione, il motore compie quattro macro-fasi sequenziali:
+\begin{enumerate}
+    \item \textbf{Elaborazione dell'Input e degli Eventi di Sistema}: interroga e smista gli input periferici (tastiera, mouse, controller di gioco) e gli eventi del sistema operativo.
+    \item \textbf{Simulazione Fisica e Gestione delle Collisioni}: fa avanzare i passi di integrazione numerica per i corpi rigidi, calcola il rilevamento delle collisioni nelle fasi broad-phase e narrow-phase e valuta i vincoli cinematici (frequentemente a passo fisso, ad es. $60\,\text{Hz}$).
+	\item \textbf{Logica di Gioco e Intelligenza Artificiale}: esegue gli script di gameplay, aggiorna gli NPC, fa progredire le macchine a stati decisionali ed elabora i cicli di percezione e azione degli agenti.
+	\item \textbf{Rendering Grafico e Sintesi Audio}: calcola la geometria del grafo di scena, effettua il frustum e l'occlusion culling (il primo rimuovendo gli oggetti esterni al campo visivo della telecamera, il secondo scartando quelli nascosti da geometrie opache), invia i comandi di disegno alle API grafiche (Vulkan, DirectX, Metal, OpenGL) e mixa i buffer audio spazializzati.
+\end{enumerate}
+
+\subsection{Analisi del Frame Budget e Vincoli in Tempo Reale}
+
+Al fine di garantire una fluidità visiva priva di micro-scatti (\emph{stuttering}), il Game Loop deve completare l'intera elaborazione del fotogramma entro una rigorosa soglia temporale nota come \textbf{Frame Budget}:
+\begin{itemize}
+    \item A una frequenza di aggiornamento standard di \textbf{60 FPS}, il tempo totale disponibile per fotogramma è:
+    \begin{equation}
+        \Delta t_{\text{frame}} = \frac{1000\,\text{ms}}{60} \approx 16.66\,\text{ms}
+    \end{equation}
+    \item Su monitor da gioco ad alta frequenza e visori di Realtà Virtuale (VR) operanti a \textbf{120 FPS}, il budget si contrae a:
+    \begin{equation}
+        \Delta t_{\text{frame}} = \frac{1000\,\text{ms}}{120} \approx 8.33\,\text{ms}
+    \end{equation}
+\end{itemize}
+
+Nell'ingegneria del software per videogiochi reali, l'impegno della CPU è per larga parte assorbito dal rendering grafico (circa $8\text{--}10\,\text{ms}$) e dal calcolo della fisica e delle collisioni (circa $2\text{--}4\,\text{ms}$). Di conseguenza, il tempo di calcolo assegnato all'intero sottosistema di Intelligenza Artificiale per tutti gli NPC attivi simultaneamente è compresso in una stretta finestra compresa tra \textbf{1.0 e 2.5\,ms per fotogramma}.
+
+\subsection{Implicazioni Architetturali per gli Agenti BDI}
+
+Questo rigido vincolo temporale impone stringenti requisiti non funzionali all'esecuzione nativa BDI:
+\begin{itemize}
+    \item \textbf{Determinismo e Assenza di Pause di Garbage Collection}: l'esecuzione deve risultare strettamente deterministica, eliminando i picchi stocastici di latenza causati dai Garbage Collector automatici (come nei runtime Java o C\#), che superano regolarmente la soglia di $16.66\,\text{ms}$ provocando vistosi cali di frame rate.
+    \item \textbf{Deliberazione Cooperativa Non Bloccante (Time-Sliced)}: il ragionamento degli agenti non può svolgersi in cicli bloccanti. Se un'azione fisica richiede molteplici fotogrammi per compiersi (ad es. la navigazione lungo un percorso), l'intenzione deve sospendere il proprio stato di esecuzione e cedere il controllo della CPU al ciclo di gioco, riprendendo unicamente al ricevimento di un segnale asincrono di completamento.
+    \item \textbf{Spazio di Indirizzamento Condiviso nel Motore}: compilando gli agenti come estensioni native (come GDExtension per Godot o plugin C++ nativi per Unreal), essi risiedono nello stesso identico spazio di memoria di processo del motore di gioco. Le percezioni sensoriali e i comandi di azione vengono eseguiti come chiamate dirette a funzioni C++, con zero overhead di serializzazione o latenza di rete.
+\end{itemize}
+
+\section{Data-Oriented Design e Architetture di Memoria}
+\label{sec:bg:dod}
+
+Per sostenere la deliberazione complessa di molteplici agenti entro i rigidi budget temporali imposti dai motori di gioco in tempo reale, le architetture software cognitive devono essere progettate tenendo in stretta considerazione i vincoli fisici dell'hardware moderno. Questa sezione definisce i fondamenti teorici del \textbf{Data-Oriented Design} (DOD), analizza il comportamento micro-architetturale delle moderne gerarchie di memoria ed esamina le ragioni che hanno condotto l'industria dei videogiochi e delle simulazioni a convergere su questo paradigma.
+
+\subsection{La Realtà dell'Hardware e il Muro della Memoria}
+
+Per diversi decenni, l'ingegneria dei semiconduttori ha seguito la Legge di Moore e lo scaling di Dennard, consentendo crescite esponenziali nella frequenza di clock delle unità centrali di elaborazione (CPU). Ciononostante, i tempi di accesso alla memoria ad accesso casuale dinamica (DRAM) sono progrediti con un ritmo considerevolmente inferiore. Nella loro analisi seminale, Wulf e McKee \autocite{wulf1995hitting} hanno qualificato tale divario con l'espressione \textbf{Muro della Memoria} (\emph{Memory Wall}): la condizione in cui il throughput complessivo del sistema è limitato non dalla potenza di calcolo aritmetico, bensì dalla latenza di trasferimento dei dati tra la memoria principale e il processore.
+
+Nei microprocessori superscalari odierni, le unità aritmetico-logiche operano a frequenze di svariati gigahertz, capaci di compiere molteplici istruzioni per ciclo di clock. Al contrario, recuperare una parola di memoria non presente in cache dalla DRAM richiede all'incirca tra i $150$ e i $200$ cicli di clock. Durante questo intervallo di latenza, le pipeline di esecuzione del processore restano in stallo, disperdendo centinaia di cicli operativi potenziali.
+
+Per ovviare a tale discrepanza, le moderne architetture di calcolo integrano una gerarchia multilivello di memorie cache in RAM statica ad altissima velocità, analizzata quantitativamente da Hennessy e Patterson \autocite{hennessy2017computer}:
+\begin{itemize}
+    \item \textbf{Cache di Livello 1 (L1):} suddivisa in cache istruzioni (L1i) e cache dati (L1d), posizionata direttamente all'interno del core di esecuzione (tipicamente tra $32$ e $48\,\text{KB}$). La latenza di accesso è rapidissima, richiedendo appena $4\text{--}5$ cicli di clock.
+    \item \textbf{Cache di Livello 2 (L2):} cache intermedia dedicata a ciascun core (solitamente tra $512\,\text{KB}$ e $1\,\text{MB}$), accessibile in circa $12\text{--}14$ cicli di clock.
+    \item \textbf{Cache di Livello 3 (L3):} condivisa tra tutti i core del chip (generalmente tra $16$ e $64\,\text{MB}$), con latenze comprese tra $40$ e $60$ cicli di clock.
+\end{itemize}
+
+Un aspetto cruciale risiede nel fatto che i controller di memoria moderni non trasferiscono mai singoli byte sul bus di memoria: i trasferimenti avvengono esclusivamente in blocchi allineati e uniformi di $64$ byte, noti come \textbf{linee di cache} (\emph{cache lines}). La programmazione ad alte prestazioni dipende strettamente dalla massimizzazione di due principi essenziali di località:
+\begin{enumerate}
+    \item \textbf{Località Spaziale:} se una locazione di memoria viene letta, è altamente probabile che le locazioni contigue vengano accedute a breve. Se gli elementi di dato sono memorizzati consecutivamente all'interno della medesima linea di cache da 64 byte, un unico caricamento soddisfa molteplici istruzioni successive senza generare ulteriori accessi alla DRAM.
+    \item \textbf{Località Temporale:} se un dato viene acceduto, è probabile che venga riutilizzato nel prossimo futuro. Il contenimento della dimensione del working set assicura che i dati permangano residenti nelle veloci cache L1 ed L2.
+\end{enumerate}
+
+In aggiunta, i processori attuali incorporano moduli di prefetching hardware che monitorano costantemente gli accessi alla memoria. Quando i dati vengono scansionati con passi lineari e prevedibili (come nell'iterazione su un array contiguo), il prefetcher anticipa le letture future e pre-carica le linee di cache successive dalla DRAM alla cache L1 prima ancora che la CPU le richieda esplicitamente, mascherando efficacemente la latenza di memoria.
+
+\subsection{Il Cambio di Paradigma: Programmazione a Oggetti vs. Data-Oriented Design}
+
+Per lungo tempo lo sviluppo software aziendale e accademico è stato dominato dalla \textbf{Programmazione Orientata agli Oggetti} (OOP). L'approccio OOP modella i sistemi software attorno a categorie concettuali di stampo antropomorfico: le entità di dominio sono incapsulate in oggetti che aggregano stato mutevole e comportamento polimorfico.
+
+Pur offrendo astrazioni di valore per la scomposizione architetturale ad alto livello, l'OOP evidenzia gravi inefficienze micro-architetturali se applicata a domini intensivi ed esigenti in tempo reale:
+\begin{itemize}
+    \item \textbf{Puntatori Sparsi e Frammentazione dell'Heap:} nell'OOP, le entità composte vengono allocate come oggetti isolati sull'heap, interconnessi mediante puntatori o riferimenti. L'attraversamento di un grafo di oggetti richiede la dereferenziazione di molteplici livelli di puntatori distribuiti casualmente in memoria (\emph{pointer chasing}). Ciascun puntatore rischia di puntare a una differente linea di cache da 64 byte, provocando l'espulsione delle linee attive e inducendo costosi miss nelle cache L1 ed L2.
+    \item \textbf{Overhead Occulto di Memoria:} nei runtime gestiti a oggetti (come Java o C\#), ogni singola istanza comporta un'intestazione (\emph{object header}, tipicamente di $12\text{--}16$ byte su architetture a 64 bit) adibita a memorizzare metadati di classe, marcatori del garbage collector e lock di sincronizzazione. Per strutture dati di piccole dimensioni (quali letterali simbolici, coordinate o legami logici), l'overhead dei metadati supera frequentemente la dimensione del carico utile effettivo.
+    \item \textbf{Indirezione Polimorfica:} le invocazioni di metodi virtuali si affidano al dispatch dinamico per mezzo di tabelle dei metodi virtuali (\emph{vtable}), introducendo un'indirezione tramite puntatore a funzione che ostacola l'inlining del compilatore e la predizione delle diramazioni (\emph{branch prediction}).
+\end{itemize}
+
+A fronte di questi colli di bottiglia hardware, il \textbf{Data-Oriented Design} (DOD) è stato formulato come filosofia ingegneristica alternativa, resa popolare nella programmazione di motori di gioco da Mike Acton \autocite{acton2014dod} e formalizzata organicamente da Richard Fabian \autocite{fabian2018dod}.
+
+Il Data-Oriented Design inverte le priorità dell'OOP: anziché strutturare il software attorno a classificazioni concettuali astratte (``cosa le cose \emph{sono}''), il DOD organizza il software attorno alle trasformazioni fisiche dei dati (``cosa la macchina \emph{fa} con i dati''). Nel paradigma DOD:
+\begin{itemize}
+    \item Le strutture dati sono organizzate in modo da allinearsi con i confini delle linee di cache e con schemi di accesso sequenziale alla memoria.
+    \item I grafi di oggetti eterogenei sono convertiti in array compatti e omogenei o in buffer contigui.
+    \item L'elaborazione è strutturata come trasformazione batch su flussi continui di dati, massimizzando il throughput delle istruzioni e facilitando la vettorizzazione automatica SIMD (Single Instruction, Multiple Data).
+\end{itemize}
+
+\subsection{Rilevanza Industriale e Scalabilità Enterprise}
+
+L'adozione del Data-Oriented Design è divenuta una necessità strutturale nell'intrattenimento interattivo e nelle simulazioni computazionali ad alte prestazioni:
+\begin{itemize}
+    \item \textbf{Architetture Entity-Component-System (ECS):} i principali motori di gioco commerciali hanno riprogettato il proprio nucleo runtime attorno a framework ECS data-oriented, come il \emph{Data-Oriented Technology Stack} (DOTS) di Unity e il \emph{Mass Entity System} di Unreal Engine. Nei framework ECS, le entità si riducono a semplici identificatori interi, mentre i dati dei componenti sono disposti in tabelle di memoria contigue (\emph{archetype arrays}), consentendo iterazioni parallele ad altissima densità di cache.
+    \item \textbf{Eliminazione della Latenza del Garbage Collector:} le simulazioni interattive operanti a 60 o 120 FPS non possono tollerare i picchi stocastici di latenza generati dai Garbage Collector a tracciamento. I runtime gestiti arrestano periodicamente l'esecuzione del programma per scansionare i grafi degli oggetti e liberare la memoria heap non referenziata (fasi \emph{Stop-the-World}). Al contrario, le architetture native orientate ai dati applicano una gestione deterministica del ciclo di vita della memoria, azzerando le fluttuazioni di latenza a runtime.
+    \item \textbf{Efficienza Economica e Infrastrutturale:} nelle applicazioni industriali che simulano popolazioni imponenti, come le reti di mobilità urbana, le simulazioni di addestramento militare e i mondi virtuali multigiocatore, scalare il numero di agenti in ambienti runtime gestiti conduce rapidamente alla saturazione della CPU e all'esaurimento della memoria, richiedendo costose infrastrutture server distribuite. Raggruppando i dati degli agenti in memoria contigua, il DOD massimizza la densità computazionale, consentendo l'esecuzione di migliaia di agenti cognitivi concorrenti su un unico host fisico e abbattendo drasticamente i costi di infrastruttura cloud.
+    \item \textbf{Efficienza Energetica nei Sistemi Embedded ed Edge:} nella robotica autonoma, nei dispositivi indossabili e nei sistemi mobili, il traffico sul bus di memoria è la causa primaria di dissipazione dinamica di energia. Mantenendo l'elaborazione dei dati localizzata all'interno delle cache della CPU e riducendo al minimo i trasferimenti dalla DRAM esterna, le architetture orientate ai dati riducono marcatamente il consumo di energia elettrica, abilitando compiti di ragionamento deliberativo avanzato anche su hardware edge con vincoli di batteria.
+\end{itemize}

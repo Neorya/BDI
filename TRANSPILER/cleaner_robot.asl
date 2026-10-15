@@ -1,53 +1,53 @@
 // Initial beliefs
-batteria(100).
-posizione(caricabatterie).
-stanza(cucina).
-stanza(soggiorno).
-sporco(soggiorno).
+battery(100).
+position(chargestation).
+room(kitchen).
+room(living_room).
+dirty(living_room).
 
 // Initial goal
 +!start : true <- 
     .print("Robot ready for cleaning");
-    !ispeziona.
+    !inspect_rooms.
 
 // Plan: Inspect rooms
-+!ispeziona : batteria(B) & B > 30 <-
++!inspect_rooms : battery(B) & B > 30 <-
     .print("Battery sufficient (", B, "%). Starting inspection...");
-    !pulisci_se_sporco.
+    !clean_if_dirty.
 
 // Plan: Go recharge if battery low
-+!ispeziona : batteria(B) & B <= 30 <-
++!inspect_rooms : battery(B) & B <= 30 <-
     .print("Battery low (", B, "%). Going to recharge.");
-    !ricarica.
+    !recharge.
 
 // Plan: Search dirty rooms
-+!pulisci_se_sporco : sporco(S) <-
++!clean_if_dirty : dirty(S) <-
     .print("Found dirt in: ", S);
-    muoviti(S);
-    -posizione(caricabatterie);
-    +posizione(S);
-    pulisci(S);
-    -sporco(S);
+    move_to(S);
+    -position(chargestation);
+    +position(S);
+    clean_room(S);
+    -dirty(S);
     .print("Room ", S, " cleaned!");
-    !ispeziona.
+    !inspect_rooms.
 
-+!pulisci_se_sporco : not sporco(_) <-
++!clean_if_dirty : not dirty(_) <-
     .print("All rooms are clean. Resting.");
-    muoviti(caricabatterie);
-    -posizione(soggiorno);
-    -posizione(cucina);
-    +posizione(caricabatterie).
+    move_to(chargestation);
+    -position(living_room);
+    -position(kitchen);
+    +position(chargestation).
 
 // Plan: Recharge
-+!ricarica : posizione(caricabatterie) <-
++!recharge : position(chargestation) <-
     .print("Charging...");
-    -batteria(_);
-    +batteria(100);
+    -battery(_);
+    +battery(100);
     .print("Recharge complete.");
-    !ispeziona.
+    !inspect_rooms.
 
-+!ricarica : not posizione(caricabatterie) <-
-    muoviti(caricabatterie);
-    -posizione(_);
-    +posizione(caricabatterie);
-    !ricarica.
++!recharge : not position(chargestation) <-
+    move_to(chargestation);
+    -position(_);
+    +position(chargestation);
+    !recharge.

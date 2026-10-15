@@ -1,0 +1,54 @@
+\documentclass{masterthesis}
+% masterthesis per Informatica (Computer Science)
+% masterthesis_ceng per Ingegneria Informatica
+% usare l'opzione [nocoverpage] per velocizzare la compilazione saltando la copertina
+
+\input{preamble}
+\usepackage{tikz}
+\usepackage{float}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+\addbibresource{bib.bib}
+
+\input{acronyms}
+
+\begin{document}
+
+\title{VESNAPRO C++: Framework BDI Nativo ad Alte Prestazioni con Compilazione Ahead-of-Time per Game Engine}
+
+\author{Francesco Matano}
+
+\advisor{Davide Ancona}
+
+\examiner{Viviana Mascardi}
+
+\maketitle
+
+\begin{abstract}
+	L'architettura Belief-Desire-Intention (BDI) rappresenta ormai uno standard architetturale e metodologico consolidato per lo sviluppo di agenti autonomi intelligenti e NPC (\emph{Non-Player Characters}) sia nei videogiochi che nei moderni contesti di simulazione interattiva.
+	La tecnologia di riferimento storicamente analizzata e studiata in questa tesi \`e la piattaforma open-source Jason. Tuttavia, tale ambiente \`e sviluppato interamente in Java, introducendo inefficienze prestazionali dovute alla Java Virtual Machine (JVM), overhead di garbage collection non deterministici e vincoli architetturali critici negli ambienti di sviluppo videoludici a 60~FPS.
+
+	L'obiettivo principale di questo lavoro di tesi consiste nella progettazione e nello sviluppo di una toolchain completa di transpiling ahead-of-time (AOT) capace di tradurre sorgenti dichiarativi AgentSpeak (\texttt{.asl}) direttamente in unit\`a di traduzione native C++17. Il codice sintetizzato \`e specificamente ottimizzato per interfacciarsi con un framework di runtime BDI C++ nativo ad alte prestazioni (\texttt{bdi\_core}), che replica fedelmente la semantica formale e il ciclo deliberativo di Jason azzerando l'allocazione dinamica di memoria nel ciclo critico.
+	
+	A completamento del sistema, il framework \`e integrato nativamente nel motore di gioco Godot 4 mediante l'interfaccia GDExtension, esponendo un nodo SceneTree (\texttt{BDIAgentNative}) che sincronizza il ciclo cognitivo con il frame rate grafico e supporta azioni fisiche durative asincrone. La validazione empirica condotta su molteplici scenari di stress dimostra speedup nell'ordine di $50\times$--$100\times$ e riduzioni di memoria dell'ordine dell'$80\%$ rispetto a Jason, comprovando la piena fattibilit\`a industriale dell'approccio.
+\end{abstract}
+
+\tableofcontents
+
+\include{introduzione}
+
+\include{background}
+
+\include{lavori_correlati}
+
+\include{architettura}
+
+\include{implementazione}
+
+\include{guida_integrazione}
+
+\include{conclusioni}
+
+\printbibliography
+
+\end{document}

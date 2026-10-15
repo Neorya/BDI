@@ -1,7 +1,7 @@
 // Base facts (explicit beliefs)
 battery_level(15).
-dirt_detected("cucina").
-dirt_detected("salotto").
+dirt_detected("kitchen").
+dirt_detected("living_room").
 
 // RULE 1: Deduces if the agent is in "low_battery" state based on numerical level
 low_battery :- battery_level(B) & B <= 20 .

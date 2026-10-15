@@ -1,54 +1,54 @@
-// Credenze iniziali
-batteria(100).
-posizione(caricabatterie).
-stanza(cucina).
-stanza(soggiorno).
-sporco(soggiorno).
+// Initial beliefs
+battery(100).
+position(chargestation).
+room(kitchen).
+room(living_room).
+dirty(living_room).
 
-// Obiettivo iniziale
+// Initial goal
 +!start : true <- 
-    .print("Robot Cleaner pronto per le pulizie");
-    !ispeziona.
+    .print("Cleaner Robot ready for cleaning");
+    !inspect_rooms.
 
-// Piano: Ispeziona le stanze
-+!ispeziona : batteria(B) & B > 30 <-
-    .print("Batteria sufficiente (", B, "%). Inizio ispezione...");
-    !pulisci_se_sporco.
+// Plan: Inspect rooms
++!inspect_rooms : battery(B) & B > 30 <-
+    .print("Battery sufficient (", B, "%). Starting inspection...");
+    !clean_if_dirty.
 
-// Piano: Vai a caricare se batteria bassa
-+!ispeziona : batteria(B) & B <= 30 <-
-    .print("Batteria bassa (", B, "%). Vado a ricaricare.");
-    !ricarica.
+// Plan: Return to dock if battery is low
++!inspect_rooms : battery(B) & B <= 30 <-
+    .print("Battery low (", B, "%). Returning to dock.");
+    !recharge.
 
-// Piano: Cerca stanze sporche
-+!pulisci_se_sporco : sporco(S) <-
-    .print("Trovato sporco in: ", S);
-    muoviti(S);
-    -posizione(caricabatterie);
-    +posizione(S);
-    pulisci(S);
-    -sporco(S);
-    .print("Stanza ", S, " pulita!");
-    !ispeziona.
+// Plan: Clean dirty rooms
++!clean_if_dirty : dirty(S) <-
+    .print("Found dirt in: ", S);
+    move_to(S);
+    -position(chargestation);
+    +position(S);
+    clean_room(S);
+    -dirty(S);
+    .print("Room ", S, " cleaned!");
+    !inspect_rooms.
 
-+!pulisci_se_sporco : not sporco(_) <-
-    .print("Tutte le stanze sono pulite per Cleaner Robot. Riposo.");
-    muoviti(caricabatterie);
-    -posizione(soggiorno);
-    -posizione(cucina);
-    +posizione(caricabatterie).
++!clean_if_dirty : not dirty(_) <-
+    .print("All rooms are clean for Cleaner Robot. Resting.");
+    move_to(chargestation);
+    -position(living_room);
+    -position(kitchen);
+    +position(chargestation).
 
-// Piano: Ricarica
-+!ricarica : posizione(caricabatterie) <-
-    .print("In carica...");
-    ricarica(100);
-    -batteria(_);
-    +batteria(100);
-    .print("Ricarica completata.");
-    !ispeziona.
+// Plan: Recharge
++!recharge : position(chargestation) <-
+    .print("Charging...");
+    recharge(100);
+    -battery(_);
+    +battery(100);
+    .print("Recharge completed.");
+    !inspect_rooms.
 
-+!ricarica : not posizione(caricabatterie) <-
-    muoviti(caricabatterie);
-    -posizione(_);
-    +posizione(caricabatterie);
-    !ricarica.
++!recharge : not position(chargestation) <-
+    move_to(chargestation);
+    -position(_);
+    +position(chargestation);
+    !recharge.

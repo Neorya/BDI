@@ -417,7 +417,7 @@ void Agent::reasoningCycle() {
 
 The three sequential stages perform the following operations:
 \begin{enumerate}
-    \item \textbf{Mailbox Processing:} The engine inspects the agent's message queue, extracting incoming inter-agent communications in FIFO order. Each message is validated, decoded according to its communicative performative (\texttt{tell}, \texttt{untell}, \texttt{achieve}, \texttt{askOne}), and mapped directly to internal belief updates or event postings.
+    \item \textbf{Mailbox Processing:} The engine inspects the agent's message queue, extracting incoming inter-agent communications in FIFO order. Each message is validated, decoded according to its communicative performative (\texttt{tell}, \texttt{untell}, \texttt{achieve}, \texttt{askOne}) adhering to FIPA-ACL semantics \autocite{fipa2002spec,bordini2007jason}, and mapped directly to internal belief updates or event postings.
     
     \item \textbf{Event Handling and Plan Selection:} The engine extracts the next pending event from the event queue in FIFO order. The event is matched against the agent's procedural plan catalog:
     \begin{itemize}
@@ -433,7 +433,7 @@ These three phases execute cyclically, ensuring a deterministic balance between 
 \section{Memory Management and Data-Oriented Architecture}
 \label{sec:arc:mm}
 
-Memory architecture and resource management represent core pillars of \emph{VESNAPRO C++}. While the theoretical foundations of modern cache hierarchies, the memory wall, and Data-Oriented Design (DOD) are formalized in Section~\ref{sec:bg:dod}, this section examines their concrete architectural realization within the native C++ runtime. 
+Memory architecture and resource management represent core pillars of \emph{VESNAPRO C++}. While the theoretical foundations of modern cache hierarchies, the memory wall, and Data-Oriented Design (DOD) are formalized in Section~\ref{sec:bg:dod}, this section examines their concrete architectural realization within the native C++ runtime \autocite{acton2014dod,fabian2018dod}. 
 
 In interactive real-time simulations, unconstrained heap allocations and non-deterministic reclamation introduce severe frame latency spikes and memory fragmentation. To guarantee deterministic execution and sustained high throughput across hundreds of concurrent agents, the engine translates data-oriented principles into practical C++ architectural structures.
 
@@ -445,15 +445,15 @@ A fundamental architectural divergence between \emph{VESNAPRO C++} and conventio
 Java-based platforms such as Jason construct complex, deeply nested object graphs across the managed JVM heap:
 \begin{itemize}
     \item Every logical term, literal, substitution pair, and AST node is instantiated as a distinct Java object containing a 12-to-16-byte object header (Mark Word and Klass Word), causing significant memory bloat for primitive values.
-    \item Traversing terms and evaluating expressions forces the processor into continuous \emph{pointer chasing} across disjoint heap addresses, inducing severe L1/L2 cache misses.
+    \item Traversing terms and evaluating expressions forces the processor into continuous \emph{pointer chasing} across disjoint heap addresses, inducing severe L1/L2 cache misses \autocite{drepper2007memory}.
     \item Transient substitution tables generated during unification allocate millions of short-lived objects per second, inevitably triggering non-deterministic Stop-the-World garbage collection pauses.
 \end{itemize}
 
-\emph{VESNAPRO C++} replaces managed pointer graphs with a \textbf{Data-Oriented} memory layout tailored for modern superscalar microprocessors:
+\emph{VESNAPRO C++} replaces managed pointer graphs with a \textbf{Data-Oriented} memory layout tailored for modern superscalar microprocessors \autocite{acton2014dod,drepper2007memory}:
 \begin{itemize}
     \item \textbf{Flat Vectorization:} Logical terms, variable bindings, and plan execution steps are packed into contiguous memory blocks (\texttt{std::vector} and contiguous arrays).
     \item \textbf{Hardware Prefetcher Acceleration:} Linear traversals across contiguous arrays allow the CPU hardware prefetcher to anticipate upcoming cache lines automatically, loading data into L1 cache ahead of execution. This yields an L1 data cache hit efficiency exceeding $98\%$ and virtually eliminates memory-bound pipeline stalls during unification and belief retrieval.
-    \item \textbf{Deterministic Frame Execution:} Dense, localized data structures enable the deliberative cycle to complete within predictable, sub-millisecond intervals, ensuring that cognitive processing easily satisfies the host engine's rigid $16.66\,\text{ms}$ (60 FPS) frame budget.
+    \item \textbf{Deterministic Frame Execution:} Dense, localized data structures enable the deliberative cycle to complete within predictable, sub-millisecond intervals, ensuring that cognitive processing easily satisfies the host engine's rigid $16.66\,\text{ms}$ (60 FPS) frame budget \autocite{gregory2018game}.
 \end{itemize}
 
 \subsection{Deterministic Lifetime Management and RAII}
@@ -486,19 +486,19 @@ When an atomic symbol or functor name fits within this capacity, no heap allocat
 The architectural combination of Data-Oriented memory layout, deterministic RAII ownership, and in-place tagged unions directly translates into key strategic advantages for commercial and enterprise production:
 
 \begin{itemize}
-    \item \textbf{Massive Agent Concurrency and Infrastructure Cost Reduction:} In enterprise-scale simulations—such as defense training environments, digital twins, urban mobility networks, and large-scale video game worlds—systems must simulate populations of thousands of autonomous cognitive agents simultaneously. Managed academic platforms exhaust memory and CPU bandwidth with only hundreds of agents, forcing organizations to deploy expensive, multi-node cloud clusters. By maximizing computational density and data locality, \emph{VESNAPRO C++} allows thousands of deliberative agents to execute concurrently on a single commodity server node, drastically lowering cloud hosting and infrastructure expenses.
+    \item \textbf{Massive Agent Concurrency and Infrastructure Cost Reduction:} In enterprise-scale simulations, such as defense training environments, digital twins, urban mobility networks, and large-scale video game worlds, systems must simulate populations of thousands of autonomous cognitive agents simultaneously. Managed academic platforms exhaust memory and CPU bandwidth with only hundreds of agents, forcing organizations to deploy expensive, multi-node cloud clusters. By maximizing computational density and data locality, \emph{VESNAPRO C++} allows thousands of deliberative agents to execute concurrently on a single commodity server node, drastically lowering cloud hosting and infrastructure expenses.
     
-    \item \textbf{Architectural Synergy with Commercial ECS Engines:} Modern commercial game engines have decisively standardized around data-oriented models, such as Unity's DOTS and Unreal Engine's Mass Entity System. Designing the cognitive core with data-oriented layouts facilitates zero-copy memory interoperability with host game engines, avoiding data serialization layers and the heavy foreign function interface (FFI) overhead inherent to external JVM processes.
+    \item \textbf{Architectural Synergy with Commercial ECS Engines:} Modern commercial game engines have decisively standardized around data-oriented models, such as Unity's DOTS and Unreal Engine's Mass Entity System \autocite{fabian2018dod}. Designing the cognitive core with data-oriented layouts facilitates zero-copy memory interoperability with host game engines, avoiding data serialization layers and the heavy foreign function interface (FFI) overhead inherent to external JVM processes.
 
     \item \textbf{Continuous 24/7 Production Stability:} Enterprise simulation servers and persistent virtual worlds cannot tolerate memory leaks or long-term heap fragmentation, which frequently degrade managed runtimes over extended operational runs. Combining data-oriented structures with RAII guarantees strict allocation boundaries and synchronous resource reclamation without runtime degradation, mitigating production risks.
 
-    \item \textbf{Energy Efficiency for Edge Computing and Robotics:} In autonomous robotics, mobile gaming, and edge systems, memory bus traffic constitutes the primary driver of battery drain and thermal dissipation. Minimizing off-chip DRAM accesses through cache-dense data structures directly lowers electrical power consumption, making complex BDI reasoning viable on resource-constrained embedded processors.
+    \item \textbf{Energy Efficiency for Edge Computing and Robotics:} In autonomous robotics, mobile gaming, and edge systems, memory bus traffic constitutes the primary driver of battery drain and thermal dissipation \autocite{drepper2007memory}. Minimizing off-chip DRAM accesses through cache-dense data structures directly lowers electrical power consumption, making complex BDI reasoning viable on resource-constrained embedded processors.
 \end{itemize}
 
 \section{Game Loop Integration}
 \label{sec:arc:game_loop}
 
-A critical requirement for cognitive architectures operating inside interactive virtual environments is strict adherence to the host engine's frame budget. In modern video games targeting 60 frames per second (FPS), the complete frame processing pipeline, encompassing physics, scene updates, scripts, and graphical rendering, must complete within approximately $16.66\,\text{ms}$.
+A critical requirement for cognitive architectures operating inside interactive virtual environments is strict adherence to the host engine's frame budget \autocite{gregory2018game}. In modern video games targeting 60 frames per second (FPS), the complete frame processing pipeline, encompassing physics, scene updates, scripts, and graphical rendering, must complete within approximately $16.66\,\text{ms}$.
 
 Traditional BDI platforms (such as standalone JVM-based engines) run reasoning loops in unmanaged background threads or rely on blocking calls, which introduce thread contention, non-deterministic scheduling latency, and visual stuttering.
 
@@ -506,7 +506,7 @@ To ensure deterministic real-time compatibility, \emph{VESNAPRO C++} integrates 
 
 \subsection{Tick Synchronization and Cooperative Slicing}
 
-Rather than executing an autonomous infinite loop in a background thread, the agent's reasoning cycle is organized as a cooperative, non-blocking step. When embedded inside Godot, the cognitive agent is wrapped by a native node (\texttt{BDIAgentNode}) that hooks into the engine's main frame loop through the \texttt{\_process(double delta)} callback.
+Rather than executing an autonomous infinite loop in a background thread, the agent's reasoning cycle is organized as a cooperative, non-blocking step. When embedded inside Godot, the cognitive agent is wrapped by a native node (\texttt{BDIAgentNative}) \autocite{godot2024engine} that hooks into the engine's main frame loop through the \texttt{\_process(double delta)} callback.
 
 During each frame tick, the node delegates execution to \texttt{bdi::Agent::reasoningCycle()}. Deliberation is strictly bounded: each active intention advances by at most a single atomic operational step per tick. By cooperatively slicing plan execution across successive game frames, cognitive processing naturally coexists with rendering, guaranteeing that agent deliberation never monopolizes CPU time or breaches the $16.66\,\text{ms}$ frame deadline.
 

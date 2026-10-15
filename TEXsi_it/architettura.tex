@@ -1,0 +1,522 @@
+\chapter{Architettura del Sistema}
+\label{ch:architecture}
+
+Il presente capitolo espone l'architettura di sistema del framework \emph{VESNAPRO C++}. Vengono illustrate in dettaglio le scelte progettuali fondamentali che guidano le due componenti cardine dell'opera: la logica algoritmica di ragionamento e l'organizzazione strutturale delle classi e delle strutture dati native.
+
+Per ciascuna decisione architetturale primaria viene fornita un'approfondita motivazione tecnica, evidenziando i vantaggi concreti in termini di prestazioni di esecuzione, determinismo temporale e sicurezza nella gestione della memoria.
+
+La trattazione è articolata in cinque sezioni principali:
+\begin{itemize}
+    \item \textbf{La Pipeline di Transpilazione:} descrive il processo di compilazione end-to-end sorgente-sorgente, tracciando la trasformazione dei file dichiarativi AgentSpeak (\texttt{.asl}) in una libreria C++17 nativa.
+    \item \textbf{Architettura del Motore VESNAPRO C++:} illustra i macro-componenti dell'ambiente runtime nativo, descrivendo la gerarchia delle classi, i design pattern adottati (Prototype, State Machine, Action Handle, Mediator, Observer) e gli algoritmi formali per l'unificazione del primo ordine e la risoluzione SLD.
+    \item \textbf{Progettazione del Ciclo di Ragionamento:} formalizza il ciclo operativo di esecuzione dell'agente cognitivo, articolato in gestione della casella postale, smistamento degli eventi, verifica dei contesti dei piani e scheduling cooperativo round-robin delle intenzioni.
+    \item \textbf{Gestione della Memoria e Architettura Data-Oriented:} illustra l'applicazione pratica del Data-Oriented Design (DOD), dei layout contigui allineati alla cache, dell'idioma RAII (Resource Acquisition Is Initialization) e delle unioni con tag in-place (\texttt{std::variant}), concepite per azzerare i picchi di latenza della Garbage Collection.
+    \item \textbf{Integrazione con il Game Loop:} analizza come il ciclo deliberativo dell'agente venga sincronizzato cooperativamente con il tick deterministico del motore di gioco in tempo reale per garantire un frame budget costante a 60 FPS.
+\end{itemize}
+
+\section{La Pipeline di Transpilazione}
+\label{sec:arc:traspipe}
+
+Questa sezione descrive la pipeline di transpilazione end-to-end preposta alla conversione dei file sorgente dichiarativi AgentSpeak (\texttt{.asl}) in codice C++17 nativo ed ottimizzato.
+
+Operando come un compilatore sorgente-sorgente offline, il transpilatore è implementato in Python e si articola in un'architettura a tre stadi per colmare il divario semantico tra la logica BDI di alto livello e l'esecuzione nativa ad alte prestazioni. Il flusso complessivo è schematizzato nella Figura~\ref{fig:transpilation_flow}:
+
+\begin{figure}[htbp]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \begin{tikzpicture}[block/.style = {rectangle, rounded corners, draw=black, thick, fill=blue!10, 
+                        minimum width=3.5cm, minimum height=1.2cm, text centered, font=\small\bfseries},
+                        data/.style = {rectangle, draw=black!70, dashed, fill=gray!10, 
+                        minimum width=3cm, minimum height=1cm, text centered, font=\ttfamily},
+                        arrow/.style = {thick, ->, >=stealth}
+                       ]
+        \node (input)  [data] {AgentSpeak (.asl)};
+        \node (parser) [block, below=1cm of input] {1. Analisi Lessicale e Sintattica};
+        \node (ir)     [data, below=1cm of parser] {Rappresentazione Intermedia (IR)};
+        \node (gen)    [block, below=1cm of ir] {2. Generazione Codice da Template};
+        \node (output) [data, below=1cm of gen] {C++17 Nativo (.cpp / .hpp)};
+
+        \draw [arrow] (input) -- (parser);
+        \draw [arrow] (parser) -- (ir);
+        \draw [arrow] (ir) -- (gen);
+        \draw [arrow] (gen) -- (output);
+    \end{tikzpicture}
+    \end{adjustbox}
+    \vspace{0.4cm}
+    \caption{Diagramma di Flusso della Pipeline di Transpilazione.}
+    \label{fig:transpilation_flow}
+\end{figure}
+
+La pipeline si sviluppa lungo tre fasi sequenziali:
+\begin{enumerate}
+    \item \textbf{Analisi Lessicale e Sintattica:} la pipeline analizza preliminarmente i file sorgente \texttt{.asl}. Avvalendosi della libreria di parsing \emph{Lark} configurata con il motore \textbf{LALR(1)} (che assicura un'analisi deterministica a tempo lineare $\mathcal{O}(n)$, superando i limiti prestazionali dei parser dinamici Earley generali), il transpilatore suddivide lo stream di ingresso in token in conformità con la specifica formale EBNF. Viene quindi costruito un Albero Sintattico Astratto (AST) concreto che modella credenze iniziali, obiettivi, regole di Horn deduttive e piani procedurali dell'agente.
+    
+    \item \textbf{Analisi Semantica e Rappresentazione Intermedia (IR):} l'AST grezzo viene attraversato per garantire la coerenza logica e la correttezza dei tipi. Le variabili logiche libere, le guardie contestuali e i trigger dei piani vengono convalidati e normalizzati in una \textbf{Rappresentazione Intermedia} (IR) fortemente tipizzata. Questa fase depura la sintassi dallo zucchero dichiarativo superficiale, riorganizzando le regole cognitive in un modello a oggetti intermedio direttamente speculare alle classi C++.
+    
+    \item \textbf{Generazione del Codice Basata su Template:} nella fase conclusiva, l'IR normalizzata viene tradotta in file sorgente e header C++17 nativi per mezzo del motore di templating \emph{Jinja2}. Ciascun piano dichiarativo è sintetizzato in una classe C++ dedicata che racchiude una macchina a stati discreta e deterministica. Risolvendo il dispatch del pattern matching e l'attraversamento dell'AST a tempo di compilazione, il codice generato azzera l'overhead dell'interpretazione a runtime, consentendo l'esecuzione della logica deliberativa entro finestre nell'ordine dei microsecondi.
+\end{enumerate}
+
+\section{Architettura del Motore VESNAPRO C++}
+\label{sec:arc:engine}
+
+Il motore runtime di \emph{VESNAPRO C++} è concepito come una libreria C++17 autonoma, organizzata attorno a una gerarchia di classi orientata agli oggetti con architettura header-first. A differenza delle architetture cognitive convenzionali che impongono una Java Virtual Machine (JVM) o un runtime di scripting interpretato, il motore compila direttamente in codice macchina nativo. Tale natura garantisce layout di memoria deterministici, pipeline di istruzioni prevedibili e un'interoperabilità priva di overhead con i moderni motori di gioco.
+
+Al fine di stabilire chiarezza concettuale e solide fondamenta ingegneristiche, questa sezione scompone il motore lungo tre pilastri strutturali:
+\begin{itemize}
+    \item La gerarchia delle classi principali e le rispettive responsabilità di dominio;
+    \item I design pattern software che regolano lo stato e la concorrenza dell'agente;
+    \item Gli algoritmi deduttivi formali che guidano l'Unificazione del Primo Ordine e la Risoluzione SLD.
+\end{itemize}
+
+\subsection{Gerarchia delle Classi Principali e Responsabilità Strutturali}
+\label{subsec:arc:classes}
+
+L'orchestratore cardine del runtime è la classe \texttt{bdi::Agent}, la quale sovrintende allo stato cognitivo dell'agente, coordina gli input sensoriali in ingresso e pianifica le intenzioni attive. Per conseguire la piena deliberazione BDI senza dipendenze da interpreti esterni, \texttt{bdi::Agent} interagisce con un insieme coeso di astrazioni:
+
+\begin{itemize}
+    \item \textbf{\texttt{bdi::Agent}:} funge da contenitore cognitivo di massimo livello. Essa incapsula:
+    \begin{itemize}
+        \item L'identità dell'agente e la circostanza operativa;
+        \item La casella postale thread-safe dei messaggi (\texttt{std::deque<Message>});
+        \item La coda percettiva degli eventi (\texttt{std::deque<Event>});
+        \item Il catalogo immutabile dei piani procedurali (\texttt{std::vector} di \texttt{unique\_ptr<Plan>});
+        \item L'insieme dinamico delle intenzioni (\texttt{std::vector} di \texttt{unique\_ptr<Intention>}).
+    \end{itemize}
+    Essa espone la funzione deterministica \texttt{reasoningCycle()}, eseguita a ogni frame tick, fungendo da coordinatore centrale tra tutti i sottosistemi cognitivi e la simulazione ospite.
+    
+    \item \textbf{\texttt{bdi::BeliefBase}:} rappresenta lo stato epistemico dinamico dell'agente. Anziché mantenere una lista lineare non indicizzata di letterali, la base di credenze organizza i fatti asseriti mediante una multimappa associativa (\texttt{std::multimap<}\allowbreak\texttt{std::string, Literal>}) indicizzata per nome del funtore. Tale indicizzazione contrae il recupero dei candidati durante la valutazione del contesto da una scansione lineare $\mathcal{O}(N)$ a $\mathcal{O}(\log K + M)$, dove $K$ è il numero dei simboli di predicato distinti ed $M$ è la cardinalità delle corrispondenze candidate.
+    
+    \item \textbf{\texttt{bdi::Plan}:} costituisce la classe base polimorfica per tutti i comportamenti procedurali. Ciascun piano generato dal transpilatore eredita da tale astrazione, implementando:
+    \begin{itemize}
+        \item Il pattern matching del trigger (\texttt{match});
+        \item La verifica logica delle precondizioni di contesto (\texttt{check\_context});
+        \item L'esecuzione del singolo passo atomico (\texttt{execute\_step});
+        \item La clonazione polimorfica (\texttt{clone}).
+    \end{itemize}
+    All'interno dell'agente, i piani risultano preregistrati e conservati in un catalogo immutabile (\texttt{std::vector<}\allowbreak\texttt{std::unique\_ptr<Plan>>}).
+    
+    \item \textbf{\texttt{bdi::Intention}:} un'intenzione rappresenta una linea di condotta attiva e vincolante in fase di esecuzione. Essa racchiude:
+    \begin{itemize}
+        \item Una singola istanza di piano instanziata (\texttt{std::unique\_ptr<Plan>});
+        \item L'evento scatenante che ha originato l'obiettivo;
+        \item Un ambiente di sostituzione delle variabili isolato (\texttt{Substitution});
+        \item Handle per il completamento di azioni asincrone.
+    \end{itemize}
+    L'intenzione implementa l'interfaccia \texttt{bdi::AgentContext} per esporre operazioni sicure verso l'agente. Le intenzioni attive evolvono attraverso stati formali del ciclo di vita definiti da \texttt{bdi::ExecutionStatus}: \texttt{RUNNING}, \texttt{SUSPENDED}, \texttt{SUCCESS} e \texttt{FAILED}.
+    
+    \item \textbf{\texttt{bdi::Event}:} modella stimoli mentali originatisi dalla percezione ambientale o dall'adozione di obiettivi interni. Gli eventi registrano la propria tipologia di trigger:
+    \begin{itemize}
+        \item Aggiunta di credenze (\texttt{+}) e rimozione di credenze (\texttt{-});
+        \item Adozione di obiettivi di raggiungimento (\texttt{+!}) e fallimento di obiettivi (\texttt{-!}).
+    \end{itemize}
+    L'agente archivia gli stimoli pendenti in una coda a doppia estremità (\texttt{std::deque<Event>}) protetta da mutex, consentendo ai thread esterni del gioco di inserire eventi sensoriali in modo asincrono e thread-safe.
+
+    \item \textbf{\texttt{bdi::Message}:} implementa la comunicazione strutturata inter-agente conforme allo standard \textbf{FIPA-ACL}. Il messaggio incapsula l'identificativo del mittente, del destinatario, la performativa comunicativa (\texttt{tell}, \texttt{untell}, \texttt{achieve}, \texttt{askOne}) e il carico utile rappresentato come un termine della logica del primo ordine (\texttt{bdi::Term}). I messaggi in ingresso confluiscono nella casella postale thread-safe dell'agente (\texttt{std::deque<Message>}).
+    
+    \item \textbf{\texttt{bdi::AgentContext}:} costituisce l'interfaccia operativa passata a ogni passo di piano durante l'esecuzione. Espone metodi di accesso sicuri per interrogare e aggiornare le credenze, accodare sotto-obiettivi, inviare messaggi comunicativi e invocare comportamenti fisici esterni nel gioco.
+    
+    \item \textbf{\texttt{bdi::Term}:} incarna il blocco algebrico fondamentale per le espressioni della Logica del Primo Ordine (FOL). Modella:
+    \begin{itemize}
+        \item Costanti scalari (interi, valori floating-point, booleani);
+        \item Simboli stringa atomici;
+        \item Variabili logiche libere e vincolate;
+        \item Termini composti (funtore con argomenti innestati);
+        \item Liste induttive (\texttt{[Testa | Coda]}).
+    \end{itemize}
+    Al fine di assicurare prestazioni real-time ed eliminare le allocazioni heap durante il matching, \texttt{bdi::Term} è realizzato come unione con tag in-place (\texttt{std::variant}), traendo vantaggio dalla Small String Optimization (SSO) per i simboli di breve estensione.
+    
+    \item \textbf{\texttt{bdi::Literal}:} rappresenta un atomo predicativo formale del primo ordine, fungendo da unità semantica per i fatti nella \texttt{BeliefBase}, per gli eventi nella coda degli eventi e per i sotto-obiettivi nei piani. Un \texttt{Literal} incapsula il nome del predicato (\texttt{std::string}), un vettore ordinato di termini argomento (\texttt{std::vector<Term>}) e una lista opzionale di annotazioni tra parentesi quadre (\texttt{std::vector<Term>}). Tali annotazioni consentono di memorizzare meta-conoscenza epistemica, come la provenienza del dato (ad es. \texttt{[source(percept)]}) o il grado di affidabilità, senza alterare l'arità del predicato.
+    
+    \item \textbf{\texttt{bdi::Substitution} (\texttt{bdi::UnionFind}):} incapsula l'ambiente di vincolo delle variabili e le classi di equivalenza prodotte durante l'unificazione e la risoluzione SLD. A differenza dei tradizionali interpreti simbolici che duplicano ricorsivamente pesanti tabelle associative a ogni passo di derivazione, \emph{VESNAPRO C++} definisce \texttt{Substitution} come alias di \texttt{bdi::UnionFind}, una struttura Disjoint-Set dotata di compressione di cammino iterativa a due passate. Mappando le variabili logiche a indici interi entro un vettore contiguo ed eseguendo la dereferenziazione in-place, essa risolve le catene di equivalenza in tempo pratico quasi costante $\mathcal{O}(1)$, riducendo marcatamente la frammentazione della memoria rispetto agli interpreti classici basati su AST.
+\end{itemize}
+
+\noindent
+Al di là dei singoli ruoli delle classi, l'organizzazione complessiva del runtime è guidata da due principi architetturali concepiti per massimizzare disaccoppiamento, sicurezza della memoria ed esecuzione deterministica:
+\begin{itemize}
+    \item \textbf{Incapsulamento delle Dipendenze dall'Host:} la libreria centrale di ragionamento BDI (\texttt{bdi::*}) è totalmente svincolata dagli header dei motori di gioco. Tutte le interazioni con il grafo di scena, lo scheduling sui tick della fisica e la propagazione asincrona dei segnali sono delegate rigorosamente alla classe di binding \texttt{godot::BDIAgentNative}.
+    \item \textbf{Composizione e Proprietà Esclusiva:} la classe di vertice \texttt{bdi::Agent} esercita la proprietà esclusiva sulla propria \texttt{BeliefBase}, sulle code degli eventi, sul catalogo dei piani e sulle intenzioni attive mediante puntatori unici \texttt{std::unique\_ptr}, assicurando una deallocazione deterministica alla distruzione.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{adjustbox}{max width=0.96\linewidth,center}
+    \includegraphics[width=\linewidth]{bdi_engine_uml.pdf}
+    \end{adjustbox}
+    \vspace{0.4cm}
+    \caption{Diagramma delle Classi UML dell'Architettura Centrale di VESNAPRO C++ e dei Binding GDExtension.}
+    \label{fig:bdi_engine_uml}
+\end{figure}
+
+\subsection{Design Pattern Architetturali}
+\label{subsec:arc:patterns}
+
+Per ottemperare ai vincoli prestazionali e deterministici delle simulazioni virtuali in tempo reale, \emph{VESNAPRO C++} integra molteplici design pattern classici nella propria architettura:
+
+\begin{enumerate}
+    \item \textbf{Il Pattern Prototype:}
+    nelle architetture BDI dichiarative, molteplici intenzioni concorrenti possono eseguire simultaneamente istanze dello stesso piano procedurale. Se le intenzioni attive facessero riferimento diretto a un'istanza condivisa conservata nella libreria dei piani (\texttt{plan\_library}), le esecuzioni concorrenti corromperebbero il contatore interno dei passi della macchina a stati e sovrascriverebbero gli ambienti locali di sostituzione delle variabili.
+    
+    Per garantire un isolamento assoluto senza incorrere nei costi computazionali di ricompilazioni dinamiche a runtime o dell'interpretazione dell'AST, \emph{VESNAPRO C++} adotta il \textbf{Pattern Prototype}. La classe astratta di base \texttt{bdi::Plan} dichiara un metodo astratto di clonazione accanto ai suoi metodi procedurali:
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Interfaccia astratta del piano con clonazione prototype in \texttt{Plan.hpp}.}]
+class Plan {
+public:
+    virtual ~Plan() = default;
+
+    virtual bool match(const Event& event, Substitution& subst) = 0;
+    virtual bool check_context(Substitution& subst, const BeliefBase& bb) = 0;
+    virtual ExecutionStatus execute_step(Substitution& subst, AgentContext& ctx) = 0;
+
+    virtual std::unique_ptr<Plan> clone() const = 0;
+};
+\end{lstlisting}
+\end{minipage}
+
+    Nel momento in cui un evento scatenante trova corrispondenza con un piano candidato il cui contesto risulta verificato, il runtime instanzia un contesto esecutivo isolato invocando il factory method virtuale:
+    \lstinline[language=C++]{virtual std::unique_ptr<Plan> clone() const = 0;}.
+    Nel codice C++ transpilato, ciascuna classe concreta di piano implementa tale metodo mediante costruttore di copia covariante, come illustrato di seguito per un piano iniziale dell'agente virtuale \texttt{Cleaner\_Robot}:
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Implementazione della clonazione prototype nella classe generata \texttt{Plan\_Static\_cleaner\_robot\_0}.}]
+class Plan_Static_cleaner_robot_0 : public bdi::Plan {
+public:
+    std::unique_ptr<bdi::Plan> clone() const override {
+        return std::make_unique<Plan_Static_cleaner_robot_0>(*this);
+    }
+};
+\end{lstlisting}
+\end{minipage}
+
+    Ciò genera un'istanza autonoma del piano, duplicata in profondità e provvista di un proprio indice di passo e di un proprio scope di variabili. L'istanza clonata viene immediatamente racchiusa in un \texttt{std::unique\_ptr} e trasferita tramite semantica di movimento (move) all'interno di una nuova \texttt{Intention}, imponendo un isolamento thread-safe assoluto.
+
+    \item \textbf{Il Pattern State Machine (Coroutine):}
+    \emph{VESNAPRO C++} modella l'esecuzione dei piani impiegando lo \textbf{State Pattern}, realizzando coroutine cooperative leggere e prive di stack. Il corpo di ciascun piano generato viene convertito dal transpilatore in una macchina a stati finiti (FSM) discreta e deterministica. A ogni tick deliberativo, il piano attivo avanza di un singolo passo restituendo un codice esplicito di stato di esecuzione:
+    \begin{itemize}
+        \item \texttt{RUNNING}: il passo è stato eseguito con successo; il piano necessita di ulteriori passi di esecuzione nei tick futuri.
+        \item \texttt{SUCCESS}: l'ultimo passo si è concluso felicemente; il piano è completato.
+        \item \texttt{FAILED}: un'azione o un sotto-obiettivo hanno fallito; il piano termina in anomalia.
+    \end{itemize}
+
+    Il seguente listato mostra una classe di piano concreta (\texttt{Plan\_\allowbreak Static\_\allowbreak cleaner\_\allowbreak robot\_0}) generata dal transpilatore per gestire l'inizializzazione di \texttt{Cleaner\_Robot}:
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Macchina a stati finiti C++ generata per un piano (\texttt{Plan\_Static\_cleaner\_robot\_0}).}]
+class Plan_Static_cleaner_robot_0 : public bdi::Plan {
+private:
+    int current_step = 0;
+public:
+    bdi::ExecutionStatus execute_step(bdi::Substitution& subst, bdi::AgentContext& ctx) override {
+        switch (current_step) {
+            case 0: {
+                std::vector<bdi::Term> args;
+                args.push_back(bdi::Term("Robot Cleaner pronto per le pulizie"));
+                if (!bdi::execute_internal_action("print", args, subst, ctx))
+                    return bdi::ExecutionStatus::FAILED;
+                current_step = 1;
+                return bdi::ExecutionStatus::RUNNING;
+            }
+            case 1: {
+                std::vector<bdi::Term> args;
+                ctx.post_event(bdi::Event("+!", "ispeziona", args));
+                current_step = 2;
+                return bdi::ExecutionStatus::RUNNING;
+            }
+            default: return bdi::ExecutionStatus::SUCCESS;
+        }
+    }
+};
+\end{lstlisting}
+\end{minipage}
+
+    Tale macchina a stati C++ rispecchia fedelmente la definizione dichiarativa del piano AgentSpeak(L):
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Prolog, caption={Codice sorgente originale AgentSpeak(L) corrispondente al piano C++ generato.}]
++!start : true <-
+    .print("Robot Cleaner pronto per le pulizie");
+    !ispeziona.
+\end{lstlisting}
+\end{minipage}
+
+    Il piano sovrascrive \texttt{execute\_step(AgentContext\&)}, il quale convoglia l'esecuzione attraverso un blocco di diramazione \texttt{switch(current\_step)}:
+    \begin{itemize}
+        \item Ciascun passo compie un'operazione atomica cognitiva o fisica (come l'asserzione di una credenza o la generazione di un sotto-obiettivo).
+        \item Concluso il passo, \texttt{current\_step} viene incrementato e il metodo rilascia immediatamente il controllo restituendo lo stato esecutivo.
+        \item Qualora un passo avvii un'azione durativa protratta nel tempo, la macchina a stati sospende l'esecuzione all'indice del passo corrente finché l'ambiente esterno non ne notifica il completamento.
+    \end{itemize}
+    Questo schema assicura che tutte le intenzioni attive dell'agente possano essere calendarizzate sequenzialmente tramite slicing cooperativo round-robin, senza mai bloccare il thread principale di gioco.
+
+    \item \textbf{Il Pattern Action Handle:}
+    una sfida primaria nell'ingegneria degli agenti in tempo reale risiede nella riconciliazione tra il \emph{tempo logico cognitivo} (che elabora decisioni istantanee nell'ordine dei microsecondi) e il \emph{tempo fisico del gioco} (in cui azioni quali il movimento lungo percorsi di navigazione o le animazioni si sviluppano su archi di secondi e centinaia di fotogrammi grafici).
+    
+    Se un agente si arrestasse in attesa della conclusione di un'azione fisica, l'intero loop del gioco ospite subirebbe un congelamento. Di contro, abbandonare il piano causerebbe la perdita dell'impegno intenzionale dell'agente.
+    
+    Per dirimere tale disallineamento temporale, \emph{VESNAPRO C++} implementa il \textbf{Pattern Action Handle}:
+    \begin{itemize}
+        \item Quando un passo d'intenzione richiede un'azione fisica di gioco, l'agente trasmette una richiesta asincrona al motore di gioco ricevendo un associato \emph{Action Handle}.
+        \item L'intenzione commuta nel proprio stato interno su \texttt{SUSPENDED}, cedendo la quota di esecuzione CPU allo scheduler.
+        \item Nei fotogrammi successivi, lo scheduler constata se l'azione risulti tuttora in corso: se pendente, salta l'intenzione e fa progredire le altre intenzioni concorrenti.
+        \item Non appena il game engine notifica l'avvenuto completamento dell'azione fisica (con esito di \emph{successo} o \emph{fallimento}), l'handle invoca una callback che ripristina l'intenzione su \texttt{RUNNING}, consentendole di avanzare al passo successivo o di avviare il recupero dal fallimento.
+    \end{itemize}
+
+    \item \textbf{I Pattern Mediator e Façade:}
+    per evitare che i piani C++ generati dipendano direttamente dai dettagli implementativi interni dei sottosistemi cognitivi (quali base di credenze, coda degli eventi o canali IPC del motore), il framework applica i pattern \textbf{Façade} e \textbf{Mediator} attraverso l'interfaccia astratta unificata \texttt{AgentContext}.
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Definizione dell'interfaccia \texttt{AgentContext} in \texttt{AgentContext.hpp}.}]
+class AgentContext {
+public:
+    virtual ~AgentContext() = default;
+    virtual void act_on_environment(const std::string& action, const std::vector<Term>& args) = 0;
+    virtual bool is_action_started() const = 0;
+    virtual bool is_action_completed() const = 0;
+    virtual bool environment_action_failed() const = 0;
+    virtual void reset_action_status() = 0;
+    virtual std::string get_agent_name() const = 0;
+    virtual void post_event(const Event& e) = 0;
+    virtual bool check_belief(const Literal& query) const = 0;
+    virtual std::vector<Substitution> query_beliefs(const Literal& query) const = 0;
+    virtual void add_belief(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots = {}) = 0;
+    virtual void remove_belief(const std::string& functor, const std::vector<Term>& args, const std::vector<Term>& annots = {}) = 0;
+    virtual bool execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) = 0;
+    virtual void suspend_for(long long ms) = 0;
+    virtual bool drop_event(const std::string& functor) = 0;
+    virtual bool drop_desire(const std::string& functor) = 0;
+    virtual bool has_active_goal(const std::string& functor, const void* self = nullptr) const = 0;
+    virtual bool has_failed_goal(const std::string& functor) const = 0;
+};
+\end{lstlisting}
+\end{minipage}
+
+    Il duplice ruolo di \texttt{AgentContext} offre due chiari vantaggi:
+    \begin{itemize}
+        \item \textbf{Ruolo di Mediatore:} accentra la comunicazione e disaccoppia i sottosistemi interdipendenti (\texttt{BeliefBase}, \texttt{Intention}, \texttt{Event} e il game engine ospite), scongiurando dipendenze circolari.
+        \item \textbf{Ruolo di Façade:} mette a disposizione un'API di alto livello limpida per le classi di piano C++, assicurando che il codice transpilato rimanga compatto, portabile e isolato dai meccanismi runtime di basso livello.
+    \end{itemize}
+
+    \item \textbf{Il Pattern Observer:}
+    per ottimizzare la consapevolezza percettiva evitando di dissipare cicli di CPU in continui controlli a polling globale dello stato, il framework incorpora l'\textbf{Observer Pattern}. Anziché interrogare il mondo di gioco in maniera esaustiva a ogni fotogramma per individuare mutamenti ambientali, i sensori spaziali del motore di gioco (come volumi di collisione, aree di trigger e proiezioni di vista) agiscono come \emph{soggetti} che notificano direttamente gli aggiornamenti di stato alla coda degli eventi dell'agente, il quale opera come \emph{osservatore}.
+\end{enumerate}
+
+\subsection{Ragionamento Deduttivo e Algoritmi di Unificazione}
+\label{subsec:arc:algorithms}
+
+Nel cuore del ciclo deliberativo BDI risiede l'esigenza di confrontare gli eventi ambientali in ingresso con i trigger dei piani e di valutare le guardie di precondizione contestuali rispetto alla base di credenze corrente. Tali operazioni cognitive impongono una manipolazione simbolica rigorosa governata da due algoritmi formali: l'Unificazione della Logica del Primo Ordine e la Risoluzione SLD.
+
+\subsubsection{Unificazione dei Termini del Primo Ordine tramite Disjoint-Set Union-Find di Tarjan}
+
+L'unificazione costituisce il processo computazionale atto a individuare una sostituzione di variabili $\theta$ che renda due espressioni del primo ordine sintatticamente identiche ($t_1\theta = t_2\theta$). La sostituzione $\theta$ è detta \emph{Più Generale Unificatore} (MGU) se qualunque altra sostituzione unificante $\sigma$ può essere espressa come composizione $\sigma = \theta \circ \gamma$.
+
+\paragraph{Il Collo di Bottiglia delle Allocazioni Heap nell'Unificazione Tradizionale:}
+Gli interpreti simbolici classici (quali Jason in Java o i motori Prolog) rappresentano i vincoli delle variabili per mezzo di tabelle associative di mappatura. Nell'unificare termini composti profondi, tali motori duplicano ricorsivamente le strutture dei termini e istanziano nuovi oggetti di sostituzione sull'heap. In una simulazione di gioco in tempo reale operante a 60 FPS, allocare e deallocare continuamente mappe di sostituzione provoca un'intensa frammentazione della memoria e disastrosi picchi di latenza dovuti alla Garbage Collection.
+
+\paragraph{Algoritmi di Unificazione:}
+Nella sezione di background sono stati esaminati gli algoritmi generali di unificazione. In questa sede ci concentriamo sull'algoritmo effettivamente implementato nel progetto della presente tesi: l'algoritmo Disjoint-Set Union-Find di Tarjan. Tale scelta è motivata dalla sua notevole efficienza computazionale e dalla possibilità di operare con complessità pratica quasi costante.
+
+\paragraph{L'Architettura Disjoint-Set Union-Find:}
+Per superare questo collo di bottiglia, \emph{VESNAPRO C++} implementa l'unificazione del primo ordine adottando una variante ottimizzata dell'\textbf{algoritmo Disjoint-Set Union-Find di Tarjan} con compressione di cammino (\texttt{bdi::UnionFind}).
+
+All'interno di tale struttura, le variabili logiche sono rappresentate come nodi identificati da interi discreti all'interno di un vettore contiguo:
+\begin{equation}
+    \mathcal{N} = \{ v_0, v_1, \dots, v_{k-1} \}
+\end{equation}
+Ciascun nodo conserva l'indice del genitore e un puntatore opzionale a un termine ground concreto vincolato (\texttt{bound\_value}):
+\begin{itemize}
+    \item Quando due variabili logiche libere $X$ e $Y$ vengono unificate, le rispettive classi di equivalenza vengono fuse tramite \texttt{unite(i, j)}, collegando la radice di una variabile a quella dell'altra. Per preservare la coerenza dei vincoli, se una delle due radici custodisce un valore assegnato in \texttt{bound\_value}, essa viene preservata come radice genitore canonica dell'insieme fuso.
+    \item Quando una variabile libera $X$ viene unificata con un termine ground $t$, il rappresentante radice dell'insieme di $X$ riceve il riferimento a $t$ tramite \texttt{bind(root, t)}.
+    \item Durante la dereferenziazione, l'algoritmo risale la catena dei padri per individuare il rappresentante canonico per mezzo di \texttt{find\_set(i)}. Un aspetto decisivo è che \texttt{find\_set} compie una \textbf{compressione di cammino iterativa a due passate}: via via che il cammino dal nodo $i$ alla radice viene attraversato, il puntatore genitore di ciascun nodo visitato viene aggiornato direttamente verso la radice:
+    \begin{equation}
+        \forall u \in \text{path}(i, \text{root}), \quad \text{parent}[u] \leftarrow \text{root}
+    \end{equation}
+\end{itemize}
+
+\paragraph{Complessità Algoritmica e Vantaggi in Tempo Reale:}
+Grazie alla compressione di cammino iterativa a due passate, le catene di dereferenziazione delle variabili vengono appiattite all'istante non appena ispezionate. Nelle applicazioni multi-agente reali in cui il numero di variabili $n$ per clausola è circoscritto ($n \ll 100$), le operazioni di dereferenziazione e vincolo si comportano in pratica in tempo costante $\mathcal{O}(1)$.
+
+Inoltre, poiché i nodi delle variabili risiedono in uno \texttt{std::vector} contiguo anziché in mappe AST innestate, il motore di unificazione raggiunge un'ottimale località nella cache della CPU ed evita la clonazione ricorsiva di intere tabelle di sostituzione a ogni punto di scelta.
+
+I termini composti e le liste vengono unificati strutturalmente: funtori di predicato e arità devono coincidere rigidamente, dopodiché i vettori degli argomenti vengono unificati a coppie. Per i pattern di lista testa-coda in stile Prolog (\texttt{[Head | Tail]}), il motore offre una decomposizione ricorsiva in coda ottimizzata (\texttt{unify\_list\_cons}) che unifica gli elementi sequenzialmente senza allocare vettori intermedi.
+
+\subsubsection{Risoluzione SLD Iterativa con Backtracking e Negazione per Fallimento}
+
+Mentre i fatti ground nella \texttt{bdi::BeliefBase} possono essere verificati istantaneamente tramite accessi indicizzati, i programmi AgentSpeak definiscono sovente articolate regole di deduzione espresse come clausole di Horn definite:
+\begin{equation}
+    \text{Head} \leftarrow \text{Body}_1 \wedge \text{Body}_2 \wedge \dots \wedge \text{Body}_m
+\end{equation}
+La valutazione delle guardie di contesto nei piani (ad es. in trigger quali \texttt{+!patrol : not danger(Z) \& ready(G)}) richiede un motore inferenziale deduttivo in grado di dimostrare la verità logica attraverso la risoluzione.
+
+\paragraph{Il Rischio di Stack Overflow nella Risoluzione Ricorsiva:}
+Le implementazioni convenzionali della \textbf{Risoluzione SLD} (\emph{Selective Linear Definite clause resolution}) fanno affidamento sulle chiamate ricorsive di funzione nel linguaggio ospite. Tuttavia, nei game engine in tempo reale, il thread principale opera sotto un'allocazione dello stack finita e rigorosa. Se uno script AgentSpeak include regole deduttive ricorsive (ad es. il calcolo della raggiungibilità transitiva), la risoluzione ricorsiva può saturare lo stack di chiamate del C++, provocando fallimenti catastrofici per segmentation fault.
+
+\paragraph{Motore di Risoluzione Iterativo con Punti di Scelta Espliciti:}
+Al fine di garantire un'esecuzione controllata e limitata nell'uso della memoria, \texttt{bdi::ResolutionEngine} realizza la risoluzione SLD come una \textbf{macchina a stati iterativa} che gestisce una pila esplicita di record \texttt{ChoicePoint}:
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Struttura del punto di scelta deduttivo in \texttt{ResolutionEngine}.}, label={lst:choice_point}]
+struct ChoicePoint {
+    size_t               next_clause_idx;
+    std::vector<Literal> goals;
+    Substitution         subst;
+};
+\end{lstlisting}
+\end{minipage}
+
+L'esecuzione operativa del motore di risoluzione iterativo si snoda lungo i seguenti passaggi:
+\begin{enumerate}
+    \item \textbf{Selezione dell'Obiettivo:} il motore preleva il primo letterale di sotto-obiettivo $G_1$ dalla lista degli obiettivi attivi.
+    \item \textbf{Recupero della Clausola:} il motore interroga la base di clausole impiegando il funtore del predicato e l'arità di $G_1$.
+    \item \textbf{Ridenominazione delle Variabili (Standardization Apart):} per scongiurare collisioni di identificativi tra valutazioni di clausole indipendenti, le variabili della regola candidata vengono ridenominate applicando un offset progressivo calcolato sulla profondità di derivazione.
+    \item \textbf{Unificazione e Ramificazione:} il motore tenta di unificare $G_1$ con la testa $\text{Head}$ della clausola:
+    \begin{itemize}
+        \item Se l'unificazione ha successo e sussistono ulteriori clausole candidate per $G_1$, un record di punto di scelta (\texttt{ChoicePoint}), contenente l'indice della clausola alternativa, la sequenza corrente degli obiettivi e lo snapshot dello stato di sostituzione, viene inserito sulla pila dei punti di scelta.
+        \item L'obiettivo risolto $G_1$ viene rimpiazzato nella lista degli obiettivi dai letterali del corpo della clausola ($\text{Body}_1, \dots, \text{Body}_m$) e l'ambiente di sostituzione viene aggiornato.
+    \end{itemize}
+    \item \textbf{Backtracking Deterministico:} qualora $G_1$ non riesca a unificare con alcuna clausola candidata, il motore estrae l'ultimo \texttt{ChoicePoint} dalla pila, ripristinando la sequenza precedente degli obiettivi e le assegnazioni di variabili, riprendendo l'esplorazione a partire da \texttt{next\_clause\_idx}.
+    \item \textbf{Terminazione:} la ricerca si conclude felicemente nel momento in cui la lista degli obiettivi risulta vuota, restituendo l'MGU accumulato $\theta$. Se la pila dei punti di scelta si esaurisce senza poter dimostrare tutti gli obiettivi, la query fallisce in modo deterministico.
+\end{enumerate}
+
+\paragraph{Negazione per Fallimento (NAF):}
+Il motore supporta nativamente la negazione per default mediante la regola di \textbf{Negation as Failure} (NAF), indicata dall'operatore \texttt{not}. Quando viene riscontrato un letterale negato $\text{not } P$:
+\begin{itemize}
+    \item Il motore avvia una sotto-dimostrazione isolata volta a derivare $P$.
+    \item Assumendo l'Ipotesi del Mondo Chiuso (CWA), se la sotto-dimostrazione di $P$ fallisce finitamente (esaurendo tutti i rami di risoluzione senza individuare alcuna sostituzione valida), la premessa $\text{not } P$ ha successo mantenendo inalterata la sostituzione corrente.
+    \item Di contro, se $P$ viene dimostrato vero, il ramo negato fallisce all'istante, innescando il backtracking.
+\end{itemize}
+Accoppiando la risoluzione SLD iterativa con l'unificazione Union-Find, \emph{VESNAPRO C++} consegue la piena espressività logica del primo ordine garantendo consumi di memoria deterministici e tempi di risposta ampiamente al di sotto del millisecondo.
+
+\section{Progettazione del Ciclo di Ragionamento}
+\label{sec:arc:reasoning_cycle}
+
+Il ciclo deliberativo dell'agente si struttura in tre stadi sequenziali iterati a ogni tick deliberativo. Per illustrare la coordinazione tra tali sottosistemi prima di esaminarne la semantica operativa, il Listing~\ref{lst:reasoning_cycle_skeleton} ne sintetizza l'ossatura algoritmica all'interno di \texttt{bdi::Agent::reasoningCycle()}:
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Scheletro esecutivo di alto livello del ciclo di ragionamento BDI.}, label={lst:reasoning_cycle_skeleton}]
+void Agent::reasoningCycle() {
+    processMailbox();
+    processEvents();
+    executeIntentions();
+}
+\end{lstlisting}
+\end{minipage}
+
+I tre stadi sequenziali adempiono alle seguenti operazioni:
+\begin{enumerate}
+    \item \textbf{Elaborazione della Casella Postale:} il motore esamina la coda dei messaggi dell'agente, estraendo le comunicazioni inter-agente in arrivo secondo l'ordine FIFO. Ciascun messaggio viene validato, decodificato in base alla propria performativa comunicativa (\texttt{tell}, \texttt{untell}, \texttt{achieve}, \texttt{askOne}) e mappato direttamente in aggiornamenti della base di credenze o inserimenti di eventi.
+    
+    \item \textbf{Gestione degli Eventi e Selezione dei Piani:} il motore preleva il successivo evento pendente dalla coda degli eventi in ordine FIFO. L'evento viene confrontato con il catalogo dei piani procedurali dell'agente:
+    \begin{itemize}
+        \item Nella prima fase, tutti i piani candidati il cui trigger unifica con l'evento vengono raccolti nell'\emph{insieme dei piani rilevanti}, unitamente alle loro sostituzioni di variabili iniziali.
+        \item Nella seconda fase, le precondizioni di contesto vengono verificate rispetto alla \texttt{BeliefBase}. Il primo piano applicabile viene clonato e istanziato in una nuova intenzione (\texttt{bdi::Intention}).
+    \end{itemize}
+    
+    \item \textbf{Scheduling delle Intenzioni ed Esecuzione dei Passi:} le intenzioni attive vengono calendarizzate cooperativamente secondo una politica round-robin bilanciata. Ciascuna intenzione attiva avanza di al più un singolo passo operativo atomico per ciclo. Al termine del passo, qualora l'intenzione sia giunta a conclusione o abbia fallito, essa viene rimossa dall'insieme attivo, rilasciando determiniscamente le risorse occupate.
+\end{enumerate}
+
+Queste tre fasi si reiterano ciclicamente, garantendo un perfetto equilibrio tra interazione comunicativa, reattività sensoriale all'ambiente e perseguimento continuo degli obiettivi.
+
+\section{Gestione della Memoria e Architettura Data-Oriented}
+\label{sec:arc:mm}
+
+L'architettura di memoria e la gestione delle risorse costituiscono i cardini prestazionali di \emph{VESNAPRO C++}. Mentre le basi teoriche delle gerarchie di cache, del muro della memoria e del Data-Oriented Design (DOD) sono state formalizzate nella Sezione~\ref{sec:bg:dod}, questa sezione analizza la loro concreta declinazione all'interno del runtime C++ nativo.
+
+Nelle simulazioni interattive in tempo reale, le allocazioni heap incontrollate e i cicli di recupero non deterministici introducono brusche impennate nella latenza dei fotogrammi e frammentazione della memoria. Per garantire un'esecuzione rigorosamente deterministica e un throughput elevato con centinaia di agenti simultanei, il motore traspone i principi orientati ai dati in strutture architetturali C++ concrete.
+
+\subsection{Layout Architetturale della Memoria: Buffer Contigui vs. Grafi a Oggetti}
+\label{subsec:arc:dod_layout}
+
+Una divergenza architetturale primaria tra \emph{VESNAPRO C++} e le convenzionali piattaforme BDI accademiche risiede nella disposizione fisica dello stato mentale e dei termini logici in memoria.
+
+Le piattaforme basate su Java, come Jason, edificano grafi di oggetti complessi e profondamente innestati sull'heap gestito dalla JVM:
+\begin{itemize}
+    \item Ciascun termine logico, letterale, coppia di sostituzione e nodo dell'AST viene istanziato come un distinto oggetto Java recante un'intestazione di $12\text{--}16$ byte (Mark Word e Klass Word), determinando una pesante dilatazione della memoria per i valori elementari.
+    \item L'attraversamento dei termini e la risoluzione delle espressioni costringono il processore a un continuo \emph{pointer chasing} tra indirizzi heap frammentati, inducendo pesanti cache miss nei livelli L1 ed L2.
+    \item Le tabelle di sostituzione transitorie generate durante l'unificazione producono milioni di allocazioni volatili al secondo, innescando inevitabilmente le pause stocastiche \emph{Stop-the-World} del Garbage Collector.
+\end{itemize}
+
+\emph{VESNAPRO C++} rimpiazza i grafi di puntatori gestiti con un layout di memoria \textbf{Data-Oriented} ottimizzato per i microprocessori superscalari moderni:
+\begin{itemize}
+    \item \textbf{Vettorizzazione Piatta:} termini logici, legami di variabile e passi esecutivi dei piani sono raggruppati in blocchi di memoria contigui (\texttt{std::vector} e array contigui).
+    \item \textbf{Accelerazione del Prefetcher Hardware:} l'attraversamento lineare di array contigui consente al modulo di prefetch hardware della CPU di anticipare automaticamente le linee di cache successive, pre-caricando i dati nella cache L1 prima dell'esecuzione. Ciò garantisce un tasso di hit nella cache dati L1 superiore al $98\%$, azzerando i blocchi di stallo della pipeline durante l'unificazione e l'interrogazione delle credenze.
+    \item \textbf{Esecuzione Deterministica nel Fotogramma:} strutture dati compatte e localizzate permettono al ciclo deliberativo di compiersi entro intervalli sub-millisecondi prevedibili, garantendo che l'elaborazione cognitiva rispetti agevolmente il rigido budget temporale di $16.66\,\text{ms}$ (60 FPS) imposto dal motore di gioco.
+\end{itemize}
+
+\subsection{Gestione Deterministica del Ciclo di Vita e RAII}
+
+Tutte le entità allocate dinamicamente rispettano rigorosamente l'idioma \textbf{Resource Acquisition Is Initialization} (RAII). Secondo i principi RAII, il ciclo di vita delle risorse è esplicitamente vincolato allo scope e alla durata degli oggetti allocati sullo stack o all'interno di contenitori. La gestione manuale della memoria tramite puntatori grezzi (\texttt{new} e \texttt{delete}) è interamente soppiantata da smart pointer che formalizzano chiare semantiche di possesso:
+\begin{itemize}
+    \item \textbf{\texttt{std::unique\_ptr}:} implementa la proprietà esclusiva rigorosa senza alcun sovraccarico di memoria a runtime rispetto a un puntatore grezzo. Assicura che un unico possessore detenga la risorsa allocata. All'uscita dallo scope dello smart pointer o alla sua distruzione esplicita, la risorsa viene distrutta all'istante e in modo deterministico. Il possesso esclusivo impedisce alias accidentali; le risorse non possono essere duplicate per copia, ma unicamente trasferite mediante la semantica di movimento (\texttt{std::move}).
+    \item \textbf{\texttt{std::shared\_ptr}:} gestisce la comproprietà tra molteplici riferimenti avvalendosi di un blocco di controllo atomico con conteggio dei riferimenti (\emph{reference counting}). La risorsa viene deallocata in automatico non appena il contatore scende a zero.
+\end{itemize}
+
+All'interno di \texttt{bdi::Agent}, sia i piani procedurali nella libreria sia le intenzioni attive nell'insieme di esecuzione sono amministrati tramite possesso esclusivo per mezzo di \texttt{std::unique\_ptr<Plan>} e \texttt{std::unique\_ptr<Intention>}.
+
+Quando un'intenzione porta a termine la propria esecuzione (approdando a \texttt{ExecutionStatus::SUCCESS} o \texttt{ExecutionStatus::FAILED}), essa viene immediatamente rimossa dal vettore attivo dell'agente tramite \texttt{intentions.erase()}. Tale operazione deterministica innesca la catena dei distruttori in modo sincrono, rilasciando l'istanza dell'intenzione, il suo stack di piano e le relative sostituzioni nello stesso identico frame in cui l'azione si conclude, aggirando i picchi di latenza tipici dei garbage collector asincroni.
+
+\subsection{Unioni con Tag In-Place (\texttt{std::variant})}
+
+Nei formalismi dichiarativi, i termini possono assumere dinamicamente tipologie eterogenee, quali valori interi, decimali floating-point, stringhe o variabili logiche libere. Gli interpreti simbolici tradizionali allocano tipicamente ciascuna variante come un distinto nodo polimorfico sull'heap, incorrendo in un overhead continuo di allocazione.
+
+Al contrario, \emph{VESNAPRO C++} incapsula le diverse rappresentazioni del termine in \texttt{bdi::Term} adoperando \texttt{std::variant}. Un \texttt{std::variant} si comporta come un'unione con tag type-safe che riserva un buffer contiguo allocato sullo stack, dimensionato sulla variante di maggiore ampiezza. Le tipologie scalari (interi, float, booleani) e i simboli stringa brevi vengono conservati direttamente in-place senza alcuna invocazione all'heap, ottimizzando la località dei dati e lo sfruttamento della cache della CPU durante le fasi di unificazione e risoluzione.
+
+\subsubsection{Small String Optimization (SSO)}
+
+Un ulteriore beneficio prestazionale nelle moderne implementazioni di C++17 è offerto dalla \textbf{Small String Optimization} (SSO). Le implementazioni standard delle stringhe riservano un buffer interno inline (tipicamente di ampiezza compresa tra 15 e 22 byte su architetture a 64 bit) direttamente all'interno dell'ingombro di memoria di \texttt{std::string}.
+
+Nel momento in cui un simbolo atomico o il nome di un funtore rientra entro tale capacità, non viene compiuta alcuna allocazione heap. Nei programmi AgentSpeak consueti, in cui funtori e costanti sono identificatori sintetici (ad es. \texttt{patrol}, \texttt{target}, \texttt{enemy}), la SSO assicura che la manipolazione dei termini permanga interamente residente nella cache e priva di allocazioni dinamiche.
+
+\subsection{Scalabilità Architetturale e Redditività Industriale}
+\label{subsec:arc:industrial_scalability}
+
+La sinergia architetturale tra layout orientato ai dati, possesso deterministico RAII e unioni con tag in-place si traduce direttamente in rilevanti vantaggi strategici per la produzione commerciale ed enterprise:
+
+\begin{itemize}
+    \item \textbf{Concorrenza Massiva di Agenti e Riduzione dei Costi di Infrastruttura:} nelle simulazioni su scala enterprise, quali scenari di addestramento militare, gemelli digitali, reti di mobilità urbana e mondi virtuali persistenti, i sistemi devono simulare simultaneamente popolazioni di migliaia di agenti cognitivi autonomi. Le piattaforme accademiche gestite saturano la memoria e la banda passante della CPU già con poche centinaia di agenti, costringendo le organizzazioni a predisporre costosi cluster cloud distribuiti. Massimizzando la densità computazionale e la località dei dati, \emph{VESNAPRO C++} permette a migliaia di agenti deliberativi di operare concorrentemente su un unico nodo server commerciale, abbattendo drasticamente le spese di hosting e infrastruttura.
+    
+    \item \textbf{Sinergia Architetturale con Motori ECS Commerciali:} i principali motori commerciali si sono standardizzati in modo risoluto attorno a modelli orientati ai dati, come DOTS in Unity e il Mass Entity System in Unreal Engine. Concepire il nucleo cognitivo con un'impostazione data-oriented favorisce l'interoperabilità di memoria zero-copy con il motore ospite, evitando strati di serializzazione e il pesante overhead delle Foreign Function Interface (FFI) tipiche dei processi JVM esterni.
+
+    \item \textbf{Stabilità Continua di Esecuzione 24/7:} i server di simulazione aziendali e i mondi virtuali persistenti non possono tollerare memory leak o frammentazioni dell'heap a lungo termine, fattori che degradano frequentemente i runtime gestiti su sessioni prolungate. L'unione di strutture orientate ai dati con RAII garantisce precisi confini di allocazione e la deallocazione sincrona delle risorse senza alcun decadimento prestazionale nel tempo.
+
+    \item \textbf{Efficienza Energetica per Sistemi Edge e Robotica:} nella robotica autonoma, nei giochi mobile e nei sistemi embedded, il traffico sul bus di memoria costituisce la causa principale di consumo della batteria e dissipazione termica. Ridurre al minimo gli accessi alla DRAM esterna per mezzo di strutture dense di dati localizzate nella cache abbassa direttamente il consumo elettrico, rendendo fattibile il ragionamento BDI complesso anche su processori edge a basso consumo.
+\end{itemize}
+
+\section{Integrazione con il Game Loop}
+\label{sec:arc:game_loop}
+
+Un requisito irrinunciabile per le architetture cognitive calate in ambienti virtuali interattivi è il rigoroso rispetto del frame budget del motore ospite. Nei moderni videogiochi orientati a 60 frame per secondo (FPS), la pipeline completa di elaborazione, che comprende fisica, aggiornamento della scena, esecuzione degli script e rendering grafico, deve compiersi tassativamente entro circa $16.66\,\text{ms}$.
+
+Le piattaforme BDI tradizionali (come gli interpreti su JVM) eseguono i cicli deliberativi all'interno di thread in background non controllati o si affidano a chiamate bloccanti, innescando contese di sincronizzazione, ritardi di scheduling non deterministici e fastidiosi scatti visivi.
+
+Per assicurare una perfetta compatibilità in tempo reale, \emph{VESNAPRO C++} si integra nativamente nei motori di gioco per mezzo di tre meccanismi architetturali cardine:
+
+\subsection{Sincronizzazione al Tick e Slicing Cooperativo}
+
+Anziché eseguire un ciclo infinito autonomo in un thread separato, il ciclo di ragionamento dell'agente è strutturato come un passo cooperativo e non bloccante. Quando inserito all'interno di Godot, l'agente cognitivo è incapsulato da un nodo nativo (\texttt{BDIAgentNode}) che si aggancia al loop principale del motore per mezzo della callback di frame \texttt{\_process(double delta)}.
+
+A ogni tick di fotogramma, il nodo delega l'elaborazione a \texttt{bdi::Agent::reasoningCycle()}. La deliberazione è rigidamente circoscritta: ciascuna intenzione attiva avanza di al più un singolo passo operativo atomico per tick. Ripartendo cooperativamente l'esecuzione dei piani tra fotogrammi successivi, il carico computazionale cognitivo convive armoniosamente con il rendering, garantendo che il ragionamento degli agenti non monopolizzi mai la CPU e non violi la scadenza dei $16.66\,\text{ms}$.
+
+\subsection{Azioni Durative Asincrone e il Pattern Action Handle}
+
+Nella logica BDI classica, le azioni sono formalizzate come transizioni di stato istantanee. Nei videogiochi, al contrario, la maggioranza delle azioni fisiche è \emph{durativa} e si articola su svariati fotogrammi o secondi (come camminare lungo un percorso navigabile, eseguire un'animazione o attendere un trigger di collisione). Se un agente bloccasse il proprio thread in attesa del compimento di un'azione di gioco, l'intero motore si congelerebbe.
+
+Per colmare tale frattura semantica, \emph{VESNAPRO C++} introduce il \textbf{Pattern Action Handle}:
+\begin{enumerate}
+    \item Quando un passo d'intenzione comanda un'azione fisica esterna (ad es. \texttt{moveTo(X, Y)}), il motore nativo instanzia un oggetto \texttt{BDIActionHandle} e commuta lo stato dell'intenzione su \texttt{ExecutionStatus::SUSPENDED}.
+    \item L'agente emette un segnale differito di Godot (\texttt{action\_requested}) veicolando il funtore dell'azione, i parametri e il riferimento all'handle, restituendo all'istante il controllo al loop di gioco.
+    \item Il motore di gioco riceve il segnale e intraprende il comportamento fisico in modo asincrono.
+    \item Nei fotogrammi successivi, il ciclo di ragionamento salta l'intenzione sospesa, consentendo alle altre intenzioni concorrenti, ai sotto-obiettivi interni e agli eventi reattivi di proseguire senza impedimenti.
+    \item Al termine dell'azione di gioco, il motore invoca \texttt{handle.complete()} o \texttt{handle.fail()}. Tale callback ripristina automaticamente lo stato dell'intenzione su \texttt{RUNNING}, permettendole di riprendere l'esecuzione dal passo successivo a partire dal frame tick seguente.
+\end{enumerate}
+
+\subsection{Percezione Reattiva Guidata da Segnali}
+
+I sistemi ad agenti tradizionali ricorrono sovente al polling dello stato ambientale globale all'avvio di ciascun ciclo per aggiornare le proprie credenze. In scene di gioco complesse che accolgono centinaia di entità, il polling globale comporta un costo computazionale quadratico e provoca il degrado continuo delle prestazioni della cache.
+
+\emph{VESNAPRO C++} sostituisce il polling con un \textbf{modello percettivo guidato da segnali (push-based)}. I sensori spaziali del motore di gioco (come i volumi di collisione \texttt{Area3D} o i raycast per la linea di vista) collegano i propri segnali nativi direttamente al nodo dell'agente. I mutamenti ambientali vengono convertiti in istanze tipizzate di \texttt{bdi::Event} unicamente al verificarsi di effettive transizioni di stato fisico. Tali eventi confluiscono nella coda thread-safe dell'agente, garantendo che la base di credenze permanga costantemente allineata allo stato del gioco con zero overhead nei fotogrammi in cui non avvengono variazioni.

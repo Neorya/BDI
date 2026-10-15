@@ -1,0 +1,112 @@
+% we use biblatex, which is a more modern alternative to the traditional bibtex
+\usepackage[
+    backend=biber,
+    style=alphabetic,
+    sorting=nyt,
+    maxbibnames=99
+]{biblatex}
+
+% Support for Italian language hyphenation and typography
+\usepackage[italian]{babel}
+\usepackage{csquotes}
+
+% graphicx is needed to include images
+\usepackage{graphicx}
+
+% math packages for logic and equations
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% xspace is used to add a space after a macro, if needed
+\usepackage{xspace}
+
+% acronym (https://ctan.org/pkg/acronym) is a package to expand acronyms after their first usage
+\usepackage{acronym}
+
+% the hyperref package provides links; with this configuration they are colored
+\usepackage{xcolor}
+\usepackage[colorlinks]{hyperref}
+\def\tmp#1#2#3{%
+  \definecolor{Hy#1color}{#2}{#3}%
+  \hypersetup{#1color=Hy#1color}}
+\tmp{link}{HTML}{800006}
+\tmp{cite}{HTML}{2E7E2A}
+\tmp{file}{HTML}{131877}
+\tmp{url} {HTML}{8A0087}
+\tmp{menu}{HTML}{727500}
+\tmp{run} {HTML}{137776}
+\def\tmp#1#2{%
+  \colorlet{Hy#1bordercolor}{Hy#1color#2}%
+  \hypersetup{#1bordercolor=Hy#1bordercolor}}
+\tmp{link}{!60!white}
+\tmp{cite}{!60!white}
+\tmp{file}{!60!white}
+\tmp{url} {!60!white}
+\tmp{menu}{!60!white}
+\tmp{run} {!60!white}
+
+% the cleveref package is used to automatically add the type of reference
+\usepackage[italian, capitalize]{cleveref}
+
+% the booktabs package is used to create better tables
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{colortbl}
+
+% Styling for professional, elegant tables
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{7pt}
+\definecolor{tableheader}{HTML}{E8EEF5}
+\definecolor{tablerowalt}{HTML}{F8FAFC}
+\definecolor{tableaccent}{HTML}{1A365D}
+
+% Caption styling and float spacing for clear, aesthetic separation
+\usepackage{caption}
+\captionsetup{
+    font=small,
+    labelfont={bf},
+    labelsep=colon,
+    skip=12pt,
+    width=0.92\linewidth
+}
+\setlength{\abovecaptionskip}{12pt plus 3pt minus 2pt}
+\setlength{\belowcaptionskip}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{20pt plus 4pt minus 4pt}
+\setlength{\textfloatsep}{24pt plus 4pt minus 4pt}
+\setlength{\intextsep}{22pt plus 4pt minus 4pt}
+
+% breaks long URLs better
+\usepackage{xurl}
+
+% macros
+\newcommand*{\latex}{\LaTeX \xspace}
+
+\usepackage{hyperref}
+\newcommand{\myhref}[2]{#2\footnote{\url{#1}}}
+
+% tracking changes using the todonotes package
+\setlength {\marginparwidth }{2cm}
+\usepackage{todonotes}
+\newcommand{\note}[3]{\todo[inline,color=#2]{#1: #3}}
+\newcommand{\md}[1]{\note{MD}{yellow}{#1}}
+
+% result is something like "Lavori Correlati (Capitolo 3)"
+\newcommand{\fullref}[1]{\nameref{#1} (\Cref{#1})}
+
+% used for the inparaenum environment
+\usepackage{paralist}
+
+% code listings package
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+  xleftmargin=0pt,
+  xrightmargin=0pt
+}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}

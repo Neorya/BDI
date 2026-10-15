@@ -1,0 +1,70 @@
+\chapter{Introduzione}
+\label{ch:introduction}
+
+L'architettura \textbf{Belief-Desire-Intention} (\ac{BDI}, Credenze-Desideri-Intenzioni) si è affermata come modello cognitivo fondamentale per lo sviluppo di personaggi non giocanti autonomi (\textbf{Non-Player Characters}, NPC) nei moderni videogiochi e nelle simulazioni interattive. Modellando il ragionamento pratico di stampo umano attraverso gli atteggiamenti mentali primari di \emph{credenze}, \emph{desideri} e \emph{intenzioni}, il paradigma BDI consente agli agenti di bilanciare efficacemente processi decisionali reattivi con comportamenti proattivi orientati al raggiungimento di obiettivi.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \begin{tikzpicture}[
+        node distance=1.5cm,
+        box/.style={rectangle, draw=black!80, fill=blue!10, thick, rounded corners=3pt, minimum width=2.8cm, minimum height=1.0cm, align=center, font=\small\bfseries},
+        mental/.style={rectangle, draw=black!80, fill=orange!15, thick, rounded corners=3pt, minimum width=2.6cm, minimum height=0.9cm, align=center, font=\small},
+        env/.style={rectangle, draw=black!80, fill=gray!15, thick, rounded corners=5pt, minimum width=11cm, minimum height=1.0cm, align=center, font=\small\bfseries},
+        arrow/.style={thick, ->, >=stealth}
+    ]
+        \node (env) [env] {Ambiente Virtuale Esterno (Mondo di Gioco / Motore Fisico)};
+
+        \node (percept) [box, above left=1.2cm and -1.0cm of env] {Percezione\\{\scriptsize (Sensori / Percetti)}};
+        \node (action)  [box, above right=1.2cm and -1.0cm of env] {Azione\\{\scriptsize (Attuatori / Task Durativi)}};
+
+        \node (beliefs)    [mental, above=1.2cm of percept] {Credenze ($\mathcal{B}$)\\{\scriptsize (Stato del Mondo)}};
+        \node (desires)    [mental, right=1.0cm of beliefs] {Desideri / Obiettivi ($\mathcal{D}$)\\{\scriptsize (Stato Motivazionale)}};
+        \node (intentions) [mental, right=1.0cm of desires] {Intenzioni ($\mathcal{I}$)\\{\scriptsize (Piani Attivi)}};
+
+        \node (delib) [box, fill=green!15, above=0.9cm of desires, minimum width=8.5cm] {Motore Deliberativo BDI (Ciclo di Ragionamento)};
+
+        \draw [arrow] (env.north -| percept.south) -- (percept.south);
+        \draw [arrow] (percept) -- (beliefs);
+        \draw [arrow] (beliefs) -- (delib);
+        \draw [arrow] (desires) -- (delib);
+        \draw [arrow] (delib) -- (intentions);
+        \draw [arrow] (intentions) -- (action);
+        \draw [arrow] (action.south) -- (env.north -| action.south);
+    \end{tikzpicture}
+    \end{adjustbox}
+    \vspace{0.35cm}
+    \caption{Schema concettuale dell'architettura Belief-Desire-Intention (BDI) in interazione con un ambiente di gioco.}
+    \label{fig:bdi_conceptual_loop}
+\end{figure}
+
+\section{Motivazione}
+
+Nel panorama accademico, \textbf{Jason} \autocite{bordini2007jason} rappresenta una delle piattaforme più autorevoli, espressive e complete per lo sviluppo di agenti BDI. Jason implementa il linguaggio \textbf{AgentSpeak(L)} e mette a disposizione una ricca libreria standard che copre la comunicazione tra agenti, le annotazioni sulle credenze e le azioni interne riflettive. Tuttavia, Jason è implementato interamente sopra la \textbf{Java Virtual Machine} (JVM).
+
+Questa dipendenza introduce rilevanti barriere architetturali nei motori di gioco ad alte prestazioni e in tempo reale:
+\begin{itemize}
+    \item \textbf{Latenza non deterministica:} il Garbage Collector automatico della JVM introduce pause di esecuzione imprevedibili durante i cicli di calcolo, violando i vincoli di frame budget.
+    \item \textbf{Assenza di controllo fine sulla memoria:} l'astrazione di una macchina virtuale gestita impedisce ottimizzazioni deterministiche del layout di memoria, il controllo della località dei dati nella cache e la gestione manuale del ciclo di vita delle allocazioni.
+    \item \textbf{Rigido rispetto del frame budget:} i loop di gioco esigono garanzie in tempo reale (tipicamente $\le 16.6$\,ms a 60 FPS), anche in presenza di centinaia di agenti autonomi concorrenti \autocite{millington2019game}.
+\end{itemize}
+
+Sebbene soluzioni industriali largamente diffuse, quali i \textbf{Behavior Tree} (BT) e il \textbf{Goal-Oriented Action Planning} (GOAP), garantiscano profili di esecuzione computazionalmente prevedibili, esse risultano carenti in termini di espressività dichiarativa, rigore logico-formale e capacità di meta-ragionamento esplicito tipiche delle architetture BDI.
+
+Di conseguenza, permane un marcato divario tecnologico tra l'\emph{espressività cognitiva di alto livello} della programmazione dichiarativa ad agenti e i \emph{vincoli di prestazione di basso livello} dei motori di gioco real-time. Colmare tale divario costituisce l'obiettivo cardine del presente lavoro di tesi.
+
+\section{Contenuto e Struttura della Tesi}
+
+Per rispondere a questa esigenza, questa tesi progetta e sviluppa un \textbf{transpilatore Ahead-of-Time (AOT)} in grado di tradurre file sorgente dichiarativi AgentSpeak direttamente in codice sorgente nativo \textbf{C++17} fortemente tipizzato. Il codice transpilato è progettato per interfacciarsi con un runtime engine \ac{BDI} C++ nativo ad alte prestazioni, che replica fedelmente la semantica operativa e le funzionalità essenziali di Jason, incorporando l'algoritmo di unificazione di \emph{Martelli-Montanari} supportato dalla struttura dati Disjoint-Set di Tarjan.
+
+La toolchain risultante offre sia un'utilità di compilazione autonoma a riga di comando, sia un plugin estensibile integrato nei principali motori di gioco moderni, con focus primario su \emph{Godot 4} tramite l'interfaccia GDExtension, oltre al supporto architetturale per \emph{Unreal Engine} e \emph{Unity}.
+
+Il resto della trattazione è organizzato come segue:
+\begin{itemize}
+    \item \textbf{\Cref{ch:background} (Fondamenti Teorici):} stabilisce le basi concettuali, esaminando il paradigma BDI, la sintassi e la semantica di AgentSpeak, l'architettura di Jason, la teoria dei compilatori e il frame budgeting nei motori di gioco.
+    \item \textbf{\Cref{ch:related} (Lavori Correlati):} presenta una panoramica dello stato dell'arte tra architetture di intelligenza artificiale per videogiochi, piattaforme BDI dichiarative, bridge di integrazione per game engine e implementazioni BDI C++ native.
+    \item \textbf{\Cref{ch:architecture} (Architettura del Sistema):} descrive dettagliatamente la pipeline di transpilazione di \emph{VESNAPRO C++}, il motore runtime nativo, gli algoritmi di unificazione e le strategie di gestione della memoria.
+    \item \textbf{\Cref{ch:implementation} (Implementazione):} illustra i dettagli ingegneristici concreti, inclusi la specifica formale delle grammatiche, le trasformazioni sull'AST e il bridge GDExtension per Godot.
+    \item \textbf{\Cref{ch:howtouse} (Guida all'Integrazione e Caso di Studio):} illustra il flusso di lavoro pratico per lo sviluppatore, la configurazione del plugin e un caso di studio completo 2D multi-agente con robot pulitori in Godot 4.
+    \item \textbf{\Cref{ch:conclusion} (Valutazione Sperimentale, Conclusioni e Sviluppi Futuri):} espone i risultati quantitativi dei benchmark condotti su quattro banchi di prova, valuta la scalabilità rispetto al budget temporale real-time, sintetizza i contributi originali, discute i trade-off architetturali e delinea le prospettive di ricerca future.
+\end{itemize}

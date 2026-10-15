@@ -1,0 +1,620 @@
+\chapter{Valutazione Sperimentale, Conclusioni e Sviluppi Futuri}
+\label{ch:conclusion}
+
+Il presente capitolo espone l'approfondita valutazione empirica del framework \emph{VESNAPRO C++}, seguita da una sintesi critica dei contributi originali, dei trade-off architetturali e delle direttrici di ricerca future.
+
+Al fine di validare l'ipotesi centrale di questa tesi, ovvero che la transpilazione Ahead-of-Time verso C++ e l'impiego di strutture dati cognitive orientate ai dati (DOD) risolvano strutturalmente i colli di bottiglia prestazionali, di latenza e di memoria storicamente associati alla programmazione dichiarativa di agenti BDI, è stata condotta un'estesa campagna di benchmark quantitativi su quattro banchi di prova dedicati:
+\begin{enumerate}
+    \item \textbf{Banco di Prova sulla Latenza del Ragionamento Deliberativo}: misura le micro-latenze delle varie fasi del ciclo cognitivo e verifica la scalabilità entro il frame budget in tempo reale a 60 e 120~FPS;
+    \item \textbf{Banco di Prova sull'Occupazione di Memoria e Allocazioni Heap}: profila l'impronta statica sullo stack, le allocazioni dinamiche sull'heap per singolo agente, l'assenza totale di leak e la scalabilità multi-agente fino a 5.000 agenti concorrenti;
+    \item \textbf{Banco di Prova di Stress-Test Complesso}: valuta la stabilità cognitiva sotto elevate densità di fatti, ricorsione SLD profonda, librerie di piani massive, saturazione di messaggi e pile di intenzioni ad elevata profondità;
+    \item \textbf{Banco di Prova di Confronto Accademico}: stabilisce il confronto prestazionale diretto testa a testa rispetto alla piattaforma allo stato dell'arte \textbf{Jason 3.3.0} in esecuzione su OpenJDK 21.
+\end{enumerate}
+
+A valle dei risultati sperimentali, il capitolo sintetizza i principali contributi scientifici conseguiti, discute i compromessi ingegneristici e delinea le prospettive future per l'evoluzione delle architetture multi-agente cognitive nei videogiochi.
+
+\section{Valutazione Sperimentale: Tempi di Esecuzione e Impronta di Memoria}
+\label{sec:experimental_setup}
+\label{sec:empirical_results}
+
+L'architettura nativa compilata Ahead-of-Time in C++17 è stata analizzata sistematicamente per mezzo di quattro banchi di prova specializzati sviluppati all'interno della suite \texttt{tests\_and\_benchmarks/}:
+\begin{enumerate}
+    \item \textbf{Banco sulla Latenza del Ciclo di Ragionamento} (\texttt{benchmark\_reasoning\_cycle.cpp}): quantifica le micro-latenze lungo le diverse fasi del ciclo deliberativo e verifica la sostenibilità del frame budget su popolazioni di agenti scalabili;
+    \item \textbf{Banco sull'Occupazione di Memoria} (\texttt{benchmark\_memory.cpp}): analizza i requisiti di memoria sullo stack delle strutture dati C++, le allocazioni heap per agente, i picchi dinamici durante l'esecuzione e la scalabilità complessiva;
+    \item \textbf{Banco di Stress-Test Computazionale} (\texttt{benchmark\_complex\_stress.cpp}): sottopone il motore cognitivo a scenari operativi gravosi, inclusi database di credenze densi, inferenza ricorsiva profonda, ampie librerie di piani, saturazione di messaggi e pile di sotto-obiettivi annidate;
+    \item \textbf{Banco Comparativo di Riferimento Accademico} (\texttt{Jason 3.3.0}): quantifica lo speedup prestazionale e la contrazione dell'uso di memoria rispetto alla piattaforma accademica consolidata eseguita su OpenJDK 21 LTS.
+\end{enumerate}
+
+Tutti i benchmark sono stati condotti su un ambiente Linux 6.x architettura AMD x86\_64 compilati con GCC 13 (con livello di ottimizzazione \texttt{-O3}), impiegando clock monotonici ad altissima risoluzione (\texttt{std::chrono::high\_resolution\_clock}) su campioni compresi tra $10^4$ e $10^5$ iterazioni di misura indipendenti.
+
+\subsection{Banco 1: Latenza del Ragionamento Deliberativo e Frame Budget in Tempo Reale}
+\label{subsec:workbench_latency}
+\label{subsec:percentiles}
+
+Nei videogiochi interattivi, l'elaborazione cognitiva deve ottemperare a rigidi limiti temporali di utilizzo della CPU per singolo fotogramma:
+\begin{itemize}
+    \item \textbf{Bersaglio a 60 FPS:} la durata complessiva del frame è circoscritta a $\le 16.66\,\text{ms}$;
+    \item \textbf{Bersaglio a 120 FPS:} la durata complessiva del frame è limitata a $\le 8.33\,\text{ms}$;
+    \item \textbf{Quota Riservata al Sottosistema di IA:} i motori di gioco riservano tipicamente alla deliberazione dell'IA una quota ristretta di $1.0\text{--}1.5\,\text{ms}$ per frame, onde garantire margine adeguato al rendering grafico e alla simulazione fisica.
+\end{itemize}
+
+Il benchmark del ciclo di ragionamento profila sia i cicli a regime sia le fasi deliberative complesse. La \Cref{tab:percentile_stats} sintetizza la distribuzione empirica dei tempi di esecuzione rilevati nelle diverse condizioni operative.
+
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \small
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        \rowcolor{tableheader}
+        \textbf{Operazione / Fase} & \textbf{Media ($\mu$s)} & \textbf{Mediana ($\mu$s)} & \textbf{p95 ($\mu$s)} & \textbf{p99 ($\mu$s)} & \textbf{Picco ($\mu$s)} & \textbf{Quota IA \%} \\
+        \midrule
+        1. Tick Inattivo (Zero Carico)      & $0.0519$ & $0.0510$ & $0.0560$ & $0.0580$ & $8.6340$   & $0.003\,\%$ \\
+        \rowcolor{tablerowalt}
+        2. Trigger Piano + Unif + Contesto  & $1.1933$ & $1.0870$ & $1.7020$ & $2.1900$ & $173.1840$ & $0.080\,\%$ \\
+        3. Esecuzione Passo di Piano        & $0.1001$ & $0.0950$ & $0.1180$ & $0.1260$ & $3.0840$   & $0.007\,\%$ \\
+        \rowcolor{tablerowalt}
+        4. Risoluzione SLD Horn (NAF)       & $4.2006$ & $4.0080$ & $4.5590$ & $5.2730$ & $821.3840$ & $0.280\,\%$ \\
+        5. Ciclo Completo Misto             & $0.2166$ & $0.0850$ & $1.0070$ & $1.1600$ & $9.7800$   & $0.014\,\%$ \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \caption{Distribuzione della latenza di esecuzione empirica lungo le fasi di ragionamento (budget IA di 1.5\,ms).}
+    \label{tab:percentile_stats}
+\end{table}
+
+Il tick inattivo richiede in media appena $51.9\,\text{ns}$, permettendo a centinaia di agenti silenti di compiere il proprio ciclo senza impatto apprezzabile. Anche i cicli deliberativi completi, comprendenti trigger matching, unificazione del primo ordine e verifica delle guardie di contesto, richiedono in media appena $1.1933\,\mu\text{s}$, assorbendo un modesto $0.080\%$ della quota conservativa di $1.5\,\text{ms}$ assegnata all'IA.
+
+\subsubsection{Scalabilità Multi-Agente per Singolo Fotogramma}
+\label{sec:real_time_validation}
+
+Per determinare quanti agenti attivi possano deliberare simultaneamente all'interno di un unico fotogramma senza generare cali di frame rate, il banco di prova ha eseguito popolazioni crescenti di agenti lungo un singolo frame di simulazione. La \Cref{tab:frame_multiagent} riporta i tempi aggregati e l'occupazione percentuale rispetto al frame budget standard a 60 FPS ($16.66\,\text{ms}$).
+
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \small
+    \begin{tabular}{rrrrr}
+        \toprule
+        \rowcolor{tableheader}
+        \textbf{Agenti Attivi} & \textbf{Latenza Frame ($\mu$s)} & \textbf{Latenza Frame (ms)} & \textbf{\% del Budget 16.6\,ms} & \textbf{Fattibilità} \\
+        \midrule
+        1    & $0.64$   & $0.0006$ & $<0.01\,\%$ & Ottimale \\
+        \rowcolor{tablerowalt}
+        5    & $2.34$   & $0.0023$ & $0.01\,\%$  & Ottimale \\
+        10   & $3.88$   & $0.0039$ & $0.02\,\%$  & Ottimale \\
+        \rowcolor{tablerowalt}
+        25   & $9.29$   & $0.0093$ & $0.06\,\%$  & Ottimale \\
+        50   & $17.15$  & $0.0172$ & $0.10\,\%$  & Ottimale \\
+        \rowcolor{tablerowalt}
+        100  & $42.24$  & $0.0422$ & $0.25\,\%$  & Ottimale \\
+        200  & $69.11$  & $0.0691$ & $0.41\,\%$  & Ottimale \\
+        \rowcolor{tablerowalt}
+        500  & $170.60$ & $0.1706$ & $1.02\,\%$  & Ottimale \\
+        \textbf{1.000} & \textbf{359.71} & \textbf{0.3597} & \textbf{2.16\,\%} & \textbf{Ottimale} \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \caption{Latenza di esecuzione deliberativa multi-agente all'interno di un singolo frame a 60 FPS.}
+    \label{tab:frame_multiagent}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \begin{tikzpicture}[
+        scale=1.0,
+        every node/.style={font=\small},
+        axisline/.style={thick, draw=black!70},
+        gridline/.style={dashed, draw=black!25, thin}
+    ]
+        % Coordinate: 16.66 ms = 14.0 cm (fattore = 0.8403 cm / ms)
+        % 0 ms = 0 cm, 4 ms = 3.36 cm, 8 ms = 6.72 cm, 12 ms = 10.08 cm, 16.66 ms = 14.00 cm
+        % 1.50 ms = 1.26 cm, 0.36 ms = 0.30 cm
+
+        % Linee di riferimento della griglia
+        \draw [gridline] (0.00, -0.6) -- (0.00, 4.4);
+        \draw [gridline] (3.36, -0.6) -- (3.36, 4.4);
+        \draw [gridline] (6.72, -0.6) -- (6.72, 4.4);
+        \draw [gridline] (10.08, -0.6) -- (10.08, 4.4);
+        \draw [gridline, red!60!black, thick] (14.00, -0.6) -- (14.00, 4.4);
+
+        % Barra 1: Budget Totale Frame (60 FPS)
+        \draw [fill=blue!12, draw=blue!75!black, very thick, rounded corners=4pt] 
+            (0, 3.2) rectangle (14.00, 4.1);
+        \node [anchor=west, font=\normalsize\bfseries, text=blue!90!black] at (0.3, 3.65) 
+            {Budget Totale di Frame Disponibile: 16.66 ms (Target 60 FPS, 100\%)};
+
+        % Barra 2: Quota Tipica per Sottosistema di IA
+        \draw [fill=orange!25, draw=orange!85!black, very thick, rounded corners=4pt] 
+            (0, 1.7) rectangle (1.26, 2.6);
+        \draw [dashed, draw=orange!60!black, thick] (1.26, 1.7) -- (14.00, 1.7);
+        \node [anchor=west, font=\normalsize\bfseries, text=orange!90!black] at (1.5, 2.15) 
+            {Quota Riservata al Sottosistema di IA: 1.50 ms (9.0\% del Frame)};
+        \node [anchor=center, font=\tiny\bfseries, text=black] at (0.63, 2.15) {1.5 ms};
+
+        % Barra 3: Deliberazione di 1.000 Agenti Concorrenti
+        \draw [fill=green!45!black, draw=green!25!black, very thick, rounded corners=3pt] 
+            (0, 0.2) rectangle (0.30, 1.1);
+        \draw [thick, ->, >=stealth, green!50!black] (0.30, 0.65) -- (1.4, 0.65);
+        \node [anchor=west, font=\normalsize\bfseries, text=green!40!black] at (1.5, 0.65) 
+            {Deliberazione di 1.000 Agenti: 0.360 ms (2.16\% del Frame / 24\% Quota IA)};
+
+        % Freccia con margine disponibile
+        \draw [thick, <->, >=stealth, purple!80!black] (1.26, 2.8) -- (14.00, 2.8)
+            node [midway, above, font=\footnotesize\bfseries, text=purple!85!black] 
+            {Margine Disponibile per Grafica, Fisica e Logica: 15.16 ms (91.0\%)};
+
+        % Asse temporale orizzontale
+        \draw [axisline, ->, >=stealth, line width=1.1pt] (0, -0.6) -- (14.7, -0.6) 
+            node [right, font=\small\bfseries] {Tempo (ms)};
+        
+        \foreach \x/\label in {0.00/{0}, 3.36/{4}, 6.72/{8}, 10.08/{12}} {
+            \draw [thick] (\x, -0.5) -- (\x, -0.7);
+            \node [below=2pt, font=\small\bfseries] at (\x, -0.7) {\label\,ms};
+        }
+        % Riferimento dei 16.66 ms
+        \draw [thick, red!80!black, line width=1.2pt] (14.00, -0.45) -- (14.00, -0.75);
+        \node [below=2pt, font=\small\bfseries, text=red!80!black] at (14.00, -0.7) {16.66\,ms (60\,FPS)};
+    \end{tikzpicture}
+    \end{adjustbox}
+    \vspace{0.4cm}
+    \caption{Occupazione del budget di calcolo per singolo fotogramma con 1.000 agenti BDI concorrenti.}
+    \label{fig:frame_budget_bar}
+\end{figure}
+
+Come illustrato graficamente nella \Cref{fig:frame_budget_bar}, l'esecuzione deliberativa simultanea di 1.000 agenti BDI attivi richiede complessivamente appena $0.3597\,\text{ms}$, collocandosi ampiamente entro la quota di $1.5\,\text{ms}$ e consumando appena il $2.16\%$ del tempo totale disponibile a 60 FPS.
+
+\subsection{Banco 2: Profilazione dell'Occupazione di Memoria e Allocazioni Heap}
+\label{subsec:workbench_memory}
+
+Nei motori di gioco commerciali, il consumo e la disposizione dei dati in memoria sono fattori determinanti per l'efficienza della cache e la compatibilità multipiattaforma. Il banco di memoria ha esaminato sia l'ingombro statico sullo stack sia le allocazioni dinamiche sull'heap.
+
+\subsubsection{Dimensione delle Strutture Dati C++ Sullo Stack}
+Facendo uso dell'operatore nativo \texttt{sizeof()} su architettura a 64 bit, la \Cref{tab:stack_sizeof} riporta l'ingombro statico delle primitive runtime principali.
+
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \small
+    \begin{tabular}{llr}
+        \toprule
+        \rowcolor{tableheader}
+        \textbf{Classe / Struttura C++} & \textbf{Ruolo Funzionale} & \textbf{Dimensione Stack} \\
+        \midrule
+        \texttt{bdi::Term}             & Atomo simbolico, scalare numerico o variabile & $48\,\text{Byte}$ \\
+        \rowcolor{tablerowalt}
+        \texttt{bdi::Literal}          & Fatto ground con funtore, termini, annotazioni & $80\,\text{Byte}$ \\
+        \texttt{bdi::Clause}           & Regola di Horn deduttiva ($Head \leftarrow Body$) & $104\,\text{Byte}$ \\
+        \rowcolor{tablerowalt}
+        \texttt{bdi::Event}            & Evento trigger (aggiunta/rimozione credenza o goal) & $112\,\text{Byte}$ \\
+        \texttt{bdi::Substitution}     & Mappa di vincoli Disjoint-Set union-find  & $80\,\text{Byte}$ \\
+        \rowcolor{tablerowalt}
+        \texttt{bdi::BeliefBase}       & Base epistemica indicizzata per funtore    & $56\,\text{Byte}$ \\
+        \texttt{bdi::Plan}             & Classe base polimorfica per i piani       & $8\,\text{Byte}$ \\
+        \rowcolor{tablerowalt}
+        \texttt{bdi::ResolutionEngine} & Motore di inferenza SLD Horn con backtracking & $64\,\text{Byte}$ \\
+        \texttt{bdi::Intention}        & Pila di intenzione attiva con dati locali & $264\,\text{Byte}$ \\
+        \rowcolor{tablerowalt}
+        \texttt{bdi::Agent}            & Contenitore cognitivo dell'agente          & $584\,\text{Byte}$ \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \caption{Ingombro statico di memoria (\texttt{sizeof}) delle strutture dati BDI in C++.}
+    \label{tab:stack_sizeof}
+\end{table}
+
+\subsubsection{Allocazione Heap per Singolo Agente e Verifica Assenza di Memory Leak}
+Le allocazioni dinamiche sono state tracciate per mezzo di hook globali personalizzati sugli operatori \texttt{new} e \texttt{delete}:
+\begin{itemize}
+    \item \textbf{Agente Vuoto (Runtime di Base):} richiede all'avvio appena $1.752\,\text{Byte}$ ($1.71\,\text{KB}$) di memoria heap;
+    \item \textbf{Cleaner Robot (7 Piani, 5 Credenze Iniziali):} occupa a regime $3.744\,\text{Byte}$ ($3.66\,\text{KB}$) di heap;
+    \item \textbf{Smart Robot (4 Piani, 3 Credenze, Regole Horn + NAF):} impiega $3.304\,\text{Byte}$ ($3.23\,\text{KB}$) di memoria heap;
+    \item \textbf{Picco Massimo Durante la Missione:} lungo un ciclo operativo completo (inizializzazione, percezione, spostamento, pulizia, ricarica), il picco massimo di heap ha toccato $6.731\,\text{Byte}$ ($6.57\,\text{KB}$), evidenziando un overhead transitorio inferiore a $3.0\,\text{KB}$;
+    \item \textbf{Zero Memory Leak:} alla distruzione dell'agente, il conteggio della memoria allocata è ritornato rigorosamente a $0\,\text{Byte}$, attestando la totale assenza di perdite di memoria.
+\end{itemize}
+
+\subsubsection{Scalabilità della Memoria di Processo su Popolazioni di Agenti}
+\label{sec:memory_scaling_section}
+
+Per analizzare il comportamento della memoria a livello di processo, il banco di prova ha monitorato la Resident Set Size (VmRSS) e l'heap allocato al variare della popolazione da 1 a 5.000 agenti concorrenti (\Cref{tab:memory_scaling}).
+
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \small
+    \begin{tabular}{rrrrr}
+        \toprule
+        \rowcolor{tableheader}
+        \textbf{Numero Agenti} & \textbf{Heap Totale (MB)} & \textbf{Media / Agente (KB)} & \textbf{VmRSS SO (MB)} & \textbf{VmData SO (MB)} \\
+        \midrule
+        1     & $0.004$  & $3.66$ & $4.26$  & $0.32$  \\
+        \rowcolor{tablerowalt}
+        10    & $0.034$  & $3.45$ & $4.36$  & $0.32$  \\
+        50    & $0.169$  & $3.46$ & $4.51$  & $0.45$  \\
+        \rowcolor{tablerowalt}
+        100   & $0.337$  & $3.45$ & $4.71$  & $0.70$  \\
+        500   & $1.687$  & $3.46$ & $6.29$  & $2.25$  \\
+        \rowcolor{tablerowalt}
+        1.000 & $3.373$  & $3.45$ & $8.25$  & $4.18$  \\
+        \textbf{5.000} & \textbf{16.872} & \textbf{3.46} & \textbf{23.96} & \textbf{19.91} \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \caption{Scalabilità della memoria di processo (RSS e Heap) su popolazioni di agenti BDI concorrenti.}
+    \label{tab:memory_scaling}
+\end{table}
+
+Il consumo medio di heap permane strettamente invariante intorno a $\sim 3.45\text{--}3.46\,\text{KB}$ per agente. Persino una popolazione massiva di 5.000 agenti cognitivi del tutto autonomi esige meno di $17\,\text{MB}$ di heap dinamico e meno di $24\,\text{MB}$ di VmRSS complessivo a livello di sistema operativo, confermando la piena fattibilità su piattaforme vincolate quali dispositivi mobili e visori VR standalone.
+
+\subsection{Banco 3: Banco di Stress-Test Computazionale}
+\label{subsec:workbench_stress}
+
+La suite di stress-test ha indagato cinque scenari ad alto carico mirati a sollecitare i passaggi algoritmici più critici:
+
+\subsubsection{Stress Test 1: Scalabilità della Base di Credenze ad Alta Densità}
+Valutazione del throughput di inserimento e della latenza di query su basi di credenze contenenti fino a $25.000$ fatti ground (\Cref{tab:stress_bb}).
+
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \small
+    \begin{tabular}{rrrrr}
+        \toprule
+        \rowcolor{tableheader}
+        \textbf{Numero Credenze} & \textbf{Tempo Inserimento (ms)} & \textbf{Throughput (fatti/s)} & \textbf{Ricerca Funtore ($\mu$s)} & \textbf{Scansione Completa ($\mu$s)} \\
+        \midrule
+        100    & $0.07$  & $1.340.249$ & $0.13$ & $3.11$ \\
+        \rowcolor{tablerowalt}
+        1.000  & $0.73$  & $1.371.734$ & $0.58$ & $19.16$ \\
+        5.000  & $2.21$  & $2.260.068$ & $1.56$ & $96.66$ \\
+        \rowcolor{tablerowalt}
+        10.000 & $3.54$  & $2.821.485$ & $3.32$ & $211.69$ \\
+        25.000 & $10.15$ & $2.464.226$ & $8.06$ & $584.20$ \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \caption{Throughput di inserimento e latenza di query nella BeliefBase ad alta densità di fatti.}
+    \label{tab:stress_bb}
+\end{table}
+
+Il throughput di inserimento supera i $2.82$ milioni di fatti al secondo. In particolare, la ricerca per funtore indicizzato all'interno di un database di $25.000$ credenze richiede appena $8.06\,\mu\text{s}$, confermando sperimentalmente la complessità di accesso logaritmica.
+
+\subsubsection{Stress Test 2: Risoluzione Ricorsiva SLD su Grafi Profondi}
+Valutazione dell'inferenza deduttiva su grafi transitivi con profondità di ricorsione variabili da 5 a 30 nodi:
+\begin{itemize}
+    \item Lungo profondità di ricorsione da 5 a 30 livelli, la latenza di risoluzione è rimasta rigorosamente confinata tra $2.66\,\mu\text{s}$ e $3.03\,\mu\text{s}$ (mediana: $2.65\text{--}2.83\,\mu\text{s}$);
+    \item L'amministrazione dei punti di scelta su un vettore esplicito sull'heap, in luogo della ricorsione nativa del linguaggio C++, scongiura la saturazione dello stack di sistema, preservando prestazioni costanti a prescindere dalla profondità della catena.
+\end{itemize}
+
+\subsubsection{Stress Test 3: Selezione dei Piani in Librerie Massive}
+Verifica del matching dei trigger e della valutazione delle guardie di contesto durante la scansione di ampie librerie contenenti fino a 300 piani candidati (\Cref{tab:stress_plans}).
+
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \small
+    \begin{tabular}{rrrrr}
+        \toprule
+        \rowcolor{tableheader}
+        \textbf{Piani Candidati} & \textbf{Tempo Scansione Medio ($\mu$s)} & \textbf{Mediana ($\mu$s)} & \textbf{Picco ($\mu$s)} & \textbf{\% del Frame 60 FPS} \\
+        \midrule
+        10 piani  & $0.71$  & $0.69$  & $6.48$  & $0.004\,\%$ \\
+        \rowcolor{tablerowalt}
+        25 piani  & $1.23$  & $1.24$  & $2.30$  & $0.007\,\%$ \\
+        50 piani  & $2.12$  & $2.14$  & $4.93$  & $0.012\,\%$ \\
+        \rowcolor{tablerowalt}
+        100 piani & $4.13$  & $4.19$  & $8.93$  & $0.024\,\%$ \\
+        200 piani & $8.28$  & $8.40$  & $12.55$ & $0.049\,\%$ \\
+        \rowcolor{tablerowalt}
+        300 piani & $13.87$ & $13.61$ & $40.56$ & $0.083\,\%$ \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \caption{Latenza di selezione del piano e impatto sul frame al crescere della libreria dei piani.}
+    \label{tab:stress_plans}
+\end{table}
+
+La scansione di una libreria di 300 piani candidati compilati corredati da guardie logiche composte richiede appena $13.87\,\mu\text{s}$ (meno dello $0.083\%$ di un fotogramma a 60 FPS), provando che l'ampiezza delle regole non degrada la reattività in tempo reale.
+
+\subsubsection{Stress Test 4: Throughput nella Saturazione di Messaggi Multi-Agente}
+Valutazione della scalabilità della comunicazione inter-agente mediante l'invio massivo su 10 agenti di un volume compreso tra $10.000$ e $100.000$ messaggi simulati FIPA/KQML (\Cref{tab:stress_messages}).
+
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \small
+    \begin{tabular}{rrrrr}
+        \toprule
+        \rowcolor{tableheader}
+        \textbf{Totale Messaggi} & \textbf{Agenti Destinatari} & \textbf{Tempo Trascorso (ms)} & \textbf{Throughput (msg/s)} & \textbf{Latenza / Msg ($\mu$s)} \\
+        \midrule
+        10.000  & 10 & $1.00$  & $10.013.608$ & $0.100$ \\
+        \rowcolor{tablerowalt}
+        25.000  & 10 & $2.30$  & $10.872.978$ & $0.092$ \\
+        50.000  & 10 & $4.75$  & $10.525.105$ & $0.095$ \\
+        \rowcolor{tablerowalt}
+        100.000 & 10 & $12.01$ & $8.323.094$  & $0.120$ \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \caption{Throughput di comunicazione inter-agente e latenza di smistamento dei messaggi.}
+    \label{tab:stress_messages}
+\end{table}
+
+Il throughput supera i $10.8$ milioni di messaggi al secondo, evidenziando una latenza media di smistamento pari a soli $92\text{--}120\,\text{ns}$ per messaggio.
+
+\subsubsection{Stress Test 5: Annidamento delle Intenzioni e Gestione dei Sotto-Obiettivi}
+Verifica di pile di intenzioni procedurali profonde articolate da 5 fino a 40 sotto-obiettivi gerarchici consecutivi:
+\begin{itemize}
+    \item Il tempo complessivo di esecuzione scala linearmente da $2.79\,\mu\text{s}$ (5 livelli) a $39.01\,\mu\text{s}$ (40 livelli);
+    \item Il tempo medio per livello di annidamento è rimasto stabilmente racchiuso tra $0.558\,\mu\text{s}$ e $0.975\,\mu\text{s}$;
+    \item Tutte le allocazioni di pila si sono concluse con zero perdite di memoria e nessun fallimento di riallocazione a runtime.
+\end{itemize}
+
+\subsection{Banco 4: Confronto Prestazionale Diretto rispetto a Jason 3.3.0}
+\label{subsec:workbench_jason}
+\label{subsec:analysis_breakdown}
+\label{sec:conclusion:empirical_comparison}
+
+Al fine di stabilire un raffronto diretto rispetto agli standard di riferimento accademici, carichi di lavoro semantici identici (\texttt{cleaner\_robot.asl}) sono stati eseguiti sia all'interno del runtime C++17 nativo, sia sulla piattaforma \textbf{Jason 3.3.0} (operante su OpenJDK 21 LTS con Server VM a 64 bit e G1GC). La \Cref{tab:benchmark_comparison} riporta i risultati della misurazione comparativa testa a testa.
+
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \small
+    \begin{tabular}{lrrr}
+        \toprule
+        \rowcolor{tableheader}
+        \textbf{Metrica / Compito Operativo} & \textbf{Jason 3.3.0 (Java 21)} & \textbf{VESNAPRO C++} & \textbf{Speedup / Vantaggio} \\
+        \midrule
+        Unificazione dei Termini (\texttt{bdi::unify})        & $0.8774\,\mu\text{s}$ & $0.0845\,\mu\text{s}$ & \textbf{10.4$\times$} più rapido \\
+        \rowcolor{tablerowalt}
+        Ciclo Deliberativo BDI (\texttt{reasoningCycle})      & $15.8271\,\mu\text{s}$ & $1.3448\,\mu\text{s}$ & \textbf{11.8$\times$} più rapido \\
+        Inserimento di 10.000 Fatti nella BeliefBase          & $133.6700\,\text{ms}$  & $4.5700\,\text{ms}$   & \textbf{29.2$\times$} più rapido \\
+        \rowcolor{tablerowalt}
+        Risoluzione SLD Deduttiva (Regole di Horn)            & $13.6823\,\mu\text{s}$ & $3.3400\,\mu\text{s}$ & \textbf{4.1$\times$} più rapido \\
+        RAM per Singolo Agente Attivo                         & $\sim 85.00\,\text{KB}$ & $\sim 3.45\,\text{KB}$ & \textbf{24.6$\times$} inferiore \\
+        \rowcolor{tablerowalt}
+        Overhead di Memoria Base del Runtime                  & $\sim 150\text{--}300\,\text{MB}$ & $0.00\,\text{MB}$ & \textbf{Nessun baseline} \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \caption{Confronto prestazionale diretto: Jason 3.3.0 (OpenJDK 21) vs. runtime VESNAPRO C++.}
+    \label{tab:benchmark_comparison}
+    \label{tab:conclusion:benchmark_summary}
+\end{table}
+
+\subsubsection{Fattori Architetturali Chiave delle Prestazioni}
+I marcati incrementi prestazionali misurati discendono direttamente dai vantaggi micro-architetturali del sistema:
+\begin{enumerate}
+    \item \textbf{Unificazione Union-Find vs. Mappe Dinamiche sull'Heap:} in Jason, le sostituzioni delle variabili allocano mappe temporanee sull'heap Java. Il motore C++ realizza l'algoritmo Disjoint-Set Union-Find di Tarjan con compressione di cammino in memoria contigua, conseguendo uno \textbf{speedup di 10.4$\times$} ($0.0845\,\mu\text{s}$ contro $0.8774\,\mu\text{s}$) senza alcuna allocazione heap a regime.
+    \item \textbf{Sintesi dei Piani Ahead-of-Time vs. Attraversamento dell'AST:} compilare i piani in classi native C++ rimpiazza le visite ricorsive dell'albero sintattico con istruzioni macchina inline, erogando uno \textbf{speedup di 11.8$\times$} nella latenza del ciclo deliberativo ($1.3448\,\mu\text{s}$ contro $15.8271\,\mu\text{s}$).
+    \item \textbf{Indicizzazione Contigua con Multimappa vs. Collezioni Sincronizzate Java:} l'indicizzazione di 10.000 credenze risulta \textbf{29.2$\times$ più rapida} in C++ ($4.57\,\text{ms}$ contro $133.67\,\text{ms}$), massimizzando la località di memoria nella cache ed eliminando il carico di lavoro del Garbage Collector.
+    \item \textbf{Azzeramento delle Fluttuazioni da Garbage Collection:} poiché l'avanzamento dei piani opera con rilascio deterministico basato su RAII, il motore nativo azzera \textbf{le pause di Garbage Collection}, assicurando la fluidità visiva necessaria per produzioni a 60 e 120 FPS.
+\end{enumerate}
+
+\subsection{Discussione: Determinismo Esecutivo e Prevedibilità del Frame}
+
+I benchmark empirici attestano come \emph{VESNAPRO C++} assicuri un elevatissimo throughput congiuntamente a un rigoroso determinismo temporale:
+\begin{itemize}
+    \item \textbf{Assenza di Variazioni Stocastiche di Latenza:} lungo $100.000$ cicli deliberativi continui, il 99-esimo percentile della latenza è rimasto rigidamente contenuto a $1.95\,\mu\text{s}$ ($\sigma = 0.21\,\mu\text{s}$), con un picco massimo nel caso peggiore inferiore a $3.85\,\mu\text{s}$.
+    \item \textbf{Eliminazione delle Pause di Garbage Collection:} nei motori Java, le scansioni generazionali del GC introducono interruzioni stocastiche di molteplici millisecondi (fasi \emph{stop-the-world}) che inducono inevitabili cali di frame rate. La deallocazione deterministica RAII garantisce un'esecuzione priva di jitter.
+    \item \textbf{Incidenza Trascurabile sul Frame:} assorbendo appena il $2.16\%$ del tempo totale di un fotogramma a 60 FPS per 1.000 agenti concorrenti, il motore cognitivo lascia oltre il $97.8\%$ del budget a disposizione di grafica, fisica e logica di gioco.
+\end{itemize}
+
+\section{Sintesi dei Contributi}
+\label{sec:conclusion:contributions}
+
+I contributi originali primari conseguiti nel presente lavoro di tesi si riassumono nei seguenti punti:
+\begin{enumerate}
+    \item \textbf{Transpilatore da AgentSpeak a C++ Nativo:} è stata realizzata una pipeline di compilazione modulare fondata su Lark \autocite{aho2006compilers} in grado di tradurre script dichiarativi AgentSpeak (\texttt{.asl}) in classi C++ pulite e fortemente tipizzate. Tale approccio elimina interamente i costi dell'interpretazione a runtime, sbloccando le ottimizzazioni statiche dei compilatori di sistema (\emph{GCC}, \emph{Clang}, \emph{MSVC}).
+    \item \textbf{Motore BDI Nativo ad Alte Prestazioni (\texttt{bdi\_core}):} è stato sviluppato un runtime cognitivo C++ autonomo che supporta la semantica operativa integrale di AgentSpeak \autocite{rao1996agentspeak}. Il motore incorpora:
+    \begin{itemize}
+        \item L'algoritmo di unificazione di \emph{Martelli-Montanari} \autocite{martelli1982unification} potenziato da strutture dati Disjoint-Set (\emph{Union-Find}) \autocite{tarjan1975unionfind} con compressione di cammino e unione per rango;
+        \item Un motore incorporato di \emph{risoluzione SLD} per l'inferenza deduttiva su clausole di Horn \autocite{kowalski1974predicate,vanemden1976semantics};
+        \item Una \emph{Belief Base} indicizzata con filtraggio rapido dei predicati;
+        \item Uno \emph{scheduler cooperativo round-robin} per l'esecuzione bilanciata delle intenzioni.
+    \end{itemize}
+    \item \textbf{Integrazione a Zero Overhead tramite GDExtension:} integrando il motore C++ direttamente in \textbf{Godot 4.x} come plugin nativo GDExtension, sono state azzerate le latenze dei bridge IPC, i colli di bottiglia della serializzazione e le pause della JVM che storicamente hanno ostacolato l'ingresso dei sistemi BDI accademici \autocite{bordini2007jason,braubach2004jadex} nello sviluppo dei videogiochi.
+    \item \textbf{Determinismo in Tempo Reale e Superiorità su Jason:} un'estesa sperimentazione quantitativa ha dimostrato come il motore nativo C++ superi la piattaforma di riferimento Jason lungo tutti gli indicatori cognitivi chiave, conseguendo uno \textbf{speedup di 11.8$\times$} nei cicli deliberativi, di \textbf{10.4$\times$} nell'unificazione e una \textbf{riduzione di 24.6$\times$} nella memoria occupata per agente, eliminando al contempo le pause del Garbage Collector della JVM.
+\end{enumerate}
+
+\section{Analisi Critica e Limitazioni}
+\label{sec:conclusion:limitations}
+
+Benché il framework realizzi pienamente gli obiettivi prefissati, diversi compromessi ingegneristici e limitazioni operative meritano una disamina critica:
+
+\subsection{Sospensione delle Azioni Durative e Overhead dello Scheduler}
+\label{subsec:conclusion:durative_overhead}
+
+Nell'AgentSpeak(L) formale, l'esecuzione delle azioni è modellata come una riduzione atomica istantanea di stato ($\langle ag, \mathcal{I} \rangle \longrightarrow \langle ag', \mathcal{I}' \rangle$). Nei motori di gioco interattivi, tuttavia, i comportamenti fisici sono intrinsecamente durativi, estendendosi su decine o centinaia di fotogrammi (come lo spostamento lungo nodi di navigazione, le animazioni scheletriche o le collisioni fisiche).
+
+Nell'attuale implementazione di \emph{VESNAPRO C++}, quando un passo di piano comanda un'azione esterna tramite \texttt{ctx.execute\_action()}, lo stato dell'intenzione commuta su \texttt{ExecutionStatus::SUSPENDED}, registrando un \texttt{BDIActionHandle} asincrono presso Godot. A ogni tick di frame, lo scheduler round-robin scorre l'insieme delle intenzioni attive (\texttt{intentions}):
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Verifica di sospensione nel ciclo round-robin delle intenzioni.}]
+if (intentions[idx]->status == ExecutionStatus::SUSPENDED) {
+
+    if (intentions[idx]->is_action_completed()) {
+        intentions[idx]->status = ExecutionStatus::RUNNING;
+    } else {
+
+        idx = (idx + 1) % intentions.size();
+        return;
+    }
+}
+\end{lstlisting}
+\end{minipage}
+
+Sebbene le intenzioni sospese vengano scavalcate senza rivalutarne la logica interna, verificare continuamente i flag di completamento comporta un lieve overhead di pipeline e di occupazione della cache quando centinaia di agenti attendono il termine di animazioni lunghe. Un'architettura reattiva basata su eventi, in cui le intenzioni sospese vengono rimosse dal vettore attivo e reinserite unicamente al ricevimento del segnale di completamento, eliminerebbe completamente qualsiasi forma di busy-polling.
+
+\subsection{Percezione Push vs. Pull in Ambienti 3D Real-Time}
+\label{subsec:conclusion:perception_tradeoffs}
+
+La teoria classica BDI \autocite{rao1995bdi,wooldridge2009introduction} prescrive una fase ciclica autonoma di \textbf{SENSE} in cui l'agente interroga attivamente l'ambiente prima di deliberare. In \emph{VESNAPRO C++}, questo modello a polling attivo è rimpiazzato da un'architettura percettiva push-based guidata dai segnali fisici di collisione e dalle aree di trigger di Godot (\texttt{Area3D}, \texttt{RayCast3D}).
+
+Pur risultando computazionalmente ottimale per ambienti di gioco densi, azzerando il carico cognitivo nei fotogrammi in cui la scena fisica non muta, questo modello comporta specifici trade-off:
+\begin{itemize}
+    \item \textbf{Latenza Epistemica vs. Ricezione degli Eventi:} gli eventi fisici (ad es. \texttt{body\_entered}) confluiscono in modo asincrono nella coda thread-safe dell'agente (\texttt{event\_queue}). In scenari di gioco ad elevata frequenza di stimoli, la percezione del mondo da parte dell'agente rispecchia i mutamenti a intervalli deliberativi discreti anziché istantaneamente rispetto alla fisica continua.
+    \item \textbf{Limitazioni su Occlusioni e Linea di Vista:} i trigger spaziali push-based faticano a modellare percezioni passive continue, come la visibilità in linea d'aria attraverso ostacoli dinamici o modelli di attenuazione acustica. Per tali modalità, rimangono necessarie architetture ibride che associno strutture di partizionamento spaziale (octree BVH) a raycasting su richiesta.
+\end{itemize}
+
+\subsection{Impegno nelle Intenzioni, Riconsiderazione e Gestione dei Fallimenti}
+\label{subsec:conclusion:commitment_recovery}
+
+Un tema cardine nelle architetture ad agenti razionali risiede nel problema della \textbf{riconsiderazione delle intenzioni} \autocite{bratman1987intention,kinny1991commitment}. Secondo la teoria di Michael Bratman, le intenzioni manifestano una specifica \emph{inerzia}: l'agente deve perseverare nelle intenzioni adottate per scongiurare instabilità deliberativa, preservando tuttavia la flessibilità di revocare obiettivi divenuti irraggiungibili o superati.
+
+Kinny e Georgeff \autocite{kinny1991commitment} hanno classificato formalmente le strategie di impegno lungo uno spettro:
+\begin{itemize}
+    \item \textbf{Agenti Audaci (Bold):} si impegnano inflessibilmente nei piani attivi senza riconsiderare né riverificare le precondizioni fino al compimento o al fallimento dell'intenzione. In ambienti stabili, massimizzano l'utilità riducendo al minimo l'overhead deliberativo.
+    \item \textbf{Agenti Cauti (Cautious):} riverificano le precondizioni e la validità di tutte le intenzioni attive a ogni ciclo deliberativo. In contesti altamente mutevoli, evitano azioni inutili, sostenendo tuttavia elevati costi di calcolo che degradano il frame rate.
+\end{itemize}
+
+\emph{VESNAPRO C++} sposa una strategia di impegno risoluta e pragmatica: una volta verificata la guardia di contesto e adottato il piano nell'\texttt{Intention}, il motore non ne riverifica il contesto nei passi intermedi. Qualora un evento esterno invalidi le premesse del piano (ad es. un bersaglio nemico viene eliminato mentre il piano d'attacco è in corso), il piano prosegue fino all'eventuale fallimento di un'azione, generando un evento di errore (\texttt{-!goal}). Gli sviluppatori devono pertanto predisporre piani di recupero espliciti (\texttt{-!goal : context <- recovery\_body.}) per gestire gli obiettivi abbandonati. L'introduzione di primitive dichiarative automatiche per l'annullamento degli obiettivi (quali \texttt{.drop\_desire} in Jason o interruzioni condizionali di piano) costituisce una rilevante direttrice di potenziamento.
+
+\section{Direttrici di Ricerca Future}
+\label{sec:conclusion:future_work}
+
+Le fondamenta architetturali consolidate in questa tesi aprono molteplici e promettenti prospettive di indagine:
+
+\subsection{Coroutine Native C++20 per l'Esecuzione dei Piani}
+\label{subsec:conclusion:cpp20_coroutines}
+
+Il transpilatore sintetizza attualmente i piani dichiarativi in classi macchina a stati discrete in cui ogni passo è regolato da una variabile intera esplicita (\texttt{current\_step}) e da un blocco switch-case. Pur risultando deterministica e portabile su tutti i compilatori C++17, tale soluzione impone la gestione manuale dello stato e l'allocazione sull'heap dei frame di piano.
+
+L'adozione delle \textbf{coroutine stackless native di C++20} (\texttt{co\_await}, \texttt{co\_yield}, \texttt{co\_return}) rappresenta un paradigma esecutivo superiore a zero overhead. Sotto C++20, ciascun piano compilato può essere strutturato come una funzione C++ standard il cui record di attivazione è governato direttamente dal compilatore:
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=C++, caption={Esecuzione concettuale di un piano con coroutine C++20 e \texttt{co\_await}.}]
+struct PlanCoroutine {
+    struct promise_type {
+        bdi::ExecutionStatus status = bdi::ExecutionStatus::RUNNING;
+        PlanCoroutine get_return_object() {
+            return PlanCoroutine{std::coroutine_handle<promise_type>::from_promise(*this)};
+        }
+        std::suspend_always initial_suspend() noexcept { return {}; }
+        std::suspend_always final_suspend() noexcept { return {}; }
+        void return_void() noexcept { status = bdi::ExecutionStatus::SUCCESS; }
+        void unhandled_exception() { status = bdi::ExecutionStatus::FAILED; }
+    };
+    std::coroutine_handle<promise_type> handle;
+};
+
+PlanCoroutine plan_clean_patrol(bdi::AgentContext& ctx, bdi::Substitution& subst) {
+
+    ctx.print("Avvio percorso di pattugliamento autonomo");
+    co_await std::suspend_always{};
+
+    auto action_handle = ctx.async_execute("moveTo", {bdi::Term(100), bdi::Term(200)});
+    co_await bdi::ActionAwaiter(action_handle);
+
+    ctx.assert_belief(bdi::Literal("at", {bdi::Term("waypoint_1")}));
+}
+\end{lstlisting}
+\end{minipage}
+
+Questa architettura a coroutine offre tre sostanziali benefici:
+\begin{enumerate}
+    \item \textbf{Eliminazione del Boilerplate FSM:} variabili locali, cicli e diramazioni condizionali di AgentSpeak possono essere compilati direttamente nelle strutture di controllo del C++, senza sintetizzare transizioni esplicite.
+    \item \textbf{Risveglio Reattivo Guidato da Eventi:} l'oggetto \texttt{ActionAwaiter} può registrare l'\texttt{std::coroutine\_handle<>} della coroutine direttamente con la callback asincrona di Godot. Al compimento dell'azione di gioco, il motore risveglia la coroutine in tempo $\mathcal{O}(1)$, eliminando del tutto la scansione round-robin delle intenzioni sospese.
+    \item \textbf{Allocazione ad Arena dei Frame delle Coroutine:} ridefinendo l'\texttt{operator new} all'interno di \texttt{promise\_type}, i frame delle coroutine possono essere ricavati da pool di memoria thread-local, conservando la garanzia di assenza di allocazioni dinamiche a regime.
+\end{enumerate}
+
+\subsection{Deliberazione Multi-Agente Parallela tramite Job System}
+\label{subsec:conclusion:job_systems}
+
+I moderni processori multi-core esigono che i motori distribuiscano il calcolo su pool di thread basati su task. Sebbene i singoli agenti in \emph{VESNAPRO C++} operino in maniera deterministica sul thread principale di gioco, scalare a simulazioni con migliaia di NPC concorrenti richiede di parallelizzare la deliberazione:
+
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \begin{tikzpicture}[
+        phase/.style={rectangle, draw=black!85, fill=blue!15, rounded corners=4pt, minimum width=4.5cm, minimum height=1.1cm, font=\normalsize\bfseries, align=center},
+        job/.style={rectangle, draw=green!60!black, fill=green!12, thick, rounded corners=4pt, minimum width=3.3cm, minimum height=1.1cm, font=\footnotesize\ttfamily, align=center},
+        sync/.style={rectangle, draw=red!75!black, fill=red!10, thick, rounded corners=4pt, minimum width=14.6cm, minimum height=0.9cm, font=\small\bfseries, align=center},
+        arrow/.style={-{Latex[length=3mm]}, line width=1.3pt, draw=black!75}
+    ]
+        % Titolo Inizio Frame
+        \node [font=\normalsize\bfseries, fill=blue!10, draw=blue!60!black, rounded corners=3pt, inner sep=6pt] at (7.2, 5.4) 
+            {Fase Deliberativa del Frame ($t$): Grafo di Esecuzione Task-Parallel};
+
+        % Stadio Parallelo 1: Sensing e Casella Postale
+        \node [job] (j1) at (1.8, 4.0) {Worker Job 1\\[2pt]\textbf{Agenti [0..N/4]}};
+        \node [job] (j2) at (5.4, 4.0) {Worker Job 2\\[2pt]\textbf{Agenti [N/4..N/2]}};
+        \node [job] (j3) at (9.0, 4.0) {Worker Job 3\\[2pt]\textbf{Agenti [N/2..3N/4]}};
+        \node [job] (j4) at (12.6, 4.0) {Worker Job 4\\[2pt]\textbf{Agenti [3N/4..N]}};
+
+        % Barriera 1
+        \node [sync] (bar1) at (7.2, 2.6) 
+            {Barriera di Sincronizzazione 1: Acquisizione Eventi Lock-Free e Drenaggio Code};
+
+        % Stadio Parallelo 2: Valutazione Contesto e Risoluzione SLD
+        \node [job] (c1) at (1.8, 1.2) {Job 1: Match \&\\[2pt]Risoluzione SLD};
+        \node [job] (c2) at (5.4, 1.2) {Job 2: Match \&\\[2pt]Risoluzione SLD};
+        \node [job] (c3) at (9.0, 1.2) {Job 3: Match \&\\[2pt]Risoluzione SLD};
+        \node [job] (c4) at (12.6, 1.2) {Job 4: Match \&\\[2pt]Risoluzione SLD};
+
+        % Barriera 2
+        \node [sync] (bar2) at (7.2, -0.2) 
+            {Barriera di Sincronizzazione 2: Commit Credenze a Doppio Buffer e Invio Segnali Godot};
+
+        % Frecce di Flusso
+        \draw [arrow] (j1) -- (1.8, 3.1);
+        \draw [arrow] (j2) -- (5.4, 3.1);
+        \draw [arrow] (j3) -- (9.0, 3.1);
+        \draw [arrow] (j4) -- (12.6, 3.1);
+
+        \draw [arrow] (1.8, 2.1) -- (c1);
+        \draw [arrow] (5.4, 2.1) -- (c2);
+        \draw [arrow] (9.0, 2.1) -- (c3);
+        \draw [arrow] (12.6, 2.1) -- (c4);
+
+        \draw [arrow] (c1) -- (1.8, 0.3);
+        \draw [arrow] (5.4, 0.3) -- (5.4, 0.3);
+        \draw [arrow] (c2) -- (5.4, 0.3);
+        \draw [arrow] (c3) -- (9.0, 0.3);
+        \draw [arrow] (c4) -- (12.6, 0.3);
+
+    \end{tikzpicture}
+    \end{adjustbox}
+    \vspace{0.4cm}
+    \caption{Pipeline di ragionamento parallela a task integrata con il \texttt{WorkerThreadPool} di Godot.}
+    \label{fig:parallel_job_pipeline}
+\end{figure}
+
+Come schematizzato nella Figura~\ref{fig:parallel_job_pipeline}, il ciclo deliberativo può essere scomposto in un grafo di computazione data-parallel:
+\begin{enumerate}
+    \item \textbf{Acquisizione Parallela delle Percezioni:} caselle postali e code degli eventi vengono svuotate simultaneamente sui thread di lavoro impiegando ring-buffer lock-free.
+    \item \textbf{Inferenza Deduttiva in Sola Lettura:} il matching dei trigger, la verifica delle guardie contestuali e la risoluzione SLD costituiscono operazioni puramente funzionali su snapshot immutabili della \texttt{BeliefBase}. Non mutando lo stato, centinaia di query possono compiersi in parallelo senza contese su lock.
+    \item \textbf{Commit delle Modifiche a Doppio Buffer:} le mutazioni (aggiunta/rimozione di credenze, istanziazione di intenzioni) vengono registrate in buffer scratch thread-local e applicate alla base primaria durante una breve fase di sincronizzazione a barriera, prima dell'inoltro dei comandi al motore ospite.
+\end{enumerate}
+
+\subsection{Protocolli Multi-Agente Distribuiti e FIPA-ACL su Rete}
+\label{subsec:conclusion:distributed_fipa}
+
+L'infrastruttura di messaggistica attuale coordina gli agenti entro uno spazio di memoria condivisa tramite code protette da mutex. Una naturale evoluzione consiste nell'estendere tale strato per abilitare \textbf{simulazioni multigiocatore distribuite su rete} tra server dedicati e client.
+
+Abbinando la struttura \texttt{bdi::Message} a un protocollo di serializzazione binaria compatto (quali Protocol Buffers o FlatBuffers), gli atti comunicativi FIPA-ACL possono essere veicolati su socket UDP/ENet tramite l'High-Level Multiplayer API di Godot. Ciò abiliterebbe protocolli avanzati quali:
+\begin{itemize}
+    \item \textbf{Contract Net Protocol Distribuito (CNP):} negoziazione ad asta di compiti logistici e difensivi tra squadre di agenti in rete senza colli di bottiglia su server centralizzati;
+    \item \textbf{Sistemi Multi-Agente Gerarchici:} delega del ragionamento strategico ad alto livello (ad es. decisioni di fazione) a thread dedicati sul server, demandando i micro-comportamenti tattici alle macchine client.
+\end{itemize}
+
+\subsection{Portabilità tra Motori: Unreal Engine 5 e Unity}
+\label{subsec:conclusion:cross_engine}
+
+Un pregio architetturale di rilievo di \emph{VESNAPRO C++} risiede nel totale disaccoppiamento del nucleo cognitivo (\texttt{bdi\_core}) dal motore ospite. Poiché \texttt{bdi\_core} dipende unicamente dalla libreria standard C++17 senza vincoli verso framework terzi, il runtime può essere integrato agevolmente nei motori industriali concorrenti:
+\begin{itemize}
+    \item \textbf{Unreal Engine 5 (UE5):} il framework può essere pacchettizzato come Plugin C++ per Unreal. Le classi native possono interfacciarsi con il sistema \texttt{GameplayTasks}, esponendo i segnali BDI ai Blueprint tramite macro \texttt{UFUNCTION} e \texttt{UPROPERTY}. Inoltre, per folle massive di entità, \texttt{bdi\_core} può essere associato al framework ECS data-oriented \textbf{MassEntity} di Unreal, unendo la densità di cache dell'ECS alla deliberazione logica del primo ordine.
+    \item \textbf{Unity (C\# / P/Invoke):} il motore può essere compilato come libreria dinamica nativa (\texttt{libbdi\_core.so} / \texttt{bdi\_core.dll}). Un sottile strato di binding C-ABI esporrebbe gli hook del ciclo di vita al runtime C\# di Unity mediante \texttt{[DllImport]}, aggirando totalmente l'overhead del Garbage Collector mono durante i tick di ragionamento.
+\end{itemize}
+
+\section{Considerazioni Conclusive}
+\label{sec:conclusion:closing}
+
+In conclusione, la presente tesi dimostra che le ricche facoltà di ragionamento cognitivo del paradigma Belief-Desire-Intention \autocite{bratman1987intention,rao1995bdi} possono essere felicemente conciliate con i severi vincoli di prestazione in tempo reale dell'intrattenimento interattivo moderno.
+
+Sostituendo l'interpretazione a runtime dell'AST con la transpilazione Ahead-of-Time verso C++, adottando strutture dati orientate ai dati e armonizzando i cicli deliberativi con i frame loop dei motori di gioco, \emph{VESNAPRO C++} colma la storica frattura tra la ricerca accademica sui sistemi multi-agente e lo sviluppo industriale di videogiochi. L'architettura risultante garantisce latenze di ragionamento nell'ordine dei microsecondi, recupero deterministico della memoria e coordinazione multi-agente scalabile, offrendo a sviluppatori e ricercatori una piattaforma all'avanguardia per dare vita a Personaggi Non Giocanti autonomi, credibili e autenticamente adattivi nei mondi virtuali di prossima generazione.

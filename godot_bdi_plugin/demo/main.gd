@@ -12,9 +12,14 @@ extends Node2D
 # salotto: coordinate (900,220)
 var room_positions = {
 	"caricabatterie": Vector2(200, 220),
+	"chargestation": Vector2(200, 220),
+	"dock": Vector2(200, 220),
+	"charging_dock": Vector2(200, 220),
 	"cucina": Vector2(550, 220),
+	"kitchen": Vector2(550, 220),
 	"soggiorno": Vector2(900, 220),
-	"salotto": Vector2(900, 220)
+	"salotto": Vector2(900, 220),
+	"living_room": Vector2(900, 220)
 }
 
 # Prendo i riferimenti ai nodi C++ degli agenti BDI nella scena
@@ -88,9 +93,14 @@ func _setup_dynamic_layout():
 	var right_x = viewport_size.x * 0.80
 	
 	room_positions["caricabatterie"] = Vector2(margin_x, center_y)
+	room_positions["chargestation"] = room_positions["caricabatterie"]
+	room_positions["dock"] = room_positions["caricabatterie"]
+	room_positions["charging_dock"] = room_positions["caricabatterie"]
 	room_positions["cucina"] = Vector2(center_x, center_y)
+	room_positions["kitchen"] = room_positions["cucina"]
 	room_positions["soggiorno"] = Vector2(right_x, center_y)
 	room_positions["salotto"] = room_positions["soggiorno"]
+	room_positions["living_room"] = room_positions["soggiorno"]
 	
 	# Sposto i rettangoli delle stanze nelle nuove posizioni
 	if has_node("Environment2D/Rooms/Caricabatterie"):
@@ -131,10 +141,10 @@ func _on_cleaner_agent_action(action_name: String, args: Array, action_handle: R
 	log_message("[CLEANER ROBOT BDI] Azione richiesta: " + action_name + "(" + str(args) + ")")
 	
 	match action_name:
-		"muoviti":
+		"muoviti", "move_to", "move":
 			# Prendo la stanza di destinazione dagli argomenti dell'azione
-			var target_room = str(args[0]) if args.size() > 0 else "caricabatterie"
-			if cleaner_battery_val > 30.0 and target_room != "caricabatterie":
+			var target_room = str(args[0]) if args.size() > 0 else "chargestation"
+			if cleaner_battery_val > 30.0 and target_room != "caricabatterie" and target_room != "chargestation" and target_room != "dock" and target_room != "charging_dock":
 				cleaner_battery_val = max(35.0, cleaner_battery_val - 10.0)
 				_update_battery_ui()
 			# Avvio l'animazione di movimento del robot 2D. Quando finisce, chiamo complete() per sbloccare l'agente C++
@@ -143,7 +153,7 @@ func _on_cleaner_agent_action(action_name: String, args: Array, action_handle: R
 				action_handle.call("complete")
 			)
 			
-		"pulisci":
+		"pulisci", "clean_room", "clean":
 			var room = str(args[0]) if args.size() > 0 else ""
 			# Faccio l'effetto di pulizia e completo l'azione BDI
 			_clean_room_effect(cleaner_robot_visual, room, func():
@@ -151,7 +161,7 @@ func _on_cleaner_agent_action(action_name: String, args: Array, action_handle: R
 				action_handle.call("complete")
 			)
 			
-		"ricarica":
+		"ricarica", "recharge":
 			# Eseguo l'animazione di ricarica batteria e sblocco il piano BDI
 			_recharge_effect(cleaner_robot_visual, true, func():
 				log_message("[CLEANER ROBOT] Ricarica completata (100%).")
@@ -168,9 +178,9 @@ func _on_smart_agent_action(action_name: String, args: Array, action_handle: Ref
 	log_message("[SMART ROBOT BDI] Azione richiesta: " + action_name + "(" + str(args) + ")")
 	
 	match action_name:
-		"muoviti":
-			var target_room = str(args[0]) if args.size() > 0 else "caricabatterie"
-			if smart_battery_val > 20.0 and target_room != "caricabatterie":
+		"muoviti", "move_to", "move":
+			var target_room = str(args[0]) if args.size() > 0 else "chargestation"
+			if smart_battery_val > 20.0 and target_room != "caricabatterie" and target_room != "chargestation" and target_room != "dock" and target_room != "charging_dock":
 				smart_battery_val = max(25.0, smart_battery_val - 10.0)
 				_update_battery_ui()
 			_move_robot(smart_robot_visual, target_room, Vector2(30, 0), func():
@@ -178,14 +188,14 @@ func _on_smart_agent_action(action_name: String, args: Array, action_handle: Ref
 				action_handle.call("complete")
 			)
 			
-		"pulisci":
+		"pulisci", "clean_room", "clean":
 			var room = str(args[0]) if args.size() > 0 else ""
 			_clean_room_effect(smart_robot_visual, room, func():
 				log_message("[SMART ROBOT] Pulizia completata in: " + room)
 				action_handle.call("complete")
 			)
 
-		"ricarica":
+		"ricarica", "recharge":
 			_recharge_effect(smart_robot_visual, false, func():
 				log_message("[SMART ROBOT] Ricarica completata (100%).")
 				action_handle.call("complete")
@@ -210,14 +220,20 @@ func _move_robot(robot_visual: Node2D, room_name: String, offset: Vector2, on_co
 # Esegue l'effetto di pulizia nascondendo lo sporco nella stanza
 func _clean_room_effect(robot_visual: Node2D, room_name: String, on_complete: Callable):
 	# Nasconde lo sporco e aggiorna le credenze degli agenti
-	if room_name == "cucina":
+	if room_name == "cucina" or room_name == "kitchen":
 		dirt_cucina_visual.visible = false
 		cleaner_agent_node.remove_belief("sporco", ["cucina"])
+		cleaner_agent_node.remove_belief("dirty", ["kitchen"])
+		cleaner_agent_node.remove_belief("dirty", ["cucina"])
 		smart_agent_node.remove_belief("dirt_detected", ["cucina"])
-	elif room_name == "soggiorno" or room_name == "salotto":
+		smart_agent_node.remove_belief("dirt_detected", ["kitchen"])
+	elif room_name == "soggiorno" or room_name == "salotto" or room_name == "living_room":
 		dirt_soggiorno_visual.visible = false
 		cleaner_agent_node.remove_belief("sporco", ["soggiorno"])
+		cleaner_agent_node.remove_belief("dirty", ["living_room"])
+		cleaner_agent_node.remove_belief("dirty", ["soggiorno"])
 		smart_agent_node.remove_belief("dirt_detected", ["soggiorno"])
+		smart_agent_node.remove_belief("dirt_detected", ["living_room"])
 		
 	# Effetto visivo di ingrandimento e pulsazione del robot
 	var tween = create_tween()
@@ -263,8 +279,11 @@ func _on_btn_dirty_cucina_pressed():
 	log_message("[UTENTE] Inserito sporco in Cucina.")
 	dirt_cucina_visual.visible = true
 	cleaner_agent_node.add_belief("sporco", ["cucina"])
+	cleaner_agent_node.add_belief("dirty", ["kitchen"])
 	smart_agent_node.add_belief("dirt_detected", ["cucina"])
+	smart_agent_node.add_belief("dirt_detected", ["kitchen"])
 	cleaner_agent_node.post_event("+!", "ispeziona", [])
+	cleaner_agent_node.post_event("+!", "inspect_rooms", [])
 	smart_agent_node.post_event("+!", "clean_rooms", [])
 
 
@@ -273,8 +292,11 @@ func _on_btn_dirty_soggiorno_pressed():
 	log_message("[UTENTE] Inserito sporco in Soggiorno.")
 	dirt_soggiorno_visual.visible = true
 	cleaner_agent_node.add_belief("sporco", ["soggiorno"])
+	cleaner_agent_node.add_belief("dirty", ["living_room"])
 	smart_agent_node.add_belief("dirt_detected", ["soggiorno"])
+	smart_agent_node.add_belief("dirt_detected", ["living_room"])
 	cleaner_agent_node.post_event("+!", "ispeziona", [])
+	cleaner_agent_node.post_event("+!", "inspect_rooms", [])
 	smart_agent_node.post_event("+!", "clean_rooms", [])
 
 
@@ -284,8 +306,11 @@ func _on_btn_low_battery_cleaner_pressed():
 	cleaner_battery_val = 15.0
 	_update_battery_ui()
 	cleaner_agent_node.remove_belief("batteria", [100])
+	cleaner_agent_node.remove_belief("battery", [100])
 	cleaner_agent_node.add_belief("batteria", [15])
+	cleaner_agent_node.add_belief("battery", [15])
 	cleaner_agent_node.post_event("+!", "ispeziona", [])
+	cleaner_agent_node.post_event("+!", "inspect_rooms", [])
 
 
 # Pulsante per simulare la batteria bassa sullo Smart Robot

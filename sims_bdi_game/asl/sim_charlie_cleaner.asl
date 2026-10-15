@@ -1,6 +1,6 @@
 // ==============================================================================
 // AgentSpeak(L) Specification for Sim: Charlie
-// Role: Estate Caretaker & Housekeeper ("Addetto alle Pulizie & Manutentore")
+// Role: Estate Caretaker & Housekeeper ("Housekeeper & Maintenance")
 // File: res://asl/sim_charlie_cleaner.asl
 // ==============================================================================
 
@@ -19,70 +19,70 @@ dirty_objects_count(0).
 !live.
 
 // ==============================================================================
-// REGOLE DI INFERENZA DI RUOLO (AgentSpeak Inference Rules)
-// Formula formale: Head :- Body.
+// ROLE INFERENCE RULES (AgentSpeak Inference Rules)
+// Formal syntax: Head :- Body.
 // ==============================================================================
 
-// 1. Regola: Emergenza igienica prioritaria (bagno sporco o stoviglie sporche)
+// 1. Rule: Priority sanitation emergency (dirty bathroom or dirty dishes)
 urgent_sanitation :- bathroom_dirty | dirty_dishes.
 
-// 2. Regola: Disordine diffuso rilevato nella casa
+// 2. Rule: Widespread disorder detected in the house
 house_messy :- dirty_objects_count(D) & D >= 1.
 
-// 3. Regola: Capacità fisica di eseguire pulizie (energia sufficiente)
+// 3. Rule: Physical capacity to perform cleaning (sufficient energy)
 ready_to_clean :- energy(E) & E >= 15.
 
-// 4. Regola: Dovere primario di pulizia attiva
+// 4. Rule: Primary duty of active cleaning
 duty_clean :- (urgent_sanitation | house_messy) & ready_to_clean.
 
-// 5. Regola: Coinquilino affamato (anche Charlie cerca cibo se servito a tavola)
+// 5. Rule: Hungry roommate (Charlie also seeks food if served on the table)
 food_served_ready :- food_ready_on_table.
 
 // ==============================================================================
-// PIANI COGNITIVI BDI (AgentSpeak Plans)
-// Formula formale: TriggerEvent : ContextGuard <- PlanBody.
+// COGNITIVE BDI PLANS (AgentSpeak Plans)
+// Formal syntax: TriggerEvent : ContextGuard <- PlanBody.
 // ==============================================================================
 
-// Ciclo di vita principale
+// Main life cycle
 +!live : true <-
     !evaluate_duties;
     .wait(1000);
     !live.
 
-// Selezione priorità deliberativa:
-// Priorità 1: Sopravvivenza personale (fame critica)
+// Deliberative priority selection:
+// Priority 1: Personal survival (critical hunger)
 +!evaluate_duties : hunger(H) & H < 30 <-
     !satisfy_hunger.
 
-// Priorità 2: RUOLO HOUSEKEEPER - Sanificazione urgente bagno o stoviglie
+// Priority 2: HOUSEKEEPER ROLE - Urgent sanitation of bathroom or dishes
 +!evaluate_duties : urgent_sanitation & ready_to_clean <-
     !sanitize_urgent_area.
 
-// Priorità 3: RUOLO HOUSEKEEPER - Pulizia e riordino generale
+// Priority 3: HOUSEKEEPER ROLE - General cleaning and tidying
 +!evaluate_duties : duty_clean <-
     !clean_and_organize_house.
 
-// Priorità 4: Cibo caldo servito a tavola dallo Chef Alice
+// Priority 4: Hot meal served at table by Chef Alice
 +!evaluate_duties : food_served_ready & hunger(H) & H < 70 <-
     !eat_served_meal.
 
-// Priorità 5: Sonno
+// Priority 5: Sleep
 +!evaluate_duties : energy(E) & E < 25 <-
     !satisfy_sleep.
 
-// Priorità 6: Igiene personale
+// Priority 6: Personal hygiene
 +!evaluate_duties : hygiene(Hy) & Hy < 35 <-
     !satisfy_hygiene.
 
-// Fallback: Relax sul divano
+// Fallback: Relax on the sofa
 +!evaluate_duties : true <-
     !relax_sofa.
 
 // ==============================================================================
-// PIANI ESECUTIVI DELLE AZIONI
+// ACTION EXECUTION PLANS
 // ==============================================================================
 
-// Piano: Sanificazione urgente (doccia e lavandino)
+// Plan: Urgent sanitation (shower and sink)
 +!sanitize_urgent_area : bathroom_dirty <-
     interact_object("shower");
     interact_object("sink");
@@ -93,44 +93,44 @@ food_served_ready :- food_ready_on_table.
     interact_object("sink");
     -dirty_dishes.
 
-// Piano: Pulizia generale e riordino della casa
+// Plan: General cleaning and house tidying
 +!clean_and_organize_house : true <-
     interact_object("dining_table");
     interact_object("sink");
     -dirty_objects_count(_);
     +dirty_objects_count(0).
 
-// Piano: Mangiare il pasto preparato da Alice
+// Plan: Eat the meal prepared by Alice
 +!eat_served_meal : true <-
     interact_object("dining_table");
     -hunger(_);
     +hunger(100);
     +dirty_dishes.
 
-// Piano: Fame personale al frigo
+// Plan: Personal hunger at the fridge
 +!satisfy_hunger : true <-
     interact_object("fridge");
     -hunger(_);
     +hunger(100).
 
-// Piano: Dormire nel proprio letto
+// Plan: Sleep in bed
 +!satisfy_sleep : true <-
     interact_object("bed_charlie");
     -energy(_);
     +energy(100).
 
-// Piano: Doccia personale
+// Plan: Personal shower
 +!satisfy_hygiene : true <-
     interact_object("shower");
     -hygiene(_);
     +hygiene(100).
 
-// Piano: Relax
+// Plan: Relaxation
 +!relax_sofa : true <-
     interact_object("sofa");
     -fun(F);
     +fun(F + 25).
 
-// Override comandi del giocatore
+// Player command override
 +!player_command(Action, Target) : true <-
     execute_player_task(Action, Target).

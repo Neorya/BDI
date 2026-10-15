@@ -610,7 +610,7 @@ The core template of the code generation pipeline is \texttt{Plan\_template.j2},
 \end{lstlisting}
 \end{minipage}
 
-This Jinja2 macro converts an intermediate abstract syntax tree term dictionary (\texttt{arg}) into an inline C++ \texttt{bdi::Term} construction expression. It is employed wherever static term templates are required without variable dereferencing—most notably in plan trigger declarations, match signatures, and nested belief literal arguments:
+This Jinja2 macro converts an intermediate abstract syntax tree term dictionary (\texttt{arg}) into an inline C++ \texttt{bdi::Term} construction expression. It is employed wherever static term templates are required without variable dereferencing, most notably in plan trigger declarations, match signatures, and nested belief literal arguments:
 \begin{itemize}
     \item \textbf{Variables:} When \texttt{arg.type == 'variable'}, it emits \texttt{bdi::Term("{{ arg.name }}", true)}. The boolean parameter \texttt{true} explicitly tags the term as an unbound logical variable (represented internally as \texttt{bdi::Type::VARIABLE}), enabling the Disjoint-Set substitution engine to establish variable bindings during unification.
     \item \textbf{Constants and Primitives:} String literals synthesize \texttt{bdi::Term("value")}, numeric literals emit \texttt{bdi::Term(value)} (as double-precision floats), and empty values default to empty term instances.
@@ -1351,7 +1351,7 @@ AgentSpeak specifications often express complex domain knowledge as deductive ru
 \subsection{\texttt{bdi::Agent}: The Core Cognitive Entity}
 \label{subsec:impl:agent}
 
-The \texttt{bdi::Agent} class (declared in \texttt{agent/Agent.hpp}) serves as the primary cognitive coordinator within the C++ runtime. It encapsulates the agent's complete mental state—owning the belief base, the compiled plan library, the reactive event queue, active intention stacks, and communicative mailboxes—while driving the continuous deliberative loop.
+The \texttt{bdi::Agent} class (declared in \texttt{agent/Agent.hpp}) serves as the primary cognitive coordinator within the C++ runtime. It encapsulates the agent's complete mental state, owning the belief base, the compiled plan library, the reactive event queue, active intention stacks, and communicative mailboxes, while driving the continuous deliberative loop.
 
 \subsubsection{Agent State Encapsulation and Data Structures}
 
@@ -1389,7 +1389,7 @@ public:
 
 \subsubsection{The Deliberation Cycle (\texttt{reasoningCycle})}
 
-The operational semantics of the native agent is governed by the \texttt{reasoningCycle()} method, which translates the formal Rao-Georgeff BDI transition system into a deterministic, non-blocking deliberation pass. Unlike traditional multi-threaded architectures that assign dedicated operating system threads to individual intentions—incurring prohibitive context-switching, cache invalidation, and thread synchronization overhead—the engine implements an event-driven, cooperative round-robin scheduler.
+The operational semantics of the native agent is governed by the \texttt{reasoningCycle()} method, which translates the formal Rao-Georgeff BDI transition system into a deterministic, non-blocking deliberation pass. Unlike traditional multi-threaded architectures that assign dedicated operating system threads to individual intentions, incurring prohibitive context-switching, cache invalidation, and thread synchronization overhead, the engine implements an event-driven, cooperative round-robin scheduler.
 
 At each invocation of \texttt{reasoningCycle()}, the agent advances its cognitive state through five strictly ordered phases:
 
@@ -1401,7 +1401,7 @@ The cycle begins by acquiring a fine-grained mutex on the agent's incoming mailb
 \end{itemize}
 
 \paragraph{Phase 2: Event Selection and Relevant Plan Filtering}
-Under protection of \texttt{event\_queue\_mutex}, the agent dequeues the highest-priority pending trigger event. It then evaluates its static \texttt{plan\_library} to identify \emph{relevant plans}—plans whose trigger signature syntactically unifies with the incoming event:
+Under protection of \texttt{event\_queue\_mutex}, the agent dequeues the highest-priority pending trigger event. It then evaluates its static \texttt{plan\_library} to identify \emph{relevant plans}, i.e., plans whose trigger signature syntactically unifies with the incoming event:
 \begin{equation}
     \text{Relevant}(e) = \{ p \in \text{PlanLibrary} \mid \exists \theta : p.\text{trigger} \cdot \theta = e.\text{trigger} \}
 \end{equation}
