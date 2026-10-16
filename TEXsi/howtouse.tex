@@ -245,37 +245,8 @@ dirt_detected(living_room).
 
 When both agents operate simultaneously in the Godot scene tree:
 \begin{itemize}
-    \item \textbf{Decentralized Belief Synchronization:} Both agents maintain independent \texttt{BeliefBase} instances. When one agent cleans a room and retracts \texttt{dirty(R)}, the environment controller updates the world state and simultaneously removes the corresponding sensory belief across both agent instances:
-\begin{lstlisting}[language=Python, caption={Decentralized belief synchronization across agents in \texttt{main.gd}}]
-func _clean_room_effect(robot_visual: Node2D, room_name: String, on_complete: Callable):
-    if room_name == "kitchen" or room_name == "cucina":
-        dirt_cucina_visual.visible = false
-        cleaner_agent_node.remove_belief("dirty", ["kitchen"])
-        smart_agent_node.remove_belief("dirt_detected", ["kitchen"])
-    elif room_name == "living_room" or room_name == "soggiorno":
-        dirt_soggiorno_visual.visible = false
-        cleaner_agent_node.remove_belief("dirty", ["living_room"])
-        smart_agent_node.remove_belief("dirt_detected", ["living_room"])
-    
-    var tween = create_tween()
-    tween.tween_property(robot_visual, "scale", Vector2(1.3, 1.3), 0.2)
-    tween.tween_property(robot_visual, "scale", Vector2(1.0, 1.0), 0.2)
-    tween.tween_callback(on_complete)
-\end{lstlisting}
-
-    \item \textbf{Concurrent Action Serialization:} Both agents share the physical 2D room navigation space. As shown in the GDScript controller (\texttt{main.gd}), visual offset vectors (\texttt{Vector2(-30, 0)} for Cleaner Robot and \texttt{Vector2(30, 0)} for Smart Robot) prevent sprite occlusion at the charging dock while separate \texttt{Tween} animations advance independently:
-\begin{lstlisting}[language=Python, caption={Spatial offset serialization and non-blocking tween movement in \texttt{main.gd}}]
-func _move_robot(robot_visual: Node2D, room_name: String, offset: Vector2, on_complete: Callable):
-    var target_pos = room_positions.get(room_name, room_positions["chargestation"]) + offset
-    var tween = create_tween()
-    tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-    tween.tween_property(robot_visual, "position", target_pos, 1.2)
-    tween.tween_callback(on_complete)
-
-# Invoked per agent with distinct spatial offsets:
-# Cleaner Robot: _move_robot(cleaner_robot_visual, target, Vector2(-30, 0), func(): handle.call("complete"))
-# Smart Robot:   _move_robot(smart_robot_visual,   target, Vector2(30, 0),  func(): handle.call("complete"))
-\end{lstlisting}
+    \item \textbf{Decentralized Belief Synchronization:} Both agents maintain independent \texttt{BeliefBase} instances. When one agent cleans a room and retracts \texttt{dirty(R)}, an environmental sensor updates the world state, propagating sensory signals to the second agent.
+    \item \textbf{Concurrent Action Serialization:} Both agents share the physical 2D room navigation space. As shown in the GDScript controller (\texttt{main.gd}), visual offset vectors (\texttt{Vector2(-30, 0)} and \texttt{Vector2(30, 0)}) ensure both robots can dock at the charger simultaneously without visual overlap, while their internal BDI intention cycles advance independently.
 \end{itemize}
 
 \subsection{Asynchronous Perception-Action Loop in GDScript}
@@ -287,6 +258,7 @@ The physical manifestations of movement, cleaning animations, and sensory update
 \begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Python, caption={Asynchronous action bridge and callback in GDScript (\texttt{main.gd})}]
 func _ready():
+
     cleaner_agent_node.environment_action.connect(_on_cleaner_agent_action)
     smart_agent_node.environment_action.connect(_on_smart_agent_action)
 
@@ -295,6 +267,7 @@ func _on_cleaner_agent_action(action_name: String, args: Array, handle: RefCount
         "move_to":
             var target_room = str(args[0])
             _move_robot_tween(cleaner_robot_visual, target_room, Vector2(-30, 0), func():
+
                 handle.call("complete")
             )
         "clean_room":
@@ -344,10 +317,10 @@ This decouples symbolic deliberation from spatial rendering. The agent intention
         \node (smart)   [robot, fill=purple!35, draw=purple!85!black] at (1.1, -0.2) {$R_{\text{smart}}$\\[-2pt]{\tiny (BDI)}};
 
         \draw [pathline, blue!75!black] (cleaner) to[out=55, in=190] 
-            node[above, sloped, font=\small\ttfamily, fill=white, inner sep=2pt, rounded corners=2pt] {\texttt{move\_to(kitchen)}} (kitchen.west);
+            node[above, sloped, font=\small\ttfamily, fill=white, inner sep=2pt, rounded corners=2pt] {\texttt{muoviti(kitchen)}} (kitchen.west);
             
         \draw [pathline, purple!75!black] (smart) to[out=-55, in=170] 
-            node[below, sloped, font=\small\ttfamily, fill=white, inner sep=2pt, rounded corners=2pt] {\texttt{move\_to(living\_room)}} (living.west);
+            node[below, sloped, font=\small\ttfamily, fill=white, inner sep=2pt, rounded corners=2pt] {\texttt{muoviti(living\_room)}} (living.west);
             
         \draw [pathline, orange!85!black, <->] (kitchen.south) to[out=-90, in=90] 
             node[right=3pt, font=\footnotesize\bfseries, fill=white, inner sep=2pt, rounded corners=2pt] {Corridor / Inter-Agent Coordination} (living.north);

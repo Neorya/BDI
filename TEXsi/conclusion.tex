@@ -3,7 +3,7 @@
 
 This chapter presents the comprehensive empirical evaluation of the \emph{VESNAPRO C++} framework, followed by a critical synthesis of its contributions, architectural limitations, and future research directions.
 
-To validate the central hypothesis of this thesis---that ahead-of-time C++ transpilation and data-oriented cognitive data structures fundamentally resolve the performance, latency, and memory bottlenecks historically associated with declarative BDI agent programming---we conducted extensive quantitative benchmarking across four dedicated evaluation workbenches:
+To validate the central hypothesis of this thesis, that ahead-of-time C++ transpilation and data-oriented cognitive data structures fundamentally resolve the performance, latency, and memory bottlenecks historically associated with declarative BDI agent programming, we conducted extensive quantitative benchmarking across four dedicated evaluation workbenches:
 \begin{enumerate}
     \item \textbf{Deliberative Reasoning Latency Workbench}: measuring micro-latencies across all cognitive cycle phases and verifying real-time 60/120~FPS frame budget scalability;
     \item \textbf{Memory Footprint and Heap Allocation Workbench}: profiling static stack footprints, dynamic single-agent heap allocations, zero-leak safety, and multi-agent scalability up to 5,000 agents;
@@ -108,24 +108,18 @@ To determine how many concurrent agents can execute within a single frame tick w
         axisline/.style={thick, draw=black!70},
         gridline/.style={dashed, draw=black!25, thin}
     ]
-        % Coordinate mapping: 16.66 ms = 14.0 cm (factor = 0.8403 cm / ms)
-        % 0 ms = 0 cm, 4 ms = 3.36 cm, 8 ms = 6.72 cm, 12 ms = 10.08 cm, 16.66 ms = 14.00 cm
-        % 1.50 ms = 1.26 cm, 0.36 ms = 0.30 cm
 
-        % Grid reference lines
         \draw [gridline] (0.00, -0.6) -- (0.00, 4.4);
         \draw [gridline] (3.36, -0.6) -- (3.36, 4.4);
         \draw [gridline] (6.72, -0.6) -- (6.72, 4.4);
         \draw [gridline] (10.08, -0.6) -- (10.08, 4.4);
         \draw [gridline, red!60!black, thick] (14.00, -0.6) -- (14.00, 4.4);
 
-        % Bar 1: Total Frame Budget (60 FPS)
         \draw [fill=blue!12, draw=blue!75!black, very thick, rounded corners=4pt] 
             (0, 3.2) rectangle (14.00, 4.1);
         \node [anchor=west, font=\normalsize\bfseries, text=blue!90!black] at (0.3, 3.65) 
             {Total Available Frame Budget: 16.66 ms (60 FPS Target, 100\%)};
 
-        % Bar 2: Typical Game AI Budget Slice
         \draw [fill=orange!25, draw=orange!85!black, very thick, rounded corners=4pt] 
             (0, 1.7) rectangle (1.26, 2.6);
         \draw [dashed, draw=orange!60!black, thick] (1.26, 1.7) -- (14.00, 1.7);
@@ -133,19 +127,16 @@ To determine how many concurrent agents can execute within a single frame tick w
             {Allocated Game AI Subsystem Budget: 1.50 ms (9.0\% of Frame)};
         \node [anchor=center, font=\tiny\bfseries, text=black] at (0.63, 2.15) {1.5 ms};
 
-        % Bar 3: 1,000 Agents Deliberation Execution
         \draw [fill=green!45!black, draw=green!25!black, very thick, rounded corners=3pt] 
             (0, 0.2) rectangle (0.30, 1.1);
         \draw [thick, ->, >=stealth, green!50!black] (0.30, 0.65) -- (1.4, 0.65);
         \node [anchor=west, font=\normalsize\bfseries, text=green!40!black] at (1.5, 0.65) 
             {1,000 Concurrent Agents Deliberation: 0.360 ms (2.16\% Frame / 24\% AI Slice)};
 
-        % Headroom Annotation Arrow
         \draw [thick, <->, >=stealth, purple!80!black] (1.26, 2.8) -- (14.00, 2.8)
             node [midway, above, font=\footnotesize\bfseries, text=purple!85!black] 
             {Available Headroom for Graphics, Physics \& Gameplay: 15.16 ms (91.0\%)};
 
-        % Horizontal Time Ruler
         \draw [axisline, ->, >=stealth, line width=1.1pt] (0, -0.6) -- (14.7, -0.6) 
             node [right, font=\small\bfseries] {Time (ms)};
         
@@ -153,7 +144,6 @@ To determine how many concurrent agents can execute within a single frame tick w
             \draw [thick] (\x, -0.5) -- (\x, -0.7);
             \node [below=2pt, font=\small\bfseries] at (\x, -0.7) {\label\,ms};
         }
-        % 16.66 ms milestone tick
         \draw [thick, red!80!black, line width=1.2pt] (14.00, -0.45) -- (14.00, -0.75);
         \node [below=2pt, font=\small\bfseries, text=red!80!black] at (14.00, -0.7) {16.66\,ms (60\,FPS)};
     \end{tikzpicture}
@@ -537,31 +527,25 @@ Modern multi-core processors require game architectures to distribute computatio
         sync/.style={rectangle, draw=red!75!black, fill=red!10, thick, rounded corners=4pt, minimum width=14.6cm, minimum height=0.9cm, font=\small\bfseries, align=center},
         arrow/.style={-{Latex[length=3mm]}, line width=1.3pt, draw=black!75}
     ]
-        % Frame Start Title
         \node [font=\normalsize\bfseries, fill=blue!10, draw=blue!60!black, rounded corners=3pt, inner sep=6pt] at (7.2, 5.4) 
             {Frame Deliberation Phase ($t$): Task-Parallel Execution Graph};
 
-        % Parallel Stage 1: Sensing & Mailbox
         \node [job] (j1) at (1.8, 4.0) {Worker Job 1\\[2pt]\textbf{Agent [0..N/4]}};
         \node [job] (j2) at (5.4, 4.0) {Worker Job 2\\[2pt]\textbf{Agent [N/4..N/2]}};
         \node [job] (j3) at (9.0, 4.0) {Worker Job 3\\[2pt]\textbf{Agent [N/2..3N/4]}};
         \node [job] (j4) at (12.6, 4.0) {Worker Job 4\\[2pt]\textbf{Agent [3N/4..N]}};
 
-        % Barrier 1
         \node [sync] (bar1) at (7.2, 2.6) 
             {Sync Barrier 1: Lock-Free Event Ingestion \& Shared Queue Draining};
 
-        % Parallel Stage 2: Context Evaluation & SLD Resolution
         \node [job] (c1) at (1.8, 1.2) {Job 1: Match \&\\[2pt]SLD Resolution};
         \node [job] (c2) at (5.4, 1.2) {Job 2: Match \&\\[2pt]SLD Resolution};
         \node [job] (c3) at (9.0, 1.2) {Job 3: Match \&\\[2pt]SLD Resolution};
         \node [job] (c4) at (12.6, 1.2) {Job 4: Match \&\\[2pt]SLD Resolution};
 
-        % Barrier 2
         \node [sync] (bar2) at (7.2, -0.2) 
             {Sync Barrier 2: Double-Buffered Belief Commit \& Godot Signal Dispatch};
 
-        % Connecting Flow Arrows
         \draw [arrow] (j1) -- (1.8, 3.1);
         \draw [arrow] (j2) -- (5.4, 3.1);
         \draw [arrow] (j3) -- (9.0, 3.1);

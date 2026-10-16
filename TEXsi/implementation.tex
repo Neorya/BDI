@@ -865,8 +865,6 @@ This method implements Stage 5 of the BDI deliberative loop: \textbf{Plan Applic
 
 \subsubsection{State Machine Execution Method (\texttt{execute\_step})}
 
-\noindent
-\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=C++, caption={Generated \texttt{execute\_step} method in C++ plan class}]
 bdi::ExecutionStatus execute_step(
     bdi::Substitution& subst, 
@@ -922,7 +920,6 @@ bdi::ExecutionStatus execute_step(
     }
 }
 \end{lstlisting}
-\end{minipage}
 
 This method implements the runtime execution engine for active plan instances. Rather than utilizing OS-level thread suspensions or complex stack-copying coroutines, it models procedural plan bodies as a lightweight, non-blocking finite-state machine governed by the \texttt{current\_step} integer index:
 \begin{itemize}
@@ -1165,9 +1162,6 @@ The \texttt{bdi::UnionFind} class reformulates variable substitutions as equival
         arrow/.style={thick, ->, >=stealth, draw=black!80},
         title/.style={font=\small\bfseries, align=center, text width=5.6cm}
     ]
-        % =====================================================================
-        % (a) Before path compression: linear chain
-        % =====================================================================
         \node [title, text=blue!90!black] at (2.8, 1.4) {(a) Chained Bindings\\[2pt]{\footnotesize\normalfont\color{black!75}(Before Path Compression)}};
         \node [font=\scriptsize\itshape, text=black!60, text width=5.4cm, align=center] at (2.8, 0.55) {Sequential lookup: depth $d = 3$};
 
@@ -1182,12 +1176,8 @@ The \texttt{bdi::UnionFind} class reformulates variable substitutions as equival
         \draw [arrow] (x3) -- (root1);
         \draw [arrow, dashed, line width=1.1pt, draw=green!60!black] (root1) -- node[right=2pt, font=\scriptsize\ttfamily] {bound} (val1);
 
-        % Separation divider line
         \draw [dashed, draw=black!35, thick] (6.4, 1.8) -- (6.4, -2.5);
 
-        % =====================================================================
-        % (b) After path compression: flattened star tree
-        % =====================================================================
         \node [title, text=orange!90!black] at (10.2, 1.4) {(b) Flattened Tree\\[2pt]{\footnotesize\normalfont\color{black!75}(After Path Compression)}};
         \node [font=\scriptsize\itshape, text=black!60, text width=5.4cm, align=center] at (10.2, 0.55) {Direct pointers: depth $d = 1$, $\mathcal{O}(\alpha(N))$};
 
