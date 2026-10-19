@@ -95,19 +95,19 @@ $(function() {
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span></div>
 <div class="foldopen" id="foldopen00037" data-start="{" data-end="}">
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="namespacebdi.html#adc1432050abc31c51f7260168b0fe333">   37</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#adc1432050abc31c51f7260168b0fe333">action_print</a>(<a class="code hl_class" href="classbdi_1_1AgentContext.html">AgentContext</a>&amp; ctx, <span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="comment">// 1 - Acquire global I/O mutex to prevent interleaved console prints</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="comment">// Acquire global I/O mutex to prevent interleaved console prints</span></div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    std::lock_guard&lt;std::mutex&gt; lock(global_io_mutex);</div>
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="comment">// 2 - Iterate over all provided arguments</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="comment">// Iterate over all provided arguments</span></div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; args.size(); ++i) {</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        <span class="comment">// 2.1 - Resolve root term by dereferencing bound variables</span></div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        <span class="comment">// Resolve root term by dereferencing bound variables</span></div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        <a class="code hl_struct" href="structbdi_1_1Term.html">Term</a> r = <a class="code hl_function" href="namespacebdi.html#aa97be1b95c54cf74f5731e4359b1158d">find_root</a>(args[i], subst);</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>        </div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        <span class="comment">// 2.2 - Output term string representation with whitespace separator</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        <span class="comment">// Output term string representation with whitespace separator</span></div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        std::cout &lt;&lt; r.<a class="code hl_function" href="structbdi_1_1Term.html#a0337ad57591f6a83c0644633ee1a3131">to_string</a>() &lt;&lt; (i + 1 == args.size() ? <span class="stringliteral">&quot;&quot;</span> : <span class="stringliteral">&quot; &quot;</span>);</div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    }</div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    </div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="comment">// 3 - Output trailing newline with stream flush</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="comment">// Output trailing newline with stream flush</span></div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    std::cout &lt;&lt; std::endl;</div>
 <div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>}</div>
@@ -115,30 +115,30 @@ $(function() {
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span></div>
 <div class="foldopen" id="foldopen00067" data-start="{" data-end="}">
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno"><a class="line" href="namespacebdi.html#abd55d2919c86194c498f2096b2226d2a">   67</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#abd55d2919c86194c498f2096b2226d2a">action_printf</a>(<a class="code hl_class" href="classbdi_1_1AgentContext.html">AgentContext</a>&amp; ctx, <span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="comment">// 1 - Validate argument list: format string must be present</span></div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="comment">// Validate argument list: format string must be present</span></div>
 <div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keywordflow">if</span> (args.empty()) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    </div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="comment">// 2 - Acquire global I/O mutex</span></div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="comment">// Acquire global I/O mutex</span></div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    std::lock_guard&lt;std::mutex&gt; lock(global_io_mutex);</div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    </div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    <span class="comment">// 3 - Extract and dereference format string</span></div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    <span class="comment">// Extract and dereference format string</span></div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    std::string fmt = <a class="code hl_function" href="namespacebdi.html#aa97be1b95c54cf74f5731e4359b1158d">find_root</a>(args[0], subst).as_string();</div>
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    <span class="keywordtype">size_t</span> arg_idx = 1;</div>
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    </div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="comment">// 4 - Sequentially process format string characters</span></div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="comment">// Sequentially process format string characters</span></div>
 <div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; fmt.length(); ++i) {</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>        <span class="comment">// 4.1 - When encountering &#39;%&#39; and more arguments remain</span></div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>        <span class="comment">// When encountering &#39;%&#39; and more arguments remain</span></div>
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>        <span class="keywordflow">if</span> (fmt[i] == <span class="charliteral">&#39;%&#39;</span> &amp;&amp; i + 1 &lt; fmt.length() &amp;&amp; arg_idx &lt; args.size()) {</div>
 <div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>            <a class="code hl_struct" href="structbdi_1_1Term.html">Term</a> r = <a class="code hl_function" href="namespacebdi.html#aa97be1b95c54cf74f5731e4359b1158d">find_root</a>(args[arg_idx++], subst);</div>
 <div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>            std::cout &lt;&lt; r.<a class="code hl_function" href="structbdi_1_1Term.html#a0337ad57591f6a83c0644633ee1a3131">to_string</a>();</div>
 <div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>            i++; <span class="comment">// Skip placeholder character</span></div>
 <div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>            <span class="comment">// 4.2 - Standard character output</span></div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>            <span class="comment">// Standard character output</span></div>
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>            std::cout &lt;&lt; fmt[i];</div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>        }</div>
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    }</div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    </div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    <span class="comment">// 5 - Output final newline</span></div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    <span class="comment">// Output final newline</span></div>
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    std::cout &lt;&lt; std::endl;</div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>}</div>
@@ -146,27 +146,27 @@ $(function() {
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span></div>
 <div class="foldopen" id="foldopen00109" data-start="{" data-end="}">
 <div class="line"><a id="l00109" name="l00109"></a><span class="lineno"><a class="line" href="namespacebdi.html#a634526c0ab618056600270b8b9239d6d">  109</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#a634526c0ab618056600270b8b9239d6d">action_wait</a>(<a class="code hl_class" href="classbdi_1_1AgentContext.html">AgentContext</a>&amp; ctx, <span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    <span class="comment">// 1 - Check argument presence</span></div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    <span class="comment">// Check argument presence</span></div>
 <div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    <span class="keywordflow">if</span> (args.empty()) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span> </div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    <span class="comment">// 2 - Resolve argument root term</span></div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    <span class="comment">// Resolve argument root term</span></div>
 <div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    <a class="code hl_struct" href="structbdi_1_1Term.html">Term</a> t = <a class="code hl_function" href="namespacebdi.html#aa97be1b95c54cf74f5731e4359b1158d">find_root</a>(args[0], subst);</div>
 <div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    </div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    <span class="comment">// 3 - Branch 1: Time-based millisecond suspension</span></div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    <span class="comment">// Branch 1: Time-based millisecond suspension</span></div>
 <div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keywordflow">if</span> (t.is_number()) {</div>
 <div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        <span class="keywordtype">long</span> <span class="keywordtype">long</span> ms = <span class="keyword">static_cast&lt;</span><span class="keywordtype">long</span> <span class="keywordtype">long</span><span class="keyword">&gt;</span>(t.as_double());</div>
 <div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        ctx.<a class="code hl_function" href="classbdi_1_1AgentContext.html#a7dbf833165c958fa180c40fb5d9d5254">suspend_for</a>(ms);</div>
 <div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    }</div>
 <div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span> </div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <span class="comment">// 4 - Branch 2: Belief-based logical guard check</span></div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <span class="comment">// Branch 2: Belief-based logical guard check</span></div>
 <div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="keywordflow">if</span> (t.is_literal()) {</div>
 <div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        <a class="code hl_struct" href="structbdi_1_1Literal.html">Literal</a> query = t.as_literal();</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>        <span class="comment">// 4.1 - If belief is already present in BeliefBase, resume immediately</span></div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>        <span class="comment">// If belief is already present in BeliefBase, resume immediately</span></div>
 <div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>        <span class="keywordflow">if</span> (ctx.<a class="code hl_function" href="classbdi_1_1AgentContext.html#ac6f2b3fa283b22eafd89f003bf865b23">check_belief</a>(query)) {</div>
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>        } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>            <span class="comment">// 4.2 - Otherwise suspend briefly for 10ms polling before rechecking BDI cycle</span></div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>            <span class="comment">// Otherwise suspend briefly for 10ms polling before rechecking BDI cycle</span></div>
 <div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>            ctx.<a class="code hl_function" href="classbdi_1_1AgentContext.html#a7dbf833165c958fa180c40fb5d9d5254">suspend_for</a>(10); </div>
 <div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>        }</div>
@@ -177,64 +177,64 @@ $(function() {
 <div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span></div>
 <div class="foldopen" id="foldopen00149" data-start="{" data-end="}">
 <div class="line"><a id="l00149" name="l00149"></a><span class="lineno"><a class="line" href="namespacebdi.html#ac5d159cd0579228dde82e42af1aab4d9">  149</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#ac5d159cd0579228dde82e42af1aab4d9">action_random</a>(<span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    <span class="comment">// 1 - Check argument presence</span></div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    <span class="comment">// Check argument presence</span></div>
 <div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keywordflow">if</span> (args.empty()) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    </div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    <span class="comment">// 2 - Thread-local Mersenne Twister RNG initialization</span></div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    <span class="comment">// Thread-local Mersenne Twister RNG initialization</span></div>
 <div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="keyword">thread_local</span> std::mt19937 gen(std::random_device{}());</div>
 <div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    std::uniform_real_distribution&lt;double&gt; dis(0.0, 1.0);</div>
 <div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    </div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    <span class="comment">// 3 - Generate random value and unify with first argument</span></div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    <span class="comment">// Generate random value and unify with first argument</span></div>
 <div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespacebdi.html#a3699f67122ad442d3d65d7848013363c">unify_result</a>(args, 0, Term::create_number(dis(gen)), subst);</div>
 <div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>}</div>
 </div>
 <div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span></div>
 <div class="foldopen" id="foldopen00171" data-start="{" data-end="}">
 <div class="line"><a id="l00171" name="l00171"></a><span class="lineno"><a class="line" href="namespacebdi.html#aa2c37e757589cac7a0cb52a0a9ab8ff1">  171</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#aa2c37e757589cac7a0cb52a0a9ab8ff1">action_time</a>(<span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    <span class="comment">// 1 - Query current system clock timestamp</span></div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    <span class="comment">// Query current system clock timestamp</span></div>
 <div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    <span class="keyword">auto</span> now = std::chrono::system_clock::now();</div>
 <div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    <span class="keyword">auto</span> in_time_t = std::chrono::system_clock::to_time_t(now);</div>
 <div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    </div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    <span class="comment">// 2 - Format local time string as HH:MM:SS</span></div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    <span class="comment">// Format local time string as HH:MM:SS</span></div>
 <div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    std::stringstream ss;</div>
 <div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    ss &lt;&lt; std::put_time(std::localtime(&amp;in_time_t), <span class="stringliteral">&quot;%H:%M:%S&quot;</span>);</div>
 <div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    </div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    <span class="comment">// 3 - Unify formatted string with destination argument</span></div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    <span class="comment">// Unify formatted string with destination argument</span></div>
 <div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespacebdi.html#a3699f67122ad442d3d65d7848013363c">unify_result</a>(args, 0, Term::create_string(ss.str()), subst);</div>
 <div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>}</div>
 </div>
 <div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span></div>
 <div class="foldopen" id="foldopen00194" data-start="{" data-end="}">
 <div class="line"><a id="l00194" name="l00194"></a><span class="lineno"><a class="line" href="namespacebdi.html#afcef29e38f6ce70008a7af992b2ec0ad">  194</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#afcef29e38f6ce70008a7af992b2ec0ad">action_date</a>(<span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    <span class="comment">// 1 - Query current system clock timestamp</span></div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    <span class="comment">// Query current system clock timestamp</span></div>
 <div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    <span class="keyword">auto</span> now = std::chrono::system_clock::now();</div>
 <div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    <span class="keyword">auto</span> in_time_t = std::chrono::system_clock::to_time_t(now);</div>
 <div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    </div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    <span class="comment">// 2 - Format local date string as YYYY/MM/DD</span></div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    <span class="comment">// Format local date string as YYYY/MM/DD</span></div>
 <div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    std::stringstream ss;</div>
 <div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    ss &lt;&lt; std::put_time(std::localtime(&amp;in_time_t), <span class="stringliteral">&quot;%Y/%m/%d&quot;</span>);</div>
 <div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    </div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    <span class="comment">// 3 - Unify formatted string with destination argument</span></div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    <span class="comment">// Unify formatted string with destination argument</span></div>
 <div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespacebdi.html#a3699f67122ad442d3d65d7848013363c">unify_result</a>(args, 0, Term::create_string(ss.str()), subst);</div>
 <div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>}</div>
 </div>
 <div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span></div>
 <div class="foldopen" id="foldopen00218" data-start="{" data-end="}">
 <div class="line"><a id="l00218" name="l00218"></a><span class="lineno"><a class="line" href="namespacebdi.html#a997e97cbf40010606dc56417cee6d9fc">  218</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#a997e97cbf40010606dc56417cee6d9fc">action_my_name</a>(<a class="code hl_class" href="classbdi_1_1AgentContext.html">AgentContext</a>&amp; ctx, <span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="comment">// 1 - Query agent name from context and perform unification</span></div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="comment">// Query agent name from context and perform unification</span></div>
 <div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespacebdi.html#a3699f67122ad442d3d65d7848013363c">unify_result</a>(args, 0, Term::create_string(ctx.<a class="code hl_function" href="classbdi_1_1AgentContext.html#a5ac071e5bb963042f3974713b97db501">get_agent_name</a>()), subst);</div>
 <div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>}</div>
 </div>
 <div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span></div>
 <div class="foldopen" id="foldopen00233" data-start="{" data-end="}">
 <div class="line"><a id="l00233" name="l00233"></a><span class="lineno"><a class="line" href="namespacebdi.html#ab947e55ce57881f63f9c3679198e6baf">  233</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#ab947e55ce57881f63f9c3679198e6baf">action_wait_legacy</a>(<span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    <span class="comment">// 1 - Check argument presence</span></div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    <span class="comment">// Check argument presence</span></div>
 <div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    <span class="keywordflow">if</span> (args.empty()) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    </div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    <span class="comment">// 2 - Resolve numeric delay value</span></div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    <span class="comment">// Resolve numeric delay value</span></div>
 <div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    <span class="keywordtype">double</span> seconds = <a class="code hl_function" href="namespacebdi.html#a91674c1ae0af4aa61b5d8b5eaa6faca1">resolve_num</a>(args[0], subst);</div>
 <div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    </div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="comment">// 3 - Blocking POSIX sleep converted to microseconds</span></div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="comment">// Blocking POSIX sleep converted to microseconds</span></div>
 <div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    usleep(<span class="keyword">static_cast&lt;</span>useconds_t<span class="keyword">&gt;</span>(seconds * 1000000.0));</div>
 <div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>}</div>
@@ -242,48 +242,48 @@ $(function() {
 <div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span></div>
 <div class="foldopen" id="foldopen00255" data-start="{" data-end="}">
 <div class="line"><a id="l00255" name="l00255"></a><span class="lineno"><a class="line" href="namespacebdi.html#a13ed1e6ee846283424195f8d37329ae5">  255</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#a13ed1e6ee846283424195f8d37329ae5">action_drop_intention</a>(<a class="code hl_class" href="classbdi_1_1AgentContext.html">AgentContext</a>&amp; ctx, <span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    <span class="comment">// 1 - Log intention drop notification</span></div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    <span class="comment">// Log intention drop notification</span></div>
 <div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    std::cout &lt;&lt; <span class="stringliteral">&quot;[BDI Core] .drop_intention executed for agent &quot;</span> &lt;&lt; ctx.<a class="code hl_function" href="classbdi_1_1AgentContext.html#a5ac071e5bb963042f3974713b97db501">get_agent_name</a>() &lt;&lt; std::endl;</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    <span class="comment">// 2 - Return false to abort current plan execution and drop intention</span></div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    <span class="comment">// Return false to abort current plan execution and drop intention</span></div>
 <div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>; </div>
 <div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>}</div>
 </div>
 <div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span></div>
 <div class="foldopen" id="foldopen00273" data-start="{" data-end="}">
 <div class="line"><a id="l00273" name="l00273"></a><span class="lineno"><a class="line" href="namespacebdi.html#abe99e61f881269887b5e080d2c5a52bd">  273</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#abe99e61f881269887b5e080d2c5a52bd">action_drop_event</a>(<a class="code hl_class" href="classbdi_1_1AgentContext.html">AgentContext</a>&amp; ctx, <span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    <span class="comment">// 1 - Check argument presence</span></div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    <span class="comment">// Check argument presence</span></div>
 <div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    <span class="keywordflow">if</span> (args.empty()) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>    </div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>    <span class="comment">// 2 - Resolve root target term</span></div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>    <span class="comment">// Resolve root target term</span></div>
 <div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>    <a class="code hl_struct" href="structbdi_1_1Term.html">Term</a> target = <a class="code hl_function" href="namespacebdi.html#aa97be1b95c54cf74f5731e4359b1158d">find_root</a>(args[0], subst);</div>
 <div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>    </div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    <span class="comment">// 3 - Extract event functor name</span></div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    <span class="comment">// Extract event functor name</span></div>
 <div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    std::string functor = target.is_literal() ? target.as_literal().<a class="code hl_variable" href="structbdi_1_1Literal.html#a4ce944c644b22336d33e5927577d8c8f">functor</a> : target.<a class="code hl_function" href="structbdi_1_1Term.html#a0337ad57591f6a83c0644633ee1a3131">to_string</a>();</div>
 <div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>    </div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>    <span class="comment">// 4 - Forward drop request to agent context</span></div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>    <span class="comment">// Forward drop request to agent context</span></div>
 <div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>    <span class="keywordflow">return</span> ctx.<a class="code hl_function" href="classbdi_1_1AgentContext.html#addcc8b3583029e5fd5d38315f38afaf0">drop_event</a>(functor);</div>
 <div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>}</div>
 </div>
 <div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span></div>
 <div class="foldopen" id="foldopen00297" data-start="{" data-end="}">
 <div class="line"><a id="l00297" name="l00297"></a><span class="lineno"><a class="line" href="namespacebdi.html#a3cc5d06da746585f294a346b5ec84e0a">  297</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#a3cc5d06da746585f294a346b5ec84e0a">action_drop_desire</a>(<a class="code hl_class" href="classbdi_1_1AgentContext.html">AgentContext</a>&amp; ctx, <span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>    <span class="comment">// 1 - Check argument presence</span></div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>    <span class="comment">// Check argument presence</span></div>
 <div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>    <span class="keywordflow">if</span> (args.empty()) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    </div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>    <span class="comment">// 2 - Resolve root target term</span></div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>    <span class="comment">// Resolve root target term</span></div>
 <div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    <a class="code hl_struct" href="structbdi_1_1Term.html">Term</a> target = <a class="code hl_function" href="namespacebdi.html#aa97be1b95c54cf74f5731e4359b1158d">find_root</a>(args[0], subst);</div>
 <div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    </div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    <span class="comment">// 3 - Extract goal functor name</span></div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    <span class="comment">// Extract goal functor name</span></div>
 <div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    std::string functor = target.is_literal() ? target.as_literal().<a class="code hl_variable" href="structbdi_1_1Literal.html#a4ce944c644b22336d33e5927577d8c8f">functor</a> : target.<a class="code hl_function" href="structbdi_1_1Term.html#a0337ad57591f6a83c0644633ee1a3131">to_string</a>();</div>
 <div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    </div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    <span class="comment">// 4 - Forward desire drop request to agent context</span></div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    <span class="comment">// Forward desire drop request to agent context</span></div>
 <div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    <span class="keywordflow">return</span> ctx.<a class="code hl_function" href="classbdi_1_1AgentContext.html#a84916376f77123b8893134787735d487">drop_desire</a>(functor);</div>
 <div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>}</div>
 </div>
 <div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span></div>
 <div class="foldopen" id="foldopen00322" data-start="{" data-end="}">
 <div class="line"><a id="l00322" name="l00322"></a><span class="lineno"><a class="line" href="namespacebdi.html#a24ae73594c652b9c69ce177bb16afdc0">  322</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#a24ae73594c652b9c69ce177bb16afdc0">action_suspend</a>(<a class="code hl_class" href="classbdi_1_1AgentContext.html">AgentContext</a>&amp; ctx, <span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>    <span class="comment">// 1 - If explicit millisecond timeout parameter is provided</span></div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>    <span class="comment">// If explicit millisecond timeout parameter is provided</span></div>
 <div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>    <span class="keywordflow">if</span> (!args.empty()) {</div>
 <div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>        <a class="code hl_struct" href="structbdi_1_1Term.html">Term</a> t = <a class="code hl_function" href="namespacebdi.html#aa97be1b95c54cf74f5731e4359b1158d">find_root</a>(args[0], subst);</div>
 <div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>        <span class="keywordflow">if</span> (t.is_number()) {</div>
@@ -292,7 +292,7 @@ $(function() {
 <div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>        }</div>
 <div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>    }</div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    <span class="comment">// 2 - Indefinite suspension with high timeout value</span></div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    <span class="comment">// Indefinite suspension with high timeout value</span></div>
 <div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>    ctx.<a class="code hl_function" href="classbdi_1_1AgentContext.html#a7dbf833165c958fa180c40fb5d9d5254">suspend_for</a>(999999999);</div>
 <div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>}</div>
@@ -300,7 +300,7 @@ $(function() {
 <div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span></div>
 <div class="foldopen" id="foldopen00347" data-start="{" data-end="}">
 <div class="line"><a id="l00347" name="l00347"></a><span class="lineno"><a class="line" href="namespacebdi.html#a76b89bc24eab36d53fd458a6a5eb5a62">  347</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#a76b89bc24eab36d53fd458a6a5eb5a62">action_resume</a>(<a class="code hl_class" href="classbdi_1_1AgentContext.html">AgentContext</a>&amp; ctx, <span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>    <span class="comment">// 1 - Reset suspension duration to 0 to resume intention immediately</span></div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>    <span class="comment">// Reset suspension duration to 0 to resume intention immediately</span></div>
 <div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>    ctx.<a class="code hl_function" href="classbdi_1_1AgentContext.html#a7dbf833165c958fa180c40fb5d9d5254">suspend_for</a>(0);</div>
 <div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>}</div>
@@ -308,10 +308,10 @@ $(function() {
 <div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span></div>
 <div class="foldopen" id="foldopen00363" data-start="{" data-end="}">
 <div class="line"><a id="l00363" name="l00363"></a><span class="lineno"><a class="line" href="namespacebdi.html#a0a70fe87c74ea89d1c226cf506d580c4">  363</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#a0a70fe87c74ea89d1c226cf506d580c4">action_current_intention</a>(<a class="code hl_class" href="classbdi_1_1AgentContext.html">AgentContext</a>&amp; ctx, <span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    <span class="comment">// 1 - Validate destination argument presence</span></div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    <span class="comment">// Validate destination argument presence</span></div>
 <div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>    <span class="keywordflow">if</span> (args.empty()) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>    </div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>    <span class="comment">// 2 - Unify with current agent / intention identifier string</span></div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>    <span class="comment">// Unify with current agent / intention identifier string</span></div>
 <div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="namespacebdi.html#a3699f67122ad442d3d65d7848013363c">unify_result</a>(args, 0, Term::create_string(ctx.<a class="code hl_function" href="classbdi_1_1AgentContext.html#a5ac071e5bb963042f3974713b97db501">get_agent_name</a>()), subst);</div>
 <div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>}</div>
 </div>

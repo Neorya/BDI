@@ -583,18 +583,18 @@ Both test suites evaluate identical semantic workloads:
 - Deductive SLD resolution on Horn rules and transitivity.
 - Heap memory footprint per active agent and at baseline.
 
---------------------------------------------------------------------------------
+================================================================================
 2. Performance Summary Table:
---------------------------------------------------------------------------------
+================================================================================
 Metric / Operation               | Jason 3.3.0 (Java 21) | C++17 Transpiler | Speedup
----------------------------------+-----------------------+------------------+---------
+=================================+=======================+==================+=========
 Term Unification (bdi::unify)    | 0.8774 us             | 0.0845 us        | 10.4x
 BDI Cycle (reasoningCycle)       | 15.8271 us            | 1.3448 us        | 11.8x
 Insert 10,000 Facts in BB        | 133.6700 ms           | 4.5700 ms        | 29.2x
 Deductive SLD Resolution         | 13.6823 us            | 3.3400 us        | 4.1x
 RAM per Single Active Agent      | ~85.00 KB             | ~3.45 KB         | 24.6x
 Runtime Baseline (Initial RAM)   | ~150 - 300 MB (JVM)   | 0 MB (Native)    | Zero Base
---------------------------------------------------------------------------------
+================================================================================
 
 3. Statistical Percentile Distribution (C++17 Engine):
 - Samples: 100,000 reasoning cycles
@@ -619,12 +619,12 @@ Runtime Baseline (Initial RAM)   | ~150 - 300 MB (JVM)   | 0 MB (Native)    | Ze
 Massif memory profiling traces collected under Valgrind demonstrate that heap consumption remains perfectly flat during continuous operation, confirming zero steady-state leakage:
 
 \begin{lstlisting}[language=bash, caption={Heap profiling summary log from Valgrind/Massif}]
---------------------------------------------------------------------------------
+================================================================================
 Command:            ./build_tmp/benchmark_memory
 Massif snapshot:    100,000 iterations completed
 Total Heap At Peak: 4.12 MB (including Linux dynamic loader and C++ runtime)
 Steady-State Slope: 0.00 bytes / cycle (Zero leak confirmed)
---------------------------------------------------------------------------------
+================================================================================
 \end{lstlisting}
 
 \chapter{Automated Functional Verification and Test Harness}

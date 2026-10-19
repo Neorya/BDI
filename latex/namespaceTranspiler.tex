@@ -3,31 +3,26 @@
 \doxysubsubsection*{Functions}
 \begin{DoxyCompactItemize}
 \item 
-\doxymbox{\hyperlink{namespaceTranspiler_ad1af8a58e7fba7534a69bfccfabf692f}{normalize\+\_\+logic\+\_\+expr}} (expr)
+\doxymbox{\hyperlink{namespaceTranspiler_ad3cd83b0de5b4ecec448761dc76b4ca8}{normalize\+\_\+logic\+\_\+expr}} (expr)
 \item 
-\doxymbox{\hyperlink{namespaceTranspiler_a97a6c6fe71fcb288ee26a513b0562063}{link\+\_\+logic\+\_\+nodes}} (expr, parent\+\_\+and=None)
+\doxymbox{\hyperlink{namespaceTranspiler_a44c9c15081191a4cd232e6c402f2c1ac}{link\+\_\+logic\+\_\+nodes}} (expr, parent\+\_\+and=None)
 \item 
-\doxymbox{\hyperlink{namespaceTranspiler_a5e69465fdc97c25580c0fbb634162e78}{ensure\+\_\+source\+\_\+annotation}} (target, default\+\_\+source="{}self"{})
+\doxymbox{\hyperlink{namespaceTranspiler_a588b19d52d86b22464c4c75e52893904}{ensure\+\_\+source\+\_\+annotation}} (target, default\+\_\+source="{}self"{})
 \item 
-\doxymbox{\hyperlink{namespaceTranspiler_af03060608e7cebd1c7c65ca4b26e9a38}{compile\+\_\+mas}} (file\+\_\+paths, output\+\_\+dir="{}generated\+\_\+cpp\+\_\+file"{}, mode="{}standalone"{})
+\doxymbox{\hyperlink{namespaceTranspiler_a356b419a45bb150f7b33814700234f07}{compile\+\_\+mas}} (file\+\_\+paths, \doxymbox{\hyperlink{namespaceTranspiler_a9db805c3cd33558653784ddcdedc448c}{output\+\_\+dir}}="{}generated\+\_\+cpp\+\_\+file"{}, \doxymbox{\hyperlink{namespaceTranspiler_ac98bbfe559e2c13f9ffb8e6e7673fa7b}{mode}}="{}standalone"{})
 \end{DoxyCompactItemize}
 \doxysubsubsection*{Variables}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{namespaceTranspiler_a97888db1433d632cfc647d19fd3ac34a}\label{namespaceTranspiler_a97888db1433d632cfc647d19fd3ac34a} 
-{\bfseries args} = sys.\+argv\+[1:\+]\+
+\doxymbox{\hyperlink{namespaceTranspiler_a97888db1433d632cfc647d19fd3ac34a}{args}} = sys.\+argv\+[1:\+]\+
 \item 
-\Hypertarget{namespaceTranspiler_ac98bbfe559e2c13f9ffb8e6e7673fa7b}\label{namespaceTranspiler_ac98bbfe559e2c13f9ffb8e6e7673fa7b} 
-str {\bfseries mode} = "{}standalone"{}
+str \doxymbox{\hyperlink{namespaceTranspiler_ac98bbfe559e2c13f9ffb8e6e7673fa7b}{mode}} = "{}standalone"{}
 \item 
-\Hypertarget{namespaceTranspiler_afec9fe6ccb6a86e1cc3c8fd747d47297}\label{namespaceTranspiler_afec9fe6ccb6a86e1cc3c8fd747d47297} 
-str {\bfseries output\+\_\+dir} = "{}generated\+\_\+cpp\+\_\+file"{}
+str \doxymbox{\hyperlink{namespaceTranspiler_a9db805c3cd33558653784ddcdedc448c}{output\+\_\+dir}} = "{}generated\+\_\+cpp\+\_\+file"{}
 \item 
-\Hypertarget{namespaceTranspiler_a04f142a7ad1854f6e5e0f20e34cc8e87}\label{namespaceTranspiler_a04f142a7ad1854f6e5e0f20e34cc8e87} 
-{\bfseries addon\+\_\+dir} = os.\+path.\+dirname(os.\+path.\+dirname(os.\+path.\+abspath(\+\_\+\+\_\+file\+\_\+\+\_\+)))
+\doxymbox{\hyperlink{namespaceTranspiler_a04f142a7ad1854f6e5e0f20e34cc8e87}{addon\+\_\+dir}} = os.\+path.\+dirname(os.\+path.\+dirname(os.\+path.\+abspath(\+\_\+\+\_\+file\+\_\+\+\_\+)))
 \item 
-\Hypertarget{namespaceTranspiler_a1c1e5554db9a572565bad4d87984020e}\label{namespaceTranspiler_a1c1e5554db9a572565bad4d87984020e} 
-{\bfseries target\+\_\+gen} = os.\+path.\+join(addon\+\_\+dir, "{}generated"{})
+\doxymbox{\hyperlink{namespaceTranspiler_a1c1e5554db9a572565bad4d87984020e}{target\+\_\+gen}} = os.\+path.\+join(\doxymbox{\hyperlink{namespaceTranspiler_a04f142a7ad1854f6e5e0f20e34cc8e87}{addon\+\_\+dir}}, "{}generated"{})
 \end{DoxyCompactItemize}
 
 
@@ -39,15 +34,24 @@ Uses the Lark parsing library to parse the AgentSpeak EBNF grammar, converts .as
 into a structured Abstract Syntax Tree (AST) via AgentSpeakToData, and synthesizes the corresponding
 C++ source code (for standalone execution or Godot Engine GDExtension module) using Jinja2 templates.
 \end{DoxyVerb}
+
+
+\begin{DoxyVerb}@file Transpiler.py
+@brief Transpilation pipeline from AgentSpeak (.asl) sources to native C++ code for Godot and Standalone.
+
+This script represents the core of the Python transpiler. It uses the Lark library to parse 
+the AgentSpeak grammar, transform the .asl source code into an Abstract Syntax Tree (AST), 
+and finally generate the corresponding C++ code using Jinja2 templates.
+\end{DoxyVerb}
  
 
 \label{doc-func-members}
 \Hypertarget{namespaceTranspiler_doc-func-members}
 \doxysubsection{Function Documentation}
-\Hypertarget{namespaceTranspiler_af03060608e7cebd1c7c65ca4b26e9a38}\index{Transpiler@{Transpiler}!compile\_mas@{compile\_mas}}
+\Hypertarget{namespaceTranspiler_a356b419a45bb150f7b33814700234f07}\index{Transpiler@{Transpiler}!compile\_mas@{compile\_mas}}
 \index{compile\_mas@{compile\_mas}!Transpiler@{Transpiler}}
 \doxysubsubsection{\texorpdfstring{compile\_mas()}{compile\_mas()}}
-{\footnotesize\ttfamily \label{namespaceTranspiler_af03060608e7cebd1c7c65ca4b26e9a38} 
+{\footnotesize\ttfamily \label{namespaceTranspiler_a356b419a45bb150f7b33814700234f07} 
 Transpiler.\+compile\+\_\+mas (\begin{DoxyParamCaption}\item[{}]{file\+\_\+paths}{, }\item[{}]{output\+\_\+dir}{ = {\ttfamily "{}generated\+\_\+cpp\+\_\+file"{}}, }\item[{}]{mode}{ = {\ttfamily "{}standalone"{}}}\end{DoxyParamCaption})}
 
 \begin{DoxyVerb}@brief Compiles one or more AgentSpeak (.asl) source files into native C++ code.
@@ -58,24 +62,28 @@ via Jinja2 templates for standalone execution or Godot Engine plugin integration
 @param output_dir Destination directory for generated C++ files (default: "generated_cpp_file").
 @param mode Compilation mode ("standalone" or "godot").
 \end{DoxyVerb}
- Here is the call graph for this function:\+\nopagebreak
+
+
+\begin{DoxyVerb}@brief Compiles AgentSpeak (.asl) source files into native C++ implementations.
+
+Parses .asl files using Lark, extracts facts, rules, and plans for each agent, 
+normalizes logical contexts, and renders C++ sources and headers for Godot or Standalone.
+@param file_paths List of `.asl` file paths to compile.
+@param output_dir Destination directory for generated C++ files (default: "generated_cpp_file").
+@param mode Output mode ("standalone" or "godot").
+\end{DoxyVerb}
+ Here is the call graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=350pt]{namespaceTranspiler_af03060608e7cebd1c7c65ca4b26e9a38_cgraph}
+\includegraphics[width=350pt]{namespaceTranspiler_a356b419a45bb150f7b33814700234f07_cgraph}
 \end{center}
 \end{figure}
-Here is the caller graph for this function:\+\nopagebreak
-\begin{figure}[H]
-\begin{center}
-\leavevmode
-\includegraphics[width=199pt]{namespaceTranspiler_af03060608e7cebd1c7c65ca4b26e9a38_icgraph}
-\end{center}
-\end{figure}
-\Hypertarget{namespaceTranspiler_a5e69465fdc97c25580c0fbb634162e78}\index{Transpiler@{Transpiler}!ensure\_source\_annotation@{ensure\_source\_annotation}}
+\Hypertarget{namespaceTranspiler_a588b19d52d86b22464c4c75e52893904}\index{Transpiler@{Transpiler}!ensure\_source\_annotation@{ensure\_source\_annotation}}
 \index{ensure\_source\_annotation@{ensure\_source\_annotation}!Transpiler@{Transpiler}}
 \doxysubsubsection{\texorpdfstring{ensure\_source\_annotation()}{ensure\_source\_annotation()}}
-{\footnotesize\ttfamily \label{namespaceTranspiler_a5e69465fdc97c25580c0fbb634162e78} 
+{\footnotesize\ttfamily \label{namespaceTranspiler_a588b19d52d86b22464c4c75e52893904} 
 Transpiler.\+ensure\+\_\+source\+\_\+annotation (\begin{DoxyParamCaption}\item[{}]{target}{, }\item[{}]{default\+\_\+source}{ = {\ttfamily "{}self"{}}}\end{DoxyParamCaption})}
 
 \begin{DoxyVerb}@brief Ensures that a belief or annotation list contains an epistemic [source(...)] annotation.
@@ -86,17 +94,24 @@ or a list of annotations.
 @param default_source Default source identifier string ("self").
 @return Updated list of annotations with guaranteed epistemic source.
 \end{DoxyVerb}
- Here is the caller graph for this function:\+\nopagebreak
+
+
+\begin{DoxyVerb}@brief Ensures that a belief or list of annotations contains an epistemic [source(...)] annotation.
+If no source annotation is present, implicitly adds [source(default_source)] (default: 'self').
+Supports passing either a belief AST dictionary or an annotations list.
+\end{DoxyVerb}
+ Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=350pt]{namespaceTranspiler_a5e69465fdc97c25580c0fbb634162e78_icgraph}
+\includegraphics[width=350pt]{namespaceTranspiler_a588b19d52d86b22464c4c75e52893904_icgraph}
 \end{center}
 \end{figure}
-\Hypertarget{namespaceTranspiler_a97a6c6fe71fcb288ee26a513b0562063}\index{Transpiler@{Transpiler}!link\_logic\_nodes@{link\_logic\_nodes}}
+\Hypertarget{namespaceTranspiler_a44c9c15081191a4cd232e6c402f2c1ac}\index{Transpiler@{Transpiler}!link\_logic\_nodes@{link\_logic\_nodes}}
 \index{link\_logic\_nodes@{link\_logic\_nodes}!Transpiler@{Transpiler}}
 \doxysubsubsection{\texorpdfstring{link\_logic\_nodes()}{link\_logic\_nodes()}}
-{\footnotesize\ttfamily \label{namespaceTranspiler_a97a6c6fe71fcb288ee26a513b0562063} 
+{\footnotesize\ttfamily \label{namespaceTranspiler_a44c9c15081191a4cd232e6c402f2c1ac} 
 Transpiler.\+link\+\_\+logic\+\_\+nodes (\begin{DoxyParamCaption}\item[{}]{expr}{, }\item[{}]{parent\+\_\+and}{ = {\ttfamily None}}\end{DoxyParamCaption})}
 
 \begin{DoxyVerb}@brief Assigns parent node references to logical expression nodes for backtracking support.
@@ -106,24 +121,35 @@ restoration (backtracking) during C++ code generation.
 @param expr Current logical expression node.
 @param parent_and Reference to the parent `logical_and` node, if present.
 \end{DoxyVerb}
- Here is the call graph for this function:\+\nopagebreak
+
+
+\begin{DoxyVerb}@brief Adds a reference to the parent node to properly handle backtracking.
+
+Recursively links nodes in the logical expression tree, saving a reference 
+to the parent AND node to enable correct execution of C++ context evaluation.
+@param expr The current logical expression.
+@param parent_and Reference to the parent `logical_and` node, if present.
+\end{DoxyVerb}
+ Here is the call graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=182pt]{namespaceTranspiler_a97a6c6fe71fcb288ee26a513b0562063_cgraph}
+\includegraphics[width=182pt]{namespaceTranspiler_a44c9c15081191a4cd232e6c402f2c1ac_cgraph}
 \end{center}
 \end{figure}
-Here is the caller graph for this function:\+\nopagebreak
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=336pt]{namespaceTranspiler_a97a6c6fe71fcb288ee26a513b0562063_icgraph}
+\includegraphics[width=336pt]{namespaceTranspiler_a44c9c15081191a4cd232e6c402f2c1ac_icgraph}
 \end{center}
 \end{figure}
-\Hypertarget{namespaceTranspiler_ad1af8a58e7fba7534a69bfccfabf692f}\index{Transpiler@{Transpiler}!normalize\_logic\_expr@{normalize\_logic\_expr}}
+\Hypertarget{namespaceTranspiler_ad3cd83b0de5b4ecec448761dc76b4ca8}\index{Transpiler@{Transpiler}!normalize\_logic\_expr@{normalize\_logic\_expr}}
 \index{normalize\_logic\_expr@{normalize\_logic\_expr}!Transpiler@{Transpiler}}
 \doxysubsubsection{\texorpdfstring{normalize\_logic\_expr()}{normalize\_logic\_expr()}}
-{\footnotesize\ttfamily \label{namespaceTranspiler_ad1af8a58e7fba7534a69bfccfabf692f} 
+{\footnotesize\ttfamily \label{namespaceTranspiler_ad3cd83b0de5b4ecec448761dc76b4ca8} 
 Transpiler.\+normalize\+\_\+logic\+\_\+expr (\begin{DoxyParamCaption}\item[{}]{expr}{}\end{DoxyParamCaption})}
 
 \begin{DoxyVerb}@brief Converts literal predicates used as boolean conditions into explicit belief checks (`belief_check`).
@@ -133,17 +159,63 @@ OR, and NOT operators.
 @param expr AST dictionary representing the logical expression to normalize.
 @return The normalized logical expression dictionary.
 \end{DoxyVerb}
- Here is the call graph for this function:\+\nopagebreak
+
+
+\begin{DoxyVerb}@brief Converts literals used as boolean conditions into explicit belief checks (`belief_check`).
+
+Traverses the logical expression tree and transforms each literal into a node of type 
+belief_check, recursively handling conjunctions (AND), disjunctions (OR), and negations (NOT).
+@param expr The logical expression to normalize.
+@return The normalized logical expression.
+\end{DoxyVerb}
+ Here is the call graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=182pt]{namespaceTranspiler_ad1af8a58e7fba7534a69bfccfabf692f_cgraph}
+\includegraphics[width=182pt]{namespaceTranspiler_ad3cd83b0de5b4ecec448761dc76b4ca8_cgraph}
 \end{center}
 \end{figure}
-Here is the caller graph for this function:\+\nopagebreak
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=337pt]{namespaceTranspiler_ad1af8a58e7fba7534a69bfccfabf692f_icgraph}
+\includegraphics[width=337pt]{namespaceTranspiler_ad3cd83b0de5b4ecec448761dc76b4ca8_icgraph}
 \end{center}
 \end{figure}
+
+
+\label{doc-var-members}
+\Hypertarget{namespaceTranspiler_doc-var-members}
+\doxysubsection{Variable Documentation}
+\Hypertarget{namespaceTranspiler_a04f142a7ad1854f6e5e0f20e34cc8e87}\index{Transpiler@{Transpiler}!addon\_dir@{addon\_dir}}
+\index{addon\_dir@{addon\_dir}!Transpiler@{Transpiler}}
+\doxysubsubsection{\texorpdfstring{addon\_dir}{addon\_dir}}
+{\footnotesize\ttfamily \label{namespaceTranspiler_a04f142a7ad1854f6e5e0f20e34cc8e87} 
+Transpiler.\+addon\+\_\+dir = os.\+path.\+dirname(os.\+path.\+dirname(os.\+path.\+abspath(\+\_\+\+\_\+file\+\_\+\+\_\+)))}
+
+\Hypertarget{namespaceTranspiler_a97888db1433d632cfc647d19fd3ac34a}\index{Transpiler@{Transpiler}!args@{args}}
+\index{args@{args}!Transpiler@{Transpiler}}
+\doxysubsubsection{\texorpdfstring{args}{args}}
+{\footnotesize\ttfamily \label{namespaceTranspiler_a97888db1433d632cfc647d19fd3ac34a} 
+Transpiler.\+args = sys.\+argv\+[1:\+]\+}
+
+\Hypertarget{namespaceTranspiler_ac98bbfe559e2c13f9ffb8e6e7673fa7b}\index{Transpiler@{Transpiler}!mode@{mode}}
+\index{mode@{mode}!Transpiler@{Transpiler}}
+\doxysubsubsection{\texorpdfstring{mode}{mode}}
+{\footnotesize\ttfamily \label{namespaceTranspiler_ac98bbfe559e2c13f9ffb8e6e7673fa7b} 
+str Transpiler.\+mode = "{}standalone"{}}
+
+\Hypertarget{namespaceTranspiler_a9db805c3cd33558653784ddcdedc448c}\index{Transpiler@{Transpiler}!output\_dir@{output\_dir}}
+\index{output\_dir@{output\_dir}!Transpiler@{Transpiler}}
+\doxysubsubsection{\texorpdfstring{output\_dir}{output\_dir}}
+{\footnotesize\ttfamily \label{namespaceTranspiler_a9db805c3cd33558653784ddcdedc448c} 
+str Transpiler.\+output\+\_\+dir = "{}generated\+\_\+cpp\+\_\+file"{}}
+
+\Hypertarget{namespaceTranspiler_a1c1e5554db9a572565bad4d87984020e}\index{Transpiler@{Transpiler}!target\_gen@{target\_gen}}
+\index{target\_gen@{target\_gen}!Transpiler@{Transpiler}}
+\doxysubsubsection{\texorpdfstring{target\_gen}{target\_gen}}
+{\footnotesize\ttfamily \label{namespaceTranspiler_a1c1e5554db9a572565bad4d87984020e} 
+Transpiler.\+target\+\_\+gen = os.\+path.\+join(\doxymbox{\hyperlink{namespaceTranspiler_a04f142a7ad1854f6e5e0f20e34cc8e87}{addon\+\_\+dir}}, "{}generated"{})}
+

@@ -38,7 +38,24 @@ Nei videogiochi interattivi, l'elaborazione cognitiva deve ottemperare a rigidi 
     \item \textbf{Quota Riservata al Sottosistema di IA:} i motori di gioco riservano tipicamente alla deliberazione dell'IA una quota ristretta di $1.0\text{--}1.5\,\text{ms}$ per frame, onde garantire margine adeguato al rendering grafico e alla simulazione fisica.
 \end{itemize}
 
-Il benchmark del ciclo di ragionamento profila sia i cicli a regime sia le fasi deliberative complesse. La \Cref{tab:percentile_stats} sintetizza la distribuzione empirica dei tempi di esecuzione rilevati nelle diverse condizioni operative.
+Il benchmark del ciclo di ragionamento profila sia i cicli a regime sia le fasi deliberative complesse. Prima di presentare i dati, si chiariscono le fasi operative e le metriche statistiche adottate nella profilazione:
+\begin{itemize}
+    \item \textbf{Fasi misurate:}
+    \begin{itemize}
+        \item \emph{Tick Inattivo (Zero Carico):} misura il costo temporale minimale di un tick in cui l'agente non ha eventi pendenti nella coda percettiva né intenzioni da far progredire, limitandosi alla sola verifica di stato.
+        \item \emph{Trigger Piano + Unif + Contesto:} identifica la fase deliberativa in cui l'agente intercetta un evento trigger, individua i piani rilevanti, esegue l'unificazione del primo ordine tra evento e testa del piano e valuta le formule logiche di guardia rispetto alla Belief Base.
+        \item \emph{Esecuzione Passo di Piano:} quantifica l'avanzamento di una singola operazione elementare nello stack dell'intenzione corrente (aggiornamento di credenze, chiamate interne o avvio di azioni esterne).
+        \item \emph{Risoluzione SLD Horn (NAF):} misura la valutazione di interrogazioni logiche complesse mediante risoluzione SLD su clausole di Horn con supporto alla negazione per fallimento (\emph{Negation-as-Failure}).
+        \item \emph{Ciclo Completo Misto:} rappresenta una sessione operativa realistica che alterna cicli a vuoto, ricezione di percezioni, deliberazione ed esecuzione di piani.
+    \end{itemize}
+    \item \textbf{Metriche di prestazione:}
+    \begin{itemize}
+        \item \emph{p95 e p99:} indicano il 95-esimo e il 99-esimo percentile dei tempi rilevati, ossia il valore entro cui si attesta rispettivamente il 95\% e il 99\% delle iterazioni; sono indicatori essenziali nei sistemi interattivi per caratterizzare il comportamento nella coda di latenza ed escludere outlier isolati.
+        \item \emph{Picco:} esprime il caso peggiore assoluto osservato (\emph{Worst-Case Execution Time}, WCET) durante l'intera sessione di test.
+        \item \emph{Quota IA \%:} esprime la percentuale assorbita da ciascuna fase rispetto al budget massimo conservativo di $1.5\,\text{ms}$ riservato al sottosistema cognitivo nel singolo fotogramma.
+    \end{itemize}
+\end{itemize}
+La \Cref{tab:percentile_stats} sintetizza la distribuzione empirica dei tempi di esecuzione rilevati nelle diverse condizioni operative.
 
 \begin{table}[H]
     \centering
@@ -68,7 +85,15 @@ Il tick inattivo richiede in media appena $51.9\,\text{ns}$, permettendo a centi
 \subsubsection{Scalabilità Multi-Agente per Singolo Fotogramma}
 \label{sec:real_time_validation}
 
-Per determinare quanti agenti attivi possano deliberare simultaneamente all'interno di un unico fotogramma senza generare cali di frame rate, il banco di prova ha eseguito popolazioni crescenti di agenti lungo un singolo frame di simulazione. La \Cref{tab:frame_multiagent} riporta i tempi aggregati e l'occupazione percentuale rispetto al frame budget standard a 60 FPS ($16.66\,\text{ms}$).
+Per determinare quanti agenti attivi possano deliberare simultaneamente all'interno di un unico fotogramma senza generare cali di frame rate, il banco di prova ha eseguito popolazioni crescenti di agenti lungo un singolo frame di simulazione.
+
+Nello specifico, le metriche osservate comprendono:
+\begin{itemize}
+    \item \textbf{Latenza Frame ($\mu$s e ms):} il tempo di calcolo complessivo richiesto dalla CPU per completare il ciclo deliberativo di tutti gli agenti attivi all'interno della finestra temporale di un singolo fotogramma;
+    \item \textbf{\% del Budget 16.6\,ms:} la percentuale dell'intero frame budget a 60 FPS ($16.66\,\text{ms}$) assorbita dal gruppo di agenti, evidenziando il margine residuo garantito al motore grafico e alla fisica;
+    \item \textbf{Fattibilità:} valutazione qualitativa dell'idoneità per applicazioni interattive, dove la qualifica ``Ottimale'' certifica un impatto trascurabile che esclude rischi di cali di frame rate.
+\end{itemize}
+La \Cref{tab:frame_multiagent} riporta i tempi aggregati e l'occupazione percentuale rilevati.
 
 \begin{table}[H]
     \centering
@@ -108,24 +133,17 @@ Per determinare quanti agenti attivi possano deliberare simultaneamente all'inte
         axisline/.style={thick, draw=black!70},
         gridline/.style={dashed, draw=black!25, thin}
     ]
-        % Coordinate: 16.66 ms = 14.0 cm (fattore = 0.8403 cm / ms)
-        % 0 ms = 0 cm, 4 ms = 3.36 cm, 8 ms = 6.72 cm, 12 ms = 10.08 cm, 16.66 ms = 14.00 cm
-        % 1.50 ms = 1.26 cm, 0.36 ms = 0.30 cm
-
-        % Linee di riferimento della griglia
         \draw [gridline] (0.00, -0.6) -- (0.00, 4.4);
         \draw [gridline] (3.36, -0.6) -- (3.36, 4.4);
         \draw [gridline] (6.72, -0.6) -- (6.72, 4.4);
         \draw [gridline] (10.08, -0.6) -- (10.08, 4.4);
         \draw [gridline, red!60!black, thick] (14.00, -0.6) -- (14.00, 4.4);
 
-        % Barra 1: Budget Totale Frame (60 FPS)
         \draw [fill=blue!12, draw=blue!75!black, very thick, rounded corners=4pt] 
             (0, 3.2) rectangle (14.00, 4.1);
         \node [anchor=west, font=\normalsize\bfseries, text=blue!90!black] at (0.3, 3.65) 
             {Budget Totale di Frame Disponibile: 16.66 ms (Target 60 FPS, 100\%)};
 
-        % Barra 2: Quota Tipica per Sottosistema di IA
         \draw [fill=orange!25, draw=orange!85!black, very thick, rounded corners=4pt] 
             (0, 1.7) rectangle (1.26, 2.6);
         \draw [dashed, draw=orange!60!black, thick] (1.26, 1.7) -- (14.00, 1.7);
@@ -133,19 +151,16 @@ Per determinare quanti agenti attivi possano deliberare simultaneamente all'inte
             {Quota Riservata al Sottosistema di IA: 1.50 ms (9.0\% del Frame)};
         \node [anchor=center, font=\tiny\bfseries, text=black] at (0.63, 2.15) {1.5 ms};
 
-        % Barra 3: Deliberazione di 1.000 Agenti Concorrenti
         \draw [fill=green!45!black, draw=green!25!black, very thick, rounded corners=3pt] 
             (0, 0.2) rectangle (0.30, 1.1);
         \draw [thick, ->, >=stealth, green!50!black] (0.30, 0.65) -- (1.4, 0.65);
         \node [anchor=west, font=\normalsize\bfseries, text=green!40!black] at (1.5, 0.65) 
             {Deliberazione di 1.000 Agenti: 0.360 ms (2.16\% del Frame / 24\% Quota IA)};
 
-        % Freccia con margine disponibile
         \draw [thick, <->, >=stealth, purple!80!black] (1.26, 2.8) -- (14.00, 2.8)
             node [midway, above, font=\footnotesize\bfseries, text=purple!85!black] 
             {Margine Disponibile per Grafica, Fisica e Logica: 15.16 ms (91.0\%)};
 
-        % Asse temporale orizzontale
         \draw [axisline, ->, >=stealth, line width=1.1pt] (0, -0.6) -- (14.7, -0.6) 
             node [right, font=\small\bfseries] {Tempo (ms)};
         
@@ -153,7 +168,6 @@ Per determinare quanti agenti attivi possano deliberare simultaneamente all'inte
             \draw [thick] (\x, -0.5) -- (\x, -0.7);
             \node [below=2pt, font=\small\bfseries] at (\x, -0.7) {\label\,ms};
         }
-        % Riferimento dei 16.66 ms
         \draw [thick, red!80!black, line width=1.2pt] (14.00, -0.45) -- (14.00, -0.75);
         \node [below=2pt, font=\small\bfseries, text=red!80!black] at (14.00, -0.7) {16.66\,ms (60\,FPS)};
     \end{tikzpicture}
@@ -171,7 +185,7 @@ Come illustrato graficamente nella \Cref{fig:frame_budget_bar}, l'esecuzione del
 Nei motori di gioco commerciali, il consumo e la disposizione dei dati in memoria sono fattori determinanti per l'efficienza della cache e la compatibilità multipiattaforma. Il banco di memoria ha esaminato sia l'ingombro statico sullo stack sia le allocazioni dinamiche sull'heap.
 
 \subsubsection{Dimensione delle Strutture Dati C++ Sullo Stack}
-Facendo uso dell'operatore nativo \texttt{sizeof()} su architettura a 64 bit, la \Cref{tab:stack_sizeof} riporta l'ingombro statico delle primitive runtime principali.
+Facendo uso dell'operatore nativo \texttt{sizeof()} su architettura a 64 bit, la \Cref{tab:stack_sizeof} riporta l'ingombro statico delle primitive runtime principali. In questo contesto, la \textbf{Dimensione Stack} quantifica l'ingombro statico fisso in byte determinato dal compilatore per una singola istanza allocata nello stack (o incorporata per valore come membro interno di un'altra struttura); tale misura prescinde dalla memoria heap allocata dinamicamente dai contenitori interni (come vettori o stringhe), analizzata nei benchmark successivi.
 
 \begin{table}[H]
     \centering
@@ -217,7 +231,14 @@ Le allocazioni dinamiche sono state tracciate per mezzo di hook globali personal
 \subsubsection{Scalabilità della Memoria di Processo su Popolazioni di Agenti}
 \label{sec:memory_scaling_section}
 
-Per analizzare il comportamento della memoria a livello di processo, il banco di prova ha monitorato la Resident Set Size (VmRSS) e l'heap allocato al variare della popolazione da 1 a 5.000 agenti concorrenti (\Cref{tab:memory_scaling}).
+Per analizzare il comportamento della memoria a livello di processo, il banco di prova ha monitorato la memoria dinamica e le metriche di sistema al variare della popolazione da 1 a 5.000 agenti concorrenti. Si riportano di seguito i parametri monitorati:
+\begin{itemize}
+    \item \textbf{Heap Totale (MB):} la memoria dinamica complessiva effettivamente allocata a runtime dal gestore di memoria per le strutture dati degli agenti (tracciata mediante hook su \texttt{new} e \texttt{delete});
+    \item \textbf{Media / Agente (KB):} il consumo medio di heap imputabile a ciascun agente operativo;
+    \item \textbf{VmRSS SO (MB):} la \emph{Virtual Memory Resident Set Size}, ossia la porzione di memoria fisica (RAM) reale assegnata dal sistema operativo al processo, comprensiva di codice binario, librerie condivise mappate, stack e heap reale;
+    \item \textbf{VmData SO (MB):} lo spazio virtuale del processo destinato specificamente al segmento dati e all'heap privato, che evidenzia la crescita della memoria privata applicativa al netto delle pagine condivise dal kernel.
+\end{itemize}
+La \Cref{tab:memory_scaling} riassume i valori registrati al crescere della popolazione.
 
 \begin{table}[H]
     \centering
@@ -253,7 +274,13 @@ Il consumo medio di heap permane strettamente invariante intorno a $\sim 3.45\te
 La suite di stress-test ha indagato cinque scenari ad alto carico mirati a sollecitare i passaggi algoritmici più critici:
 
 \subsubsection{Stress Test 1: Scalabilità della Base di Credenze ad Alta Densità}
-Valutazione del throughput di inserimento e della latenza di query su basi di credenze contenenti fino a $25.000$ fatti ground (\Cref{tab:stress_bb}).
+La valutazione della base di credenze misura l'efficienza di memorizzazione e di recupero delle informazioni simboliche all'aumentare dei fatti ground memorizzati (fino a $25.000$). Le metriche analizzate comprendono:
+\begin{itemize}
+    \item \textbf{Throughput (fatti/s):} la frequenza sostenuta con cui la base epistemica asserisce e indicizza nuovi fatti simbolici ground, espressa in inserimenti al secondo;
+    \item \textbf{Ricerca Funtore ($\mu$s):} la latenza per reperire il bucket di credenze candidate tramite l'indicizzazione per funtore predicativo, che restringe lo spazio di ricerca con accesso rapido;
+    \item \textbf{Scansione Completa ($\mu$s):} il tempo necessario per iterare linearmente su tutti i fatti memorizzati, procedura richiesta per interrogazioni con predicati variabili o non indicizzabili.
+\end{itemize}
+La \Cref{tab:stress_bb} riporta i tempi e i tassi di throughput registrati.
 
 \begin{table}[H]
     \centering
@@ -288,7 +315,13 @@ Valutazione dell'inferenza deduttiva su grafi transitivi con profondità di rico
 \end{itemize}
 
 \subsubsection{Stress Test 3: Selezione dei Piani in Librerie Massive}
-Verifica del matching dei trigger e della valutazione delle guardie di contesto durante la scansione di ampie librerie contenenti fino a 300 piani candidati (\Cref{tab:stress_plans}).
+La procedura di selezione del piano determina la reattività dell'agente al crescere della complessità comportamentale. I parametri osservati includono:
+\begin{itemize}
+    \item \textbf{Piani Candidati:} il numero complessivo di piani presenti nella Plan Library dell'agente sottoposti al filtro di compatibilità per un dato evento trigger;
+    \item \textbf{Tempo Scansione (Medio, Mediana, Picco):} la durata temporale richiesta per eseguire il matching del trigger, l'unificazione e la valutazione sequenziale delle guardie logiche contestuali fino alla scelta del piano applicabile (il valore di picco riflette il caso peggiore osservato);
+    \item \textbf{\% del Frame 60 FPS:} l'occupazione percentuale della scansione rispetto alla durata totale di un fotogramma a 60 FPS ($16.66\,\text{ms}$).
+\end{itemize}
+La \Cref{tab:stress_plans} sintetizza l'andamento della latenza all'aumentare dei piani candidati.
 
 \begin{table}[H]
     \centering
@@ -318,7 +351,12 @@ Verifica del matching dei trigger e della valutazione delle guardie di contesto 
 La scansione di una libreria di 300 piani candidati compilati corredati da guardie logiche composte richiede appena $13.87\,\mu\text{s}$ (meno dello $0.083\%$ di un fotogramma a 60 FPS), provando che l'ampiezza delle regole non degrada la reattività in tempo reale.
 
 \subsubsection{Stress Test 4: Throughput nella Saturazione di Messaggi Multi-Agente}
-Valutazione della scalabilità della comunicazione inter-agente mediante l'invio massivo su 10 agenti di un volume compreso tra $10.000$ e $100.000$ messaggi simulati FIPA/KQML (\Cref{tab:stress_messages}).
+Per quantificare la capacità di scambio dati dell'architettura multi-agente, il test di saturazione valuta l'invio concorrente di un volume compreso tra $10.000$ e $100.000$ messaggi simulati FIPA/KQML distribuiti su 10 agenti destinatari. Le metriche di comunicazione analizzate includono:
+\begin{itemize}
+    \item \textbf{Throughput (msg/s):} il volume totale di messaggi simbolici strutturati (contenenti performativa, mittente, destinatario e termini unificabili) instradati e recapitati con successo al secondo;
+    \item \textbf{Latenza / Msg ($\mu$s):} il tempo medio di CPU necessario per instradare un singolo messaggio e inserirlo nella mailbox percettiva dell'agente bersaglio.
+\end{itemize}
+La \Cref{tab:stress_messages} illustra le misurazioni di throughput e latenza ottenute.
 
 \begin{table}[H]
     \centering
@@ -357,7 +395,17 @@ Verifica di pile di intenzioni procedurali profonde articolate da 5 fino a 40 so
 \label{subsec:analysis_breakdown}
 \label{sec:conclusion:empirical_comparison}
 
-Al fine di stabilire un raffronto diretto rispetto agli standard di riferimento accademici, carichi di lavoro semantici identici (\texttt{cleaner\_robot.asl}) sono stati eseguiti sia all'interno del runtime C++17 nativo, sia sulla piattaforma \textbf{Jason 3.3.0} (operante su OpenJDK 21 LTS con Server VM a 64 bit e G1GC). La \Cref{tab:benchmark_comparison} riporta i risultati della misurazione comparativa testa a testa.
+Al fine di stabilire un raffronto diretto rispetto agli standard di riferimento accademici, carichi di lavoro semantici identici (\texttt{cleaner\_robot.asl}) sono stati eseguiti sia all'interno del runtime C++17 nativo, sia sulla piattaforma \textbf{Jason 3.3.0} (operante su OpenJDK 21 LTS con Server VM a 64 bit e G1GC). 
+
+Per una corretta interpretazione dei dati comparativi, si descrivono i compiti operativi e gli indicatori analizzati:
+\begin{itemize}
+    \item \textbf{Unificazione dei Termini (\texttt{bdi::unify}):} risoluzione algoritmica del più generale unificatore (MGU) tra espressioni e variabili simboliche (struttura Disjoint-Set union-find in C++ contro mappe di sostituzione allocate sull'heap in Java);
+    \item \textbf{Ciclo Deliberativo BDI (\texttt{reasoningCycle}):} esecuzione integrale di un ciclo cognitivo (selezione evento, trigger matching, valutazione guardie, schedulazione dell'intenzione ed avanzamento di un passo);
+    \item \textbf{Risoluzione SLD Deduttiva:} inferenza logica ricorsiva con backtracking e supporto alla negazione per fallimento (\emph{Negation-as-Failure}) su clausole di Horn;
+    \item \textbf{Overhead di Memoria Base del Runtime:} memoria di processo minima assorbita dalla piattaforma a vuoto prima dell'istanziazione di qualsiasi agente (costo della JVM con heap iniziale e runtime in Java a fronte dell'assenza di runtime virtuale in C++);
+    \item \textbf{Speedup / Vantaggio:} fattore moltiplicativo di accelerazione temporale o di riduzione dell'impronta di memoria calcolato come rapporto tra il valore misurato in Jason e quello in VESNAPRO C++ ($T_{\text{Jason}} / T_{\text{VESNAPRO}}$ o $M_{\text{Jason}} / M_{\text{VESNAPRO}}$).
+\end{itemize}
+La \Cref{tab:benchmark_comparison} riporta i risultati della misurazione comparativa testa a testa.
 
 \begin{table}[H]
     \centering
@@ -537,31 +585,25 @@ I moderni processori multi-core esigono che i motori distribuiscano il calcolo s
         sync/.style={rectangle, draw=red!75!black, fill=red!10, thick, rounded corners=4pt, minimum width=14.6cm, minimum height=0.9cm, font=\small\bfseries, align=center},
         arrow/.style={-{Latex[length=3mm]}, line width=1.3pt, draw=black!75}
     ]
-        % Titolo Inizio Frame
         \node [font=\normalsize\bfseries, fill=blue!10, draw=blue!60!black, rounded corners=3pt, inner sep=6pt] at (7.2, 5.4) 
             {Fase Deliberativa del Frame ($t$): Grafo di Esecuzione Task-Parallel};
 
-        % Stadio Parallelo 1: Sensing e Casella Postale
         \node [job] (j1) at (1.8, 4.0) {Worker Job 1\\[2pt]\textbf{Agenti [0..N/4]}};
         \node [job] (j2) at (5.4, 4.0) {Worker Job 2\\[2pt]\textbf{Agenti [N/4..N/2]}};
         \node [job] (j3) at (9.0, 4.0) {Worker Job 3\\[2pt]\textbf{Agenti [N/2..3N/4]}};
         \node [job] (j4) at (12.6, 4.0) {Worker Job 4\\[2pt]\textbf{Agenti [3N/4..N]}};
 
-        % Barriera 1
         \node [sync] (bar1) at (7.2, 2.6) 
             {Barriera di Sincronizzazione 1: Acquisizione Eventi Lock-Free e Drenaggio Code};
 
-        % Stadio Parallelo 2: Valutazione Contesto e Risoluzione SLD
         \node [job] (c1) at (1.8, 1.2) {Job 1: Match \&\\[2pt]Risoluzione SLD};
         \node [job] (c2) at (5.4, 1.2) {Job 2: Match \&\\[2pt]Risoluzione SLD};
         \node [job] (c3) at (9.0, 1.2) {Job 3: Match \&\\[2pt]Risoluzione SLD};
         \node [job] (c4) at (12.6, 1.2) {Job 4: Match \&\\[2pt]Risoluzione SLD};
 
-        % Barriera 2
         \node [sync] (bar2) at (7.2, -0.2) 
             {Barriera di Sincronizzazione 2: Commit Credenze a Doppio Buffer e Invio Segnali Godot};
 
-        % Frecce di Flusso
         \draw [arrow] (j1) -- (1.8, 3.1);
         \draw [arrow] (j2) -- (5.4, 3.1);
         \draw [arrow] (j3) -- (9.0, 3.1);

@@ -1,0 +1,174 @@
+\doxysection{tests\+\_\+and\+\_\+benchmarks/\+functional/\+test\+\_\+bdi\+\_\+validation.cpp File Reference}
+\hypertarget{test__bdi__validation_8cpp}{}\label{test__bdi__validation_8cpp}\index{tests\_and\_benchmarks/functional/test\_bdi\_validation.cpp@{tests\_and\_benchmarks/functional/test\_bdi\_validation.cpp}}
+{\ttfamily \+\#include $<$iostream$>$}\newline
+{\ttfamily \+\#include $<$vector$>$}\newline
+{\ttfamily \+\#include $<$chrono$>$}\newline
+{\ttfamily \+\#include $<$numeric$>$}\newline
+{\ttfamily \+\#include $<$algorithm$>$}\newline
+{\ttfamily \+\#include $<$iomanip$>$}\newline
+{\ttfamily \+\#include $<$sstream$>$}\newline
+{\ttfamily \+\#include $<$cassert$>$}\newline
+{\ttfamily \+\#include "{}CPP\+\_\+\+LIB/\+bdi\+\_\+core.\+hpp"{}}\newline
+{\ttfamily \+\#include "{}generated\+\_\+cpp\+\_\+file/\+generated\+\_\+agent\+\_\+plans.\+cpp"{}}\newline
+Include dependency graph for test\+\_\+bdi\+\_\+validation.\+cpp:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{test__bdi__validation_8cpp__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \doxymbox{\hyperlink{structGameEnvironmentMock}{Game\+Environment\+Mock}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{test__bdi__validation_8cpp_aede6232518a428e456d83d79dffddf03}{run\+\_\+functional\+\_\+validation\+\_\+smart\+\_\+robot}} ()
+\item 
+void \doxymbox{\hyperlink{test__bdi__validation_8cpp_a3bf31edca53053afad889acf88265b63}{run\+\_\+functional\+\_\+validation\+\_\+cleaner\+\_\+robot}} ()
+\item 
+void \doxymbox{\hyperlink{test__bdi__validation_8cpp_ab35a28b989086e32e9164afe4b906e7b}{run\+\_\+rigorous\+\_\+benchmark}} ()
+\item 
+void \doxymbox{\hyperlink{test__bdi__validation_8cpp_a8b22c54c88f75ff7a8601f127059be8c}{run\+\_\+epistemic\+\_\+sources\+\_\+validation}} ()
+\begin{DoxyCompactList}\small\item\em Comprehensive verification of annotation semantic fidelity against Jason standards. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{test__bdi__validation_8cpp_a199a1625f027f93671f10a14766af80e}{run\+\_\+epistemic\+\_\+sources\+\_\+with\+\_\+horn\+\_\+rules}} ()
+\item 
+int \doxymbox{\hyperlink{test__bdi__validation_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4}{main}} ()
+\end{DoxyCompactItemize}
+
+
+\label{doc-func-members}
+\Hypertarget{test__bdi__validation_8cpp_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{test__bdi__validation_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4}\index{test\_bdi\_validation.cpp@{test\_bdi\_validation.cpp}!main@{main}}
+\index{main@{main}!test\_bdi\_validation.cpp@{test\_bdi\_validation.cpp}}
+\doxysubsubsection{\texorpdfstring{main()}{main()}}
+{\footnotesize\ttfamily \label{test__bdi__validation_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4} 
+int main (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{test__bdi__validation_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{test__bdi__validation_8cpp_a8b22c54c88f75ff7a8601f127059be8c}\index{test\_bdi\_validation.cpp@{test\_bdi\_validation.cpp}!run\_epistemic\_sources\_validation@{run\_epistemic\_sources\_validation}}
+\index{run\_epistemic\_sources\_validation@{run\_epistemic\_sources\_validation}!test\_bdi\_validation.cpp@{test\_bdi\_validation.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_epistemic\_sources\_validation()}{run\_epistemic\_sources\_validation()}}
+{\footnotesize\ttfamily \label{test__bdi__validation_8cpp_a8b22c54c88f75ff7a8601f127059be8c} 
+void run\+\_\+epistemic\+\_\+sources\+\_\+validation (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Comprehensive verification of annotation semantic fidelity against Jason standards. 
+
+Verifies in detail:\+
+\begin{DoxyEnumerate}
+\item Automatic assignment of \+[source(self)]\+ to beliefs added without explicit annotations.
+\item Retention of explicit sources \+[source(percept)]\+ assigned by sensors/\+environment.
+\item Asymmetric subset matching:\+ an unannotated query unifies with any source, while an explicitly annotated query strictly filters by source.
+\item Source extraction via variable \+[source(\+S)]\+:\+ the unifier binds S to the actual source.
+\item Correct event construction with implicit \+[source(self)]\+ and explicit sources.
+\item Message reception (.send /\+ tell) with source tracking \+[source(\+Sender)]\+.
+\item Selective belief removal based on epistemic source. 
+\end{DoxyEnumerate}Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{test__bdi__validation_8cpp_a8b22c54c88f75ff7a8601f127059be8c_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=270pt]{test__bdi__validation_8cpp_a8b22c54c88f75ff7a8601f127059be8c_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{test__bdi__validation_8cpp_a199a1625f027f93671f10a14766af80e}\index{test\_bdi\_validation.cpp@{test\_bdi\_validation.cpp}!run\_epistemic\_sources\_with\_horn\_rules@{run\_epistemic\_sources\_with\_horn\_rules}}
+\index{run\_epistemic\_sources\_with\_horn\_rules@{run\_epistemic\_sources\_with\_horn\_rules}!test\_bdi\_validation.cpp@{test\_bdi\_validation.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_epistemic\_sources\_with\_horn\_rules()}{run\_epistemic\_sources\_with\_horn\_rules()}}
+{\footnotesize\ttfamily \label{test__bdi__validation_8cpp_a199a1625f027f93671f10a14766af80e} 
+void run\+\_\+epistemic\+\_\+sources\+\_\+with\+\_\+horn\+\_\+rules (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{test__bdi__validation_8cpp_a199a1625f027f93671f10a14766af80e_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=270pt]{test__bdi__validation_8cpp_a199a1625f027f93671f10a14766af80e_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{test__bdi__validation_8cpp_a3bf31edca53053afad889acf88265b63}\index{test\_bdi\_validation.cpp@{test\_bdi\_validation.cpp}!run\_functional\_validation\_cleaner\_robot@{run\_functional\_validation\_cleaner\_robot}}
+\index{run\_functional\_validation\_cleaner\_robot@{run\_functional\_validation\_cleaner\_robot}!test\_bdi\_validation.cpp@{test\_bdi\_validation.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_functional\_validation\_cleaner\_robot()}{run\_functional\_validation\_cleaner\_robot()}}
+{\footnotesize\ttfamily \label{test__bdi__validation_8cpp_a3bf31edca53053afad889acf88265b63} 
+void run\+\_\+functional\+\_\+validation\+\_\+cleaner\+\_\+robot (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{test__bdi__validation_8cpp_a3bf31edca53053afad889acf88265b63_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=276pt]{test__bdi__validation_8cpp_a3bf31edca53053afad889acf88265b63_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{test__bdi__validation_8cpp_aede6232518a428e456d83d79dffddf03}\index{test\_bdi\_validation.cpp@{test\_bdi\_validation.cpp}!run\_functional\_validation\_smart\_robot@{run\_functional\_validation\_smart\_robot}}
+\index{run\_functional\_validation\_smart\_robot@{run\_functional\_validation\_smart\_robot}!test\_bdi\_validation.cpp@{test\_bdi\_validation.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_functional\_validation\_smart\_robot()}{run\_functional\_validation\_smart\_robot()}}
+{\footnotesize\ttfamily \label{test__bdi__validation_8cpp_aede6232518a428e456d83d79dffddf03} 
+void run\+\_\+functional\+\_\+validation\+\_\+smart\+\_\+robot (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=276pt]{test__bdi__validation_8cpp_aede6232518a428e456d83d79dffddf03_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{test__bdi__validation_8cpp_ab35a28b989086e32e9164afe4b906e7b}\index{test\_bdi\_validation.cpp@{test\_bdi\_validation.cpp}!run\_rigorous\_benchmark@{run\_rigorous\_benchmark}}
+\index{run\_rigorous\_benchmark@{run\_rigorous\_benchmark}!test\_bdi\_validation.cpp@{test\_bdi\_validation.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_rigorous\_benchmark()}{run\_rigorous\_benchmark()}}
+{\footnotesize\ttfamily \label{test__bdi__validation_8cpp_ab35a28b989086e32e9164afe4b906e7b} 
+void run\+\_\+rigorous\+\_\+benchmark (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{test__bdi__validation_8cpp_ab35a28b989086e32e9164afe4b906e7b_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=276pt]{test__bdi__validation_8cpp_ab35a28b989086e32e9164afe4b906e7b_icgraph}
+\end{center}
+\end{figure}

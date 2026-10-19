@@ -11,11 +11,12 @@ Rapresent a BDI agent into the environment.
 
 
 
-Collaboration diagram for bdi::\+Agent:\+\nopagebreak
+Collaboration diagram for bdi::\+Agent:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=230pt]{classbdi_1_1Agent__coll__graph}
+\includegraphics[width=350pt]{classbdi_1_1Agent__coll__graph}
 \end{center}
 \end{figure}
 \doxysubsubsection*{Public Member Functions}
@@ -23,8 +24,7 @@ Collaboration diagram for bdi::\+Agent:\+\nopagebreak
 \item 
 \doxymbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}} (std::\+string n)
 \begin{DoxyCompactList}\small\item\em Constructor of the agent. \end{DoxyCompactList}\item 
-\Hypertarget{classbdi_1_1Agent_a511cba7453b7f156b54495433987f952}\label{classbdi_1_1Agent_a511cba7453b7f156b54495433987f952} 
-{\bfseries \texorpdfstring{$\sim$}{\string~}\+Agent} ()
+\doxymbox{\hyperlink{classbdi_1_1Agent_a511cba7453b7f156b54495433987f952}{\texorpdfstring{$\sim$}{\string~}\+Agent}} ()
 \begin{DoxyCompactList}\small\item\em \doxylink{classbdi_1_1Agent}{Agent} destructor. \end{DoxyCompactList}\item 
 std::\+string \doxymbox{\hyperlink{classbdi_1_1Agent_a7f6079c90b91da84191deeb145c35304}{get\+Name}} () const
 \begin{DoxyCompactList}\small\item\em Returns the name of the agent. \end{DoxyCompactList}\item 
@@ -46,14 +46,49 @@ void \doxymbox{\hyperlink{classbdi_1_1Agent_a041940888b0705dcb3da1d0222a7a19f}{c
 \begin{DoxyCompactList}\small\item\em Returns the agent\textquotesingle{}s belief base. \end{DoxyCompactList}\item 
 \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \& \doxymbox{\hyperlink{classbdi_1_1Agent_a3290b99caae233e294c2e3f799199a3e}{get\+Resolution\+Engine}} ()
 \begin{DoxyCompactList}\small\item\em Returns the agent\textquotesingle{}s resolution engine. \end{DoxyCompactList}\item 
-void \doxymbox{\hyperlink{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f}{register\+Custom\+Action}} (const std::\+string \&action\+\_\+name, \doxymbox{\hyperlink{namespacebdi_a60e3b87865999a7bef548e7065d0e1c1}{Custom\+Action}} action)
+void \doxymbox{\hyperlink{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f}{register\+Custom\+Action}} (const std::\+string \&action\+\_\+name, \doxymbox{\hyperlink{namespacebdi_a6898fbe530c74c1e17f155f7a695a13f}{Custom\+Action}} action)
 \begin{DoxyCompactList}\small\item\em Registers a new custom action. \end{DoxyCompactList}\item 
-void \doxymbox{\hyperlink{classbdi_1_1Agent_ac9edc3ac02b0c4c83fdeae6d0df24205}{set\+Env\+Action\+Callback}} (std::\+function$<$ void(const std::\+string \&, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&, Intention \texorpdfstring{$\ast$}{*})$>$ cb)
+void \doxymbox{\hyperlink{classbdi_1_1Agent_ac9edc3ac02b0c4c83fdeae6d0df24205}{set\+Env\+Action\+Callback}} (std::\+function$<$ void(const std::\+string \&, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&, \doxymbox{\hyperlink{classbdi_1_1Agent_a2fe0017fd577f3aebeac82db37abf6c6}{Intention}} \texorpdfstring{$\ast$}{*})$>$ cb)
 \begin{DoxyCompactList}\small\item\em Sets the callback for environmental actions. \end{DoxyCompactList}\item 
 bool \doxymbox{\hyperlink{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63}{execute\+Custom\+Action}} (const std::\+string \&action\+\_\+name, \doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
 \begin{DoxyCompactList}\small\item\em Executes a custom action. \end{DoxyCompactList}\item 
-\Hypertarget{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957}\label{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957} 
-void {\bfseries reasoning\+Cycle} ()
+void \doxymbox{\hyperlink{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957}{reasoning\+Cycle}} ()
+\begin{DoxyCompactList}\small\item\em Executes a single tick of the BDI reasoning cycle. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1Agent_a1d3ede4798b3cf2d54a0f06af1876ebd}{drop\+Event}} (const std::\+string \&functor)
+\begin{DoxyCompactList}\small\item\em Delete the event with the given functor from the event queue. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1Agent_ac0a5c477dff8bd3ba19a06b13a31c382}{drop\+Desire}} (const std::\+string \&functor)
+\begin{DoxyCompactList}\small\item\em Delete the desire (goal) and the relative active intentions. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}} (std::\+string n)
+\begin{DoxyCompactList}\small\item\em Constructor of the agent. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classbdi_1_1Agent_a511cba7453b7f156b54495433987f952}{\texorpdfstring{$\sim$}{\string~}\+Agent}} ()
+\begin{DoxyCompactList}\small\item\em \doxylink{classbdi_1_1Agent}{Agent} destructor. \end{DoxyCompactList}\item 
+std::\+string \doxymbox{\hyperlink{classbdi_1_1Agent_a7f6079c90b91da84191deeb145c35304}{get\+Name}} () const
+\begin{DoxyCompactList}\small\item\em Returns the name of the agent. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1Agent_a85531ffb6aeede12b850389443b7781f}{register\+Plan}} (\doxymbox{\hyperlink{classbdi_1_1Plan}{Plan}} \texorpdfstring{$\ast$}{*}p)
+\begin{DoxyCompactList}\small\item\em Registers a new plan in the plan library. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}{post\+Event}} (const \doxymbox{\hyperlink{structbdi_1_1Event}{Event}} \&e)
+\begin{DoxyCompactList}\small\item\em Inserts an event into the agent\textquotesingle{}s FIFO queue. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1Agent_a66abfccd1755cb9f5e9f17d52e8a2fca}{post\+Message}} (const \doxymbox{\hyperlink{structbdi_1_1Message}{Message}} \&msg)
+\begin{DoxyCompactList}\small\item\em Inserts a message into the agent\textquotesingle{}s mailbox. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{classbdi_1_1Agent_a5c3676959a6821fb3dab07a61da2defd}{has\+Active\+Goal}} (const std::\+string \&functor, const void \texorpdfstring{$\ast$}{*}self=nullptr) const
+\begin{DoxyCompactList}\small\item\em Checks if the agent has an active goal. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{classbdi_1_1Agent_a8f05c97767cc80b3263400c25155a32e}{has\+Failed\+Goal}} (const std::\+string \&functor) const
+\begin{DoxyCompactList}\small\item\em Checks if the agent has a failed goal. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1Agent_a23d80d097cc0b60a4201f8d86e4d0b3b}{mark\+Goal\+Failed}} (const std::\+string \&functor)
+\begin{DoxyCompactList}\small\item\em Marks a goal as failed. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1Agent_a041940888b0705dcb3da1d0222a7a19f}{clear\+Goal\+Failed}} (const std::\+string \&functor)
+\begin{DoxyCompactList}\small\item\em Clears a failed goal. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classbdi_1_1BeliefBase}{Belief\+Base}} \& \doxymbox{\hyperlink{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}{get\+Belief\+Base}} ()
+\begin{DoxyCompactList}\small\item\em Returns the agent\textquotesingle{}s belief base. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \& \doxymbox{\hyperlink{classbdi_1_1Agent_a3290b99caae233e294c2e3f799199a3e}{get\+Resolution\+Engine}} ()
+\begin{DoxyCompactList}\small\item\em Returns the agent\textquotesingle{}s resolution engine. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f}{register\+Custom\+Action}} (const std::\+string \&action\+\_\+name, \doxymbox{\hyperlink{namespacebdi_a6898fbe530c74c1e17f155f7a695a13f}{Custom\+Action}} action)
+\begin{DoxyCompactList}\small\item\em Registers a new custom action. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1Agent_ac9edc3ac02b0c4c83fdeae6d0df24205}{set\+Env\+Action\+Callback}} (std::\+function$<$ void(const std::\+string \&, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&, \doxymbox{\hyperlink{classbdi_1_1Agent_a2fe0017fd577f3aebeac82db37abf6c6}{Intention}} \texorpdfstring{$\ast$}{*})$>$ cb)
+\begin{DoxyCompactList}\small\item\em Sets the callback for environmental actions. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63}{execute\+Custom\+Action}} (const std::\+string \&action\+\_\+name, \doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&ctx, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)
+\begin{DoxyCompactList}\small\item\em Executes a custom action. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957}{reasoning\+Cycle}} ()
 \begin{DoxyCompactList}\small\item\em Executes a single tick of the BDI reasoning cycle. \end{DoxyCompactList}\item 
 void \doxymbox{\hyperlink{classbdi_1_1Agent_a1d3ede4798b3cf2d54a0f06af1876ebd}{drop\+Event}} (const std::\+string \&functor)
 \begin{DoxyCompactList}\small\item\em Delete the event with the given functor from the event queue. \end{DoxyCompactList}\item 
@@ -67,12 +102,53 @@ static \doxymbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}
 static void \doxymbox{\hyperlink{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381}{broadcast\+\_\+event}} (const \doxymbox{\hyperlink{structbdi_1_1Event}{Event}} \&e, const std::\+string \&sender)
 \begin{DoxyCompactList}\small\item\em Sends an event in broadcast to all agents except the sender. \end{DoxyCompactList}\item 
 static void \doxymbox{\hyperlink{classbdi_1_1Agent_aac33c714d1eaffef266c0a4d0f9c7faf}{broadcast\+Message}} (const \doxymbox{\hyperlink{structbdi_1_1Message}{Message}} \&msg)
+\begin{DoxyCompactList}\small\item\em Sends a message in broadcast to all agents. \end{DoxyCompactList}\item 
+static \doxymbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}{get\+\_\+agent}} (const std::\+string \&n)
+\begin{DoxyCompactList}\small\item\em Retrieves an agent from the global directory by name. \end{DoxyCompactList}\item 
+static void \doxymbox{\hyperlink{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381}{broadcast\+\_\+event}} (const \doxymbox{\hyperlink{structbdi_1_1Event}{Event}} \&e, const std::\+string \&sender)
+\begin{DoxyCompactList}\small\item\em Sends an event in broadcast to all agents except the sender. \end{DoxyCompactList}\item 
+static void \doxymbox{\hyperlink{classbdi_1_1Agent_aac33c714d1eaffef266c0a4d0f9c7faf}{broadcast\+Message}} (const \doxymbox{\hyperlink{structbdi_1_1Message}{Message}} \&msg)
 \begin{DoxyCompactList}\small\item\em Sends a message in broadcast to all agents. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+std::\+string \doxymbox{\hyperlink{classbdi_1_1Agent_acad4e392c7d3831adc4894fd08241159}{name}}
+\begin{DoxyCompactList}\small\item\em \doxylink{classbdi_1_1Agent}{Agent} name. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classbdi_1_1BeliefBase}{Belief\+Base}} \doxymbox{\hyperlink{classbdi_1_1Agent_af0068db8f47706e57b1cceb16f624138}{belief\+\_\+base}}
+\begin{DoxyCompactList}\small\item\em \doxylink{classbdi_1_1Agent}{Agent} beliefs database. \end{DoxyCompactList}\item 
+std::\+vector$<$ std::\+unique\+\_\+ptr$<$ \doxymbox{\hyperlink{classbdi_1_1Plan}{Plan}} $>$ $>$ \doxymbox{\hyperlink{classbdi_1_1Agent_a814bba806df7d1e3f2be6003f7be4bda}{plan\+\_\+library}}
+\begin{DoxyCompactList}\small\item\em \doxylink{classbdi_1_1Plan}{Plan} library. \end{DoxyCompactList}\item 
+std::\+deque$<$ \doxymbox{\hyperlink{structbdi_1_1Event}{Event}} $>$ \doxymbox{\hyperlink{classbdi_1_1Agent_aac4066e342270cc5a0ec2e27d04ebbee}{event\+\_\+queue}}
+\begin{DoxyCompactList}\small\item\em \doxylink{structbdi_1_1Event}{Event} queue. \end{DoxyCompactList}\item 
+std::\+mutex \doxymbox{\hyperlink{classbdi_1_1Agent_ab85efaa2de710265fe279d1ae1ddd365}{event\+\_\+queue\+\_\+mutex}}
+\begin{DoxyCompactList}\small\item\em \doxylink{structbdi_1_1Event}{Event} queue mutex. \end{DoxyCompactList}\item 
+std::\+vector$<$ std::\+unique\+\_\+ptr$<$ \doxymbox{\hyperlink{classbdi_1_1Agent_a2fe0017fd577f3aebeac82db37abf6c6}{Intention}} $>$ $>$ \doxymbox{\hyperlink{classbdi_1_1Agent_a4e96fba3264d9d98e765821c8bb90bae}{intentions}}
+\begin{DoxyCompactList}\small\item\em Active plan executions. \end{DoxyCompactList}\item 
+size\+\_\+t \doxymbox{\hyperlink{classbdi_1_1Agent_a166006d1e8616b5b7329612e7ee29ff7}{next\+\_\+intention\+\_\+idx}} = 0
+\begin{DoxyCompactList}\small\item\em Round-\/robin index for intention selection. \end{DoxyCompactList}\item 
+std::\+unordered\+\_\+map$<$ std::\+string, \doxymbox{\hyperlink{namespacebdi_a6898fbe530c74c1e17f155f7a695a13f}{Custom\+Action}} $>$ \doxymbox{\hyperlink{classbdi_1_1Agent_a0f837f6fa3168a0b5809f0ce44ba5c1a}{custom\+\_\+actions}}
+\begin{DoxyCompactList}\small\item\em Custom actions. \end{DoxyCompactList}\item 
+std::\+function$<$ void(const std::\+string \&, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&, \doxymbox{\hyperlink{classbdi_1_1Agent_a2fe0017fd577f3aebeac82db37abf6c6}{Intention}} \texorpdfstring{$\ast$}{*})$>$ \doxymbox{\hyperlink{classbdi_1_1Agent_aaf812b1e29a90ca388c998dfd369f421}{env\+\_\+action\+\_\+callback}}
+\begin{DoxyCompactList}\small\item\em Environmental action callback. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \doxymbox{\hyperlink{classbdi_1_1Agent_ae72efb458b43b657bc4c8eb1d35d8f18}{resolution\+\_\+engine}}
+\begin{DoxyCompactList}\small\item\em Prolog-\/style logical resolution engine. \end{DoxyCompactList}\item 
+std::\+set$<$ std::\+string $>$ \doxymbox{\hyperlink{classbdi_1_1Agent_aa514f6c84b1d0186e5a749bee4e89a22}{failed\+\_\+goals}}
+\begin{DoxyCompactList}\small\item\em Failed goals. \end{DoxyCompactList}\item 
+std::\+deque$<$ \doxymbox{\hyperlink{structbdi_1_1Message}{Message}} $>$ \doxymbox{\hyperlink{classbdi_1_1Agent_a95b78267b98f231ace0dd160cd108154}{mailbox}}
+\begin{DoxyCompactList}\small\item\em \doxylink{structbdi_1_1Message}{Message} queue. \end{DoxyCompactList}\item 
+std::\+mutex \doxymbox{\hyperlink{classbdi_1_1Agent_ad79e2a9d5070c549ce7dd95b8d87909d}{mailbox\+\_\+mutex}}
+\begin{DoxyCompactList}\small\item\em Mutex for thread-\/safe access to the message queue. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+static std::\+unordered\+\_\+map$<$ std::\+string, \doxymbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{classbdi_1_1Agent_a6d86c1899df6837cd0bf6432c76293ea}{directory}}
+\begin{DoxyCompactList}\small\item\em Global directory of agents. \end{DoxyCompactList}\item 
+static std::\+shared\+\_\+mutex \doxymbox{\hyperlink{classbdi_1_1Agent_a72bfa57633710a466ddafc7c871ce7a2}{directory\+\_\+mutex}}
+\begin{DoxyCompactList}\small\item\em Mutex for thread-\/safe access to the directory. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Friends}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{classbdi_1_1Agent_aa3f36d0427d5fcf9a86d811b080e97dc}\label{classbdi_1_1Agent_aa3f36d0427d5fcf9a86d811b080e97dc} 
-class {\bfseries Intention}
+class \doxymbox{\hyperlink{classbdi_1_1Agent_a2fe0017fd577f3aebeac82db37abf6c6}{Intention}}
 \end{DoxyCompactItemize}
 
 
@@ -94,7 +170,7 @@ The main responsibility of {\ttfamily \doxylink{classbdi_1_1Agent}{Agent}} is to
 \doxysubsection{Constructor \& Destructor Documentation}
 \Hypertarget{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}\index{bdi::Agent@{bdi::Agent}!Agent@{Agent}}
 \index{Agent@{Agent}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{Agent()}{Agent()}}
+\doxysubsubsection{\texorpdfstring{Agent()}{Agent()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea} 
 bdi::\+\+Agent::\+\+Agent (\begin{DoxyParamCaption}\item[{std::\+string}]{n}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -107,13 +183,49 @@ Constructor of the agent.
 {\em n} & The name of the agent. \\
 \hline
 \end{DoxyParams}
-Here is the caller graph for this function:\+\nopagebreak
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=350pt]{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea_icgraph}
+\includegraphics[width=341pt]{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea_icgraph}
 \end{center}
 \end{figure}
+\Hypertarget{classbdi_1_1Agent_a511cba7453b7f156b54495433987f952}\index{bdi::Agent@{bdi::Agent}!````~Agent@{\texorpdfstring{$\sim$}{\string~}Agent}}
+\index{````~Agent@{\texorpdfstring{$\sim$}{\string~}Agent}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}Agent()}{\string~Agent()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a511cba7453b7f156b54495433987f952} 
+bdi::\+\+Agent::\+\texorpdfstring{$\sim$}{\string~}\+Agent (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+\doxylink{classbdi_1_1Agent}{Agent} destructor. 
+
+\Hypertarget{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}\index{bdi::Agent@{bdi::Agent}!Agent@{Agent}}
+\index{Agent@{Agent}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{Agent()}{Agent()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea} 
+bdi::\+\+Agent::\+\+Agent (\begin{DoxyParamCaption}\item[{std::\+string}]{n}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Constructor of the agent. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em n} & The name of the agent. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classbdi_1_1Agent_a511cba7453b7f156b54495433987f952}\index{bdi::Agent@{bdi::Agent}!````~Agent@{\texorpdfstring{$\sim$}{\string~}Agent}}
+\index{````~Agent@{\texorpdfstring{$\sim$}{\string~}Agent}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}Agent()}{\string~Agent()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a511cba7453b7f156b54495433987f952} 
+bdi::\+\+Agent::\+\texorpdfstring{$\sim$}{\string~}\+Agent (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+\doxylink{classbdi_1_1Agent}{Agent} destructor. 
+
 
 
 \label{doc-func-members}
@@ -121,7 +233,24 @@ Here is the caller graph for this function:\+\nopagebreak
 \doxysubsection{Member Function Documentation}
 \Hypertarget{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381}\index{bdi::Agent@{bdi::Agent}!broadcast\_event@{broadcast\_event}}
 \index{broadcast\_event@{broadcast\_event}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{broadcast\_event()}{broadcast\_event()}}
+\doxysubsubsection{\texorpdfstring{broadcast\_event()}{broadcast\_event()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381} 
+void bdi::\+\+Agent::\+broadcast\+\_\+event (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Event}{Event}} \&}]{e}{, }\item[{const std::\+string \&}]{sender}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Sends an event in broadcast to all agents except the sender. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em e} & The event to send. \\
+\hline
+{\em sender} & The sender of the event. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381}\index{bdi::Agent@{bdi::Agent}!broadcast\_event@{broadcast\_event}}
+\index{broadcast\_event@{broadcast\_event}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{broadcast\_event()}{broadcast\_event()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_a37af2bca3e02ca605efd28f47d553381} 
 void bdi::\+\+Agent::\+broadcast\+\_\+event (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Event}{Event}} \&}]{e}{, }\item[{const std::\+string \&}]{sender}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
 
@@ -138,7 +267,7 @@ Sends an event in broadcast to all agents except the sender.
 \end{DoxyParams}
 \Hypertarget{classbdi_1_1Agent_aac33c714d1eaffef266c0a4d0f9c7faf}\index{bdi::Agent@{bdi::Agent}!broadcastMessage@{broadcastMessage}}
 \index{broadcastMessage@{broadcastMessage}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{broadcastMessage()}{broadcastMessage()}}
+\doxysubsubsection{\texorpdfstring{broadcastMessage()}{broadcastMessage()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_aac33c714d1eaffef266c0a4d0f9c7faf} 
 void bdi::\+\+Agent::\+broadcast\+Message (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Message}{Message}} \&}]{msg}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
 
@@ -151,7 +280,23 @@ Sends a message in broadcast to all agents.
 {\em msg} & \doxylink{structbdi_1_1Message}{Message} to send. \\
 \hline
 \end{DoxyParams}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1Agent_aac33c714d1eaffef266c0a4d0f9c7faf}\index{bdi::Agent@{bdi::Agent}!broadcastMessage@{broadcastMessage}}
+\index{broadcastMessage@{broadcastMessage}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{broadcastMessage()}{broadcastMessage()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_aac33c714d1eaffef266c0a4d0f9c7faf} 
+void bdi::\+\+Agent::\+broadcast\+Message (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Message}{Message}} \&}]{msg}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Sends a message in broadcast to all agents. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em msg} & \doxylink{structbdi_1_1Message}{Message} to send. \\
+\hline
+\end{DoxyParams}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -160,7 +305,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1Agent_a041940888b0705dcb3da1d0222a7a19f}\index{bdi::Agent@{bdi::Agent}!clearGoalFailed@{clearGoalFailed}}
 \index{clearGoalFailed@{clearGoalFailed}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{clearGoalFailed()}{clearGoalFailed()}}
+\doxysubsubsection{\texorpdfstring{clearGoalFailed()}{clearGoalFailed()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_a041940888b0705dcb3da1d0222a7a19f} 
 void bdi::\+\+Agent::\+clear\+Goal\+Failed (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -173,7 +318,23 @@ Clears a failed goal.
 {\em functor} & The name of the goal to clear. \\
 \hline
 \end{DoxyParams}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1Agent_a041940888b0705dcb3da1d0222a7a19f}\index{bdi::Agent@{bdi::Agent}!clearGoalFailed@{clearGoalFailed}}
+\index{clearGoalFailed@{clearGoalFailed}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{clearGoalFailed()}{clearGoalFailed()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a041940888b0705dcb3da1d0222a7a19f} 
+void bdi::\+\+Agent::\+clear\+Goal\+Failed (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Clears a failed goal. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & The name of the goal to clear. \\
+\hline
+\end{DoxyParams}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -182,7 +343,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1Agent_ac0a5c477dff8bd3ba19a06b13a31c382}\index{bdi::Agent@{bdi::Agent}!dropDesire@{dropDesire}}
 \index{dropDesire@{dropDesire}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{dropDesire()}{dropDesire()}}
+\doxysubsubsection{\texorpdfstring{dropDesire()}{dropDesire()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_ac0a5c477dff8bd3ba19a06b13a31c382} 
 void bdi::\+\+Agent::\+drop\+Desire (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -195,7 +356,31 @@ Delete the desire (goal) and the relative active intentions.
 {\em functor} & The functor of the desire to delete. \\
 \hline
 \end{DoxyParams}
-Here is the call graph for this function:\+\nopagebreak
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=339pt]{classbdi_1_1Agent_ac0a5c477dff8bd3ba19a06b13a31c382_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{classbdi_1_1Agent_ac0a5c477dff8bd3ba19a06b13a31c382}\index{bdi::Agent@{bdi::Agent}!dropDesire@{dropDesire}}
+\index{dropDesire@{dropDesire}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{dropDesire()}{dropDesire()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_ac0a5c477dff8bd3ba19a06b13a31c382} 
+void bdi::\+\+Agent::\+drop\+Desire (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Delete the desire (goal) and the relative active intentions. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & The functor of the desire to delete. \\
+\hline
+\end{DoxyParams}
+Here is the call graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -204,7 +389,7 @@ Here is the call graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1Agent_a1d3ede4798b3cf2d54a0f06af1876ebd}\index{bdi::Agent@{bdi::Agent}!dropEvent@{dropEvent}}
 \index{dropEvent@{dropEvent}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{dropEvent()}{dropEvent()}}
+\doxysubsubsection{\texorpdfstring{dropEvent()}{dropEvent()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_a1d3ede4798b3cf2d54a0f06af1876ebd} 
 void bdi::\+\+Agent::\+drop\+Event (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -217,7 +402,23 @@ Delete the event with the given functor from the event queue.
 {\em functor} & The functor of the event to delete. \\
 \hline
 \end{DoxyParams}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1Agent_a1d3ede4798b3cf2d54a0f06af1876ebd}\index{bdi::Agent@{bdi::Agent}!dropEvent@{dropEvent}}
+\index{dropEvent@{dropEvent}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{dropEvent()}{dropEvent()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a1d3ede4798b3cf2d54a0f06af1876ebd} 
+void bdi::\+\+Agent::\+drop\+Event (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Delete the event with the given functor from the event queue. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & The functor of the event to delete. \\
+\hline
+\end{DoxyParams}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -226,7 +427,31 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63}\index{bdi::Agent@{bdi::Agent}!executeCustomAction@{executeCustomAction}}
 \index{executeCustomAction@{executeCustomAction}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{executeCustomAction()}{executeCustomAction()}}
+\doxysubsubsection{\texorpdfstring{executeCustomAction()}{executeCustomAction()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63} 
+bool bdi::\+\+Agent::\+execute\+Custom\+Action (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{action\+\_\+name}{, }\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Executes a custom action. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em action\+\_\+name} & The name of the custom action. \\
+\hline
+{\em ctx} & The agent context. \\
+\hline
+{\em args} & The arguments of the custom action. \\
+\hline
+{\em subst} & The substitution. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+True if the custom action was executed successfully, false otherwise. 
+\end{DoxyReturn}
+\Hypertarget{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63}\index{bdi::Agent@{bdi::Agent}!executeCustomAction@{executeCustomAction}}
+\index{executeCustomAction@{executeCustomAction}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{executeCustomAction()}{executeCustomAction()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_af09f05ef356af24cb311e031fe7bca63} 
 bool bdi::\+\+Agent::\+execute\+Custom\+Action (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{action\+\_\+name}{, }\item[{\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}} \&}]{ctx}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -250,7 +475,7 @@ True if the custom action was executed successfully, false otherwise.
 \end{DoxyReturn}
 \Hypertarget{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}\index{bdi::Agent@{bdi::Agent}!get\_agent@{get\_agent}}
 \index{get\_agent@{get\_agent}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{get\_agent()}{get\_agent()}}
+\doxysubsubsection{\texorpdfstring{get\_agent()}{get\_agent()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222} 
 \doxymbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}} \texorpdfstring{$\ast$}{*} bdi::\+\+Agent::\+get\+\_\+agent (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{n}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
 
@@ -266,14 +491,42 @@ Retrieves an agent from the global directory by name.
 \begin{DoxyReturn}{Returns}
 A pointer to the agent if found, nullptr otherwise. 
 \end{DoxyReturn}
-Here is the call graph for this function:\+\nopagebreak
+Here is the call graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[width=317pt]{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222_cgraph}
 \end{center}
 \end{figure}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}\index{bdi::Agent@{bdi::Agent}!get\_agent@{get\_agent}}
+\index{get\_agent@{get\_agent}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{get\_agent()}{get\_agent()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222} 
+\doxymbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}} \texorpdfstring{$\ast$}{*} bdi::\+\+Agent::\+get\+\_\+agent (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{n}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Retrieves an agent from the global directory by name. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em n} & The name of the agent to retrieve. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+A pointer to the agent if found, nullptr otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=317pt]{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -282,7 +535,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}\index{bdi::Agent@{bdi::Agent}!getBeliefBase@{getBeliefBase}}
 \index{getBeliefBase@{getBeliefBase}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{getBeliefBase()}{getBeliefBase()}}
+\doxysubsubsection{\texorpdfstring{getBeliefBase()}{getBeliefBase()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6} 
 \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{Belief\+Base}} \& bdi::\+\+Agent::\+get\+Belief\+Base (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -293,9 +546,43 @@ Returns the agent\textquotesingle{}s belief base.
 \begin{DoxyReturn}{Returns}
 The agent\textquotesingle{}s belief base. 
 \end{DoxyReturn}
+\Hypertarget{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6}\index{bdi::Agent@{bdi::Agent}!getBeliefBase@{getBeliefBase}}
+\index{getBeliefBase@{getBeliefBase}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{getBeliefBase()}{getBeliefBase()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6} 
+\doxymbox{\hyperlink{classbdi_1_1BeliefBase}{Belief\+Base}} \& bdi::\+\+Agent::\+get\+Belief\+Base (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Returns the agent\textquotesingle{}s belief base. 
+
+\begin{DoxyReturn}{Returns}
+The agent\textquotesingle{}s belief base. 
+\end{DoxyReturn}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1Agent_a09a4c3d6b0624a05503569af922d3df6_icgraph}
+\end{center}
+\end{figure}
 \Hypertarget{classbdi_1_1Agent_a7f6079c90b91da84191deeb145c35304}\index{bdi::Agent@{bdi::Agent}!getName@{getName}}
 \index{getName@{getName}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{getName()}{getName()}}
+\doxysubsubsection{\texorpdfstring{getName()}{getName()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a7f6079c90b91da84191deeb145c35304} 
+std::\+string bdi::\+\+Agent::\+get\+Name (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Returns the name of the agent. 
+
+\begin{DoxyReturn}{Returns}
+The name of the agent. 
+\end{DoxyReturn}
+\Hypertarget{classbdi_1_1Agent_a7f6079c90b91da84191deeb145c35304}\index{bdi::Agent@{bdi::Agent}!getName@{getName}}
+\index{getName@{getName}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{getName()}{getName()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_a7f6079c90b91da84191deeb145c35304} 
 std::\+string bdi::\+\+Agent::\+get\+Name (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -308,7 +595,7 @@ The name of the agent.
 \end{DoxyReturn}
 \Hypertarget{classbdi_1_1Agent_a3290b99caae233e294c2e3f799199a3e}\index{bdi::Agent@{bdi::Agent}!getResolutionEngine@{getResolutionEngine}}
 \index{getResolutionEngine@{getResolutionEngine}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{getResolutionEngine()}{getResolutionEngine()}}
+\doxysubsubsection{\texorpdfstring{getResolutionEngine()}{getResolutionEngine()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_a3290b99caae233e294c2e3f799199a3e} 
 \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \& bdi::\+\+Agent::\+get\+Resolution\+Engine (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -319,9 +606,50 @@ Returns the agent\textquotesingle{}s resolution engine.
 \begin{DoxyReturn}{Returns}
 The agent\textquotesingle{}s resolution engine. 
 \end{DoxyReturn}
+\Hypertarget{classbdi_1_1Agent_a3290b99caae233e294c2e3f799199a3e}\index{bdi::Agent@{bdi::Agent}!getResolutionEngine@{getResolutionEngine}}
+\index{getResolutionEngine@{getResolutionEngine}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{getResolutionEngine()}{getResolutionEngine()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a3290b99caae233e294c2e3f799199a3e} 
+\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \& bdi::\+\+Agent::\+get\+Resolution\+Engine (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Returns the agent\textquotesingle{}s resolution engine. 
+
+\begin{DoxyReturn}{Returns}
+The agent\textquotesingle{}s resolution engine. 
+\end{DoxyReturn}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=279pt]{classbdi_1_1Agent_a3290b99caae233e294c2e3f799199a3e_icgraph}
+\end{center}
+\end{figure}
 \Hypertarget{classbdi_1_1Agent_a5c3676959a6821fb3dab07a61da2defd}\index{bdi::Agent@{bdi::Agent}!hasActiveGoal@{hasActiveGoal}}
 \index{hasActiveGoal@{hasActiveGoal}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{hasActiveGoal()}{hasActiveGoal()}}
+\doxysubsubsection{\texorpdfstring{hasActiveGoal()}{hasActiveGoal()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a5c3676959a6821fb3dab07a61da2defd} 
+bool bdi::\+\+Agent::\+has\+Active\+Goal (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{, }\item[{const void \texorpdfstring{$\ast$}{*}}]{self}{ = {\ttfamily nullptr}}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Checks if the agent has an active goal. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & The name of the goal to check. \\
+\hline
+{\em self} & Pointer to the current intention (to exclude oneself). \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+True if the agent has an active goal, false otherwise. 
+\end{DoxyReturn}
+\Hypertarget{classbdi_1_1Agent_a5c3676959a6821fb3dab07a61da2defd}\index{bdi::Agent@{bdi::Agent}!hasActiveGoal@{hasActiveGoal}}
+\index{hasActiveGoal@{hasActiveGoal}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{hasActiveGoal()}{hasActiveGoal()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_a5c3676959a6821fb3dab07a61da2defd} 
 bool bdi::\+\+Agent::\+has\+Active\+Goal (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{, }\item[{const void \texorpdfstring{$\ast$}{*}}]{self}{ = {\ttfamily nullptr}}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -341,7 +669,25 @@ True if the agent has an active goal, false otherwise.
 \end{DoxyReturn}
 \Hypertarget{classbdi_1_1Agent_a8f05c97767cc80b3263400c25155a32e}\index{bdi::Agent@{bdi::Agent}!hasFailedGoal@{hasFailedGoal}}
 \index{hasFailedGoal@{hasFailedGoal}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{hasFailedGoal()}{hasFailedGoal()}}
+\doxysubsubsection{\texorpdfstring{hasFailedGoal()}{hasFailedGoal()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a8f05c97767cc80b3263400c25155a32e} 
+bool bdi::\+\+Agent::\+has\+Failed\+Goal (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Checks if the agent has a failed goal. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & The name of the goal to check. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+True if the agent has a failed goal, false otherwise. 
+\end{DoxyReturn}
+\Hypertarget{classbdi_1_1Agent_a8f05c97767cc80b3263400c25155a32e}\index{bdi::Agent@{bdi::Agent}!hasFailedGoal@{hasFailedGoal}}
+\index{hasFailedGoal@{hasFailedGoal}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{hasFailedGoal()}{hasFailedGoal()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_a8f05c97767cc80b3263400c25155a32e} 
 bool bdi::\+\+Agent::\+has\+Failed\+Goal (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -359,7 +705,7 @@ True if the agent has a failed goal, false otherwise.
 \end{DoxyReturn}
 \Hypertarget{classbdi_1_1Agent_a23d80d097cc0b60a4201f8d86e4d0b3b}\index{bdi::Agent@{bdi::Agent}!markGoalFailed@{markGoalFailed}}
 \index{markGoalFailed@{markGoalFailed}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{markGoalFailed()}{markGoalFailed()}}
+\doxysubsubsection{\texorpdfstring{markGoalFailed()}{markGoalFailed()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_a23d80d097cc0b60a4201f8d86e4d0b3b} 
 void bdi::\+\+Agent::\+mark\+Goal\+Failed (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -372,7 +718,23 @@ Marks a goal as failed.
 {\em functor} & The name of the goal to mark as failed. \\
 \hline
 \end{DoxyParams}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1Agent_a23d80d097cc0b60a4201f8d86e4d0b3b}\index{bdi::Agent@{bdi::Agent}!markGoalFailed@{markGoalFailed}}
+\index{markGoalFailed@{markGoalFailed}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{markGoalFailed()}{markGoalFailed()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a23d80d097cc0b60a4201f8d86e4d0b3b} 
+void bdi::\+\+Agent::\+mark\+Goal\+Failed (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Marks a goal as failed. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & The name of the goal to mark as failed. \\
+\hline
+\end{DoxyParams}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -381,7 +743,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}\index{bdi::Agent@{bdi::Agent}!postEvent@{postEvent}}
 \index{postEvent@{postEvent}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{postEvent()}{postEvent()}}
+\doxysubsubsection{\texorpdfstring{postEvent()}{postEvent()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076} 
 void bdi::\+\+Agent::\+post\+Event (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Event}{Event}} \&}]{e}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -394,14 +756,39 @@ Inserts an event into the agent\textquotesingle{}s FIFO queue.
 {\em e} & \doxylink{structbdi_1_1Event}{Event} to insert. \\
 \hline
 \end{DoxyParams}
-Here is the call graph for this function:\+\nopagebreak
+Here is the call graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[width=350pt]{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076_cgraph}
 \end{center}
 \end{figure}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076}\index{bdi::Agent@{bdi::Agent}!postEvent@{postEvent}}
+\index{postEvent@{postEvent}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{postEvent()}{postEvent()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076} 
+void bdi::\+\+Agent::\+post\+Event (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Event}{Event}} \&}]{e}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Inserts an event into the agent\textquotesingle{}s FIFO queue. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em e} & \doxylink{structbdi_1_1Event}{Event} to insert. \\
+\hline
+\end{DoxyParams}
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1Agent_aac356bbf40748363f936c70ab7233076_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -410,7 +797,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1Agent_a66abfccd1755cb9f5e9f17d52e8a2fca}\index{bdi::Agent@{bdi::Agent}!postMessage@{postMessage}}
 \index{postMessage@{postMessage}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{postMessage()}{postMessage()}}
+\doxysubsubsection{\texorpdfstring{postMessage()}{postMessage()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_a66abfccd1755cb9f5e9f17d52e8a2fca} 
 void bdi::\+\+Agent::\+post\+Message (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Message}{Message}} \&}]{msg}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -423,18 +810,95 @@ Inserts a message into the agent\textquotesingle{}s mailbox.
 {\em msg} & \doxylink{structbdi_1_1Message}{Message} to insert. \\
 \hline
 \end{DoxyParams}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1Agent_a66abfccd1755cb9f5e9f17d52e8a2fca}\index{bdi::Agent@{bdi::Agent}!postMessage@{postMessage}}
+\index{postMessage@{postMessage}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{postMessage()}{postMessage()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a66abfccd1755cb9f5e9f17d52e8a2fca} 
+void bdi::\+\+Agent::\+post\+Message (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Message}{Message}} \&}]{msg}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Inserts a message into the agent\textquotesingle{}s mailbox. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em msg} & \doxylink{structbdi_1_1Message}{Message} to insert. \\
+\hline
+\end{DoxyParams}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[width=350pt]{classbdi_1_1Agent_a66abfccd1755cb9f5e9f17d52e8a2fca_icgraph}
 \end{center}
 \end{figure}
+\Hypertarget{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957}\index{bdi::Agent@{bdi::Agent}!reasoningCycle@{reasoningCycle}}
+\index{reasoningCycle@{reasoningCycle}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{reasoningCycle()}{reasoningCycle()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957} 
+void bdi::\+\+Agent::\+reasoning\+Cycle (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Executes a single tick of the BDI reasoning cycle. 
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957}\index{bdi::Agent@{bdi::Agent}!reasoningCycle@{reasoningCycle}}
+\index{reasoningCycle@{reasoningCycle}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{reasoningCycle()}{reasoningCycle()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957} 
+void bdi::\+\+Agent::\+reasoning\+Cycle (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Executes a single tick of the BDI reasoning cycle. 
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1Agent_aac976d08581b41623c225a255dcd7957_icgraph}
+\end{center}
+\end{figure}
 \Hypertarget{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f}\index{bdi::Agent@{bdi::Agent}!registerCustomAction@{registerCustomAction}}
 \index{registerCustomAction@{registerCustomAction}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{registerCustomAction()}{registerCustomAction()}}
+\doxysubsubsection{\texorpdfstring{registerCustomAction()}{registerCustomAction()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f} 
-void bdi::\+\+Agent::\+register\+Custom\+Action (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{action\+\_\+name}{, }\item[{\doxymbox{\hyperlink{namespacebdi_a60e3b87865999a7bef548e7065d0e1c1}{Custom\+Action}}}]{action}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+void bdi::\+\+Agent::\+register\+Custom\+Action (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{action\+\_\+name}{, }\item[{\doxymbox{\hyperlink{namespacebdi_a6898fbe530c74c1e17f155f7a695a13f}{Custom\+Action}}}]{action}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Registers a new custom action. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em action\+\_\+name} & The name of the custom action. \\
+\hline
+{\em action} & The custom action to register. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f}\index{bdi::Agent@{bdi::Agent}!registerCustomAction@{registerCustomAction}}
+\index{registerCustomAction@{registerCustomAction}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{registerCustomAction()}{registerCustomAction()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a35f3211ce8831a325272ecb3fcf17c7f} 
+void bdi::\+\+Agent::\+register\+Custom\+Action (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{action\+\_\+name}{, }\item[{\doxymbox{\hyperlink{namespacebdi_a6898fbe530c74c1e17f155f7a695a13f}{Custom\+Action}}}]{action}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
@@ -449,7 +913,7 @@ Registers a new custom action.
 \end{DoxyParams}
 \Hypertarget{classbdi_1_1Agent_a85531ffb6aeede12b850389443b7781f}\index{bdi::Agent@{bdi::Agent}!registerPlan@{registerPlan}}
 \index{registerPlan@{registerPlan}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{registerPlan()}{registerPlan()}}
+\doxysubsubsection{\texorpdfstring{registerPlan()}{registerPlan()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_a85531ffb6aeede12b850389443b7781f} 
 void bdi::\+\+Agent::\+register\+Plan (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1Plan}{Plan}} \texorpdfstring{$\ast$}{*}}]{p}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -462,11 +926,34 @@ Registers a new plan in the plan library.
 {\em p} & The plan to register. \\
 \hline
 \end{DoxyParams}
+\Hypertarget{classbdi_1_1Agent_a85531ffb6aeede12b850389443b7781f}\index{bdi::Agent@{bdi::Agent}!registerPlan@{registerPlan}}
+\index{registerPlan@{registerPlan}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{registerPlan()}{registerPlan()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a85531ffb6aeede12b850389443b7781f} 
+void bdi::\+\+Agent::\+register\+Plan (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1Plan}{Plan}} \texorpdfstring{$\ast$}{*}}]{p}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Registers a new plan in the plan library. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em p} & The plan to register. \\
+\hline
+\end{DoxyParams}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1Agent_a85531ffb6aeede12b850389443b7781f_icgraph}
+\end{center}
+\end{figure}
 \Hypertarget{classbdi_1_1Agent_ac9edc3ac02b0c4c83fdeae6d0df24205}\index{bdi::Agent@{bdi::Agent}!setEnvActionCallback@{setEnvActionCallback}}
 \index{setEnvActionCallback@{setEnvActionCallback}!bdi::Agent@{bdi::Agent}}
-\doxysubsubsection{\texorpdfstring{setEnvActionCallback()}{setEnvActionCallback()}}
+\doxysubsubsection{\texorpdfstring{setEnvActionCallback()}{setEnvActionCallback()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1Agent_ac9edc3ac02b0c4c83fdeae6d0df24205} 
-void bdi::\+\+Agent::\+set\+Env\+Action\+Callback (\begin{DoxyParamCaption}\item[{std::\+function$<$ void(const std::\+string \&, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&, Intention \texorpdfstring{$\ast$}{*})$>$}]{cb}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+void bdi::\+\+Agent::\+set\+Env\+Action\+Callback (\begin{DoxyParamCaption}\item[{std::\+function$<$ void(const std::\+string \&, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&, \doxymbox{\hyperlink{classbdi_1_1Agent_a2fe0017fd577f3aebeac82db37abf6c6}{Intention}} \texorpdfstring{$\ast$}{*})$>$}]{cb}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
 
@@ -477,8 +964,206 @@ Sets the callback for environmental actions.
 {\em cb} & The callback function. \\
 \hline
 \end{DoxyParams}
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=345pt]{classbdi_1_1Agent_ac9edc3ac02b0c4c83fdeae6d0df24205_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{classbdi_1_1Agent_ac9edc3ac02b0c4c83fdeae6d0df24205}\index{bdi::Agent@{bdi::Agent}!setEnvActionCallback@{setEnvActionCallback}}
+\index{setEnvActionCallback@{setEnvActionCallback}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{setEnvActionCallback()}{setEnvActionCallback()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_ac9edc3ac02b0c4c83fdeae6d0df24205} 
+void bdi::\+\+Agent::\+set\+Env\+Action\+Callback (\begin{DoxyParamCaption}\item[{std::\+function$<$ void(const std::\+string \&, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&, \doxymbox{\hyperlink{classbdi_1_1Agent_a2fe0017fd577f3aebeac82db37abf6c6}{Intention}} \texorpdfstring{$\ast$}{*})$>$}]{cb}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
-The documentation for this class was generated from the following file:\+\begin{DoxyCompactItemize}
+
+Sets the callback for environmental actions. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em cb} & The callback function. \\
+\hline
+\end{DoxyParams}
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=345pt]{classbdi_1_1Agent_ac9edc3ac02b0c4c83fdeae6d0df24205_cgraph}
+\end{center}
+\end{figure}
+
+
+\label{doc-related-members}
+\Hypertarget{classbdi_1_1Agent_doc-related-members}
+\doxysubsection{Friends And Related Symbol Documentation}
+\Hypertarget{classbdi_1_1Agent_a2fe0017fd577f3aebeac82db37abf6c6}\index{bdi::Agent@{bdi::Agent}!Intention@{Intention}}
+\index{Intention@{Intention}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{Intention}{Intention}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a2fe0017fd577f3aebeac82db37abf6c6} 
+Intention\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+\label{doc-variable-members}
+\Hypertarget{classbdi_1_1Agent_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{classbdi_1_1Agent_af0068db8f47706e57b1cceb16f624138}\index{bdi::Agent@{bdi::Agent}!belief\_base@{belief\_base}}
+\index{belief\_base@{belief\_base}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{belief\_base}{belief\_base}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_af0068db8f47706e57b1cceb16f624138} 
+\doxymbox{\hyperlink{classbdi_1_1BeliefBase}{Belief\+Base}} bdi::\+\+Agent::\+belief\+\_\+base\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+\doxylink{classbdi_1_1Agent}{Agent} beliefs database. 
+
+\Hypertarget{classbdi_1_1Agent_a0f837f6fa3168a0b5809f0ce44ba5c1a}\index{bdi::Agent@{bdi::Agent}!custom\_actions@{custom\_actions}}
+\index{custom\_actions@{custom\_actions}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{custom\_actions}{custom\_actions}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a0f837f6fa3168a0b5809f0ce44ba5c1a} 
+std::\+unordered\+\_\+map$<$ std::\+string, \doxymbox{\hyperlink{namespacebdi_a6898fbe530c74c1e17f155f7a695a13f}{Custom\+Action}} $>$ bdi::\+\+Agent::\+custom\+\_\+actions\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Custom actions. 
+
+\Hypertarget{classbdi_1_1Agent_a6d86c1899df6837cd0bf6432c76293ea}\index{bdi::Agent@{bdi::Agent}!directory@{directory}}
+\index{directory@{directory}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{directory}{directory}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a6d86c1899df6837cd0bf6432c76293ea} 
+std::\+unordered\+\_\+map$<$ std::\+string, \doxymbox{\hyperlink{classbdi_1_1Agent_ada3e2c34c79af92cdd3d031c21b593ea}{Agent}} \texorpdfstring{$\ast$}{*} $>$ bdi::\+\+Agent::\+directory\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Global directory of agents. 
+
+\Hypertarget{classbdi_1_1Agent_a72bfa57633710a466ddafc7c871ce7a2}\index{bdi::Agent@{bdi::Agent}!directory\_mutex@{directory\_mutex}}
+\index{directory\_mutex@{directory\_mutex}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{directory\_mutex}{directory\_mutex}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a72bfa57633710a466ddafc7c871ce7a2} 
+std::\+shared\+\_\+mutex bdi::\+\+Agent::\+directory\+\_\+mutex\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Mutex for thread-\/safe access to the directory. 
+
+\Hypertarget{classbdi_1_1Agent_aaf812b1e29a90ca388c998dfd369f421}\index{bdi::Agent@{bdi::Agent}!env\_action\_callback@{env\_action\_callback}}
+\index{env\_action\_callback@{env\_action\_callback}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{env\_action\_callback}{env\_action\_callback}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_aaf812b1e29a90ca388c998dfd369f421} 
+std::\+function$<$ void(const std::\+string \&, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&, \doxymbox{\hyperlink{classbdi_1_1Agent_a2fe0017fd577f3aebeac82db37abf6c6}{Intention}} \texorpdfstring{$\ast$}{*})$>$ bdi::\+\+Agent::\+env\+\_\+action\+\_\+callback\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Environmental action callback. 
+
+\Hypertarget{classbdi_1_1Agent_aac4066e342270cc5a0ec2e27d04ebbee}\index{bdi::Agent@{bdi::Agent}!event\_queue@{event\_queue}}
+\index{event\_queue@{event\_queue}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{event\_queue}{event\_queue}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_aac4066e342270cc5a0ec2e27d04ebbee} 
+std::\+deque$<$ \doxymbox{\hyperlink{structbdi_1_1Event}{Event}} $>$ bdi::\+\+Agent::\+event\+\_\+queue\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+\doxylink{structbdi_1_1Event}{Event} queue. 
+
+\Hypertarget{classbdi_1_1Agent_ab85efaa2de710265fe279d1ae1ddd365}\index{bdi::Agent@{bdi::Agent}!event\_queue\_mutex@{event\_queue\_mutex}}
+\index{event\_queue\_mutex@{event\_queue\_mutex}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{event\_queue\_mutex}{event\_queue\_mutex}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_ab85efaa2de710265fe279d1ae1ddd365} 
+std::\+mutex bdi::\+\+Agent::\+event\+\_\+queue\+\_\+mutex\hspace{0.3cm}{\ttfamily [mutable]}, {\ttfamily [private]}}
+
+
+
+\doxylink{structbdi_1_1Event}{Event} queue mutex. 
+
+\Hypertarget{classbdi_1_1Agent_aa514f6c84b1d0186e5a749bee4e89a22}\index{bdi::Agent@{bdi::Agent}!failed\_goals@{failed\_goals}}
+\index{failed\_goals@{failed\_goals}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{failed\_goals}{failed\_goals}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_aa514f6c84b1d0186e5a749bee4e89a22} 
+std::\+set$<$ std::\+string $>$ bdi::\+\+Agent::\+failed\+\_\+goals\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Failed goals. 
+
+\Hypertarget{classbdi_1_1Agent_a4e96fba3264d9d98e765821c8bb90bae}\index{bdi::Agent@{bdi::Agent}!intentions@{intentions}}
+\index{intentions@{intentions}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{intentions}{intentions}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a4e96fba3264d9d98e765821c8bb90bae} 
+std::\+vector$<$ std::\+unique\+\_\+ptr$<$ \doxymbox{\hyperlink{classbdi_1_1Agent_a2fe0017fd577f3aebeac82db37abf6c6}{Intention}} $>$ $>$ bdi::\+\+Agent::\+intentions\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Active plan executions. 
+
+\Hypertarget{classbdi_1_1Agent_a95b78267b98f231ace0dd160cd108154}\index{bdi::Agent@{bdi::Agent}!mailbox@{mailbox}}
+\index{mailbox@{mailbox}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{mailbox}{mailbox}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a95b78267b98f231ace0dd160cd108154} 
+std::\+deque$<$ \doxymbox{\hyperlink{structbdi_1_1Message}{Message}} $>$ bdi::\+\+Agent::\+mailbox\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+\doxylink{structbdi_1_1Message}{Message} queue. 
+
+\Hypertarget{classbdi_1_1Agent_ad79e2a9d5070c549ce7dd95b8d87909d}\index{bdi::Agent@{bdi::Agent}!mailbox\_mutex@{mailbox\_mutex}}
+\index{mailbox\_mutex@{mailbox\_mutex}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{mailbox\_mutex}{mailbox\_mutex}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_ad79e2a9d5070c549ce7dd95b8d87909d} 
+std::\+mutex bdi::\+\+Agent::\+mailbox\+\_\+mutex\hspace{0.3cm}{\ttfamily [mutable]}, {\ttfamily [private]}}
+
+
+
+Mutex for thread-\/safe access to the message queue. 
+
+\Hypertarget{classbdi_1_1Agent_acad4e392c7d3831adc4894fd08241159}\index{bdi::Agent@{bdi::Agent}!name@{name}}
+\index{name@{name}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{name}{name}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_acad4e392c7d3831adc4894fd08241159} 
+std::\+string bdi::\+\+Agent::\+name\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+\doxylink{classbdi_1_1Agent}{Agent} name. 
+
+\Hypertarget{classbdi_1_1Agent_a166006d1e8616b5b7329612e7ee29ff7}\index{bdi::Agent@{bdi::Agent}!next\_intention\_idx@{next\_intention\_idx}}
+\index{next\_intention\_idx@{next\_intention\_idx}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{next\_intention\_idx}{next\_intention\_idx}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a166006d1e8616b5b7329612e7ee29ff7} 
+size\+\_\+t bdi::\+\+Agent::\+next\+\_\+intention\+\_\+idx = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Round-\/robin index for intention selection. 
+
+\Hypertarget{classbdi_1_1Agent_a814bba806df7d1e3f2be6003f7be4bda}\index{bdi::Agent@{bdi::Agent}!plan\_library@{plan\_library}}
+\index{plan\_library@{plan\_library}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{plan\_library}{plan\_library}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_a814bba806df7d1e3f2be6003f7be4bda} 
+std::\+vector$<$ std::\+unique\+\_\+ptr$<$ \doxymbox{\hyperlink{classbdi_1_1Plan}{Plan}} $>$ $>$ bdi::\+\+Agent::\+plan\+\_\+library\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+\doxylink{classbdi_1_1Plan}{Plan} library. 
+
+\Hypertarget{classbdi_1_1Agent_ae72efb458b43b657bc4c8eb1d35d8f18}\index{bdi::Agent@{bdi::Agent}!resolution\_engine@{resolution\_engine}}
+\index{resolution\_engine@{resolution\_engine}!bdi::Agent@{bdi::Agent}}
+\doxysubsubsection{\texorpdfstring{resolution\_engine}{resolution\_engine}}
+{\footnotesize\ttfamily \label{classbdi_1_1Agent_ae72efb458b43b657bc4c8eb1d35d8f18} 
+\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} bdi::\+\+Agent::\+resolution\+\_\+engine\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Prolog-\/style logical resolution engine. 
+
+
+
+The documentation for this class was generated from the following files:\+\begin{DoxyCompactItemize}
 \item 
-TRANSPILER/\+\+CPP\+\_\+\+LIB/\+agent/\+\doxymbox{\hyperlink{Agent_8hpp}{Agent.\+hpp}}\end{DoxyCompactItemize}
+TRANSPILER/\+\+CPP\+\_\+\+LIB/\+agent/\+\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2agent_2Agent_8hpp}{Agent.\+hpp}}\item 
+godot\+\_\+bdi\+\_\+plugin/\+demo/\+addons/\+bdi\+\_\+agent/\+\+CPP\+\_\+\+LIB/\+agent/\+\doxymbox{\hyperlink{godot__bdi__plugin_2demo_2addons_2bdi__agent_2CPP__LIB_2agent_2Agent_8hpp}{Agent.\+hpp}}\end{DoxyCompactItemize}

@@ -277,7 +277,7 @@
 \DoxyCodeLine{00377\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00378\ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00379\ }
-\DoxyCodeLine{00380\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 2.\ Event\ processing\ and\ plan\ selection}}
+\DoxyCodeLine{00380\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Event\ processing\ and\ plan\ selection}}
 \DoxyCodeLine{00381\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Event}{Event}}\ e;}
 \DoxyCodeLine{00382\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ has\_event\ =\ \textcolor{keyword}{false};}
 \DoxyCodeLine{00383\ \ \ \ \ \ \ \ \ \{}
@@ -417,22 +417,22 @@
 \DoxyCodeLine{00525\ \}}
 \DoxyCodeLine{00526\ }
 \DoxyCodeLine{00539\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{namespacebdi_ac9d5e243ecdc73ac5950dc7fa67eb390}{action\_send}}(\doxymbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ subst)\ \{}
-\DoxyCodeLine{00540\ \ \ \ \ \textcolor{comment}{//\ 1\ -\/\ Validate\ argument\ boundary\ constraints\ (requires\ Receiver,\ Performative,\ Content)}}
+\DoxyCodeLine{00540\ \ \ \ \ \textcolor{comment}{//\ Validate\ argument\ boundary\ constraints\ (requires\ Receiver,\ Performative,\ Content)}}
 \DoxyCodeLine{00541\ \ \ \ \ \textcolor{keywordflow}{if}\ (args.size()\ <\ 3)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
 \DoxyCodeLine{00542\ }
-\DoxyCodeLine{00543\ \ \ \ \ \textcolor{comment}{//\ 2\ -\/\ Resolve\ root\ values\ for\ recipient\ name,\ performative,\ and\ payload\ content}}
+\DoxyCodeLine{00543\ \ \ \ \ \textcolor{comment}{//\ Resolve\ root\ values\ for\ recipient\ name,\ performative,\ and\ payload\ content}}
 \DoxyCodeLine{00544\ \ \ \ \ std::string\ receiver\ \ \ \ \ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[0],\ subst).as\_string();}
 \DoxyCodeLine{00545\ \ \ \ \ std::string\ performative\ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[1],\ subst).as\_string();}
 \DoxyCodeLine{00546\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\ content\ \ \ \ \ \ \ \ \ \ \ \ \ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[2],\ subst);}
 \DoxyCodeLine{00547\ }
-\DoxyCodeLine{00548\ \ \ \ \ \textcolor{comment}{//\ 3\ -\/\ Diagnostic\ logging\ of\ the\ outgoing\ communicative\ act}}
+\DoxyCodeLine{00548\ \ \ \ \ \textcolor{comment}{//\ Diagnostic\ logging\ of\ the\ outgoing\ communicative\ act}}
 \DoxyCodeLine{00549\ \ \ \ \ \{}
 \DoxyCodeLine{00550\ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(global\_io\_mutex);}
 \DoxyCodeLine{00551\ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[SEND]\ From:\ "{}}\ <<\ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\_agent\_name}}()\ <<\ \textcolor{stringliteral}{"{}\ To:\ "{}}\ <<\ receiver\ }
 \DoxyCodeLine{00552\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ Perf:\ "{}}\ <<\ performative\ <<\ \textcolor{stringliteral}{"{}\ Content:\ "{}}\ <<\ content.\doxymbox{\hyperlink{structbdi_1_1Term_a0337ad57591f6a83c0644633ee1a3131}{to\_string}}()\ <<\ std::endl;}
 \DoxyCodeLine{00553\ \ \ \ \ \}}
 \DoxyCodeLine{00554\ }
-\DoxyCodeLine{00555\ \ \ \ \ \textcolor{comment}{//\ 4\ -\/\ Query\ directory\ to\ locate\ recipient\ agent\ instance\ and\ dispatch\ message}}
+\DoxyCodeLine{00555\ \ \ \ \ \textcolor{comment}{//\ Query\ directory\ to\ locate\ recipient\ agent\ instance\ and\ dispatch\ message}}
 \DoxyCodeLine{00556\ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent}{Agent}}*\ target\ =\ \doxymbox{\hyperlink{classbdi_1_1Agent_aa6babcd7984290be2d061bae83ed3222}{Agent::get\_agent}}(receiver);}
 \DoxyCodeLine{00557\ \ \ \ \ \textcolor{keywordflow}{if}\ (target)\ \{}
 \DoxyCodeLine{00558\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Message}{Message}}\ msg\{\ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\_agent\_name}}(),\ receiver,\ performative,\ content\ \};}
@@ -442,21 +442,21 @@
 \DoxyCodeLine{00562\ \}}
 \DoxyCodeLine{00563\ }
 \DoxyCodeLine{00575\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{namespacebdi_acae4e2bee8691ee7f927d6b86db5b0aa}{action\_broadcast}}(\doxymbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ subst)\ \{}
-\DoxyCodeLine{00576\ \ \ \ \ \textcolor{comment}{//\ 1\ -\/\ Validate\ argument\ boundary\ constraints\ (requires\ Performative\ and\ Content)}}
+\DoxyCodeLine{00576\ \ \ \ \ \textcolor{comment}{//\ Validate\ argument\ boundary\ constraints\ (requires\ Performative\ and\ Content)}}
 \DoxyCodeLine{00577\ \ \ \ \ \textcolor{keywordflow}{if}\ (args.size()\ <\ 2)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
 \DoxyCodeLine{00578\ }
-\DoxyCodeLine{00579\ \ \ \ \ \textcolor{comment}{//\ 2\ -\/\ Resolve\ root\ values\ for\ performative\ and\ payload\ content}}
+\DoxyCodeLine{00579\ \ \ \ \ \textcolor{comment}{//\ Resolve\ root\ values\ for\ performative\ and\ payload\ content}}
 \DoxyCodeLine{00580\ \ \ \ \ std::string\ performative\ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[0],\ subst).as\_string();}
 \DoxyCodeLine{00581\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\ content\ \ \ \ \ \ \ \ \ \ \ \ \ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[1],\ subst);}
 \DoxyCodeLine{00582\ }
-\DoxyCodeLine{00583\ \ \ \ \ \textcolor{comment}{//\ 3\ -\/\ Diagnostic\ logging\ of\ broadcast\ dispatch}}
+\DoxyCodeLine{00583\ \ \ \ \ \textcolor{comment}{//\ Diagnostic\ logging\ of\ broadcast\ dispatch}}
 \DoxyCodeLine{00584\ \ \ \ \ \{}
 \DoxyCodeLine{00585\ \ \ \ \ \ \ \ \ std::lock\_guard<std::mutex>\ lock(global\_io\_mutex);}
 \DoxyCodeLine{00586\ \ \ \ \ \ \ \ \ std::cout\ <<\ \textcolor{stringliteral}{"{}[BROADCAST]\ From:\ "{}}\ <<\ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\_agent\_name}}()\ <<\ \textcolor{stringliteral}{"{}\ Perf:\ "{}}\ <<\ performative\ }
 \DoxyCodeLine{00587\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ Content:\ "{}}\ <<\ content.\doxymbox{\hyperlink{structbdi_1_1Term_a0337ad57591f6a83c0644633ee1a3131}{to\_string}}()\ <<\ std::endl;}
 \DoxyCodeLine{00588\ \ \ \ \ \}}
 \DoxyCodeLine{00589\ }
-\DoxyCodeLine{00590\ \ \ \ \ \textcolor{comment}{//\ 4\ -\/\ Broadcast\ message\ across\ all\ registered\ agents\ in\ the\ global\ directory}}
+\DoxyCodeLine{00590\ \ \ \ \ \textcolor{comment}{//\ Broadcast\ message\ across\ all\ registered\ agents\ in\ the\ global\ directory}}
 \DoxyCodeLine{00591\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Message}{Message}}\ msg\{\ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\_agent\_name}}(),\ \textcolor{stringliteral}{"{}"{}},\ performative,\ content\ \};}
 \DoxyCodeLine{00592\ \ \ \ \ \doxymbox{\hyperlink{classbdi_1_1Agent_aac33c714d1eaffef266c0a4d0f9c7faf}{Agent::broadcastMessage}}(msg);}
 \DoxyCodeLine{00593\ }

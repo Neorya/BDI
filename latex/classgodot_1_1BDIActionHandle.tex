@@ -1,0 +1,296 @@
+\doxysection{godot::\+BDIAction\+Handle Class Reference}
+\hypertarget{classgodot_1_1BDIActionHandle}{}\label{classgodot_1_1BDIActionHandle}\index{godot::BDIActionHandle@{godot::BDIActionHandle}}
+
+
+Manages the comunication between the BDI agent and the game engine. When a BDI plan requires an external action in the game world (e.\+g. move or clean), the agent\textquotesingle{}s intention is suspended and an instance of \doxylink{classgodot_1_1BDIActionHandle}{BDIAction\+Handle} is forwarded via signal to GDScript. Once the 2D/\+3D animation is completed in Godot, GDScript calls {\ttfamily \doxylink{classgodot_1_1BDIActionHandle_a77858e9e6024e465d8c97b2c6fde4613}{complete()}}, allowing the agent to resume the BDI cycle.  
+
+
+
+
+{\ttfamily \+\#include $<$bdi\+\_\+agent\+\_\+node.\+hpp$>$}
+
+
+
+Inheritance diagram for godot::\+BDIAction\+Handle:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=229pt]{classgodot_1_1BDIActionHandle__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for godot::\+BDIAction\+Handle:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=550pt]{classgodot_1_1BDIActionHandle__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a8b37dea7c2013149d27d1cc56744a01e}{BDIAction\+Handle}} ()=default
+\begin{DoxyCompactList}\small\item\em Default constructor. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a34f9604fa472b3467cb784f4c3ed7b0d}{init}} (\doxymbox{\hyperlink{classbdi_1_1Intention}{bdi::\+\+Intention}} \texorpdfstring{$\ast$}{*}p\+\_\+intention, \doxymbox{\hyperlink{classgodot_1_1BDIAgentNative}{BDIAgent\+Native}} \texorpdfstring{$\ast$}{*}p\+\_\+node)
+\begin{DoxyCompactList}\small\item\em Initializes the action handle with the suspended intention and the reference node. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a77858e9e6024e465d8c97b2c6fde4613}{complete}} ()
+\begin{DoxyCompactList}\small\item\em Notifies the BDI engine that the external action has been successfully completed. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a6665534a5d7938d5e8404f98283b7959}{fail}} ()
+\begin{DoxyCompactList}\small\item\em Notifies the BDI engine that the external action has failed. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a6e22795331b0168c4ca66e09114d1466}{is\+\_\+resolved}} () const
+\begin{DoxyCompactList}\small\item\em Checks if the action has been resolved. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a8b37dea7c2013149d27d1cc56744a01e}{BDIAction\+Handle}} ()=default
+\item 
+void \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_ae267c6779783155909b17e38ed818cc0}{init}} (\doxymbox{\hyperlink{classbdi_1_1Intention}{bdi::\+\+Intention}} \texorpdfstring{$\ast$}{*}p\+\_\+intention, \doxymbox{\hyperlink{classgodot_1_1BDIAgentNode}{BDIAgent\+Node}} \texorpdfstring{$\ast$}{*}p\+\_\+node)
+\item 
+void \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a77858e9e6024e465d8c97b2c6fde4613}{complete}} ()
+\item 
+void \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a6665534a5d7938d5e8404f98283b7959}{fail}} ()
+\item 
+bool \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a6e22795331b0168c4ca66e09114d1466}{is\+\_\+resolved}} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static void \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_ad84da34aac0f8c3522950ebca841202e}{\+\_\+bind\+\_\+methods}} ()
+\begin{DoxyCompactList}\small\item\em Registers the methods of the \doxylink{classgodot_1_1BDIActionHandle}{BDIAction\+Handle} class in Godot\textquotesingle{}s Class\+DB. \end{DoxyCompactList}\item 
+static void \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a83735418c51c3f51e474e154ece16a33}{\+\_\+bind\+\_\+methods}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{classbdi_1_1Intention}{bdi::\+\+Intention}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a1ff33503228d45c77ed77afe991db799}{intention}} = nullptr
+\begin{DoxyCompactList}\small\item\em Pointer to the BDI intention suspended waiting for the action. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classgodot_1_1BDIAgentNative}{BDIAgent\+Native}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a2da45768a4f2e24ff153153505b3000f}{agent\+\_\+node}} = nullptr
+\begin{DoxyCompactList}\small\item\em Pointer to the native Godot agent node. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a64b6711476e246889d227c5c5ae7220b}{resolved}} = false
+\begin{DoxyCompactList}\small\item\em Flag indicating whether the action has already been resolved (completed or failed). \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classgodot_1_1BDIAgentNode}{BDIAgent\+Node}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{classgodot_1_1BDIActionHandle_a90be9b6272193e9566279fbe3388bf61}{agent\+\_\+node}} = nullptr
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Manages the comunication between the BDI agent and the game engine. When a BDI plan requires an external action in the game world (e.\+g. move or clean), the agent\textquotesingle{}s intention is suspended and an instance of \doxylink{classgodot_1_1BDIActionHandle}{BDIAction\+Handle} is forwarded via signal to GDScript. Once the 2D/\+3D animation is completed in Godot, GDScript calls {\ttfamily \doxylink{classgodot_1_1BDIActionHandle_a77858e9e6024e465d8c97b2c6fde4613}{complete()}}, allowing the agent to resume the BDI cycle. 
+
+Handle passato a GDScript per completare o fallire azioni ambientali asincrone. 
+
+\label{doc-constructors}
+\Hypertarget{classgodot_1_1BDIActionHandle_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classgodot_1_1BDIActionHandle_a8b37dea7c2013149d27d1cc56744a01e}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!BDIActionHandle@{BDIActionHandle}}
+\index{BDIActionHandle@{BDIActionHandle}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{BDIActionHandle()}{BDIActionHandle()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a8b37dea7c2013149d27d1cc56744a01e} 
+godot::\+\+BDIAction\+Handle::\+\+BDIAction\+Handle (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [default]}}
+
+
+
+Default constructor. 
+
+\Hypertarget{classgodot_1_1BDIActionHandle_a8b37dea7c2013149d27d1cc56744a01e}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!BDIActionHandle@{BDIActionHandle}}
+\index{BDIActionHandle@{BDIActionHandle}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{BDIActionHandle()}{BDIActionHandle()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a8b37dea7c2013149d27d1cc56744a01e} 
+godot::\+\+BDIAction\+Handle::\+\+BDIAction\+Handle (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [default]}}
+
+
+
+\label{doc-func-members}
+\Hypertarget{classgodot_1_1BDIActionHandle_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classgodot_1_1BDIActionHandle_a83735418c51c3f51e474e154ece16a33}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!\_bind\_methods@{\_bind\_methods}}
+\index{\_bind\_methods@{\_bind\_methods}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{\_bind\_methods()}{\_bind\_methods()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a83735418c51c3f51e474e154ece16a33} 
+void godot::\+\+BDIAction\+Handle::\+\+\_\+bind\+\_\+methods (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}, {\ttfamily [protected]}}
+
+\Hypertarget{classgodot_1_1BDIActionHandle_ad84da34aac0f8c3522950ebca841202e}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!\_bind\_methods@{\_bind\_methods}}
+\index{\_bind\_methods@{\_bind\_methods}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{\_bind\_methods()}{\_bind\_methods()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_ad84da34aac0f8c3522950ebca841202e} 
+void godot::\+\+BDIAction\+Handle::\+\+\_\+bind\+\_\+methods (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}, {\ttfamily [protected]}}
+
+
+
+Registers the methods of the \doxylink{classgodot_1_1BDIActionHandle}{BDIAction\+Handle} class in Godot\textquotesingle{}s Class\+DB. 
+
+Registra i metodi di \doxylink{classgodot_1_1BDIActionHandle}{BDIAction\+Handle} in Class\+DB.
+
+Registers \doxylink{classgodot_1_1BDIActionHandle}{BDIAction\+Handle} methods in Class\+DB.
+
+Exposes the complete and fail methods within Godot and to GDScript.
+
+Questa funzione rende disponibili i metodi complete e fail all\textquotesingle{}interno dell\textquotesingle{}ambiente di Godot e per GDScript. Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classgodot_1_1BDIActionHandle_ad84da34aac0f8c3522950ebca841202e_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{classgodot_1_1BDIActionHandle_a77858e9e6024e465d8c97b2c6fde4613}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!complete@{complete}}
+\index{complete@{complete}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{complete()}{complete()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a77858e9e6024e465d8c97b2c6fde4613} 
+void godot::\+\+BDIAction\+Handle::\+complete (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+\Hypertarget{classgodot_1_1BDIActionHandle_a77858e9e6024e465d8c97b2c6fde4613}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!complete@{complete}}
+\index{complete@{complete}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{complete()}{complete()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a77858e9e6024e465d8c97b2c6fde4613} 
+void godot::\+\+BDIAction\+Handle::\+complete (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Notifies the BDI engine that the external action has been successfully completed. 
+
+Completa l\textquotesingle{}azione con successo.
+
+Completes the action successfully.
+
+Notifies the agent\textquotesingle{}s intention that the requested external action has been executed successfully.
+
+Notifica all\textquotesingle{}intenzione dell\textquotesingle{}agente che l\textquotesingle{}azione esterna richiesta è stata eseguita correttamente. Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classgodot_1_1BDIActionHandle_a77858e9e6024e465d8c97b2c6fde4613_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{classgodot_1_1BDIActionHandle_a6665534a5d7938d5e8404f98283b7959}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!fail@{fail}}
+\index{fail@{fail}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{fail()}{fail()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a6665534a5d7938d5e8404f98283b7959} 
+void godot::\+\+BDIAction\+Handle::\+fail (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+\Hypertarget{classgodot_1_1BDIActionHandle_a6665534a5d7938d5e8404f98283b7959}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!fail@{fail}}
+\index{fail@{fail}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{fail()}{fail()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a6665534a5d7938d5e8404f98283b7959} 
+void godot::\+\+BDIAction\+Handle::\+fail (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Notifies the BDI engine that the external action has failed. 
+
+Segnala il fallimento dell\textquotesingle{}azione.
+
+Signals failure of the action.
+
+Notifies the agent\textquotesingle{}s intention that the external action failed during execution.
+
+Notifica all\textquotesingle{}intenzione dell\textquotesingle{}agente che l\textquotesingle{}azione esterna è fallita durante l\textquotesingle{}esecuzione. Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classgodot_1_1BDIActionHandle_a6665534a5d7938d5e8404f98283b7959_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{classgodot_1_1BDIActionHandle_a34f9604fa472b3467cb784f4c3ed7b0d}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!init@{init}}
+\index{init@{init}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{init()}{init()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a34f9604fa472b3467cb784f4c3ed7b0d} 
+void godot::\+\+BDIAction\+Handle::\+init (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1Intention}{bdi::\+\+Intention}} \texorpdfstring{$\ast$}{*}}]{p\+\_\+intention}{, }\item[{\doxymbox{\hyperlink{classgodot_1_1BDIAgentNative}{BDIAgent\+Native}} \texorpdfstring{$\ast$}{*}}]{p\+\_\+node}{}\end{DoxyParamCaption})}
+
+
+
+Initializes the action handle with the suspended intention and the reference node. 
+
+Inizializza l\textquotesingle{}handle per la gestione delle azioni.
+
+Initializes the handle for action management.
+
+
+\begin{DoxyParams}{Parameters}
+{\em p\+\_\+intention} & Pointer to the BDI intention to be completed. \\
+\hline
+{\em p\+\_\+node} & Pointer to the associated \doxylink{classgodot_1_1BDIAgentNative}{BDIAgent\+Native} node.\\
+\hline
+{\em p\+\_\+intention} & The intention associated with the action. \\
+\hline
+{\em p\+\_\+node} & The associated \doxylink{classgodot_1_1BDIAgentNative}{BDIAgent\+Native} node.\\
+\hline
+{\em p\+\_\+intention} & L\textquotesingle{}intenzione associata all\textquotesingle{}azione. \\
+\hline
+{\em p\+\_\+node} & Il nodo \doxylink{classgodot_1_1BDIAgentNative}{BDIAgent\+Native} associato. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classgodot_1_1BDIActionHandle_ae267c6779783155909b17e38ed818cc0}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!init@{init}}
+\index{init@{init}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{init()}{init()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_ae267c6779783155909b17e38ed818cc0} 
+void godot::\+\+BDIAction\+Handle::\+init (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1Intention}{bdi::\+\+Intention}} \texorpdfstring{$\ast$}{*}}]{p\+\_\+intention}{, }\item[{\doxymbox{\hyperlink{classgodot_1_1BDIAgentNode}{BDIAgent\+Node}} \texorpdfstring{$\ast$}{*}}]{p\+\_\+node}{}\end{DoxyParamCaption})}
+
+\Hypertarget{classgodot_1_1BDIActionHandle_a6e22795331b0168c4ca66e09114d1466}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!is\_resolved@{is\_resolved}}
+\index{is\_resolved@{is\_resolved}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{is\_resolved()}{is\_resolved()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a6e22795331b0168c4ca66e09114d1466} 
+bool godot::\+\+BDIAction\+Handle::\+is\+\_\+resolved (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+\Hypertarget{classgodot_1_1BDIActionHandle_a6e22795331b0168c4ca66e09114d1466}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!is\_resolved@{is\_resolved}}
+\index{is\_resolved@{is\_resolved}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{is\_resolved()}{is\_resolved()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a6e22795331b0168c4ca66e09114d1466} 
+bool godot::\+\+BDIAction\+Handle::\+is\+\_\+resolved (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Checks if the action has been resolved. 
+
+\begin{DoxyReturn}{Returns}
+true if completed or failed, false otherwise. 
+\end{DoxyReturn}
+
+
+\label{doc-variable-members}
+\Hypertarget{classgodot_1_1BDIActionHandle_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{classgodot_1_1BDIActionHandle_a90be9b6272193e9566279fbe3388bf61}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!agent\_node@{agent\_node}}
+\index{agent\_node@{agent\_node}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{agent\_node}{agent\_node}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a90be9b6272193e9566279fbe3388bf61} 
+\doxymbox{\hyperlink{classgodot_1_1BDIAgentNode}{BDIAgent\+Node}}\texorpdfstring{$\ast$}{*} godot::\+\+BDIAction\+Handle::\+agent\+\_\+node = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{classgodot_1_1BDIActionHandle_a2da45768a4f2e24ff153153505b3000f}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!agent\_node@{agent\_node}}
+\index{agent\_node@{agent\_node}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{agent\_node}{agent\_node}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a2da45768a4f2e24ff153153505b3000f} 
+\doxymbox{\hyperlink{classgodot_1_1BDIAgentNative}{BDIAgent\+Native}}\texorpdfstring{$\ast$}{*} godot::\+\+BDIAction\+Handle::\+agent\+\_\+node = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Pointer to the native Godot agent node. 
+
+\Hypertarget{classgodot_1_1BDIActionHandle_a1ff33503228d45c77ed77afe991db799}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!intention@{intention}}
+\index{intention@{intention}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{intention}{intention}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a1ff33503228d45c77ed77afe991db799} 
+\doxymbox{\hyperlink{classbdi_1_1Intention}{bdi::\+\+Intention}} \texorpdfstring{$\ast$}{*} godot::\+\+BDIAction\+Handle::\+intention = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Pointer to the BDI intention suspended waiting for the action. 
+
+\Hypertarget{classgodot_1_1BDIActionHandle_a64b6711476e246889d227c5c5ae7220b}\index{godot::BDIActionHandle@{godot::BDIActionHandle}!resolved@{resolved}}
+\index{resolved@{resolved}!godot::BDIActionHandle@{godot::BDIActionHandle}}
+\doxysubsubsection{\texorpdfstring{resolved}{resolved}}
+{\footnotesize\ttfamily \label{classgodot_1_1BDIActionHandle_a64b6711476e246889d227c5c5ae7220b} 
+bool godot::\+\+BDIAction\+Handle::\+resolved = false\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Flag indicating whether the action has already been resolved (completed or failed). 
+
+
+
+The documentation for this class was generated from the following files:\+\begin{DoxyCompactItemize}
+\item 
+godot\+\_\+bdi\+\_\+plugin/\+src/\+\doxymbox{\hyperlink{src_2bdi__agent__node_8hpp}{bdi\+\_\+agent\+\_\+node.\+hpp}}\item 
+godot\+\_\+bdi\+\_\+plugin/\+demo/\+addons/\+bdi\+\_\+agent/\+src/\+\doxymbox{\hyperlink{demo_2addons_2bdi__agent_2src_2bdi__agent__node_8hpp}{bdi\+\_\+agent\+\_\+node.\+hpp}}\item 
+godot\+\_\+bdi\+\_\+plugin/\+src/\+\doxymbox{\hyperlink{src_2bdi__agent__node_8cpp}{bdi\+\_\+agent\+\_\+node.\+cpp}}\item 
+godot\+\_\+bdi\+\_\+plugin/\+demo/\+addons/\+bdi\+\_\+agent/\+src/\+\doxymbox{\hyperlink{demo_2addons_2bdi__agent_2src_2bdi__agent__node_8cpp}{bdi\+\_\+agent\+\_\+node.\+cpp}}\end{DoxyCompactItemize}

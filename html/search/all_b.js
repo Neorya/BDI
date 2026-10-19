@@ -1,18 +1,14 @@
 var searchData=
 [
-  ['gameenvironmentmock_0',['GameEnvironmentMock',['../structGameEnvironmentMock.html',1,'']]],
-  ['gd_5fagent_5ftemplate_1',['gd_agent_template',['../namespaceCpp__template.html#ae311c597cb036b5ac29b19b5dfe45a1f',1,'Cpp_template']]],
-  ['gd_5fregister_5ftemplate_2',['gd_register_template',['../namespaceCpp__template.html#a48616e69e6431ffcec89d025cd4c33e4',1,'Cpp_template']]],
-  ['get_5fagent_3',['get_agent',['../classbdi_1_1Agent.html#aa6babcd7984290be2d061bae83ed3222',1,'bdi::Agent']]],
-  ['get_5fagent_5fname_4',['get_agent_name',['../classbdi_1_1AgentContext.html#a5ac071e5bb963042f3974713b97db501',1,'bdi::AgentContext::get_agent_name()'],['../classbdi_1_1Intention.html#a6f04cdcaac0abff2efe9eef87c17a3c9',1,'bdi::Intention::get_agent_name()']]],
-  ['get_5fbindings_5',['get_bindings',['../classbdi_1_1UnionFind.html#af89b6c59bdc5148e70f31bf3c2418e7d',1,'bdi::UnionFind']]],
-  ['get_5fbound_5fvalue_6',['get_bound_value',['../classbdi_1_1UnionFind.html#a2f3b1574c0becf879313148b5303db49',1,'bdi::UnionFind']]],
-  ['get_5fid_7',['get_id',['../classbdi_1_1UnionFind.html#a159bd3830a7e73fd65be68a7d512806f',1,'bdi::UnionFind']]],
-  ['get_5flist_5felements_8',['get_list_elements',['../namespacebdi.html#a6a1e51098573b621f9e1019ca4faf06f',1,'bdi']]],
-  ['get_5for_5fcreate_9',['get_or_create',['../classbdi_1_1UnionFind.html#a2abc226449405ee2998994ca35f39f5c',1,'bdi::UnionFind']]],
-  ['getbeliefbase_10',['getBeliefBase',['../classbdi_1_1Agent.html#a09a4c3d6b0624a05503569af922d3df6',1,'bdi::Agent']]],
-  ['getname_11',['getName',['../classbdi_1_1Agent.html#a7f6079c90b91da84191deeb145c35304',1,'bdi::Agent']]],
-  ['getresolutionengine_12',['getResolutionEngine',['../classbdi_1_1Agent.html#a3290b99caae233e294c2e3f799199a3e',1,'bdi::Agent']]],
-  ['goals_13',['goals',['../structbdi_1_1ResolutionEngine_1_1ChoicePoint.html#ac8a5dd752e3efb0b997fa9effab988cb',1,'bdi::ResolutionEngine::ChoicePoint']]],
-  ['grammar_14',['Grammar',['../namespaceGrammar.html',1,'']]]
+  ['fact_5fquery_5fcb_0',['fact_query_cb',['../classbdi_1_1ResolutionEngine.html#ae31ced3b20a004520f214c26ec6ee6b4',1,'bdi::ResolutionEngine']]],
+  ['facts_1',['facts',['../classbdi_1_1BeliefBase.html#a20b0b1933412062e80fd438e813ae45d',1,'bdi::BeliefBase']]],
+  ['fail_2',['fail',['../classgodot_1_1BDIActionHandle.html#a6665534a5d7938d5e8404f98283b7959',1,'godot::BDIActionHandle::fail()'],['../classgodot_1_1BDIActionHandle.html#a6665534a5d7938d5e8404f98283b7959',1,'godot::BDIActionHandle::fail()']]],
+  ['failed_3',['FAILED',['../namespacebdi.html#a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419',1,'bdi::FAILED'],['../namespacebdi.html#a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419',1,'bdi::FAILED'],['../namespacebdi.html#a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419',1,'bdi::FAILED'],['../namespacebdi.html#a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419',1,'bdi::FAILED']]],
+  ['failed_5fgoals_4',['failed_goals',['../classbdi_1_1Agent.html#aa514f6c84b1d0186e5a749bee4e89a22',1,'bdi::Agent']]],
+  ['features_3a_5',['Key Features:',['../index.html#features',1,'']]],
+  ['find_5froot_6',['find_root',['../namespacebdi.html#aa97be1b95c54cf74f5731e4359b1158d',1,'bdi']]],
+  ['find_5froot_5fptr_7',['find_root_ptr',['../namespacebdi.html#a186f2795f188ad1a97cd2dc9d87a3c73',1,'bdi']]],
+  ['find_5fset_8',['find_set',['../classbdi_1_1UnionFind.html#a9ccbe56ef22692ccd9380f781c98dd65',1,'bdi::UnionFind::find_set(int i)'],['../classbdi_1_1UnionFind.html#a9ccbe56ef22692ccd9380f781c98dd65',1,'bdi::UnionFind::find_set(int i)']]],
+  ['for_20the_20thesis_9',['3. Analysis of Results for the Thesis',['../md_tests__and__benchmarks_2jason__comparison_2REPORT__CONFRONTO__JASON__VS__TESI.html#autotoc_md5',1,'']]],
+  ['functor_10',['functor',['../structbdi_1_1Literal.html#a4ce944c644b22336d33e5927577d8c8f',1,'bdi::Literal::functor'],['../classAgentSpeakToData_1_1AgentSpeakToData.html#ae81a1c5d66f7183b3ff043bc598f51eb',1,'AgentSpeakToData.AgentSpeakToData.functor(self, m)'],['../classAgentSpeakToData_1_1AgentSpeakToData.html#ae81a1c5d66f7183b3ff043bc598f51eb',1,'AgentSpeakToData.AgentSpeakToData.functor(self, m)']]]
 ];

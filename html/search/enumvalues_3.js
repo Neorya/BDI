@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['list_0',['LIST',['../namespacebdi.html#a9076fa2602616c1a374b7ba8b73c7deea240b9b6b7e62be1577fed55eae693254',1,'bdi']]],
-  ['list_5fcons_1',['LIST_CONS',['../namespacebdi.html#a9076fa2602616c1a374b7ba8b73c7deeaa41ca240e44c07d56af6fc57e522e4f6',1,'bdi']]]
+  ['failed_0',['FAILED',['../namespacebdi.html#a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419',1,'bdi::FAILED'],['../namespacebdi.html#a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419',1,'bdi::FAILED'],['../namespacebdi.html#a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419',1,'bdi::FAILED'],['../namespacebdi.html#a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419',1,'bdi::FAILED']]]
 ];

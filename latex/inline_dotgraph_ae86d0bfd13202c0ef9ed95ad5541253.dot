@@ -1,0 +1,36 @@
+
+digraph BDIClassDiagram {
+    rankdir=BT;
+    node [shape=record, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#ffffff", color="#212529"];
+    edge [fontname="Helvetica", fontsize=9, color="#495057", arrowhead="empty"];
+
+    AgentContext [label="{«interface»\nbdi::AgentContext|+ get_name() : string\l+ add_belief(literal) : void\l+ remove_belief(literal) : void\l+ check_belief(literal, uf) : bool\l+ has_active_goal(functor) : bool\l+ send_message(msg) : void\l+ request_action(act, args, intention) : void\l}"];
+
+    Agent [label="{bdi::Agent|- name_ : string\l- beliefs_ : BeliefBase\l- intentions_ : vector\<Intention*\>\l- events_ : deque\<Event\>\l- plan_library_ : vector\<unique_ptr\<Plan\>\>\l- action_registry_ : map\<string, ActionFn\>\l|+ reasoning_cycle() : bool\l+ add_plan(plan) : void\l+ post_event(trigger, literal) : void\l+ sense_and_update() : void\l}"];
+
+    BeliefBase [label="{bdi::BeliefBase|- beliefs_ : vector\<Literal\>\l- functor_index_ : unordered_multimap\<string, size_t\>\l|+ add_belief(literal) : bool\l+ remove_belief(literal) : bool\l+ check(literal, uf) : bool\l+ get_matching(functor) : vector\<Literal\>\l}"];
+
+    Plan [label="{«abstract»\nbdi::Plan|- trigger_type_ : TriggerType\l- trigger_literal_ : Literal\l|+ is_relevant(event) : bool\l+ check_context(ctx, uf) : bool\l+ execute(ctx, intention, step, uf) : PlanResult\l}"];
+
+    Intention [label="{bdi::Intention|- id_ : uint64_t\l- stack_ : vector\<PlanFrame\>\l- state_ : IntentionState\l- wait_timeout_ms_ : double\l|+ is_finished() : bool\l+ push_frame(plan, uf) : void\l+ pop_frame() : void\l+ current_frame() : PlanFrame&\l}"];
+
+    Event [label="{bdi::Event|+ type : EventType\l+ literal : Literal\l+ intention_id : uint64_t\l+ is_external : bool\l}"];
+
+    Literal [label="{bdi::Literal|+ functor : string\l+ arguments : vector\<Term\>\l+ annotations : vector\<Term\>\l+ is_negated : bool\l|+ unify_with(other, uf) : bool\l}"];
+
+    Term [label="{bdi::Term|+ type : TermType\l+ data : variant\<double, string, vector\<Term\>, ...\>\l|+ is_var() : bool\l+ is_ground() : bool\l+ apply_substitution(uf) : Term\l}"];
+
+    UnionFind [label="{bdi::UnionFind|- parent_ : vector\<size_t\>\l- rank_ : vector\<size_t\>\l- bindings_ : unordered_map\<string, Term\>\l|+ find(var) : string\l+ unite(var1, var2) : void\l+ bind(var, term) : bool\l}"];
+
+    ResolutionEngine [label="{bdi::ResolutionEngine|- clauses_ : vector\<Clause\>\l|+ add_clause(clause) : void\l+ query(query_lit, uf) : bool\l}"];
+
+    Agent -> AgentContext [label="implements", style=dashed, arrowhead=empty];
+    Agent -> BeliefBase [label="owns 1", arrowhead=diamond];
+    Agent -> Plan [label="manages *", arrowhead=diamond];
+    Agent -> Intention [label="manages *", arrowhead=diamond];
+    Agent -> Event [label="queues *", arrowhead=vee];
+    Plan -> Literal [label="trigger & context", arrowhead=vee];
+    Literal -> Term [label="contains *", arrowhead=vee];
+    Plan -> UnionFind [label="uses for MGU", arrowhead=vee, style=dashed];
+    Agent -> ResolutionEngine [label="consults for SLD", arrowhead=vee];
+}

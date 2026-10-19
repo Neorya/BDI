@@ -7,17 +7,23 @@ Forward declaration for disjoint-\/set data structure used in substitution manag
 
 
 
-{\ttfamily \+\#include $<$Types\+Fwd.\+hpp$>$}
+{\ttfamily \+\#include $<$Union\+Find.\+hpp$>$}
 
 
 
-Collaboration diagram for bdi::\+Union\+Find:\+\nopagebreak
+Collaboration diagram for bdi::\+Union\+Find:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=208pt]{classbdi_1_1UnionFind__coll__graph}
+\includegraphics[height=550pt]{classbdi_1_1UnionFind__coll__graph}
 \end{center}
 \end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \doxymbox{\hyperlink{structbdi_1_1UnionFind_1_1Node}{Node}}
+\end{DoxyCompactItemize}
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
@@ -36,7 +42,30 @@ bool \doxymbox{\hyperlink{classbdi_1_1UnionFind_a4212991835c4f317520a59e4c133f44
 int \doxymbox{\hyperlink{classbdi_1_1UnionFind_a159bd3830a7e73fd65be68a7d512806f}{get\+\_\+id}} (const std::\+string \&name) const
 \begin{DoxyCompactList}\small\item\em Retrieves the index of a variable. \end{DoxyCompactList}\item 
 std::\+vector$<$ std::\+pair$<$ std::\+string, \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ $>$ \doxymbox{\hyperlink{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d}{get\+\_\+bindings}} ()
+\begin{DoxyCompactList}\small\item\em Retrieves all active variable substitutions. \end{DoxyCompactList}\item 
+int \doxymbox{\hyperlink{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c}{get\+\_\+or\+\_\+create}} (const std::\+string \&name)
+\begin{DoxyCompactList}\small\item\em Retrieves or creates a node with the specified name. \end{DoxyCompactList}\item 
+int \doxymbox{\hyperlink{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65}{find\+\_\+set}} (int i)
+\begin{DoxyCompactList}\small\item\em Finds the representative set for a node with path compression. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692}{unite}} (int i, int j)
+\begin{DoxyCompactList}\small\item\em Unifies two sets. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1UnionFind_aeae76493354fa8452f95ce9521776950}{bind}} (int i, const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&val)
+\begin{DoxyCompactList}\small\item\em Binds a variable to a concrete term. \end{DoxyCompactList}\item 
+const std::\+shared\+\_\+ptr$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \& \doxymbox{\hyperlink{classbdi_1_1UnionFind_a2f3b1574c0becf879313148b5303db49}{get\+\_\+bound\+\_\+value}} (int i)
+\begin{DoxyCompactList}\small\item\em Retrieves the bound term associated with a node. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{classbdi_1_1UnionFind_a4212991835c4f317520a59e4c133f44e}{has\+\_\+var}} (const std::\+string \&name) const
+\begin{DoxyCompactList}\small\item\em Checks if a variable name is recorded. \end{DoxyCompactList}\item 
+int \doxymbox{\hyperlink{classbdi_1_1UnionFind_a159bd3830a7e73fd65be68a7d512806f}{get\+\_\+id}} (const std::\+string \&name) const
+\begin{DoxyCompactList}\small\item\em Retrieves the index of a variable. \end{DoxyCompactList}\item 
+std::\+vector$<$ std::\+pair$<$ std::\+string, \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ $>$ \doxymbox{\hyperlink{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d}{get\+\_\+bindings}} ()
 \begin{DoxyCompactList}\small\item\em Retrieves all active variable substitutions. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{classNode}{Node}} $>$ \doxymbox{\hyperlink{classbdi_1_1UnionFind_af68905788a42ba2990d9e288f7c3d68e}{nodes}}
+\begin{DoxyCompactList}\small\item\em \doxylink{structbdi_1_1UnionFind_1_1Node}{Node} storage for the Union-\/\+Find structure. \end{DoxyCompactList}\item 
+std::\+unordered\+\_\+map$<$ std::\+string, int $>$ \doxymbox{\hyperlink{classbdi_1_1UnionFind_a5ab27b0bbbf8d62157c0f09d033ec103}{name\+\_\+to\+\_\+id}}
+\begin{DoxyCompactList}\small\item\em Mapping from variable names to node indices. \end{DoxyCompactList}\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
@@ -49,7 +78,7 @@ Forward declaration for disjoint-\/set data structure used in substitution manag
 \doxysubsection{Member Function Documentation}
 \Hypertarget{classbdi_1_1UnionFind_aeae76493354fa8452f95ce9521776950}\index{bdi::UnionFind@{bdi::UnionFind}!bind@{bind}}
 \index{bind@{bind}!bdi::UnionFind@{bdi::UnionFind}}
-\doxysubsubsection{\texorpdfstring{bind()}{bind()}}
+\doxysubsubsection{\texorpdfstring{bind()}{bind()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1UnionFind_aeae76493354fa8452f95ce9521776950} 
 void bdi::\+\+Union\+Find::\+bind (\begin{DoxyParamCaption}\item[{int}]{i}{, }\item[{const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{val}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -64,14 +93,41 @@ Binds a variable to a concrete term.
 {\em val} & \doxylink{structbdi_1_1Term}{Term} to bind. \\
 \hline
 \end{DoxyParams}
-Here is the call graph for this function:\+\nopagebreak
+Here is the call graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[width=339pt]{classbdi_1_1UnionFind_aeae76493354fa8452f95ce9521776950_cgraph}
 \end{center}
 \end{figure}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1UnionFind_aeae76493354fa8452f95ce9521776950}\index{bdi::UnionFind@{bdi::UnionFind}!bind@{bind}}
+\index{bind@{bind}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{bind()}{bind()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1UnionFind_aeae76493354fa8452f95ce9521776950} 
+void bdi::\+\+Union\+Find::\+bind (\begin{DoxyParamCaption}\item[{int}]{i}{, }\item[{const \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} \&}]{val}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Binds a variable to a concrete term. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em i} & Index of the variable. \\
+\hline
+{\em val} & \doxylink{structbdi_1_1Term}{Term} to bind. \\
+\hline
+\end{DoxyParams}
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=339pt]{classbdi_1_1UnionFind_aeae76493354fa8452f95ce9521776950_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -80,7 +136,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65}\index{bdi::UnionFind@{bdi::UnionFind}!find\_set@{find\_set}}
 \index{find\_set@{find\_set}!bdi::UnionFind@{bdi::UnionFind}}
-\doxysubsubsection{\texorpdfstring{find\_set()}{find\_set()}}
+\doxysubsubsection{\texorpdfstring{find\_set()}{find\_set()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65} 
 int bdi::\+\+Union\+Find::\+find\+\_\+set (\begin{DoxyParamCaption}\item[{int}]{i}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -96,16 +152,35 @@ Finds the representative set for a node with path compression.
 \begin{DoxyReturn}{Returns}
 Representative root id of the set. 
 \end{DoxyReturn}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65}\index{bdi::UnionFind@{bdi::UnionFind}!find\_set@{find\_set}}
+\index{find\_set@{find\_set}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{find\_set()}{find\_set()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65} 
+int bdi::\+\+Union\+Find::\+find\+\_\+set (\begin{DoxyParamCaption}\item[{int}]{i}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Finds the representative set for a node with path compression. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em i} & Index of the node. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Representative root id of the set. 
+\end{DoxyReturn}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=350pt]{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65_icgraph}
+\includegraphics[width=342pt]{classbdi_1_1UnionFind_a9ccbe56ef22692ccd9380f781c98dd65_icgraph}
 \end{center}
 \end{figure}
 \Hypertarget{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d}\index{bdi::UnionFind@{bdi::UnionFind}!get\_bindings@{get\_bindings}}
 \index{get\_bindings@{get\_bindings}!bdi::UnionFind@{bdi::UnionFind}}
-\doxysubsubsection{\texorpdfstring{get\_bindings()}{get\_bindings()}}
+\doxysubsubsection{\texorpdfstring{get\_bindings()}{get\_bindings()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d} 
 std::\+vector$<$ std::\+pair$<$ std::\+string, \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ $>$ bdi::\+\+Union\+Find::\+get\+\_\+bindings (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -116,7 +191,29 @@ Retrieves all active variable substitutions.
 \begin{DoxyReturn}{Returns}
 Vector of pairs (variable name, bound \doxylink{structbdi_1_1Term}{Term}). 
 \end{DoxyReturn}
-Here is the call graph for this function:\+\nopagebreak
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d}\index{bdi::UnionFind@{bdi::UnionFind}!get\_bindings@{get\_bindings}}
+\index{get\_bindings@{get\_bindings}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{get\_bindings()}{get\_bindings()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1UnionFind_af89b6c59bdc5148e70f31bf3c2418e7d} 
+std::\+vector$<$ std::\+pair$<$ std::\+string, \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ $>$ bdi::\+\+Union\+Find::\+get\+\_\+bindings (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Retrieves all active variable substitutions. 
+
+\begin{DoxyReturn}{Returns}
+Vector of pairs (variable name, bound \doxylink{structbdi_1_1Term}{Term}). 
+\end{DoxyReturn}
+Here is the call graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -125,7 +222,7 @@ Here is the call graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1UnionFind_a2f3b1574c0becf879313148b5303db49}\index{bdi::UnionFind@{bdi::UnionFind}!get\_bound\_value@{get\_bound\_value}}
 \index{get\_bound\_value@{get\_bound\_value}!bdi::UnionFind@{bdi::UnionFind}}
-\doxysubsubsection{\texorpdfstring{get\_bound\_value()}{get\_bound\_value()}}
+\doxysubsubsection{\texorpdfstring{get\_bound\_value()}{get\_bound\_value()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a2f3b1574c0becf879313148b5303db49} 
 const std::\+shared\+\_\+ptr$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \& bdi::\+\+Union\+Find::\+get\+\_\+bound\+\_\+value (\begin{DoxyParamCaption}\item[{int}]{i}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -141,14 +238,42 @@ Retrieves the bound term associated with a node.
 \begin{DoxyReturn}{Returns}
 Shared pointer to bound term, or nullptr if unbound. 
 \end{DoxyReturn}
-Here is the call graph for this function:\+\nopagebreak
+Here is the call graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[width=334pt]{classbdi_1_1UnionFind_a2f3b1574c0becf879313148b5303db49_cgraph}
 \end{center}
 \end{figure}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1UnionFind_a2f3b1574c0becf879313148b5303db49}\index{bdi::UnionFind@{bdi::UnionFind}!get\_bound\_value@{get\_bound\_value}}
+\index{get\_bound\_value@{get\_bound\_value}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{get\_bound\_value()}{get\_bound\_value()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a2f3b1574c0becf879313148b5303db49} 
+const std::\+shared\+\_\+ptr$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \& bdi::\+\+Union\+Find::\+get\+\_\+bound\+\_\+value (\begin{DoxyParamCaption}\item[{int}]{i}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Retrieves the bound term associated with a node. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em i} & Index of the node. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Shared pointer to bound term, or nullptr if unbound. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=334pt]{classbdi_1_1UnionFind_a2f3b1574c0becf879313148b5303db49_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -157,7 +282,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1UnionFind_a159bd3830a7e73fd65be68a7d512806f}\index{bdi::UnionFind@{bdi::UnionFind}!get\_id@{get\_id}}
 \index{get\_id@{get\_id}!bdi::UnionFind@{bdi::UnionFind}}
-\doxysubsubsection{\texorpdfstring{get\_id()}{get\_id()}}
+\doxysubsubsection{\texorpdfstring{get\_id()}{get\_id()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a159bd3830a7e73fd65be68a7d512806f} 
 int bdi::\+\+Union\+Find::\+get\+\_\+id (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -173,16 +298,35 @@ Retrieves the index of a variable.
 \begin{DoxyReturn}{Returns}
 Index of the variable. 
 \end{DoxyReturn}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1UnionFind_a159bd3830a7e73fd65be68a7d512806f}\index{bdi::UnionFind@{bdi::UnionFind}!get\_id@{get\_id}}
+\index{get\_id@{get\_id}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{get\_id()}{get\_id()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a159bd3830a7e73fd65be68a7d512806f} 
+int bdi::\+\+Union\+Find::\+get\+\_\+id (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Retrieves the index of a variable. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em name} & Variable name. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Index of the variable. 
+\end{DoxyReturn}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[height=550pt]{classbdi_1_1UnionFind_a159bd3830a7e73fd65be68a7d512806f_icgraph}
+\includegraphics[width=350pt]{classbdi_1_1UnionFind_a159bd3830a7e73fd65be68a7d512806f_icgraph}
 \end{center}
 \end{figure}
 \Hypertarget{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c}\index{bdi::UnionFind@{bdi::UnionFind}!get\_or\_create@{get\_or\_create}}
 \index{get\_or\_create@{get\_or\_create}!bdi::UnionFind@{bdi::UnionFind}}
-\doxysubsubsection{\texorpdfstring{get\_or\_create()}{get\_or\_create()}}
+\doxysubsubsection{\texorpdfstring{get\_or\_create()}{get\_or\_create()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c} 
 int bdi::\+\+Union\+Find::\+get\+\_\+or\+\_\+create (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -198,7 +342,26 @@ Retrieves or creates a node with the specified name.
 \begin{DoxyReturn}{Returns}
 Id of the node. 
 \end{DoxyReturn}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c}\index{bdi::UnionFind@{bdi::UnionFind}!get\_or\_create@{get\_or\_create}}
+\index{get\_or\_create@{get\_or\_create}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{get\_or\_create()}{get\_or\_create()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c} 
+int bdi::\+\+Union\+Find::\+get\+\_\+or\+\_\+create (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Retrieves or creates a node with the specified name. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em name} & Name of the node. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Id of the node. 
+\end{DoxyReturn}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -207,7 +370,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1UnionFind_a4212991835c4f317520a59e4c133f44e}\index{bdi::UnionFind@{bdi::UnionFind}!has\_var@{has\_var}}
 \index{has\_var@{has\_var}!bdi::UnionFind@{bdi::UnionFind}}
-\doxysubsubsection{\texorpdfstring{has\_var()}{has\_var()}}
+\doxysubsubsection{\texorpdfstring{has\_var()}{has\_var()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a4212991835c4f317520a59e4c133f44e} 
 bool bdi::\+\+Union\+Find::\+has\+\_\+var (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -223,16 +386,35 @@ Checks if a variable name is recorded.
 \begin{DoxyReturn}{Returns}
 true if present, false otherwise. 
 \end{DoxyReturn}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1UnionFind_a4212991835c4f317520a59e4c133f44e}\index{bdi::UnionFind@{bdi::UnionFind}!has\_var@{has\_var}}
+\index{has\_var@{has\_var}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{has\_var()}{has\_var()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a4212991835c4f317520a59e4c133f44e} 
+bool bdi::\+\+Union\+Find::\+has\+\_\+var (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Checks if a variable name is recorded. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em name} & Variable name. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if present, false otherwise. 
+\end{DoxyReturn}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[height=550pt]{classbdi_1_1UnionFind_a4212991835c4f317520a59e4c133f44e_icgraph}
+\includegraphics[width=350pt]{classbdi_1_1UnionFind_a4212991835c4f317520a59e4c133f44e_icgraph}
 \end{center}
 \end{figure}
 \Hypertarget{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692}\index{bdi::UnionFind@{bdi::UnionFind}!unite@{unite}}
 \index{unite@{unite}!bdi::UnionFind@{bdi::UnionFind}}
-\doxysubsubsection{\texorpdfstring{unite()}{unite()}}
+\doxysubsubsection{\texorpdfstring{unite()}{unite()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692} 
 void bdi::\+\+Union\+Find::\+unite (\begin{DoxyParamCaption}\item[{int}]{i}{, }\item[{int}]{j}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -247,14 +429,41 @@ Unifies two sets.
 {\em j} & Index of second node. If neither or either node has a bound value, the binding is preserved. \\
 \hline
 \end{DoxyParams}
-Here is the call graph for this function:\+\nopagebreak
+Here is the call graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[width=342pt]{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692_cgraph}
 \end{center}
 \end{figure}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692}\index{bdi::UnionFind@{bdi::UnionFind}!unite@{unite}}
+\index{unite@{unite}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{unite()}{unite()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692} 
+void bdi::\+\+Union\+Find::\+unite (\begin{DoxyParamCaption}\item[{int}]{i}{, }\item[{int}]{j}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Unifies two sets. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em i} & Index of first node. \\
+\hline
+{\em j} & Index of second node. If neither or either node has a bound value, the binding is preserved. \\
+\hline
+\end{DoxyParams}
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=342pt]{classbdi_1_1UnionFind_a00ad5cdf341a04c02f895ccf5bf4c692_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -263,6 +472,32 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 
 
-The documentation for this class was generated from the following file:\+\begin{DoxyCompactItemize}
+\label{doc-variable-members}
+\Hypertarget{classbdi_1_1UnionFind_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{classbdi_1_1UnionFind_a5ab27b0bbbf8d62157c0f09d033ec103}\index{bdi::UnionFind@{bdi::UnionFind}!name\_to\_id@{name\_to\_id}}
+\index{name\_to\_id@{name\_to\_id}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{name\_to\_id}{name\_to\_id}}
+{\footnotesize\ttfamily \label{classbdi_1_1UnionFind_a5ab27b0bbbf8d62157c0f09d033ec103} 
+std::\+unordered\+\_\+map$<$ std::\+string, int $>$ bdi::\+\+Union\+Find::\+name\+\_\+to\+\_\+id\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Mapping from variable names to node indices. 
+
+\Hypertarget{classbdi_1_1UnionFind_af68905788a42ba2990d9e288f7c3d68e}\index{bdi::UnionFind@{bdi::UnionFind}!nodes@{nodes}}
+\index{nodes@{nodes}!bdi::UnionFind@{bdi::UnionFind}}
+\doxysubsubsection{\texorpdfstring{nodes}{nodes}}
+{\footnotesize\ttfamily \label{classbdi_1_1UnionFind_af68905788a42ba2990d9e288f7c3d68e} 
+std::\+vector$<$ \doxymbox{\hyperlink{classNode}{Node}} $>$ bdi::\+\+Union\+Find::\+nodes\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+\doxylink{structbdi_1_1UnionFind_1_1Node}{Node} storage for the Union-\/\+Find structure. 
+
+
+
+The documentation for this class was generated from the following files:\+\begin{DoxyCompactItemize}
 \item 
-TRANSPILER/\+\+CPP\+\_\+\+LIB/\+types/\+\doxymbox{\hyperlink{UnionFind_8hpp}{Union\+Find.\+hpp}}\end{DoxyCompactItemize}
+TRANSPILER/\+\+CPP\+\_\+\+LIB/\+types/\+\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2types_2UnionFind_8hpp}{Union\+Find.\+hpp}}\item 
+godot\+\_\+bdi\+\_\+plugin/\+demo/\+addons/\+bdi\+\_\+agent/\+\+CPP\+\_\+\+LIB/\+types/\+\doxymbox{\hyperlink{godot__bdi__plugin_2demo_2addons_2bdi__agent_2CPP__LIB_2types_2UnionFind_8hpp}{Union\+Find.\+hpp}}\end{DoxyCompactItemize}

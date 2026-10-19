@@ -1,0 +1,270 @@
+\doxysection{tests\+\_\+and\+\_\+benchmarks/\+benchmarks/\+benchmark\+\_\+unification\+\_\+and\+\_\+terms.cpp File Reference}
+\hypertarget{benchmark__unification__and__terms_8cpp}{}\label{benchmark__unification__and__terms_8cpp}\index{tests\_and\_benchmarks/benchmarks/benchmark\_unification\_and\_terms.cpp@{tests\_and\_benchmarks/benchmarks/benchmark\_unification\_and\_terms.cpp}}
+
+
+High-\/\+Precision Symbolic Unification, Compound Terms, DSU Substitutions \& List Churn Benchmark.  
+
+
+{\ttfamily \+\#include $<$iostream$>$}\newline
+{\ttfamily \+\#include $<$vector$>$}\newline
+{\ttfamily \+\#include $<$chrono$>$}\newline
+{\ttfamily \+\#include $<$numeric$>$}\newline
+{\ttfamily \+\#include $<$algorithm$>$}\newline
+{\ttfamily \+\#include $<$cmath$>$}\newline
+{\ttfamily \+\#include $<$iomanip$>$}\newline
+{\ttfamily \+\#include $<$sstream$>$}\newline
+{\ttfamily \+\#include $<$memory$>$}\newline
+{\ttfamily \+\#include $<$new$>$}\newline
+{\ttfamily \+\#include $<$cstdlib$>$}\newline
+{\ttfamily \+\#include "{}CPP\+\_\+\+LIB/\+bdi\+\_\+core.\+hpp"{}}\newline
+Include dependency graph for benchmark\+\_\+unification\+\_\+and\+\_\+terms.\+cpp:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__unification__and__terms_8cpp__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \doxymbox{\hyperlink{structMemoryTracker}{Memory\+Tracker}}
+\item 
+struct \doxymbox{\hyperlink{structBenchmarkStats}{Benchmark\+Stats}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_a160dcabc54bbecfc69484678cafadb81}{operator new}} (size\+\_\+t size)
+\item 
+void \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_afa145befcf5e7b83424408ca503c8637}{operator delete}} (void \texorpdfstring{$\ast$}{*}ptr) noexcept
+\item 
+void \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_af2243bb4c2126b7b2b393e06090fbe59}{operator new\+[$\,$]\+}} (size\+\_\+t size)
+\item 
+void \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_a22aea74a1155aa798d6032da46da2391}{operator delete\+[$\,$]\+}} (void \texorpdfstring{$\ast$}{*}ptr) noexcept
+\item 
+void \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_aeb70b064678e54ac9d17095b41f45e10}{operator delete}} (void \texorpdfstring{$\ast$}{*}ptr, size\+\_\+t) noexcept
+\item 
+void \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_af43c18f24479333933613aeb791e9cf9}{operator delete\+[$\,$]\+}} (void \texorpdfstring{$\ast$}{*}ptr, size\+\_\+t) noexcept
+\item 
+\doxymbox{\hyperlink{structBenchmarkStats}{Benchmark\+Stats}} \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_a2b1bbb79b93f38b75c674e4d26e01d37}{compute\+\_\+stats}} (const std::\+string \&name, std::\+vector$<$ double $>$ \&times\+\_\+us)
+\item 
+void \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_a5fd9d5c86fda3dc1ebf275d233c59794}{run\+\_\+micro\+\_\+unification\+\_\+benchmark}} ()
+\item 
+void \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_af82ef501574dfa02ac95f4ed6f2cb0ea}{run\+\_\+negative\+\_\+unification\+\_\+benchmark}} ()
+\item 
+void \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_a3e5cf2a77cf2b35d2a724f679e5dd7ff}{run\+\_\+list\+\_\+processing\+\_\+benchmark}} ()
+\item 
+void \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_adad0f537287e2079686e611f963e1cec}{run\+\_\+stdlib\+\_\+list\+\_\+operations\+\_\+benchmark}} ()
+\item 
+void \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_a95f482becdb857613deaa319076b6e63}{run\+\_\+heap\+\_\+churn\+\_\+leak\+\_\+verification}} ()
+\item 
+int \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4}{main}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+static \doxymbox{\hyperlink{structMemoryTracker}{Memory\+Tracker}} \doxymbox{\hyperlink{benchmark__unification__and__terms_8cpp_a33cb702b50ccc7ea729522e5df1e1d21}{g\+\_\+tracker}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+High-\/\+Precision Symbolic Unification, Compound Terms, DSU Substitutions \& List Churn Benchmark. 
+
+Evaluates:\+
+\begin{DoxyEnumerate}
+\item Micro-\/unification throughput across varying term complexities (atomic, nested compounds, deep DSU alias chains).
+\item Negative unification early-\/out rejection latency (functor, arity, and nested value mismatches).
+\item First-\/class list pattern matching and recursive \+[Head\texorpdfstring{$\vert$}{|}\+Tail]\+ cons cell deconstruction scalability.
+\item Standard library list algorithms (.length, .member, .reverse, .sort) throughput and memory overhead.
+\item High-\/volume substitution heap churn, dynamic allocations, and zero-\/leak verification across 50,000 cycles. 
+\end{DoxyEnumerate}
+
+\label{doc-func-members}
+\Hypertarget{benchmark__unification__and__terms_8cpp_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{benchmark__unification__and__terms_8cpp_a2b1bbb79b93f38b75c674e4d26e01d37}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!compute\_stats@{compute\_stats}}
+\index{compute\_stats@{compute\_stats}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_stats()}{compute\_stats()}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_a2b1bbb79b93f38b75c674e4d26e01d37} 
+\doxymbox{\hyperlink{structBenchmarkStats}{Benchmark\+Stats}} compute\+\_\+stats (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{, }\item[{std::\+vector$<$ double $>$ \&}]{times\+\_\+us}{}\end{DoxyParamCaption})}
+
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__unification__and__terms_8cpp_a2b1bbb79b93f38b75c674e4d26e01d37_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__unification__and__terms_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!main@{main}}
+\index{main@{main}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{main()}{main()}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4} 
+int main (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__unification__and__terms_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__unification__and__terms_8cpp_afa145befcf5e7b83424408ca503c8637}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!operator delete@{operator delete}}
+\index{operator delete@{operator delete}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{operator delete()}{operator delete()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_afa145befcf5e7b83424408ca503c8637} 
+void operator delete (\begin{DoxyParamCaption}\item[{void \texorpdfstring{$\ast$}{*}}]{ptr}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [noexcept]}}
+
+\Hypertarget{benchmark__unification__and__terms_8cpp_aeb70b064678e54ac9d17095b41f45e10}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!operator delete@{operator delete}}
+\index{operator delete@{operator delete}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{operator delete()}{operator delete()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_aeb70b064678e54ac9d17095b41f45e10} 
+void operator delete (\begin{DoxyParamCaption}\item[{void \texorpdfstring{$\ast$}{*}}]{ptr}{, }\item[{size\+\_\+t}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [noexcept]}}
+
+\Hypertarget{benchmark__unification__and__terms_8cpp_a22aea74a1155aa798d6032da46da2391}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!operator delete\+[]\+@{operator delete[]}}
+\index{operator delete\+[]\+@{operator delete[]}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{operator delete[]()}{operator delete[]()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_a22aea74a1155aa798d6032da46da2391} 
+void operator delete\+[$\,$]\+ (\begin{DoxyParamCaption}\item[{void \texorpdfstring{$\ast$}{*}}]{ptr}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [noexcept]}}
+
+\Hypertarget{benchmark__unification__and__terms_8cpp_af43c18f24479333933613aeb791e9cf9}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!operator delete\+[]\+@{operator delete[]}}
+\index{operator delete\+[]\+@{operator delete[]}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{operator delete[]()}{operator delete[]()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_af43c18f24479333933613aeb791e9cf9} 
+void operator delete\+[$\,$]\+ (\begin{DoxyParamCaption}\item[{void \texorpdfstring{$\ast$}{*}}]{ptr}{, }\item[{size\+\_\+t}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [noexcept]}}
+
+\Hypertarget{benchmark__unification__and__terms_8cpp_a160dcabc54bbecfc69484678cafadb81}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!operator new@{operator new}}
+\index{operator new@{operator new}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{operator new()}{operator new()}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_a160dcabc54bbecfc69484678cafadb81} 
+void \texorpdfstring{$\ast$}{*} operator new (\begin{DoxyParamCaption}\item[{size\+\_\+t}]{size}{}\end{DoxyParamCaption})}
+
+\Hypertarget{benchmark__unification__and__terms_8cpp_af2243bb4c2126b7b2b393e06090fbe59}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!operator new\+[]\+@{operator new[]}}
+\index{operator new\+[]\+@{operator new[]}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{operator new[]()}{operator new[]()}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_af2243bb4c2126b7b2b393e06090fbe59} 
+void \texorpdfstring{$\ast$}{*} operator new\+[$\,$]\+ (\begin{DoxyParamCaption}\item[{size\+\_\+t}]{size}{}\end{DoxyParamCaption})}
+
+\Hypertarget{benchmark__unification__and__terms_8cpp_a95f482becdb857613deaa319076b6e63}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!run\_heap\_churn\_leak\_verification@{run\_heap\_churn\_leak\_verification}}
+\index{run\_heap\_churn\_leak\_verification@{run\_heap\_churn\_leak\_verification}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_heap\_churn\_leak\_verification()}{run\_heap\_churn\_leak\_verification()}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_a95f482becdb857613deaa319076b6e63} 
+void run\+\_\+heap\+\_\+churn\+\_\+leak\+\_\+verification (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__unification__and__terms_8cpp_a95f482becdb857613deaa319076b6e63_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=261pt]{benchmark__unification__and__terms_8cpp_a95f482becdb857613deaa319076b6e63_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__unification__and__terms_8cpp_a3e5cf2a77cf2b35d2a724f679e5dd7ff}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!run\_list\_processing\_benchmark@{run\_list\_processing\_benchmark}}
+\index{run\_list\_processing\_benchmark@{run\_list\_processing\_benchmark}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_list\_processing\_benchmark()}{run\_list\_processing\_benchmark()}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_a3e5cf2a77cf2b35d2a724f679e5dd7ff} 
+void run\+\_\+list\+\_\+processing\+\_\+benchmark (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__unification__and__terms_8cpp_a3e5cf2a77cf2b35d2a724f679e5dd7ff_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=253pt]{benchmark__unification__and__terms_8cpp_a3e5cf2a77cf2b35d2a724f679e5dd7ff_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__unification__and__terms_8cpp_a5fd9d5c86fda3dc1ebf275d233c59794}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!run\_micro\_unification\_benchmark@{run\_micro\_unification\_benchmark}}
+\index{run\_micro\_unification\_benchmark@{run\_micro\_unification\_benchmark}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_micro\_unification\_benchmark()}{run\_micro\_unification\_benchmark()}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_a5fd9d5c86fda3dc1ebf275d233c59794} 
+void run\+\_\+micro\+\_\+unification\+\_\+benchmark (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__unification__and__terms_8cpp_a5fd9d5c86fda3dc1ebf275d233c59794_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=261pt]{benchmark__unification__and__terms_8cpp_a5fd9d5c86fda3dc1ebf275d233c59794_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__unification__and__terms_8cpp_af82ef501574dfa02ac95f4ed6f2cb0ea}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!run\_negative\_unification\_benchmark@{run\_negative\_unification\_benchmark}}
+\index{run\_negative\_unification\_benchmark@{run\_negative\_unification\_benchmark}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_negative\_unification\_benchmark()}{run\_negative\_unification\_benchmark()}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_af82ef501574dfa02ac95f4ed6f2cb0ea} 
+void run\+\_\+negative\+\_\+unification\+\_\+benchmark (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__unification__and__terms_8cpp_af82ef501574dfa02ac95f4ed6f2cb0ea_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=273pt]{benchmark__unification__and__terms_8cpp_af82ef501574dfa02ac95f4ed6f2cb0ea_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__unification__and__terms_8cpp_adad0f537287e2079686e611f963e1cec}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!run\_stdlib\_list\_operations\_benchmark@{run\_stdlib\_list\_operations\_benchmark}}
+\index{run\_stdlib\_list\_operations\_benchmark@{run\_stdlib\_list\_operations\_benchmark}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_stdlib\_list\_operations\_benchmark()}{run\_stdlib\_list\_operations\_benchmark()}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_adad0f537287e2079686e611f963e1cec} 
+void run\+\_\+stdlib\+\_\+list\+\_\+operations\+\_\+benchmark (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__unification__and__terms_8cpp_adad0f537287e2079686e611f963e1cec_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=279pt]{benchmark__unification__and__terms_8cpp_adad0f537287e2079686e611f963e1cec_icgraph}
+\end{center}
+\end{figure}
+
+
+\label{doc-var-members}
+\Hypertarget{benchmark__unification__and__terms_8cpp_doc-var-members}
+\doxysubsection{Variable Documentation}
+\Hypertarget{benchmark__unification__and__terms_8cpp_a33cb702b50ccc7ea729522e5df1e1d21}\index{benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}!g\_tracker@{g\_tracker}}
+\index{g\_tracker@{g\_tracker}!benchmark\_unification\_and\_terms.cpp@{benchmark\_unification\_and\_terms.cpp}}
+\doxysubsubsection{\texorpdfstring{g\_tracker}{g\_tracker}}
+{\footnotesize\ttfamily \label{benchmark__unification__and__terms_8cpp_a33cb702b50ccc7ea729522e5df1e1d21} 
+\doxymbox{\hyperlink{structMemoryTracker}{Memory\+Tracker}} g\+\_\+tracker\hspace{0.3cm}{\ttfamily [static]}}
+

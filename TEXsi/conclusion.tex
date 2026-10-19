@@ -438,14 +438,14 @@ if (intentions[idx]->status == ExecutionStatus::SUSPENDED) {
 \end{lstlisting}
 \end{minipage}
 
-Although non-runnable intentions are skipped without re-evaluating plan logic, polling the completion flags of suspended intentions still introduces minor cache pollution and CPU pipeline overhead when hundreds of agents wait for long-running animations. A dedicated, event-driven reactive wake-up architecture---where suspended intentions are evicted from the active scheduling vector and re-enqueued exclusively upon signal notification---would eliminate busy-polling entirely.
+Although non-runnable intentions are skipped without re-evaluating plan logic, polling the completion flags of suspended intentions still introduces minor cache pollution and CPU pipeline overhead when hundreds of agents wait for long-running animations. A dedicated, event-driven reactive wake-up architecture, where suspended intentions are evicted from the active scheduling vector and re-enqueued exclusively upon signal notification, would eliminate busy-polling entirely.
 
 \subsection{Push vs. Pull Perception in Real-Time 3D Worlds}
 \label{subsec:conclusion:perception_tradeoffs}
 
 Classical BDI theory \autocite{rao1995bdi,wooldridge2009introduction} posits an autonomous, cyclic \textbf{SENSE} phase wherein the agent actively scans and queries its environment before deliberating. In \emph{VESNAPRO C++}, this active polling model is superseded by a reactive, push-based perception architecture driven by Godot's physics collision signals and spatial trigger areas (\texttt{Area3D}, \texttt{RayCast3D}).
 
-While computationally optimal for dense game environments---incurring zero cognitive overhead during frames where the physical scene remains unchanged---this model introduces specific trade-offs:
+While computationally optimal for dense game environments, incurring zero cognitive overhead during frames where the physical scene remains unchanged, this model introduces specific trade-offs:
 \begin{itemize}
     \item \textbf{Epistemic Latency vs. Event Ingestion:} Physical events (e.g., \texttt{body\_entered}) are buffered asynchronously into the agent's thread-safe event queue (\texttt{event\_queue}). In highly dynamic gameplay with high event frequency, an agent's perception of the world reflects state changes at discrete deliberative ticks rather than instantaneous continuous physics updates.
     \item \textbf{Occlusion and Line-of-Sight Limitations:} Push-based spatial triggers cannot easily capture continuous, passive perception modalities, such as visual line-of-sight across dynamic obstacles or acoustic falloff models. For these modalities, hybrid architectures combining spatial partition structures (BVH octrees) with on-demand raycasting remain necessary.

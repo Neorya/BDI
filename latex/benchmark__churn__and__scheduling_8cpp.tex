@@ -1,0 +1,203 @@
+\doxysection{tests\+\_\+and\+\_\+benchmarks/\+benchmarks/\+benchmark\+\_\+churn\+\_\+and\+\_\+scheduling.cpp File Reference}
+\hypertarget{benchmark__churn__and__scheduling_8cpp}{}\label{benchmark__churn__and__scheduling_8cpp}\index{tests\_and\_benchmarks/benchmarks/benchmark\_churn\_and\_scheduling.cpp@{tests\_and\_benchmarks/benchmarks/benchmark\_churn\_and\_scheduling.cpp}}
+
+
+High-\/\+Frequency Perception Churn, Multi-\/\+Intention Scheduling, and Frame Jitter Benchmark.  
+
+
+{\ttfamily \+\#include $<$iostream$>$}\newline
+{\ttfamily \+\#include $<$vector$>$}\newline
+{\ttfamily \+\#include $<$chrono$>$}\newline
+{\ttfamily \+\#include $<$numeric$>$}\newline
+{\ttfamily \+\#include $<$algorithm$>$}\newline
+{\ttfamily \+\#include $<$cmath$>$}\newline
+{\ttfamily \+\#include $<$iomanip$>$}\newline
+{\ttfamily \+\#include $<$sstream$>$}\newline
+{\ttfamily \+\#include $<$fstream$>$}\newline
+{\ttfamily \+\#include $<$memory$>$}\newline
+{\ttfamily \+\#include $<$random$>$}\newline
+{\ttfamily \+\#include "{}CPP\+\_\+\+LIB/\+bdi\+\_\+core.\+hpp"{}}\newline
+Include dependency graph for benchmark\+\_\+churn\+\_\+and\+\_\+scheduling.\+cpp:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__churn__and__scheduling_8cpp__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \doxymbox{\hyperlink{structScopedSilenceCout}{Scoped\+Silence\+Cout}}
+\item 
+struct \doxymbox{\hyperlink{structProcessMemoryInfo}{Process\+Memory\+Info}}
+\item 
+struct \doxymbox{\hyperlink{structBenchmarkStats}{Benchmark\+Stats}}
+\item 
+class \doxymbox{\hyperlink{classMultiStepConcurrentPlan}{Multi\+Step\+Concurrent\+Plan}}
+\item 
+class \doxymbox{\hyperlink{classSwarmGamePlan}{Swarm\+Game\+Plan}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{structProcessMemoryInfo}{Process\+Memory\+Info}} \doxymbox{\hyperlink{benchmark__churn__and__scheduling_8cpp_a5d197bff5653d6cc9317fbfb04e9ddcc}{get\+\_\+process\+\_\+memory}} ()
+\item 
+\doxymbox{\hyperlink{structBenchmarkStats}{Benchmark\+Stats}} \doxymbox{\hyperlink{benchmark__churn__and__scheduling_8cpp_a2b1bbb79b93f38b75c674e4d26e01d37}{compute\+\_\+stats}} (const std::\+string \&name, std::\+vector$<$ double $>$ \&times\+\_\+us)
+\item 
+void \doxymbox{\hyperlink{benchmark__churn__and__scheduling_8cpp_ac7badca70468ee06e034f6cfd8c8197b}{run\+\_\+perception\+\_\+churn\+\_\+benchmark}} ()
+\item 
+void \doxymbox{\hyperlink{benchmark__churn__and__scheduling_8cpp_ad4e4e6bda159d5c753246d3dd96275a5}{run\+\_\+annotations\+\_\+benchmark}} ()
+\item 
+void \doxymbox{\hyperlink{benchmark__churn__and__scheduling_8cpp_a7b6390df187bad886c4cb57bf2670a86}{run\+\_\+multi\+\_\+intention\+\_\+interleaving\+\_\+benchmark}} ()
+\item 
+void \doxymbox{\hyperlink{benchmark__churn__and__scheduling_8cpp_a6b99e751a303329dbbfebd3627332dd0}{run\+\_\+game\+\_\+loop\+\_\+jitter\+\_\+benchmark}} ()
+\item 
+int \doxymbox{\hyperlink{benchmark__churn__and__scheduling_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4}{main}} ()
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+High-\/\+Frequency Perception Churn, Multi-\/\+Intention Scheduling, and Frame Jitter Benchmark. 
+
+Evaluates:\+
+\begin{DoxyEnumerate}
+\item High-\/frequency perception stream and continuous belief revision (100,000 cycles) with OS Vm\+RSS memory drift tracking.
+\item Epistemic annotations and multi-\/source belief base querying scalability (\+[source(percept)]\+, \+[source(radar)]\+).
+\item Multi-\/intention concurrent interleaving:\+ fair round-\/robin scheduling overhead across 5 to 100 parallel intentions.
+\item Real-\/time frame jitter and budget compliance under game loop conditions (100 -\/ 1,000 active agents, 60/\+120 FPS). 
+\end{DoxyEnumerate}
+
+\label{doc-func-members}
+\Hypertarget{benchmark__churn__and__scheduling_8cpp_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{benchmark__churn__and__scheduling_8cpp_a2b1bbb79b93f38b75c674e4d26e01d37}\index{benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}!compute\_stats@{compute\_stats}}
+\index{compute\_stats@{compute\_stats}!benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}}
+\doxysubsubsection{\texorpdfstring{compute\_stats()}{compute\_stats()}}
+{\footnotesize\ttfamily \label{benchmark__churn__and__scheduling_8cpp_a2b1bbb79b93f38b75c674e4d26e01d37} 
+\doxymbox{\hyperlink{structBenchmarkStats}{Benchmark\+Stats}} compute\+\_\+stats (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{, }\item[{std::\+vector$<$ double $>$ \&}]{times\+\_\+us}{}\end{DoxyParamCaption})}
+
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__churn__and__scheduling_8cpp_a2b1bbb79b93f38b75c674e4d26e01d37_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__churn__and__scheduling_8cpp_a5d197bff5653d6cc9317fbfb04e9ddcc}\index{benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}!get\_process\_memory@{get\_process\_memory}}
+\index{get\_process\_memory@{get\_process\_memory}!benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}}
+\doxysubsubsection{\texorpdfstring{get\_process\_memory()}{get\_process\_memory()}}
+{\footnotesize\ttfamily \label{benchmark__churn__and__scheduling_8cpp_a5d197bff5653d6cc9317fbfb04e9ddcc} 
+\doxymbox{\hyperlink{structProcessMemoryInfo}{Process\+Memory\+Info}} get\+\_\+process\+\_\+memory (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__churn__and__scheduling_8cpp_a5d197bff5653d6cc9317fbfb04e9ddcc_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__churn__and__scheduling_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4}\index{benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}!main@{main}}
+\index{main@{main}!benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}}
+\doxysubsubsection{\texorpdfstring{main()}{main()}}
+{\footnotesize\ttfamily \label{benchmark__churn__and__scheduling_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4} 
+int main (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__churn__and__scheduling_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__churn__and__scheduling_8cpp_ad4e4e6bda159d5c753246d3dd96275a5}\index{benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}!run\_annotations\_benchmark@{run\_annotations\_benchmark}}
+\index{run\_annotations\_benchmark@{run\_annotations\_benchmark}!benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_annotations\_benchmark()}{run\_annotations\_benchmark()}}
+{\footnotesize\ttfamily \label{benchmark__churn__and__scheduling_8cpp_ad4e4e6bda159d5c753246d3dd96275a5} 
+void run\+\_\+annotations\+\_\+benchmark (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=336pt]{benchmark__churn__and__scheduling_8cpp_ad4e4e6bda159d5c753246d3dd96275a5_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=292pt]{benchmark__churn__and__scheduling_8cpp_ad4e4e6bda159d5c753246d3dd96275a5_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__churn__and__scheduling_8cpp_a6b99e751a303329dbbfebd3627332dd0}\index{benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}!run\_game\_loop\_jitter\_benchmark@{run\_game\_loop\_jitter\_benchmark}}
+\index{run\_game\_loop\_jitter\_benchmark@{run\_game\_loop\_jitter\_benchmark}!benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_game\_loop\_jitter\_benchmark()}{run\_game\_loop\_jitter\_benchmark()}}
+{\footnotesize\ttfamily \label{benchmark__churn__and__scheduling_8cpp_a6b99e751a303329dbbfebd3627332dd0} 
+void run\+\_\+game\+\_\+loop\+\_\+jitter\+\_\+benchmark (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=303pt]{benchmark__churn__and__scheduling_8cpp_a6b99e751a303329dbbfebd3627332dd0_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=259pt]{benchmark__churn__and__scheduling_8cpp_a6b99e751a303329dbbfebd3627332dd0_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__churn__and__scheduling_8cpp_a7b6390df187bad886c4cb57bf2670a86}\index{benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}!run\_multi\_intention\_interleaving\_benchmark@{run\_multi\_intention\_interleaving\_benchmark}}
+\index{run\_multi\_intention\_interleaving\_benchmark@{run\_multi\_intention\_interleaving\_benchmark}!benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_multi\_intention\_interleaving\_benchmark()}{run\_multi\_intention\_interleaving\_benchmark()}}
+{\footnotesize\ttfamily \label{benchmark__churn__and__scheduling_8cpp_a7b6390df187bad886c4cb57bf2670a86} 
+void run\+\_\+multi\+\_\+intention\+\_\+interleaving\+\_\+benchmark (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__churn__and__scheduling_8cpp_a7b6390df187bad886c4cb57bf2670a86_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=278pt]{benchmark__churn__and__scheduling_8cpp_a7b6390df187bad886c4cb57bf2670a86_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__churn__and__scheduling_8cpp_ac7badca70468ee06e034f6cfd8c8197b}\index{benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}!run\_perception\_churn\_benchmark@{run\_perception\_churn\_benchmark}}
+\index{run\_perception\_churn\_benchmark@{run\_perception\_churn\_benchmark}!benchmark\_churn\_and\_scheduling.cpp@{benchmark\_churn\_and\_scheduling.cpp}}
+\doxysubsubsection{\texorpdfstring{run\_perception\_churn\_benchmark()}{run\_perception\_churn\_benchmark()}}
+{\footnotesize\ttfamily \label{benchmark__churn__and__scheduling_8cpp_ac7badca70468ee06e034f6cfd8c8197b} 
+void run\+\_\+perception\+\_\+churn\+\_\+benchmark (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=336pt]{benchmark__churn__and__scheduling_8cpp_ac7badca70468ee06e034f6cfd8c8197b_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=262pt]{benchmark__churn__and__scheduling_8cpp_ac7badca70468ee06e034f6cfd8c8197b_icgraph}
+\end{center}
+\end{figure}

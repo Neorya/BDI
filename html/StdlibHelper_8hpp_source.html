@@ -98,20 +98,20 @@ $(function() {
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span></div>
 <div class="foldopen" id="foldopen00043" data-start="{" data-end="}">
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno"><a class="line" href="namespacebdi.html#a3699f67122ad442d3d65d7848013363c">   43</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="namespacebdi.html#a3699f67122ad442d3d65d7848013363c">unify_result</a>(<span class="keyword">const</span> std::vector&lt;Term&gt;&amp; args, <span class="keywordtype">size_t</span> res_idx, <span class="keyword">const</span> <a class="code hl_struct" href="structbdi_1_1Term.html">Term</a>&amp; res_val, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="comment">// 1 - Validate argument boundary constraints</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="comment">// Validate argument boundary constraints</span></div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <span class="keywordflow">if</span> (res_idx &gt;= args.size() || args.empty()) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="comment">// 2 - Find root value of destination term through current substitutions</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="comment">// Find root value of destination term through current substitutions</span></div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <a class="code hl_struct" href="structbdi_1_1Term.html">Term</a> root_target = <a class="code hl_function" href="namespacebdi.html#aa97be1b95c54cf74f5731e4359b1158d">find_root</a>(args[res_idx], subst);</div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="comment">// 3 - If the destination is an unbound variable, bind it to the computed value</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="comment">// If the destination is an unbound variable, bind it to the computed value</span></div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keywordflow">if</span> (root_target.is_variable()) {</div>
 <div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        <span class="keywordtype">int</span> var_id = subst.<a class="code hl_function" href="classbdi_1_1UnionFind.html#a2abc226449405ee2998994ca35f39f5c">get_or_create</a>(root_target.as_variable());</div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        subst.<a class="code hl_function" href="classbdi_1_1UnionFind.html#aeae76493354fa8452f95ce9521776950">bind</a>(var_id, res_val);</div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    }</div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span> </div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="comment">// 4 - Otherwise, require exact logical equality between the ground terms</span></div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="comment">// Otherwise, require exact logical equality between the ground terms</span></div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="keywordflow">return</span> root_target == res_val;</div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>}</div>
 </div>
@@ -125,13 +125,13 @@ $(function() {
 <div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span></div>
 <div class="foldopen" id="foldopen00085" data-start="{" data-end="}">
 <div class="line"><a id="l00085" name="l00085"></a><span class="lineno"><a class="line" href="namespacebdi.html#a6a1e51098573b621f9e1019ca4faf06f">   85</a></span><span class="keyword">inline</span> std::vector&lt;Term&gt; <a class="code hl_function" href="namespacebdi.html#a6a1e51098573b621f9e1019ca4faf06f">get_list_elements</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structbdi_1_1Term.html">Term</a>&amp; list_term, <a class="code hl_typedef" href="namespacebdi.html#aab488e3667d1a819fb170aa403773f18">Substitution</a>&amp; subst) {</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="comment">// 1 - Resolve root term across substitution bindings</span></div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="comment">// Resolve root term across substitution bindings</span></div>
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <a class="code hl_struct" href="structbdi_1_1Term.html">Term</a> root = <a class="code hl_function" href="namespacebdi.html#aa97be1b95c54cf74f5731e4359b1158d">find_root</a>(list_term, subst);</div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span> </div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    <span class="comment">// 2 - Extract vector if the root is confirmed to be a list</span></div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    <span class="comment">// Extract vector if the root is confirmed to be a list</span></div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    <span class="keywordflow">if</span> (root.is_list()) <span class="keywordflow">return</span> root.as_list();</div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span> </div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    <span class="comment">// 3 - Return empty vector for non-list terms</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    <span class="comment">// Return empty vector for non-list terms</span></div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    <span class="keywordflow">return</span> {};</div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>}</div>
 </div>

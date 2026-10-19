@@ -11,11 +11,12 @@ Prolog-\/style logical resolution engine based on the SLD algorithm with backtra
 
 
 
-Collaboration diagram for bdi::\+Resolution\+Engine:\+\nopagebreak
+Collaboration diagram for bdi::\+Resolution\+Engine:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=211pt]{classbdi_1_1ResolutionEngine__coll__graph}
+\includegraphics[height=550pt]{classbdi_1_1ResolutionEngine__coll__graph}
 \end{center}
 \end{figure}
 \doxysubsubsection*{Classes}
@@ -35,7 +36,37 @@ void \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79
 bool \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}{query}} (const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&query, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&uf)
 \begin{DoxyCompactList}\small\item\em Executes a logical query to prove an initial objective. \end{DoxyCompactList}\item 
 void \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708}{set\+\_\+fact\+\_\+query\+\_\+cb}} (std::\+function$<$ std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$(const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&, const \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&)$>$ cb)
+\begin{DoxyCompactList}\small\item\em Sets the callback for connecting with the \doxylink{classbdi_1_1BeliefBase}{Belief\+Base} for fact resolution. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_ae605173d8e90140b003f8132eb398824}{Resolution\+Engine}} ()
+\begin{DoxyCompactList}\small\item\em Default constructor of the \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine} class. Initializes the variable counter to zero. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_ae0333f4326470a85e9e3dd8ea8382fa1}{Resolution\+Engine}} (std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} $>$ base)
+\begin{DoxyCompactList}\small\item\em Alternative constructor to initialize the engine with a pre-\/existing database of clauses. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765}{add\+\_\+clause}} (\doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} clause)
+\begin{DoxyCompactList}\small\item\em Adds a new rule or fact to the resolution database. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}{query}} (const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&query, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&uf)
+\begin{DoxyCompactList}\small\item\em Executes a logical query to prove an initial objective. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708}{set\+\_\+fact\+\_\+query\+\_\+cb}} (std::\+function$<$ std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$(const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&, const \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&)$>$ cb)
 \begin{DoxyCompactList}\small\item\em Sets the callback for connecting with the \doxylink{classbdi_1_1BeliefBase}{Belief\+Base} for fact resolution. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_aa70c7405799f8fb692341dbf0244cce0}{standardize\+\_\+apart}} (const \doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} \&clause)
+\begin{DoxyCompactList}\small\item\em Applies the Standardize Apart transformation to a logical clause. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_a4afb6bfb0965a76000904adba4da3cbd}{resolve\+\_\+dfs}} (std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} $>$ goals, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&uf)
+\begin{DoxyCompactList}\small\item\em Iteratively resolves the list of current goals using backtracking. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_aa70c7405799f8fb692341dbf0244cce0}{standardize\+\_\+apart}} (const \doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} \&clause)
+\begin{DoxyCompactList}\small\item\em Applies the Standardize Apart transformation to a logical clause. \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_a4afb6bfb0965a76000904adba4da3cbd}{resolve\+\_\+dfs}} (std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} $>$ goals, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&uf)
+\begin{DoxyCompactList}\small\item\em Iteratively resolves the list of current goals using backtracking. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} $>$ \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_af5284f9b48dd0abe5512140bb1dceee4}{database}}
+\begin{DoxyCompactList}\small\item\em Stores the database of all clauses (rules and facts) loaded into the engine. \end{DoxyCompactList}\item 
+int \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_ac0952e7723970de74dca9d4ca178206f}{variable\+\_\+suffix\+\_\+counter}}
+\begin{DoxyCompactList}\small\item\em Progressive counter used to generate unique suffixes for variables. \end{DoxyCompactList}\item 
+std::\+function$<$ std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$(const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&, const \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&)$>$ \doxymbox{\hyperlink{classbdi_1_1ResolutionEngine_ae31ced3b20a004520f214c26ec6ee6b4}{fact\+\_\+query\+\_\+cb}}
+\begin{DoxyCompactList}\small\item\em Optional callback used to directly query facts stored in the agent\textquotesingle{}s \doxylink{classbdi_1_1BeliefBase}{Belief\+Base}. \end{DoxyCompactList}\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
@@ -48,7 +79,7 @@ This class represents the agent\textquotesingle{}s inferential engine. It receiv
 \doxysubsection{Constructor \& Destructor Documentation}
 \Hypertarget{classbdi_1_1ResolutionEngine_ae605173d8e90140b003f8132eb398824}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!ResolutionEngine@{ResolutionEngine}}
 \index{ResolutionEngine@{ResolutionEngine}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
-\doxysubsubsection{\texorpdfstring{ResolutionEngine()}{ResolutionEngine()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+\doxysubsubsection{\texorpdfstring{ResolutionEngine()}{ResolutionEngine()}\hspace{0.1cm}{\footnotesize\ttfamily [1/4]}}
 {\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_ae605173d8e90140b003f8132eb398824} 
 bdi::\+\+Resolution\+Engine::\+\+Resolution\+Engine (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -58,7 +89,32 @@ Default constructor of the \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+E
 
 Constructor of the \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine} class, resets the variable suffix counter. \Hypertarget{classbdi_1_1ResolutionEngine_ae0333f4326470a85e9e3dd8ea8382fa1}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!ResolutionEngine@{ResolutionEngine}}
 \index{ResolutionEngine@{ResolutionEngine}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
-\doxysubsubsection{\texorpdfstring{ResolutionEngine()}{ResolutionEngine()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+\doxysubsubsection{\texorpdfstring{ResolutionEngine()}{ResolutionEngine()}\hspace{0.1cm}{\footnotesize\ttfamily [2/4]}}
+{\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_ae0333f4326470a85e9e3dd8ea8382fa1} 
+bdi::\+\+Resolution\+Engine::\+\+Resolution\+Engine (\begin{DoxyParamCaption}\item[{std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} $>$}]{base}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Alternative constructor to initialize the engine with a pre-\/existing database of clauses. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em base} & Vector of initial clauses to load into the database. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classbdi_1_1ResolutionEngine_ae605173d8e90140b003f8132eb398824}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!ResolutionEngine@{ResolutionEngine}}
+\index{ResolutionEngine@{ResolutionEngine}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{ResolutionEngine()}{ResolutionEngine()}\hspace{0.1cm}{\footnotesize\ttfamily [3/4]}}
+{\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_ae605173d8e90140b003f8132eb398824} 
+bdi::\+\+Resolution\+Engine::\+\+Resolution\+Engine (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Default constructor of the \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine} class. Initializes the variable counter to zero. 
+
+\Hypertarget{classbdi_1_1ResolutionEngine_ae0333f4326470a85e9e3dd8ea8382fa1}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!ResolutionEngine@{ResolutionEngine}}
+\index{ResolutionEngine@{ResolutionEngine}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{ResolutionEngine()}{ResolutionEngine()}\hspace{0.1cm}{\footnotesize\ttfamily [4/4]}}
 {\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_ae0333f4326470a85e9e3dd8ea8382fa1} 
 bdi::\+\+Resolution\+Engine::\+\+Resolution\+Engine (\begin{DoxyParamCaption}\item[{std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} $>$}]{base}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -78,7 +134,22 @@ Alternative constructor to initialize the engine with a pre-\/existing database 
 \doxysubsection{Member Function Documentation}
 \Hypertarget{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!add\_clause@{add\_clause}}
 \index{add\_clause@{add\_clause}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
-\doxysubsubsection{\texorpdfstring{add\_clause()}{add\_clause()}}
+\doxysubsubsection{\texorpdfstring{add\_clause()}{add\_clause()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765} 
+void bdi::\+\+Resolution\+Engine::\+add\+\_\+clause (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}}}]{clause}{}\end{DoxyParamCaption})}
+
+
+
+Adds a new rule or fact to the resolution database. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em clause} & The clause to add. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!add\_clause@{add\_clause}}
+\index{add\_clause@{add\_clause}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{add\_clause()}{add\_clause()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765} 
 void bdi::\+\+Resolution\+Engine::\+add\+\_\+clause (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}}}]{clause}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -95,9 +166,45 @@ Inserts a new clause (fact or rule) into the resolution engine\textquotesingle{}
 {\em clause} & The clause to add to the end of the database vector. \\
 \hline
 \end{DoxyParams}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1ResolutionEngine_a6f0b335cb70d31175922cd79dbcd2765_icgraph}
+\end{center}
+\end{figure}
 \Hypertarget{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!query@{query}}
 \index{query@{query}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
-\doxysubsubsection{\texorpdfstring{query()}{query()}}
+\doxysubsubsection{\texorpdfstring{query()}{query()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe} 
+bool bdi::\+\+Resolution\+Engine::\+query (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{query}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{uf}{}\end{DoxyParamCaption})}
+
+
+
+Executes a logical query to prove an initial objective. 
+
+Inserts the query literal as the first goal and starts the SLD resolution algorithm. 
+\begin{DoxyParams}{Parameters}
+{\em \doxylink{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}{query}} & The literal representing the hypothesis or objective to prove. \\
+\hline
+{\em uf} & Reference structure that will contain the final variable substitutions. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if the objective was successfully proven, false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!query@{query}}
+\index{query@{query}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{query()}{query()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe} 
 bool bdi::\+\+Resolution\+Engine::\+query (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{query\+\_\+lit}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{uf}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -127,9 +234,93 @@ true if the objective was successfully proven, false otherwise.
 \begin{DoxyReturn}{Returns}
 true if the literal was proven, false otherwise. 
 \end{DoxyReturn}
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1ResolutionEngine_a61b6856f347741fb43582cd71f96f1fe_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{classbdi_1_1ResolutionEngine_a4afb6bfb0965a76000904adba4da3cbd}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!resolve\_dfs@{resolve\_dfs}}
+\index{resolve\_dfs@{resolve\_dfs}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{resolve\_dfs()}{resolve\_dfs()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_a4afb6bfb0965a76000904adba4da3cbd} 
+bool bdi::\+\+Resolution\+Engine::\+resolve\+\_\+dfs (\begin{DoxyParamCaption}\item[{std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} $>$}]{goals}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{uf}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Iteratively resolves the list of current goals using backtracking. 
+
+This is the algorithmic core of the inferential engine. It takes a list of goals and attempts to prove them one by one. If a goal fails, it retrieves the last \doxylink{structbdi_1_1ResolutionEngine_1_1ChoicePoint}{Choice\+Point} from the stack and resumes the search from an alternative rule (backtracking). 
+\begin{DoxyParams}{Parameters}
+{\em goals} & The vector of goals to prove. \\
+\hline
+{\em uf} & The substitution environment (\doxylink{classbdi_1_1UnionFind}{Union\+Find}) updated in case of success. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if all goals have been proven, false otherwise. 
+\end{DoxyReturn}
+\Hypertarget{classbdi_1_1ResolutionEngine_a4afb6bfb0965a76000904adba4da3cbd}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!resolve\_dfs@{resolve\_dfs}}
+\index{resolve\_dfs@{resolve\_dfs}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{resolve\_dfs()}{resolve\_dfs()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_a4afb6bfb0965a76000904adba4da3cbd} 
+bool bdi::\+\+Resolution\+Engine::\+resolve\+\_\+dfs (\begin{DoxyParamCaption}\item[{std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} $>$}]{initial\+\_\+goals}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{uf}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [private]}}
+
+
+
+Iteratively resolves the list of current goals using backtracking. 
+
+Iterative SLD resolution algorithm with backtracking stack management (Choice\+Points).
+
+This is the algorithmic core of the inferential engine. It takes a list of goals and attempts to prove them one by one. If a goal fails, it retrieves the last \doxylink{structbdi_1_1ResolutionEngine_1_1ChoicePoint}{Choice\+Point} from the stack and resumes the search from an alternative rule (backtracking). 
+\begin{DoxyParams}{Parameters}
+{\em goals} & The vector of goals to prove. \\
+\hline
+{\em uf} & The substitution environment (\doxylink{classbdi_1_1UnionFind}{Union\+Find}) updated in case of success. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if all goals have been proven, false otherwise.
+\end{DoxyReturn}
+
+\begin{DoxyParams}{Parameters}
+{\em initial\+\_\+goals} & Vector of initial goals to prove. \\
+\hline
+{\em uf} & \doxylink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution} to update with the final variable bindings. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+True if the goals are successfully proved, false otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1ResolutionEngine_a4afb6bfb0965a76000904adba4da3cbd_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1ResolutionEngine_a4afb6bfb0965a76000904adba4da3cbd_icgraph}
+\end{center}
+\end{figure}
 \Hypertarget{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!set\_fact\_query\_cb@{set\_fact\_query\_cb}}
 \index{set\_fact\_query\_cb@{set\_fact\_query\_cb}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
-\doxysubsubsection{\texorpdfstring{set\_fact\_query\_cb()}{set\_fact\_query\_cb()}}
+\doxysubsubsection{\texorpdfstring{set\_fact\_query\_cb()}{set\_fact\_query\_cb()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708} 
 void bdi::\+\+Resolution\+Engine::\+set\+\_\+fact\+\_\+query\+\_\+cb (\begin{DoxyParamCaption}\item[{std::\+function$<$ std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$(const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&, const \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&)$>$}]{cb}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -142,8 +333,121 @@ Sets the callback for connecting with the \doxylink{classbdi_1_1BeliefBase}{Beli
 {\em cb} & The callback function to register. \\
 \hline
 \end{DoxyParams}
+\Hypertarget{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!set\_fact\_query\_cb@{set\_fact\_query\_cb}}
+\index{set\_fact\_query\_cb@{set\_fact\_query\_cb}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{set\_fact\_query\_cb()}{set\_fact\_query\_cb()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_ad4610498fe16536fd26f8d438240f708} 
+void bdi::\+\+Resolution\+Engine::\+set\+\_\+fact\+\_\+query\+\_\+cb (\begin{DoxyParamCaption}\item[{std::\+function$<$ std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$(const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&, const \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&)$>$}]{cb}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
 
-The documentation for this class was generated from the following file:\+\begin{DoxyCompactItemize}
+
+Sets the callback for connecting with the \doxylink{classbdi_1_1BeliefBase}{Belief\+Base} for fact resolution. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em cb} & The callback function to register. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classbdi_1_1ResolutionEngine_aa70c7405799f8fb692341dbf0244cce0}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!standardize\_apart@{standardize\_apart}}
+\index{standardize\_apart@{standardize\_apart}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{standardize\_apart()}{standardize\_apart()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_aa70c7405799f8fb692341dbf0244cce0} 
+\doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} bdi::\+\+Resolution\+Engine::\+standardize\+\_\+apart (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} \&}]{clause}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Applies the Standardize Apart transformation to a logical clause. 
+
+To avoid name collisions between variables with the same name in different rules (e.\+g., variable \textquotesingle{}X\textquotesingle{} in Rule 1 and variable \textquotesingle{}X\textquotesingle{} in Rule 2), this function creates a copy of the clause by renaming all variables with a unique, progressive numerical suffix. 
+\begin{DoxyParams}{Parameters}
+{\em clause} & The original clause to normalize. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+A new clause with refreshed variables connected to a unique scope. 
+\end{DoxyReturn}
+\Hypertarget{classbdi_1_1ResolutionEngine_aa70c7405799f8fb692341dbf0244cce0}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!standardize\_apart@{standardize\_apart}}
+\index{standardize\_apart@{standardize\_apart}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{standardize\_apart()}{standardize\_apart()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_aa70c7405799f8fb692341dbf0244cce0} 
+\doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} bdi::\+\+Resolution\+Engine::\+standardize\+\_\+apart (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} \&}]{clause}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [private]}}
+
+
+
+Applies the Standardize Apart transformation to a logical clause. 
+
+Inline implementation of standardize\+\_\+apart for variable scope isolation.
+
+To avoid name collisions between variables with the same name in different rules (e.\+g., variable \textquotesingle{}X\textquotesingle{} in Rule 1 and variable \textquotesingle{}X\textquotesingle{} in Rule 2), this function creates a copy of the clause by renaming all variables with a unique, progressive numerical suffix. 
+\begin{DoxyParams}{Parameters}
+{\em clause} & The original clause to normalize. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+A new clause with refreshed variables connected to a unique scope.
+\end{DoxyReturn}
+
+\begin{DoxyParams}{Parameters}
+{\em clause} & \doxylink{structbdi_1_1Clause}{Clause} to standardize. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Standardized clause. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1ResolutionEngine_aa70c7405799f8fb692341dbf0244cce0_cgraph}
+\end{center}
+\end{figure}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1ResolutionEngine_aa70c7405799f8fb692341dbf0244cce0_icgraph}
+\end{center}
+\end{figure}
+
+
+\label{doc-variable-members}
+\Hypertarget{classbdi_1_1ResolutionEngine_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{classbdi_1_1ResolutionEngine_af5284f9b48dd0abe5512140bb1dceee4}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!database@{database}}
+\index{database@{database}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{database}{database}}
+{\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_af5284f9b48dd0abe5512140bb1dceee4} 
+std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Clause}{Clause}} $>$ bdi::\+\+Resolution\+Engine::\+database\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Stores the database of all clauses (rules and facts) loaded into the engine. 
+
+\Hypertarget{classbdi_1_1ResolutionEngine_ae31ced3b20a004520f214c26ec6ee6b4}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!fact\_query\_cb@{fact\_query\_cb}}
+\index{fact\_query\_cb@{fact\_query\_cb}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{fact\_query\_cb}{fact\_query\_cb}}
+{\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_ae31ced3b20a004520f214c26ec6ee6b4} 
+std::\+function$<$ std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$(const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&, const \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&)$>$ bdi::\+\+Resolution\+Engine::\+fact\+\_\+query\+\_\+cb\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Optional callback used to directly query facts stored in the agent\textquotesingle{}s \doxylink{classbdi_1_1BeliefBase}{Belief\+Base}. 
+
+\Hypertarget{classbdi_1_1ResolutionEngine_ac0952e7723970de74dca9d4ca178206f}\index{bdi::ResolutionEngine@{bdi::ResolutionEngine}!variable\_suffix\_counter@{variable\_suffix\_counter}}
+\index{variable\_suffix\_counter@{variable\_suffix\_counter}!bdi::ResolutionEngine@{bdi::ResolutionEngine}}
+\doxysubsubsection{\texorpdfstring{variable\_suffix\_counter}{variable\_suffix\_counter}}
+{\footnotesize\ttfamily \label{classbdi_1_1ResolutionEngine_ac0952e7723970de74dca9d4ca178206f} 
+int bdi::\+\+Resolution\+Engine::\+variable\+\_\+suffix\+\_\+counter\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Progressive counter used to generate unique suffixes for variables. 
+
+
+
+The documentation for this class was generated from the following files:\+\begin{DoxyCompactItemize}
 \item 
-TRANSPILER/\+\+CPP\+\_\+\+LIB/\+resolution/\+Resolution.\+hpp\end{DoxyCompactItemize}
+TRANSPILER/\+\+CPP\+\_\+\+LIB/\+resolution/\+\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2resolution_2Resolution_8hpp}{Resolution.\+hpp}}\item 
+godot\+\_\+bdi\+\_\+plugin/\+demo/\+addons/\+bdi\+\_\+agent/\+\+CPP\+\_\+\+LIB/\+resolution/\+\doxymbox{\hyperlink{godot__bdi__plugin_2demo_2addons_2bdi__agent_2CPP__LIB_2resolution_2Resolution_8hpp}{Resolution.\+hpp}}\end{DoxyCompactItemize}

@@ -1,0 +1,79 @@
+\doxysection{Stdlib\+Belief.\+hpp}
+\hypertarget{TRANSPILER_2CPP__LIB_2stdlib_2StdlibBelief_8hpp_source}{}\label{TRANSPILER_2CPP__LIB_2stdlib_2StdlibBelief_8hpp_source}\index{TRANSPILER/CPP\_LIB/stdlib/StdlibBelief.hpp@{TRANSPILER/CPP\_LIB/stdlib/StdlibBelief.hpp}}
+\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2stdlib_2StdlibBelief_8hpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#ifndef\ BDI\_STDLIB\_BELIEF\_HPP}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#define\ BDI\_STDLIB\_BELIEF\_HPP}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2stdlib_2StdlibHelper_8hpp}{StdlibHelper.hpp}}"{}}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{keyword}{namespace\ }\doxymbox{\hyperlink{namespacebdi}{bdi}}\ \{}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00029\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{namespacebdi_aebc61884d0d5826c13a7259e5853947e}{action\_findall}}(\doxymbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ subst)\ \{}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{comment}{//\ Validate\ minimum\ argument\ count:\ Template,\ Query,\ ResultList}}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordflow}{if}\ (args.size()\ <\ 3)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00032\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\ template\_term\ =\ args[0];}
+\DoxyCodeLine{00033\ \ \ \ \ }
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{comment}{//\ Resolve\ root\ term\ of\ Query\ pattern\ and\ verify\ it\ is\ a\ literal}}
+\DoxyCodeLine{00035\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\ query\_term\ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[1],\ subst);}
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{keywordflow}{if}\ (!query\_term.\doxymbox{\hyperlink{structbdi_1_1Term_a63f3c1dae68c8e08cf9829b6b0a08fd9}{is\_literal}}())\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{comment}{//\ Query\ the\ agent's\ BeliefBase\ for\ all\ matching\ substitutions}}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keyword}{auto}\ solutions\ =\ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a345178c3a1f8c8088f8ec026814d31d3}{query\_beliefs}}(query\_term.\doxymbox{\hyperlink{structbdi_1_1Term_a68d14b4e6d8c9e9caf8b354849a81de4}{as\_literal}}());}
+\DoxyCodeLine{00040\ \ \ \ \ std::vector<Term>\ output\_list;}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{comment}{//\ For\ each\ solution\ substitution,\ instantiate\ the\ Template\ term}}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ s\ :\ solutions)\ \{}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\ combined\ =\ subst;}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ pair\ :\ s.get\_bindings())\ \{}
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ var\_id\ =\ combined.\doxymbox{\hyperlink{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c}{get\_or\_create}}(pair.first);}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ \ \ \ \ combined.\doxymbox{\hyperlink{classbdi_1_1UnionFind_aeae76493354fa8452f95ce9521776950}{bind}}(var\_id,\ pair.second);}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ output\_list.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(template\_term,\ combined));}
+\DoxyCodeLine{00050\ \ \ \ \ \}}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{comment}{//\ Unify\ instantiated\ list\ of\ results\ with\ destination\ list\ variable}}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3699f67122ad442d3d65d7848013363c}{unify\_result}}(args,\ 2,\ \doxymbox{\hyperlink{structbdi_1_1Term_aa6e754a0f28829f9eb123dc8e8d52025}{Term::create\_list}}(output\_list),\ subst);}
+\DoxyCodeLine{00054\ \}}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00067\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{namespacebdi_a2e35801521d94594a2217554d400d7fe}{action\_abolish}}(\doxymbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ subst)\ \{}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{comment}{//\ Validate\ that\ a\ pattern\ argument\ is\ supplied}}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keywordflow}{if}\ (args.empty())\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{comment}{//\ Resolve\ root\ term\ of\ the\ pattern}}
+\DoxyCodeLine{00072\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\ pattern\ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[0],\ subst);}
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{comment}{//\ Verify\ literal\ type\ and\ remove\ matching\ facts\ from\ the\ BeliefBase}}
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordflow}{if}\ (pattern.\doxymbox{\hyperlink{structbdi_1_1Term_a63f3c1dae68c8e08cf9829b6b0a08fd9}{is\_literal}}())\ \{}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ lit\ =\ pattern.\doxymbox{\hyperlink{structbdi_1_1Term_a68d14b4e6d8c9e9caf8b354849a81de4}{as\_literal}}();}
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c}{remove\_belief}}(lit.\doxymbox{\hyperlink{structbdi_1_1Literal_a4ce944c644b22336d33e5927577d8c8f}{functor}},\ lit.\doxymbox{\hyperlink{structbdi_1_1Literal_ace1102346cdf689854043545dbf20e07}{args}});}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00079\ \ \ \ \ \}}
+\DoxyCodeLine{00080\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00081\ \}}
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00094\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{namespacebdi_a6edca5cc761f4c4542f2caa03d174f75}{action\_count}}(\doxymbox{\hyperlink{classbdi_1_1AgentContext}{AgentContext}}\&\ ctx,\ \textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ subst)\ \{}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{comment}{//\ Validate\ argument\ count\ (requires\ Pattern\ and\ Counter)}}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordflow}{if}\ (args.size()\ <\ 2)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{comment}{//\ Resolve\ query\ pattern}}
+\DoxyCodeLine{00099\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\ pattern\ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[0],\ subst);}
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{keywordtype}{double}\ counter\ =\ 0;}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ \ \ \ \ \textcolor{comment}{//\ Query\ the\ BeliefBase\ and\ count\ the\ number\ of\ matching\ instances}}
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordflow}{if}\ (pattern.\doxymbox{\hyperlink{structbdi_1_1Term_a63f3c1dae68c8e08cf9829b6b0a08fd9}{is\_literal}}())\ \{}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ solutions\ =\ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a345178c3a1f8c8088f8ec026814d31d3}{query\_beliefs}}(pattern.\doxymbox{\hyperlink{structbdi_1_1Term_a68d14b4e6d8c9e9caf8b354849a81de4}{as\_literal}}());}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ counter\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{double}\textcolor{keyword}{>}(solutions.size());}
+\DoxyCodeLine{00106\ \ \ \ \ \}}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{comment}{//\ Unify\ the\ numeric\ count\ with\ the\ destination\ term\ (args[1])}}
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3699f67122ad442d3d65d7848013363c}{unify\_result}}(args,\ 1,\ \doxymbox{\hyperlink{structbdi_1_1Term_aa89ad3239ab4de3a5d29e46007ec0084}{Term::create\_number}}(counter),\ subst);}
+\DoxyCodeLine{00110\ \}}
+\DoxyCodeLine{00111\ }
+\DoxyCodeLine{00112\ \}}
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00114\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ BDI\_STDLIB\_BELIEF\_HPP}}
+
+\end{DoxyCode}

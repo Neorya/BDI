@@ -1,0 +1,68 @@
+\doxysection{TRANSPILER/\+\+CPP\+\_\+\+LIB/\+agent/\+\+Agent\+Context.hpp File Reference}
+\hypertarget{TRANSPILER_2CPP__LIB_2agent_2AgentContext_8hpp}{}\label{TRANSPILER_2CPP__LIB_2agent_2AgentContext_8hpp}\index{TRANSPILER/CPP\_LIB/agent/AgentContext.hpp@{TRANSPILER/CPP\_LIB/agent/AgentContext.hpp}}
+
+
+Execution interface for agent plans.  
+
+
+{\ttfamily \+\#include "{}../\+types/\+\+Types.\+hpp"{}}\newline
+{\ttfamily \+\#include "{}Event.\+hpp"{}}\newline
+{\ttfamily \+\#include $<$functional$>$}\newline
+{\ttfamily \+\#include $<$mutex$>$}\newline
+Include dependency graph for Agent\+Context.\+hpp:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{TRANSPILER_2CPP__LIB_2agent_2AgentContext_8hpp__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{TRANSPILER_2CPP__LIB_2agent_2AgentContext_8hpp__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+class \doxymbox{\hyperlink{classbdi_1_1AgentContext}{bdi::\+\+Agent\+Context}}
+\begin{DoxyCompactList}\small\item\em Abstract interface that provides access to the agent\textquotesingle{}s internal state and the environment. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Namespaces}
+\begin{DoxyCompactItemize}
+\item 
+namespace \doxymbox{\hyperlink{namespacebdi}{bdi}}
+\begin{DoxyCompactList}\small\item\em Namespace that encloses all the classes and structures of the BDI framework. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+using \doxymbox{\hyperlink{namespacebdi_a6898fbe530c74c1e17f155f7a695a13f}{bdi::\+\+Custom\+Action}} = std::\+function$<$bool(\doxymbox{\hyperlink{classbdi_1_1AgentContext}{Agent\+Context}}\&, const std::\+vector$<$\doxymbox{\hyperlink{structbdi_1_1Term}{Term}}$>$\&, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&)$>$
+\begin{DoxyCompactList}\small\item\em Definition of a custom function for the user. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+enum class \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::\+\+Execution\+Status}} \{ \newline
+\doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::\+\+RUNNING}}
+, \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::\+\+SUCCESS}}
+, \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::\+\+FAILED}}
+, \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea0cb707127aebaa0023eb38363993843a}{bdi::\+\+SUSPENDED}}
+, \newline
+\doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::\+\+RUNNING}}
+, \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::\+\+SUCCESS}}
+, \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::\+\+FAILED}}
+, \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea0cb707127aebaa0023eb38363993843a}{bdi::\+\+SUSPENDED}}
+ \}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+static std::\+mutex \doxymbox{\hyperlink{namespacebdi_af8198af78ece808b3a95e1641851d519}{bdi::\+global\+\_\+io\+\_\+mutex}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Execution interface for agent plans. 
+
+Defines the communication protocol between plan execution (Intention) and the internal agent state (Belief Base, Event Queue). 

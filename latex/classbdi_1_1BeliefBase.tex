@@ -11,11 +11,12 @@ Indexed database of the agent\textquotesingle{}s beliefs.
 
 
 
-Collaboration diagram for bdi::\+Belief\+Base:\+\nopagebreak
+Collaboration diagram for bdi::\+Belief\+Base:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=234pt]{classbdi_1_1BeliefBase__coll__graph}
+\includegraphics[height=550pt]{classbdi_1_1BeliefBase__coll__graph}
 \end{center}
 \end{figure}
 \doxysubsubsection*{Public Member Functions}
@@ -32,7 +33,26 @@ std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa40377
 bool \doxymbox{\hyperlink{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8}{contains}} (const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&q) const
 \begin{DoxyCompactList}\small\item\em Checks if at least one fact exists that unifies with the query. \end{DoxyCompactList}\item 
 void \doxymbox{\hyperlink{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}{remove}} (const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&target\+\_\+literal)
+\begin{DoxyCompactList}\small\item\em Removes facts that exactly match the provided literal. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40}{set\+Resolution\+Engine}} (\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \texorpdfstring{$\ast$}{*}re)
+\begin{DoxyCompactList}\small\item\em Links the resolution engine to the \doxylink{classbdi_1_1BeliefBase}{Belief\+Base}. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748}{add}} (const std::\+string \&functor, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ annots=\{\})
+\begin{DoxyCompactList}\small\item\em Adds a new belief to the knowledge base. \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$ \doxymbox{\hyperlink{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2}{query\+\_\+facts}} (const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&q, const \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&initial\+\_\+subst=\{\}) const
+\begin{DoxyCompactList}\small\item\em Queries only the facts (ignoring the rules). \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$ \doxymbox{\hyperlink{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}{query}} (const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&q, const \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&initial\+\_\+subst=\{\}) const
+\begin{DoxyCompactList}\small\item\em Finds all possible substitutions that satisfy a query (facts + rules). \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8}{contains}} (const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&q) const
+\begin{DoxyCompactList}\small\item\em Checks if at least one fact exists that unifies with the query. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}{remove}} (const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&target\+\_\+literal)
 \begin{DoxyCompactList}\small\item\em Removes facts that exactly match the provided literal. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+std::\+multimap$<$ std::\+string, \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} $>$ \doxymbox{\hyperlink{classbdi_1_1BeliefBase_a20b0b1933412062e80fd438e813ae45d}{facts}}
+\begin{DoxyCompactList}\small\item\em Indexed container of facts (functor -\/\texorpdfstring{$>$}{>} \doxylink{structbdi_1_1Literal}{Literal}). \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{classbdi_1_1BeliefBase_a4829aaa1989289b7728a46cccd26a4cf}{resolution\+\_\+engine\+\_\+ptr}} = nullptr
+\begin{DoxyCompactList}\small\item\em Optional pointer to the resolution engine for logical rules. \end{DoxyCompactList}\end{DoxyCompactItemize}
 
 
 \doxysubsection{Detailed Description}
@@ -47,7 +67,7 @@ Fundamental for BDI reasoning, supports multiple queries:\+ a single query can r
 \doxysubsection{Member Function Documentation}
 \Hypertarget{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748}\index{bdi::BeliefBase@{bdi::BeliefBase}!add@{add}}
 \index{add@{add}!bdi::BeliefBase@{bdi::BeliefBase}}
-\doxysubsubsection{\texorpdfstring{add()}{add()}}
+\doxysubsubsection{\texorpdfstring{add()}{add()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748} 
 void bdi::\+\+Belief\+Base::\+add (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$}]{annots}{ = {\ttfamily \{\}}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -64,9 +84,36 @@ Adds a new belief to the knowledge base.
 {\em annots} & Optional annotations (e.\+g., source of the data). \\
 \hline
 \end{DoxyParams}
+\Hypertarget{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748}\index{bdi::BeliefBase@{bdi::BeliefBase}!add@{add}}
+\index{add@{add}!bdi::BeliefBase@{bdi::BeliefBase}}
+\doxysubsubsection{\texorpdfstring{add()}{add()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748} 
+void bdi::\+\+Belief\+Base::\+add (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$}]{annots}{ = {\ttfamily \{\}}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Adds a new belief to the knowledge base. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & The name of the fact. \\
+\hline
+{\em args} & The arguments of the fact. \\
+\hline
+{\em annots} & Optional annotations (e.\+g., source of the data). \\
+\hline
+\end{DoxyParams}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1BeliefBase_a6229c15252259d7c63c7d2caa33ea748_icgraph}
+\end{center}
+\end{figure}
 \Hypertarget{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8}\index{bdi::BeliefBase@{bdi::BeliefBase}!contains@{contains}}
 \index{contains@{contains}!bdi::BeliefBase@{bdi::BeliefBase}}
-\doxysubsubsection{\texorpdfstring{contains()}{contains()}}
+\doxysubsubsection{\texorpdfstring{contains()}{contains()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8} 
 bool bdi::\+\+Belief\+Base::\+contains (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{q}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -82,7 +129,34 @@ Checks if at least one fact exists that unifies with the query.
 \begin{DoxyReturn}{Returns}
 True if at least one solution exists, False otherwise. 
 \end{DoxyReturn}
-Here is the call graph for this function:\+\nopagebreak
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8}\index{bdi::BeliefBase@{bdi::BeliefBase}!contains@{contains}}
+\index{contains@{contains}!bdi::BeliefBase@{bdi::BeliefBase}}
+\doxysubsubsection{\texorpdfstring{contains()}{contains()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_abbf2571603dc9c36cb58c470847871e8} 
+bool bdi::\+\+Belief\+Base::\+contains (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{q}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Checks if at least one fact exists that unifies with the query. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em q} & The logical query. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+True if at least one solution exists, False otherwise. 
+\end{DoxyReturn}
+Here is the call graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -91,7 +165,7 @@ Here is the call graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}\index{bdi::BeliefBase@{bdi::BeliefBase}!query@{query}}
 \index{query@{query}!bdi::BeliefBase@{bdi::BeliefBase}}
-\doxysubsubsection{\texorpdfstring{query()}{query()}}
+\doxysubsubsection{\texorpdfstring{query()}{query()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572} 
 std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$ bdi::\+\+Belief\+Base::\+query (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{q}{, }\item[{const \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{initial\+\_\+subst}{ = {\ttfamily \{\}}}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -111,7 +185,30 @@ Implements the core of logical reasoning. First searches among explicit facts. I
 \begin{DoxyReturn}{Returns}
 std::\+vector$<$\+Substitution$>$ List of all solutions found. 
 \end{DoxyReturn}
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572}\index{bdi::BeliefBase@{bdi::BeliefBase}!query@{query}}
+\index{query@{query}!bdi::BeliefBase@{bdi::BeliefBase}}
+\doxysubsubsection{\texorpdfstring{query()}{query()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_ab35a6c47d378aa85c03c61a81b487572} 
+std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$ bdi::\+\+Belief\+Base::\+query (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{q}{, }\item[{const \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{initial\+\_\+subst}{ = {\ttfamily \{\}}}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Finds all possible substitutions that satisfy a query (facts + rules). 
+
+Implements the core of logical reasoning. First searches among explicit facts. If nothing is found (or to search for further logical paths), it tries to solve the query through the rules in the \doxylink{classbdi_1_1ResolutionEngine}{Resolution\+Engine} (if connected).
+
+
+\begin{DoxyParams}{Parameters}
+{\em q} & The literal to search for (can contain variables). \\
+\hline
+{\em initial\+\_\+subst} & Any existing variable bindings. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+std::\+vector$<$\+Substitution$>$ List of all solutions found. 
+\end{DoxyReturn}
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -120,7 +217,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2}\index{bdi::BeliefBase@{bdi::BeliefBase}!query\_facts@{query\_facts}}
 \index{query\_facts@{query\_facts}!bdi::BeliefBase@{bdi::BeliefBase}}
-\doxysubsubsection{\texorpdfstring{query\_facts()}{query\_facts()}}
+\doxysubsubsection{\texorpdfstring{query\_facts()}{query\_facts()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2} 
 std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$ bdi::\+\+Belief\+Base::\+query\+\_\+facts (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{q}{, }\item[{const \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{initial\+\_\+subst}{ = {\ttfamily \{\}}}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -138,9 +235,37 @@ Queries only the facts (ignoring the rules).
 \begin{DoxyReturn}{Returns}
 Vector of substitution maps. 
 \end{DoxyReturn}
+\Hypertarget{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2}\index{bdi::BeliefBase@{bdi::BeliefBase}!query\_facts@{query\_facts}}
+\index{query\_facts@{query\_facts}!bdi::BeliefBase@{bdi::BeliefBase}}
+\doxysubsubsection{\texorpdfstring{query\_facts()}{query\_facts()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2} 
+std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$ bdi::\+\+Belief\+Base::\+query\+\_\+facts (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{q}{, }\item[{const \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{initial\+\_\+subst}{ = {\ttfamily \{\}}}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Queries only the facts (ignoring the rules). 
+
+
+\begin{DoxyParams}{Parameters}
+{\em q} & The query to execute. \\
+\hline
+{\em initial\+\_\+subst} & Initial substitution map. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Vector of substitution maps. 
+\end{DoxyReturn}
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1BeliefBase_a055af0831d13bd2520f74e60ce7f52c2_icgraph}
+\end{center}
+\end{figure}
 \Hypertarget{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}\index{bdi::BeliefBase@{bdi::BeliefBase}!remove@{remove}}
 \index{remove@{remove}!bdi::BeliefBase@{bdi::BeliefBase}}
-\doxysubsubsection{\texorpdfstring{remove()}{remove()}}
+\doxysubsubsection{\texorpdfstring{remove()}{remove()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49} 
 void bdi::\+\+Belief\+Base::\+remove (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{target\+\_\+literal}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -153,7 +278,31 @@ Removes facts that exactly match the provided literal.
 {\em target\+\_\+literal} & The literal to remove (specifies name and arguments). \\
 \hline
 \end{DoxyParams}
-Here is the call graph for this function:\+\nopagebreak
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49}\index{bdi::BeliefBase@{bdi::BeliefBase}!remove@{remove}}
+\index{remove@{remove}!bdi::BeliefBase@{bdi::BeliefBase}}
+\doxysubsubsection{\texorpdfstring{remove()}{remove()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_aa398bb9a448202093eddafbbd80a8a49} 
+void bdi::\+\+Belief\+Base::\+remove (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{target\+\_\+literal}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Removes facts that exactly match the provided literal. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em target\+\_\+literal} & The literal to remove (specifies name and arguments). \\
+\hline
+\end{DoxyParams}
+Here is the call graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -162,7 +311,22 @@ Here is the call graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40}\index{bdi::BeliefBase@{bdi::BeliefBase}!setResolutionEngine@{setResolutionEngine}}
 \index{setResolutionEngine@{setResolutionEngine}!bdi::BeliefBase@{bdi::BeliefBase}}
-\doxysubsubsection{\texorpdfstring{setResolutionEngine()}{setResolutionEngine()}}
+\doxysubsubsection{\texorpdfstring{setResolutionEngine()}{setResolutionEngine()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40} 
+void bdi::\+\+Belief\+Base::\+set\+Resolution\+Engine (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \texorpdfstring{$\ast$}{*}}]{re}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Links the resolution engine to the \doxylink{classbdi_1_1BeliefBase}{Belief\+Base}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em re} & Pointer to the resolution engine to link. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40}\index{bdi::BeliefBase@{bdi::BeliefBase}!setResolutionEngine@{setResolutionEngine}}
+\index{setResolutionEngine@{setResolutionEngine}!bdi::BeliefBase@{bdi::BeliefBase}}
+\doxysubsubsection{\texorpdfstring{setResolutionEngine()}{setResolutionEngine()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_a61bc7994267d3a5950b5cdc303557d40} 
 void bdi::\+\+Belief\+Base::\+set\+Resolution\+Engine (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \texorpdfstring{$\ast$}{*}}]{re}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
 
@@ -177,6 +341,32 @@ Links the resolution engine to the \doxylink{classbdi_1_1BeliefBase}{Belief\+Bas
 \end{DoxyParams}
 
 
-The documentation for this class was generated from the following file:\+\begin{DoxyCompactItemize}
+\label{doc-variable-members}
+\Hypertarget{classbdi_1_1BeliefBase_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{classbdi_1_1BeliefBase_a20b0b1933412062e80fd438e813ae45d}\index{bdi::BeliefBase@{bdi::BeliefBase}!facts@{facts}}
+\index{facts@{facts}!bdi::BeliefBase@{bdi::BeliefBase}}
+\doxysubsubsection{\texorpdfstring{facts}{facts}}
+{\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_a20b0b1933412062e80fd438e813ae45d} 
+std::\+multimap$<$ std::\+string, \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} $>$ bdi::\+\+Belief\+Base::\+facts\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Indexed container of facts (functor -\/\texorpdfstring{$>$}{>} \doxylink{structbdi_1_1Literal}{Literal}). 
+
+\Hypertarget{classbdi_1_1BeliefBase_a4829aaa1989289b7728a46cccd26a4cf}\index{bdi::BeliefBase@{bdi::BeliefBase}!resolution\_engine\_ptr@{resolution\_engine\_ptr}}
+\index{resolution\_engine\_ptr@{resolution\_engine\_ptr}!bdi::BeliefBase@{bdi::BeliefBase}}
+\doxysubsubsection{\texorpdfstring{resolution\_engine\_ptr}{resolution\_engine\_ptr}}
+{\footnotesize\ttfamily \label{classbdi_1_1BeliefBase_a4829aaa1989289b7728a46cccd26a4cf} 
+\doxymbox{\hyperlink{classbdi_1_1ResolutionEngine}{Resolution\+Engine}} \texorpdfstring{$\ast$}{*} bdi::\+\+Belief\+Base::\+resolution\+\_\+engine\+\_\+ptr = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Optional pointer to the resolution engine for logical rules. 
+
+
+
+The documentation for this class was generated from the following files:\+\begin{DoxyCompactItemize}
 \item 
-TRANSPILER/\+\+CPP\+\_\+\+LIB/\+agent/\+\doxymbox{\hyperlink{BeliefBase_8hpp}{Belief\+Base.\+hpp}}\end{DoxyCompactItemize}
+TRANSPILER/\+\+CPP\+\_\+\+LIB/\+agent/\+\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2agent_2BeliefBase_8hpp}{Belief\+Base.\+hpp}}\item 
+godot\+\_\+bdi\+\_\+plugin/\+demo/\+addons/\+bdi\+\_\+agent/\+\+CPP\+\_\+\+LIB/\+agent/\+\doxymbox{\hyperlink{godot__bdi__plugin_2demo_2addons_2bdi__agent_2CPP__LIB_2agent_2BeliefBase_8hpp}{Belief\+Base.\+hpp}}\end{DoxyCompactItemize}

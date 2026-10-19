@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['variable_0',['VARIABLE',['../namespacebdi.html#a9076fa2602616c1a374b7ba8b73c7deeaedabca9d89ee5b3c8afa365525ef6478',1,'bdi']]]
+  ['running_0',['RUNNING',['../namespacebdi.html#a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd',1,'bdi::RUNNING'],['../namespacebdi.html#a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd',1,'bdi::RUNNING'],['../namespacebdi.html#a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd',1,'bdi::RUNNING'],['../namespacebdi.html#a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd',1,'bdi::RUNNING']]]
 ];

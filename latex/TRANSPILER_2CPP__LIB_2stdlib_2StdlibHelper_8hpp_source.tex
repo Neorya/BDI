@@ -1,0 +1,64 @@
+\doxysection{Stdlib\+Helper.\+hpp}
+\hypertarget{TRANSPILER_2CPP__LIB_2stdlib_2StdlibHelper_8hpp_source}{}\label{TRANSPILER_2CPP__LIB_2stdlib_2StdlibHelper_8hpp_source}\index{TRANSPILER/CPP\_LIB/stdlib/StdlibHelper.hpp@{TRANSPILER/CPP\_LIB/stdlib/StdlibHelper.hpp}}
+\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2stdlib_2StdlibHelper_8hpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#ifndef\ BDI\_STDLIB\_HELPER\_HPP}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#define\ BDI\_STDLIB\_HELPER\_HPP}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2agent_2AgentContext_8hpp}{../agent/AgentContext.hpp}}"{}}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{keyword}{namespace\ }\doxymbox{\hyperlink{namespacebdi}{bdi}}\ \{}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00025\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{namespacebdi_a91674c1ae0af4aa61b5d8b5eaa6faca1}{resolve\_num}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ t,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ subst)\ \{}
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{comment}{//\ Traverse\ substitution\ graph\ to\ retrieve\ the\ bound\ root\ value}}
+\DoxyCodeLine{00027\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(t,\ subst).\doxymbox{\hyperlink{structbdi_1_1Term_a13e6284a65a2506785c39b689d03f5c9}{as\_double}}();}
+\DoxyCodeLine{00028\ \}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00043\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{namespacebdi_a3699f67122ad442d3d65d7848013363c}{unify\_result}}(\textcolor{keyword}{const}\ std::vector<Term>\&\ args,\ \textcolor{keywordtype}{size\_t}\ res\_idx,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ res\_val,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ subst)\ \{}
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{comment}{//\ Validate\ argument\ boundary\ constraints}}
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keywordflow}{if}\ (res\_idx\ >=\ args.size()\ ||\ args.empty())\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{comment}{//\ Find\ root\ value\ of\ destination\ term\ through\ current\ substitutions}}
+\DoxyCodeLine{00048\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\ root\_target\ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(args[res\_idx],\ subst);}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{comment}{//\ If\ the\ destination\ is\ an\ unbound\ variable,\ bind\ it\ to\ the\ computed\ value}}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordflow}{if}\ (root\_target.\doxymbox{\hyperlink{structbdi_1_1Term_ad8cb1301750174a22854781a95b54d0b}{is\_variable}}())\ \{}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ var\_id\ =\ subst.\doxymbox{\hyperlink{classbdi_1_1UnionFind_a2abc226449405ee2998994ca35f39f5c}{get\_or\_create}}(root\_target.\doxymbox{\hyperlink{structbdi_1_1Term_ac166f66509fb695ff59769512caa596b}{as\_variable}}());}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ subst.\doxymbox{\hyperlink{classbdi_1_1UnionFind_aeae76493354fa8452f95ce9521776950}{bind}}(var\_id,\ res\_val);}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00055\ \ \ \ \ \}}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{comment}{//\ Otherwise,\ require\ exact\ logical\ equality\ between\ the\ ground\ terms}}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keywordflow}{return}\ root\_target\ ==\ res\_val;}
+\DoxyCodeLine{00059\ \}}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00070\ \textcolor{keyword}{inline}\ std::string\ \doxymbox{\hyperlink{namespacebdi_a9b974153c5f0519478fd5a37c346ca44}{normalize\_op\_name}}(\textcolor{keyword}{const}\ std::string\&\ name)\ \{}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordflow}{if}\ (name.empty())\ \textcolor{keywordflow}{return}\ name;}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keywordflow}{return}\ (name[0]\ ==\ \textcolor{charliteral}{'.'})\ ?\ name.substr(1)\ :\ name;}
+\DoxyCodeLine{00073\ \}}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00085\ \textcolor{keyword}{inline}\ std::vector<Term>\ \doxymbox{\hyperlink{namespacebdi_a6a1e51098573b621f9e1019ca4faf06f}{get\_list\_elements}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ list\_term,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}}\&\ subst)\ \{}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{comment}{//\ Resolve\ root\ term\ across\ substitution\ bindings}}
+\DoxyCodeLine{00087\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\ root\ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{find\_root}}(list\_term,\ subst);}
+\DoxyCodeLine{00088\ }
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{comment}{//\ Extract\ vector\ if\ the\ root\ is\ confirmed\ to\ be\ a\ list}}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordflow}{if}\ (root.\doxymbox{\hyperlink{structbdi_1_1Term_a4d879fe5ed3fb91b747e2b7d77d91f44}{is\_list}}())\ \textcolor{keywordflow}{return}\ root.\doxymbox{\hyperlink{structbdi_1_1Term_a147229ff0d1a4c8929430840b2838371}{as\_list}}();}
+\DoxyCodeLine{00091\ }
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{comment}{//\ Return\ empty\ vector\ for\ non-\/list\ terms}}
+\DoxyCodeLine{00093\ \ \ \ \ \textcolor{keywordflow}{return}\ \{\};}
+\DoxyCodeLine{00094\ \}}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00102\ \textcolor{keyword}{inline}\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\ \doxymbox{\hyperlink{namespacebdi_a680d763d1258fdc75a49b5c93e2a548b}{make\_list\_term}}(\textcolor{keyword}{const}\ std::vector<Term>\&\ elements)\ \{\ }
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Term_aa6e754a0f28829f9eb123dc8e8d52025}{Term::create\_list}}(elements);\ }
+\DoxyCodeLine{00104\ \}}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \}}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00108\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ BDI\_STDLIB\_HELPER\_HPP}}
+\DoxyCodeLine{00109\ }
+
+\end{DoxyCode}

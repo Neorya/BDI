@@ -11,7 +11,8 @@ Abstract interface that provides access to the agent\textquotesingle{}s internal
 
 
 
-Inheritance diagram for bdi::\+Agent\+Context:\+\nopagebreak
+Inheritance diagram for bdi::\+Agent\+Context:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -20,15 +21,54 @@ Inheritance diagram for bdi::\+Agent\+Context:\+\nopagebreak
 \end{figure}
 
 
-Collaboration diagram for bdi::\+Agent\+Context:\+\nopagebreak
+Collaboration diagram for bdi::\+Agent\+Context:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=229pt]{classbdi_1_1AgentContext__coll__graph}
+\includegraphics[height=550pt]{classbdi_1_1AgentContext__coll__graph}
 \end{center}
 \end{figure}
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
+\item 
+virtual \doxymbox{\hyperlink{classbdi_1_1AgentContext_a91932e6fb1ae09e12f990e313fe06dac}{\texorpdfstring{$\sim$}{\string~}\+Agent\+Context}} ()=default
+\item 
+virtual void \doxymbox{\hyperlink{classbdi_1_1AgentContext_a31fd1883246958699a74d73b6ba0c101}{act\+\_\+on\+\_\+environment}} (const std::\+string \&action, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args)=0
+\begin{DoxyCompactList}\small\item\em Execute an action in the external environment. \end{DoxyCompactList}\item 
+virtual bool \doxymbox{\hyperlink{classbdi_1_1AgentContext_ac2c0d465a8b80c79e364e71d91eb9433}{is\+\_\+action\+\_\+started}} () const =0
+\begin{DoxyCompactList}\small\item\em Checks if the current action has started. \end{DoxyCompactList}\item 
+virtual bool \doxymbox{\hyperlink{classbdi_1_1AgentContext_adfd966a9f7940edaa68daba37f230fce}{is\+\_\+action\+\_\+completed}} () const =0
+\begin{DoxyCompactList}\small\item\em Checks if the current action has completed. \end{DoxyCompactList}\item 
+virtual bool \doxymbox{\hyperlink{classbdi_1_1AgentContext_a9befaec28b8d3af40863c1b24eb143bd}{environment\+\_\+action\+\_\+failed}} () const =0
+\begin{DoxyCompactList}\small\item\em Checks if the last action in the environment has failed. \end{DoxyCompactList}\item 
+virtual void \doxymbox{\hyperlink{classbdi_1_1AgentContext_a2c36dae6f93f7918558b34801d2ec5d4}{reset\+\_\+action\+\_\+status}} ()=0
+\begin{DoxyCompactList}\small\item\em Reset the action status for the next step. \end{DoxyCompactList}\item 
+virtual std::\+string \doxymbox{\hyperlink{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}{get\+\_\+agent\+\_\+name}} () const =0
+\begin{DoxyCompactList}\small\item\em Returns the agent\textquotesingle{}s identifier name. \end{DoxyCompactList}\item 
+virtual void \doxymbox{\hyperlink{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33}{post\+\_\+event}} (const \doxymbox{\hyperlink{structbdi_1_1Event}{Event}} \&e)=0
+\begin{DoxyCompactList}\small\item\em Inserts a new event into the agent\textquotesingle{}s queue (e.\+g., sub-\/goals). \end{DoxyCompactList}\item 
+virtual bool \doxymbox{\hyperlink{classbdi_1_1AgentContext_ac6f2b3fa283b22eafd89f003bf865b23}{check\+\_\+belief}} (const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&query) const =0
+\begin{DoxyCompactList}\small\item\em Checks if a belief exists in the Belief Base. \end{DoxyCompactList}\item 
+virtual std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$ \doxymbox{\hyperlink{classbdi_1_1AgentContext_a345178c3a1f8c8088f8ec026814d31d3}{query\+\_\+beliefs}} (const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&query) const =0
+\begin{DoxyCompactList}\small\item\em Executes a complex query and returns all possible unifications. \end{DoxyCompactList}\item 
+virtual void \doxymbox{\hyperlink{classbdi_1_1AgentContext_a1de61b80eb3452b3566b4453eb4dc623}{add\+\_\+belief}} (const std::\+string \&functor, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&annots=\{\})=0
+\begin{DoxyCompactList}\small\item\em Internally adds a new belief. \end{DoxyCompactList}\item 
+virtual void \doxymbox{\hyperlink{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c}{remove\+\_\+belief}} (const std::\+string \&functor, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&annots=\{\})=0
+\begin{DoxyCompactList}\small\item\em Internally removes an existing belief. \end{DoxyCompactList}\item 
+virtual bool \doxymbox{\hyperlink{classbdi_1_1AgentContext_a3da8971a7442a42a79ccb1a802825072}{execute\+\_\+custom\+\_\+action}} (const std::\+string \&name, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args, \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&subst)=0
+\begin{DoxyCompactList}\small\item\em Executes a custom function registered by the programmer. \end{DoxyCompactList}\item 
+virtual void \doxymbox{\hyperlink{classbdi_1_1AgentContext_a7dbf833165c958fa180c40fb5d9d5254}{suspend\+\_\+for}} (long long ms)=0
+\begin{DoxyCompactList}\small\item\em Suspends the current intention for a specified number of milliseconds. \end{DoxyCompactList}\item 
+virtual bool \doxymbox{\hyperlink{classbdi_1_1AgentContext_addcc8b3583029e5fd5d38315f38afaf0}{drop\+\_\+event}} (const std::\+string \&functor)=0
+\begin{DoxyCompactList}\small\item\em Removes a specific event from the event queue. \end{DoxyCompactList}\item 
+virtual bool \doxymbox{\hyperlink{classbdi_1_1AgentContext_a84916376f77123b8893134787735d487}{drop\+\_\+desire}} (const std::\+string \&functor)=0
+\begin{DoxyCompactList}\small\item\em Removes a desire/\+goal from the queue and deletes the relative plans. \end{DoxyCompactList}\item 
+virtual bool \doxymbox{\hyperlink{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1}{has\+\_\+active\+\_\+goal}} (const std::\+string \&functor, const void \texorpdfstring{$\ast$}{*}self=nullptr) const =0
+\begin{DoxyCompactList}\small\item\em Checks if an active goal with the specified functor exists. \end{DoxyCompactList}\item 
+virtual bool \doxymbox{\hyperlink{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1}{has\+\_\+failed\+\_\+goal}} (const std::\+string \&functor) const =0
+\begin{DoxyCompactList}\small\item\em Checks if the last attempt for the specified goal has failed. \end{DoxyCompactList}\item 
+virtual \doxymbox{\hyperlink{classbdi_1_1AgentContext_a91932e6fb1ae09e12f990e313fe06dac}{\texorpdfstring{$\sim$}{\string~}\+Agent\+Context}} ()=default
 \item 
 virtual void \doxymbox{\hyperlink{classbdi_1_1AgentContext_a31fd1883246958699a74d73b6ba0c101}{act\+\_\+on\+\_\+environment}} (const std::\+string \&action, const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&args)=0
 \begin{DoxyCompactList}\small\item\em Execute an action in the external environment. \end{DoxyCompactList}\item 
@@ -69,12 +109,29 @@ virtual bool \doxymbox{\hyperlink{classbdi_1_1AgentContext_a176edb87d6da82abdcd9
 \doxysubsection{Detailed Description}
 Abstract interface that provides access to the agent\textquotesingle{}s internal state and the environment. 
 
+\label{doc-constructors}
+\Hypertarget{classbdi_1_1AgentContext_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classbdi_1_1AgentContext_a91932e6fb1ae09e12f990e313fe06dac}\index{bdi::AgentContext@{bdi::AgentContext}!````~AgentContext@{\texorpdfstring{$\sim$}{\string~}AgentContext}}
+\index{````~AgentContext@{\texorpdfstring{$\sim$}{\string~}AgentContext}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}AgentContext()}{\string~AgentContext()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a91932e6fb1ae09e12f990e313fe06dac} 
+virtual bdi::\+\+Agent\+Context::\+\texorpdfstring{$\sim$}{\string~}\+Agent\+Context (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [virtual]}, {\ttfamily [default]}}
+
+\Hypertarget{classbdi_1_1AgentContext_a91932e6fb1ae09e12f990e313fe06dac}\index{bdi::AgentContext@{bdi::AgentContext}!````~AgentContext@{\texorpdfstring{$\sim$}{\string~}AgentContext}}
+\index{````~AgentContext@{\texorpdfstring{$\sim$}{\string~}AgentContext}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}AgentContext()}{\string~AgentContext()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a91932e6fb1ae09e12f990e313fe06dac} 
+virtual bdi::\+\+Agent\+Context::\+\texorpdfstring{$\sim$}{\string~}\+Agent\+Context (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [virtual]}, {\ttfamily [default]}}
+
+
+
 \label{doc-func-members}
 \Hypertarget{classbdi_1_1AgentContext_doc-func-members}
 \doxysubsection{Member Function Documentation}
 \Hypertarget{classbdi_1_1AgentContext_a31fd1883246958699a74d73b6ba0c101}\index{bdi::AgentContext@{bdi::AgentContext}!act\_on\_environment@{act\_on\_environment}}
 \index{act\_on\_environment@{act\_on\_environment}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{act\_on\_environment()}{act\_on\_environment()}}
+\doxysubsubsection{\texorpdfstring{act\_on\_environment()}{act\_on\_environment()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a31fd1883246958699a74d73b6ba0c101} 
 virtual void bdi::\+\+Agent\+Context::\+act\+\_\+on\+\_\+environment (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{action}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -91,18 +148,40 @@ Execute an action in the external environment.
 \end{DoxyParams}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a4e7d767a668319dec7c9b2df5b1af31d}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a4e7d767a668319dec7c9b2df5b1af31d}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a4e7d767a668319dec7c9b2df5b1af31d}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_a31fd1883246958699a74d73b6ba0c101}\index{bdi::AgentContext@{bdi::AgentContext}!act\_on\_environment@{act\_on\_environment}}
+\index{act\_on\_environment@{act\_on\_environment}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{act\_on\_environment()}{act\_on\_environment()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a31fd1883246958699a74d73b6ba0c101} 
+virtual void bdi::\+\+Agent\+Context::\+act\+\_\+on\+\_\+environment (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{action}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Execute an action in the external environment. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em action} & The name of the action to execute. \\
+\hline
+{\em args} & The arguments of the action. \\
+\hline
+\end{DoxyParams}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a4e7d767a668319dec7c9b2df5b1af31d}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a4e7d767a668319dec7c9b2df5b1af31d}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=337pt]{classbdi_1_1AgentContext_a31fd1883246958699a74d73b6ba0c101_icgraph}
+\includegraphics[width=344pt]{classbdi_1_1AgentContext_a31fd1883246958699a74d73b6ba0c101_icgraph}
 \end{center}
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_a1de61b80eb3452b3566b4453eb4dc623}\index{bdi::AgentContext@{bdi::AgentContext}!add\_belief@{add\_belief}}
 \index{add\_belief@{add\_belief}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{add\_belief()}{add\_belief()}}
+\doxysubsubsection{\texorpdfstring{add\_belief()}{add\_belief()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a1de61b80eb3452b3566b4453eb4dc623} 
 virtual void bdi::\+\+Agent\+Context::\+add\+\_\+belief (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{annots}{ = {\ttfamily \{\}}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -121,18 +200,42 @@ Internally adds a new belief.
 \end{DoxyParams}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a77009ad9ca5327d494b7b366e45ffc74}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a77009ad9ca5327d494b7b366e45ffc74}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a77009ad9ca5327d494b7b366e45ffc74}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_a1de61b80eb3452b3566b4453eb4dc623}\index{bdi::AgentContext@{bdi::AgentContext}!add\_belief@{add\_belief}}
+\index{add\_belief@{add\_belief}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{add\_belief()}{add\_belief()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a1de61b80eb3452b3566b4453eb4dc623} 
+virtual void bdi::\+\+Agent\+Context::\+add\+\_\+belief (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{annots}{ = {\ttfamily \{\}}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Internally adds a new belief. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & Functor of the belief. \\
+\hline
+{\em args} & Arguments of the belief. \\
+\hline
+{\em annots} & Optional annotations of the belief. \\
+\hline
+\end{DoxyParams}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a77009ad9ca5327d494b7b366e45ffc74}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a77009ad9ca5327d494b7b366e45ffc74}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=334pt]{classbdi_1_1AgentContext_a1de61b80eb3452b3566b4453eb4dc623_icgraph}
+\includegraphics[width=341pt]{classbdi_1_1AgentContext_a1de61b80eb3452b3566b4453eb4dc623_icgraph}
 \end{center}
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_ac6f2b3fa283b22eafd89f003bf865b23}\index{bdi::AgentContext@{bdi::AgentContext}!check\_belief@{check\_belief}}
 \index{check\_belief@{check\_belief}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{check\_belief()}{check\_belief()}}
+\doxysubsubsection{\texorpdfstring{check\_belief()}{check\_belief()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_ac6f2b3fa283b22eafd89f003bf865b23} 
 virtual bool bdi::\+\+Agent\+Context::\+check\+\_\+belief (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{query}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -150,9 +253,32 @@ True if the belief exists, False otherwise.
 \end{DoxyReturn}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a91ae01ac264a97a668f6fef459c4a72e}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a91ae01ac264a97a668f6fef459c4a72e}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a91ae01ac264a97a668f6fef459c4a72e}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_ac6f2b3fa283b22eafd89f003bf865b23}\index{bdi::AgentContext@{bdi::AgentContext}!check\_belief@{check\_belief}}
+\index{check\_belief@{check\_belief}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{check\_belief()}{check\_belief()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_ac6f2b3fa283b22eafd89f003bf865b23} 
+virtual bool bdi::\+\+Agent\+Context::\+check\+\_\+belief (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{query}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Checks if a belief exists in the Belief Base. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em query} & Belief to check. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+True if the belief exists, False otherwise. 
+\end{DoxyReturn}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a91ae01ac264a97a668f6fef459c4a72e}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a91ae01ac264a97a668f6fef459c4a72e}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -161,7 +287,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_a84916376f77123b8893134787735d487}\index{bdi::AgentContext@{bdi::AgentContext}!drop\_desire@{drop\_desire}}
 \index{drop\_desire@{drop\_desire}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{drop\_desire()}{drop\_desire()}}
+\doxysubsubsection{\texorpdfstring{drop\_desire()}{drop\_desire()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a84916376f77123b8893134787735d487} 
 virtual bool bdi::\+\+Agent\+Context::\+drop\+\_\+desire (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -176,9 +302,29 @@ Removes a desire/\+goal from the queue and deletes the relative plans.
 \end{DoxyParams}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a190df3ffb031d84d2aa95be3607f76be}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a190df3ffb031d84d2aa95be3607f76be}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a190df3ffb031d84d2aa95be3607f76be}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_a84916376f77123b8893134787735d487}\index{bdi::AgentContext@{bdi::AgentContext}!drop\_desire@{drop\_desire}}
+\index{drop\_desire@{drop\_desire}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{drop\_desire()}{drop\_desire()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a84916376f77123b8893134787735d487} 
+virtual bool bdi::\+\+Agent\+Context::\+drop\+\_\+desire (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Removes a desire/\+goal from the queue and deletes the relative plans. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & The functor name of the goal to delete. \\
+\hline
+\end{DoxyParams}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a190df3ffb031d84d2aa95be3607f76be}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a190df3ffb031d84d2aa95be3607f76be}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -187,7 +333,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_addcc8b3583029e5fd5d38315f38afaf0}\index{bdi::AgentContext@{bdi::AgentContext}!drop\_event@{drop\_event}}
 \index{drop\_event@{drop\_event}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{drop\_event()}{drop\_event()}}
+\doxysubsubsection{\texorpdfstring{drop\_event()}{drop\_event()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_addcc8b3583029e5fd5d38315f38afaf0} 
 virtual bool bdi::\+\+Agent\+Context::\+drop\+\_\+event (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -202,9 +348,29 @@ Removes a specific event from the event queue.
 \end{DoxyParams}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a6e955be54281af6c7d82cb17d427c2bf}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a6e955be54281af6c7d82cb17d427c2bf}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a6e955be54281af6c7d82cb17d427c2bf}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_addcc8b3583029e5fd5d38315f38afaf0}\index{bdi::AgentContext@{bdi::AgentContext}!drop\_event@{drop\_event}}
+\index{drop\_event@{drop\_event}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{drop\_event()}{drop\_event()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_addcc8b3583029e5fd5d38315f38afaf0} 
+virtual bool bdi::\+\+Agent\+Context::\+drop\+\_\+event (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Removes a specific event from the event queue. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & The functor name of the event to remove. \\
+\hline
+\end{DoxyParams}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a6e955be54281af6c7d82cb17d427c2bf}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a6e955be54281af6c7d82cb17d427c2bf}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -213,7 +379,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_a9befaec28b8d3af40863c1b24eb143bd}\index{bdi::AgentContext@{bdi::AgentContext}!environment\_action\_failed@{environment\_action\_failed}}
 \index{environment\_action\_failed@{environment\_action\_failed}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{environment\_action\_failed()}{environment\_action\_failed()}}
+\doxysubsubsection{\texorpdfstring{environment\_action\_failed()}{environment\_action\_failed()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a9befaec28b8d3af40863c1b24eb143bd} 
 virtual bool bdi::\+\+Agent\+Context::\+environment\+\_\+action\+\_\+failed (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -226,11 +392,28 @@ True if the last action in the environment has failed, False otherwise.
 \end{DoxyReturn}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_aaca56c86d9bd57b01ff998fb5b30bf3b}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_aaca56c86d9bd57b01ff998fb5b30bf3b}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_aaca56c86d9bd57b01ff998fb5b30bf3b}{bdi::\+\+Intention}}.
+
+\Hypertarget{classbdi_1_1AgentContext_a9befaec28b8d3af40863c1b24eb143bd}\index{bdi::AgentContext@{bdi::AgentContext}!environment\_action\_failed@{environment\_action\_failed}}
+\index{environment\_action\_failed@{environment\_action\_failed}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{environment\_action\_failed()}{environment\_action\_failed()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a9befaec28b8d3af40863c1b24eb143bd} 
+virtual bool bdi::\+\+Agent\+Context::\+environment\+\_\+action\+\_\+failed (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Checks if the last action in the environment has failed. 
+
+\begin{DoxyReturn}{Returns}
+True if the last action in the environment has failed, False otherwise. 
+\end{DoxyReturn}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_aaca56c86d9bd57b01ff998fb5b30bf3b}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_aaca56c86d9bd57b01ff998fb5b30bf3b}{bdi::\+\+Intention}}.
 
 \Hypertarget{classbdi_1_1AgentContext_a3da8971a7442a42a79ccb1a802825072}\index{bdi::AgentContext@{bdi::AgentContext}!execute\_custom\_action@{execute\_custom\_action}}
 \index{execute\_custom\_action@{execute\_custom\_action}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{execute\_custom\_action()}{execute\_custom\_action()}}
+\doxysubsubsection{\texorpdfstring{execute\_custom\_action()}{execute\_custom\_action()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a3da8971a7442a42a79ccb1a802825072} 
 virtual bool bdi::\+\+Agent\+Context::\+execute\+\_\+custom\+\_\+action (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -252,11 +435,37 @@ True if the custom function was executed successfully, False otherwise.
 \end{DoxyReturn}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_af11f9e4fc37ae4749aa574c88b2ffd4c}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_af11f9e4fc37ae4749aa574c88b2ffd4c}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_af11f9e4fc37ae4749aa574c88b2ffd4c}{bdi::\+\+Intention}}.
+
+\Hypertarget{classbdi_1_1AgentContext_a3da8971a7442a42a79ccb1a802825072}\index{bdi::AgentContext@{bdi::AgentContext}!execute\_custom\_action@{execute\_custom\_action}}
+\index{execute\_custom\_action@{execute\_custom\_action}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{execute\_custom\_action()}{execute\_custom\_action()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a3da8971a7442a42a79ccb1a802825072} 
+virtual bool bdi::\+\+Agent\+Context::\+execute\+\_\+custom\+\_\+action (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} \&}]{subst}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Executes a custom function registered by the programmer. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em name} & Name of the custom function. \\
+\hline
+{\em args} & Arguments of the custom function. \\
+\hline
+{\em subst} & \doxylink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution} map. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+True if the custom function was executed successfully, False otherwise. 
+\end{DoxyReturn}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_af11f9e4fc37ae4749aa574c88b2ffd4c}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_af11f9e4fc37ae4749aa574c88b2ffd4c}{bdi::\+\+Intention}}.
 
 \Hypertarget{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}\index{bdi::AgentContext@{bdi::AgentContext}!get\_agent\_name@{get\_agent\_name}}
 \index{get\_agent\_name@{get\_agent\_name}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{get\_agent\_name()}{get\_agent\_name()}}
+\doxysubsubsection{\texorpdfstring{get\_agent\_name()}{get\_agent\_name()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501} 
 virtual std::\+string bdi::\+\+Agent\+Context::\+get\+\_\+agent\+\_\+name (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -269,9 +478,27 @@ The agent\textquotesingle{}s identifier name.
 \end{DoxyReturn}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a6f04cdcaac0abff2efe9eef87c17a3c9}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a6f04cdcaac0abff2efe9eef87c17a3c9}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a6f04cdcaac0abff2efe9eef87c17a3c9}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501}\index{bdi::AgentContext@{bdi::AgentContext}!get\_agent\_name@{get\_agent\_name}}
+\index{get\_agent\_name@{get\_agent\_name}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{get\_agent\_name()}{get\_agent\_name()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a5ac071e5bb963042f3974713b97db501} 
+virtual std::\+string bdi::\+\+Agent\+Context::\+get\+\_\+agent\+\_\+name (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Returns the agent\textquotesingle{}s identifier name. 
+
+\begin{DoxyReturn}{Returns}
+The agent\textquotesingle{}s identifier name. 
+\end{DoxyReturn}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a6f04cdcaac0abff2efe9eef87c17a3c9}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a6f04cdcaac0abff2efe9eef87c17a3c9}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -280,7 +507,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1}\index{bdi::AgentContext@{bdi::AgentContext}!has\_active\_goal@{has\_active\_goal}}
 \index{has\_active\_goal@{has\_active\_goal}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{has\_active\_goal()}{has\_active\_goal()}}
+\doxysubsubsection{\texorpdfstring{has\_active\_goal()}{has\_active\_goal()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1} 
 virtual bool bdi::\+\+Agent\+Context::\+has\+\_\+active\+\_\+goal (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{, }\item[{const void \texorpdfstring{$\ast$}{*}}]{self}{ = {\ttfamily nullptr}}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -298,9 +525,32 @@ True if the goal is currently executing or in the queue.
 \end{DoxyReturn}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a9b3c979aa922066a1567db4ca126bdcd}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a9b3c979aa922066a1567db4ca126bdcd}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a9b3c979aa922066a1567db4ca126bdcd}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1}\index{bdi::AgentContext@{bdi::AgentContext}!has\_active\_goal@{has\_active\_goal}}
+\index{has\_active\_goal@{has\_active\_goal}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{has\_active\_goal()}{has\_active\_goal()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1} 
+virtual bool bdi::\+\+Agent\+Context::\+has\+\_\+active\+\_\+goal (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{, }\item[{const void \texorpdfstring{$\ast$}{*}}]{self}{ = {\ttfamily nullptr}}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Checks if an active goal with the specified functor exists. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & The functor name of the goal. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+True if the goal is currently executing or in the queue. 
+\end{DoxyReturn}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a9b3c979aa922066a1567db4ca126bdcd}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a9b3c979aa922066a1567db4ca126bdcd}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -309,7 +559,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1}\index{bdi::AgentContext@{bdi::AgentContext}!has\_failed\_goal@{has\_failed\_goal}}
 \index{has\_failed\_goal@{has\_failed\_goal}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{has\_failed\_goal()}{has\_failed\_goal()}}
+\doxysubsubsection{\texorpdfstring{has\_failed\_goal()}{has\_failed\_goal()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1} 
 virtual bool bdi::\+\+Agent\+Context::\+has\+\_\+failed\+\_\+goal (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -327,9 +577,32 @@ True if the goal has failed.
 \end{DoxyReturn}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a01ba6a33a06f5aec34668b6676d2e5be}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a01ba6a33a06f5aec34668b6676d2e5be}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a01ba6a33a06f5aec34668b6676d2e5be}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1}\index{bdi::AgentContext@{bdi::AgentContext}!has\_failed\_goal@{has\_failed\_goal}}
+\index{has\_failed\_goal@{has\_failed\_goal}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{has\_failed\_goal()}{has\_failed\_goal()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1} 
+virtual bool bdi::\+\+Agent\+Context::\+has\+\_\+failed\+\_\+goal (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Checks if the last attempt for the specified goal has failed. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & The functor name of the goal. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+True if the goal has failed. 
+\end{DoxyReturn}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a01ba6a33a06f5aec34668b6676d2e5be}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a01ba6a33a06f5aec34668b6676d2e5be}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -338,7 +611,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_adfd966a9f7940edaa68daba37f230fce}\index{bdi::AgentContext@{bdi::AgentContext}!is\_action\_completed@{is\_action\_completed}}
 \index{is\_action\_completed@{is\_action\_completed}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{is\_action\_completed()}{is\_action\_completed()}}
+\doxysubsubsection{\texorpdfstring{is\_action\_completed()}{is\_action\_completed()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_adfd966a9f7940edaa68daba37f230fce} 
 virtual bool bdi::\+\+Agent\+Context::\+is\+\_\+action\+\_\+completed (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -351,18 +624,36 @@ True if the current action has completed, False otherwise.
 \end{DoxyReturn}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a60a3bc83d3f2defd1e4db4a2e50d163f}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a60a3bc83d3f2defd1e4db4a2e50d163f}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a60a3bc83d3f2defd1e4db4a2e50d163f}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_adfd966a9f7940edaa68daba37f230fce}\index{bdi::AgentContext@{bdi::AgentContext}!is\_action\_completed@{is\_action\_completed}}
+\index{is\_action\_completed@{is\_action\_completed}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{is\_action\_completed()}{is\_action\_completed()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_adfd966a9f7940edaa68daba37f230fce} 
+virtual bool bdi::\+\+Agent\+Context::\+is\+\_\+action\+\_\+completed (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Checks if the current action has completed. 
+
+\begin{DoxyReturn}{Returns}
+True if the current action has completed, False otherwise. 
+\end{DoxyReturn}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a60a3bc83d3f2defd1e4db4a2e50d163f}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a60a3bc83d3f2defd1e4db4a2e50d163f}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=339pt]{classbdi_1_1AgentContext_adfd966a9f7940edaa68daba37f230fce_icgraph}
+\includegraphics[width=345pt]{classbdi_1_1AgentContext_adfd966a9f7940edaa68daba37f230fce_icgraph}
 \end{center}
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_ac2c0d465a8b80c79e364e71d91eb9433}\index{bdi::AgentContext@{bdi::AgentContext}!is\_action\_started@{is\_action\_started}}
 \index{is\_action\_started@{is\_action\_started}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{is\_action\_started()}{is\_action\_started()}}
+\doxysubsubsection{\texorpdfstring{is\_action\_started()}{is\_action\_started()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_ac2c0d465a8b80c79e364e71d91eb9433} 
 virtual bool bdi::\+\+Agent\+Context::\+is\+\_\+action\+\_\+started (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -375,18 +666,36 @@ True if the current action has started, False otherwise.
 \end{DoxyReturn}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a5a3967fc19a0b56a1905ad2c25f7c4db}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a5a3967fc19a0b56a1905ad2c25f7c4db}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a5a3967fc19a0b56a1905ad2c25f7c4db}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_ac2c0d465a8b80c79e364e71d91eb9433}\index{bdi::AgentContext@{bdi::AgentContext}!is\_action\_started@{is\_action\_started}}
+\index{is\_action\_started@{is\_action\_started}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{is\_action\_started()}{is\_action\_started()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_ac2c0d465a8b80c79e364e71d91eb9433} 
+virtual bool bdi::\+\+Agent\+Context::\+is\+\_\+action\+\_\+started (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Checks if the current action has started. 
+
+\begin{DoxyReturn}{Returns}
+True if the current action has started, False otherwise. 
+\end{DoxyReturn}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a5a3967fc19a0b56a1905ad2c25f7c4db}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a5a3967fc19a0b56a1905ad2c25f7c4db}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=334pt]{classbdi_1_1AgentContext_ac2c0d465a8b80c79e364e71d91eb9433_icgraph}
+\includegraphics[width=341pt]{classbdi_1_1AgentContext_ac2c0d465a8b80c79e364e71d91eb9433_icgraph}
 \end{center}
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33}\index{bdi::AgentContext@{bdi::AgentContext}!post\_event@{post\_event}}
 \index{post\_event@{post\_event}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{post\_event()}{post\_event()}}
+\doxysubsubsection{\texorpdfstring{post\_event()}{post\_event()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33} 
 virtual void bdi::\+\+Agent\+Context::\+post\+\_\+event (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Event}{Event}} \&}]{e}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -401,9 +710,29 @@ Inserts a new event into the agent\textquotesingle{}s queue (e.\+g., sub-\/goals
 \end{DoxyParams}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_ada0b9440e2315f45f4ad0f906bbf04ab}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_ada0b9440e2315f45f4ad0f906bbf04ab}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_ada0b9440e2315f45f4ad0f906bbf04ab}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33}\index{bdi::AgentContext@{bdi::AgentContext}!post\_event@{post\_event}}
+\index{post\_event@{post\_event}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{post\_event()}{post\_event()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33} 
+virtual void bdi::\+\+Agent\+Context::\+post\+\_\+event (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Event}{Event}} \&}]{e}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Inserts a new event into the agent\textquotesingle{}s queue (e.\+g., sub-\/goals). 
+
+
+\begin{DoxyParams}{Parameters}
+{\em e} & \doxylink{structbdi_1_1Event}{Event} to insert into the queue. \\
+\hline
+\end{DoxyParams}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_ada0b9440e2315f45f4ad0f906bbf04ab}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_ada0b9440e2315f45f4ad0f906bbf04ab}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -412,7 +741,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_a345178c3a1f8c8088f8ec026814d31d3}\index{bdi::AgentContext@{bdi::AgentContext}!query\_beliefs@{query\_beliefs}}
 \index{query\_beliefs@{query\_beliefs}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{query\_beliefs()}{query\_beliefs()}}
+\doxysubsubsection{\texorpdfstring{query\_beliefs()}{query\_beliefs()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a345178c3a1f8c8088f8ec026814d31d3} 
 virtual std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$ bdi::\+\+Agent\+Context::\+query\+\_\+beliefs (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{query}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -430,9 +759,32 @@ Vector of substitution maps (one for each fact that unifies).
 \end{DoxyReturn}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a4e27ca6d3dbfb89e1737c225bb440670}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a4e27ca6d3dbfb89e1737c225bb440670}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a4e27ca6d3dbfb89e1737c225bb440670}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_a345178c3a1f8c8088f8ec026814d31d3}\index{bdi::AgentContext@{bdi::AgentContext}!query\_beliefs@{query\_beliefs}}
+\index{query\_beliefs@{query\_beliefs}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{query\_beliefs()}{query\_beliefs()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a345178c3a1f8c8088f8ec026814d31d3} 
+virtual std::\+vector$<$ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{Substitution}} $>$ bdi::\+\+Agent\+Context::\+query\+\_\+beliefs (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}} \&}]{query}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Executes a complex query and returns all possible unifications. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em query} & Query to execute. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Vector of substitution maps (one for each fact that unifies). 
+\end{DoxyReturn}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a4e27ca6d3dbfb89e1737c225bb440670}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a4e27ca6d3dbfb89e1737c225bb440670}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -441,7 +793,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c}\index{bdi::AgentContext@{bdi::AgentContext}!remove\_belief@{remove\_belief}}
 \index{remove\_belief@{remove\_belief}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{remove\_belief()}{remove\_belief()}}
+\doxysubsubsection{\texorpdfstring{remove\_belief()}{remove\_belief()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c} 
 virtual void bdi::\+\+Agent\+Context::\+remove\+\_\+belief (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{annots}{ = {\ttfamily \{\}}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -460,9 +812,33 @@ Internally removes an existing belief.
 \end{DoxyParams}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a6948f1bc48c7983580f8d636973f5624}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a6948f1bc48c7983580f8d636973f5624}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a6948f1bc48c7983580f8d636973f5624}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c}\index{bdi::AgentContext@{bdi::AgentContext}!remove\_belief@{remove\_belief}}
+\index{remove\_belief@{remove\_belief}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{remove\_belief()}{remove\_belief()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c} 
+virtual void bdi::\+\+Agent\+Context::\+remove\+\_\+belief (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{functor}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{args}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}} $>$ \&}]{annots}{ = {\ttfamily \{\}}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Internally removes an existing belief. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em functor} & Functor of the belief. \\
+\hline
+{\em args} & Arguments of the belief. \\
+\hline
+{\em annots} & Optional annotations of the belief. \\
+\hline
+\end{DoxyParams}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a6948f1bc48c7983580f8d636973f5624}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a6948f1bc48c7983580f8d636973f5624}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -471,7 +847,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_a2c36dae6f93f7918558b34801d2ec5d4}\index{bdi::AgentContext@{bdi::AgentContext}!reset\_action\_status@{reset\_action\_status}}
 \index{reset\_action\_status@{reset\_action\_status}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{reset\_action\_status()}{reset\_action\_status()}}
+\doxysubsubsection{\texorpdfstring{reset\_action\_status()}{reset\_action\_status()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a2c36dae6f93f7918558b34801d2ec5d4} 
 virtual void bdi::\+\+Agent\+Context::\+reset\+\_\+action\+\_\+status (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -481,18 +857,33 @@ Reset the action status for the next step.
 
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_ad3c2f393bc1205cce15efff782ceef06}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_ad3c2f393bc1205cce15efff782ceef06}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_ad3c2f393bc1205cce15efff782ceef06}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_a2c36dae6f93f7918558b34801d2ec5d4}\index{bdi::AgentContext@{bdi::AgentContext}!reset\_action\_status@{reset\_action\_status}}
+\index{reset\_action\_status@{reset\_action\_status}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{reset\_action\_status()}{reset\_action\_status()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a2c36dae6f93f7918558b34801d2ec5d4} 
+virtual void bdi::\+\+Agent\+Context::\+reset\+\_\+action\+\_\+status (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Reset the action status for the next step. 
+
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_ad3c2f393bc1205cce15efff782ceef06}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_ad3c2f393bc1205cce15efff782ceef06}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
-\includegraphics[width=335pt]{classbdi_1_1AgentContext_a2c36dae6f93f7918558b34801d2ec5d4_icgraph}
+\includegraphics[width=342pt]{classbdi_1_1AgentContext_a2c36dae6f93f7918558b34801d2ec5d4_icgraph}
 \end{center}
 \end{figure}
 \Hypertarget{classbdi_1_1AgentContext_a7dbf833165c958fa180c40fb5d9d5254}\index{bdi::AgentContext@{bdi::AgentContext}!suspend\_for@{suspend\_for}}
 \index{suspend\_for@{suspend\_for}!bdi::AgentContext@{bdi::AgentContext}}
-\doxysubsubsection{\texorpdfstring{suspend\_for()}{suspend\_for()}}
+\doxysubsubsection{\texorpdfstring{suspend\_for()}{suspend\_for()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a7dbf833165c958fa180c40fb5d9d5254} 
 virtual void bdi::\+\+Agent\+Context::\+suspend\+\_\+for (\begin{DoxyParamCaption}\item[{long long}]{ms}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
 
@@ -507,9 +898,29 @@ Suspends the current intention for a specified number of milliseconds.
 \end{DoxyParams}
 
 
-Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a3722d6e8303020c0fb60fc0e3c6900b0}{bdi::\+\+Intention}}.
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a3722d6e8303020c0fb60fc0e3c6900b0}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a3722d6e8303020c0fb60fc0e3c6900b0}{bdi::\+\+Intention}}.
 
-Here is the caller graph for this function:\+\nopagebreak
+\Hypertarget{classbdi_1_1AgentContext_a7dbf833165c958fa180c40fb5d9d5254}\index{bdi::AgentContext@{bdi::AgentContext}!suspend\_for@{suspend\_for}}
+\index{suspend\_for@{suspend\_for}!bdi::AgentContext@{bdi::AgentContext}}
+\doxysubsubsection{\texorpdfstring{suspend\_for()}{suspend\_for()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{classbdi_1_1AgentContext_a7dbf833165c958fa180c40fb5d9d5254} 
+virtual void bdi::\+\+Agent\+Context::\+suspend\+\_\+for (\begin{DoxyParamCaption}\item[{long long}]{ms}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Suspends the current intention for a specified number of milliseconds. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em ms} & Number of milliseconds to suspend for. \\
+\hline
+\end{DoxyParams}
+
+
+Implemented in \doxymbox{\hyperlink{classbdi_1_1Intention_a3722d6e8303020c0fb60fc0e3c6900b0}{bdi::\+\+Intention}}, and \doxymbox{\hyperlink{classbdi_1_1Intention_a3722d6e8303020c0fb60fc0e3c6900b0}{bdi::\+\+Intention}}.
+
+Here is the caller graph for this function:\+
+\nopagebreak
 \begin{figure}[H]
 \begin{center}
 \leavevmode
@@ -518,6 +929,7 @@ Here is the caller graph for this function:\+\nopagebreak
 \end{figure}
 
 
-The documentation for this class was generated from the following file:\+\begin{DoxyCompactItemize}
+The documentation for this class was generated from the following files:\+\begin{DoxyCompactItemize}
 \item 
-TRANSPILER/\+\+CPP\+\_\+\+LIB/\+agent/\+\doxymbox{\hyperlink{AgentContext_8hpp}{Agent\+Context.\+hpp}}\end{DoxyCompactItemize}
+TRANSPILER/\+\+CPP\+\_\+\+LIB/\+agent/\+\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2agent_2AgentContext_8hpp}{Agent\+Context.\+hpp}}\item 
+godot\+\_\+bdi\+\_\+plugin/\+demo/\+addons/\+bdi\+\_\+agent/\+\+CPP\+\_\+\+LIB/\+agent/\+\doxymbox{\hyperlink{godot__bdi__plugin_2demo_2addons_2bdi__agent_2CPP__LIB_2agent_2AgentContext_8hpp}{Agent\+Context.\+hpp}}\end{DoxyCompactItemize}

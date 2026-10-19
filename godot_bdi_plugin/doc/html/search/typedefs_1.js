@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['substitution_0',['Substitution',['../namespacebdi.html#a98bc602171618e79bd3a6c293fb27edd',1,'bdi']]]
+  ['substitution_0',['Substitution',['../namespacebdi.html#aab488e3667d1a819fb170aa403773f18',1,'bdi']]]
 ];

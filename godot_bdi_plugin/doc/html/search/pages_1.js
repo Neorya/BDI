@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['bdi_20agent_20core_0',['Libreria BDI Agent Core',['../index.html',1,'']]]
+  ['bdi_20agent_20core_20library_0',['BDI Agent Core Library',['../index.html',1,'']]]
 ];

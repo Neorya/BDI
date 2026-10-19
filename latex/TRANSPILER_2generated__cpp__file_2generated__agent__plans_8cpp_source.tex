@@ -1,0 +1,973 @@
+\doxysection{generated\+\_\+agent\+\_\+plans.\+cpp}
+\hypertarget{TRANSPILER_2generated__cpp__file_2generated__agent__plans_8cpp_source}{}\label{TRANSPILER_2generated__cpp__file_2generated__agent__plans_8cpp_source}\index{TRANSPILER/generated\_cpp\_file/generated\_agent\_plans.cpp@{TRANSPILER/generated\_cpp\_file/generated\_agent\_plans.cpp}}
+\doxymbox{\hyperlink{TRANSPILER_2generated__cpp__file_2generated__agent__plans_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2bdi__core_8hpp}{../CPP\_LIB/bdi\_core.hpp}}"{}}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00034\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0}{Plan\_Static\_cleaner\_robot\_0}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{classbdi_1_1Plan}{bdi::Plan}}\ \{}
+\DoxyCodeLine{00035\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_aa77a049ef8fe529603e697320b52b96a}{current\_step}}\ =\ 0;}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_a5ff9c9bfedf32800bdb166a2ddbfd08d}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_aa2de048139f2daf8199f28e316525584}{match}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}\&\ event,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (event.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ !=\ \textcolor{stringliteral}{"{}+!"{}})\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}(\textcolor{stringliteral}{"{}start"{}},\ \{}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \}).unify\_with(event.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}},\ subst);}
+\DoxyCodeLine{00053\ \ \ \ \ \}}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_acddd3daea8207551a79d201f379c3261}{check\_context}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{bdi::BeliefBase}}\&\ bb)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ subst;}
+\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00065\ \ \ \ \ \}}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00075\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::ExecutionStatus}}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_a512baabd48f1aa62c7679de110787d23}{execute\_step}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{bdi::AgentContext}}\&\ ctx)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_aa77a049ef8fe529603e697320b52b96a}{current\_step}})\ \{}
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:\ \{}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}Robot\ pronto\ per\ le\ pulizie"{}}));}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{bdi::execute\_internal\_action}}(\textcolor{stringliteral}{"{}print"{}},\ args,\ subst,\ ctx))}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_aa77a049ef8fe529603e697320b52b96a}{current\_step}}\ =\ 1;}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 1:\ \{}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_a5ff9c9bfedf32800bdb166a2ddbfd08d}{subgoal\_posted}})\ \{}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33}{post\_event}}(\doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}(\textcolor{stringliteral}{"{}+!"{}},\ \textcolor{stringliteral}{"{}ispeziona"{}},\ args));}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_a5ff9c9bfedf32800bdb166a2ddbfd08d}{subgoal\_posted}}\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1}{has\_active\_goal}}(\textcolor{stringliteral}{"{}ispeziona"{}}))\ \{}
+\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00095\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1}{has\_failed\_goal}}(\textcolor{stringliteral}{"{}ispeziona"{}}))\ \{}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_a5ff9c9bfedf32800bdb166a2ddbfd08d}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_a5ff9c9bfedf32800bdb166a2ddbfd08d}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_aa77a049ef8fe529603e697320b52b96a}{current\_step}}\ =\ 2;}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::ExecutionStatus::SUCCESS}};}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00105\ \ \ \ \ \}}
+\DoxyCodeLine{00106\ }
+\DoxyCodeLine{00112\ \ \ \ \ std::unique\_ptr<bdi::Plan>\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__0_ae9183fea0f8dc3bab8b16979a43c31f6}{clone}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::make\_unique<Plan\_Static\_cleaner\_robot\_0>(*\textcolor{keyword}{this});}
+\DoxyCodeLine{00114\ \ \ \ \ \}}
+\DoxyCodeLine{00115\ \};}
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00133\ }
+\DoxyCodeLine{00134\ }
+\DoxyCodeLine{00135\ }
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ }
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00147\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1}{Plan\_Static\_cleaner\_robot\_1}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{classbdi_1_1Plan}{bdi::Plan}}\ \{}
+\DoxyCodeLine{00148\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_afdb17a35e49201d1faa75d58d084de53}{current\_step}}\ =\ 0;}
+\DoxyCodeLine{00151\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_a58fdef4fb786694bbb4e2c73228cdc4f}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00153\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_af6cc84d4a65822466da4a5276b63d2c8}{match}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}\&\ event,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (event.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ !=\ \textcolor{stringliteral}{"{}+!"{}})\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}(\textcolor{stringliteral}{"{}ispeziona"{}},\ \{}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \}).unify\_with(event.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}},\ subst);}
+\DoxyCodeLine{00166\ \ \ \ \ \}}
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00175\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_a904efbfbceddd05c66e04e71003a643c}{check\_context}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{bdi::BeliefBase}}\&\ bb)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ subst;}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00179\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}\ query\_lit(\textcolor{stringliteral}{"{}batteria"{}},\ \{}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}B"{}},\ \textcolor{keyword}{true}),}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ sol\ :\ bb.query(query\_lit,\ current\_subst))\ \{}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ sol;}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}\ left\ \ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}B"{}},\ \textcolor{keyword}{true}),\ current\_subst);}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}\ right\ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(30.0),\ current\_subst);}
+\DoxyCodeLine{00189\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ ok\ =\ \textcolor{keyword}{false};\ ok\ =\ left.\doxymbox{\hyperlink{structbdi_1_1Term_a13e6284a65a2506785c39b689d03f5c9}{as\_double}}()\ >\ right.\doxymbox{\hyperlink{structbdi_1_1Term_a13e6284a65a2506785c39b689d03f5c9}{as\_double}}();}
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ok)\ \{\ subst\ =\ current\_subst;\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};\ \}}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00192\ \}}
+\DoxyCodeLine{00193\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00194\ \}}
+\DoxyCodeLine{00195\ \}}
+\DoxyCodeLine{00196\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00197\ \ \ \ \ \}}
+\DoxyCodeLine{00198\ }
+\DoxyCodeLine{00207\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::ExecutionStatus}}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_afe1498cdd625282eb9a2dd6f199d31a8}{execute\_step}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{bdi::AgentContext}}\&\ ctx)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_afdb17a35e49201d1faa75d58d084de53}{current\_step}})\ \{}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:\ \{}
+\DoxyCodeLine{00210\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}Batteria\ sufficiente\ ("{}}));}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}B"{}},\ \textcolor{keyword}{true}),\ subst));}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}\%).\ Inizio\ ispezione..."{}}));}
+\DoxyCodeLine{00214\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{bdi::execute\_internal\_action}}(\textcolor{stringliteral}{"{}print"{}},\ args,\ subst,\ ctx))}
+\DoxyCodeLine{00215\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_afdb17a35e49201d1faa75d58d084de53}{current\_step}}\ =\ 1;}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00219\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 1:\ \{}
+\DoxyCodeLine{00220\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00221\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_a58fdef4fb786694bbb4e2c73228cdc4f}{subgoal\_posted}})\ \{}
+\DoxyCodeLine{00222\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33}{post\_event}}(\doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}(\textcolor{stringliteral}{"{}+!"{}},\ \textcolor{stringliteral}{"{}pulisci\_se\_sporco"{}},\ args));}
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_a58fdef4fb786694bbb4e2c73228cdc4f}{subgoal\_posted}}\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00224\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1}{has\_active\_goal}}(\textcolor{stringliteral}{"{}pulisci\_se\_sporco"{}}))\ \{}
+\DoxyCodeLine{00227\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00228\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1}{has\_failed\_goal}}(\textcolor{stringliteral}{"{}pulisci\_se\_sporco"{}}))\ \{}
+\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_a58fdef4fb786694bbb4e2c73228cdc4f}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00232\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00233\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_a58fdef4fb786694bbb4e2c73228cdc4f}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_afdb17a35e49201d1faa75d58d084de53}{current\_step}}\ =\ 2;}
+\DoxyCodeLine{00235\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00237\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::ExecutionStatus::SUCCESS}};}
+\DoxyCodeLine{00238\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00239\ \ \ \ \ \}}
+\DoxyCodeLine{00240\ }
+\DoxyCodeLine{00246\ \ \ \ \ std::unique\_ptr<bdi::Plan>\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__1_abc4a139fe9f0e0d18fd8e97453a40d59}{clone}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{00247\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::make\_unique<Plan\_Static\_cleaner\_robot\_1>(*\textcolor{keyword}{this});}
+\DoxyCodeLine{00248\ \ \ \ \ \}}
+\DoxyCodeLine{00249\ \};}
+\DoxyCodeLine{00250\ }
+\DoxyCodeLine{00265\ }
+\DoxyCodeLine{00266\ }
+\DoxyCodeLine{00267\ }
+\DoxyCodeLine{00268\ }
+\DoxyCodeLine{00269\ }
+\DoxyCodeLine{00270\ }
+\DoxyCodeLine{00271\ }
+\DoxyCodeLine{00272\ }
+\DoxyCodeLine{00273\ }
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00275\ }
+\DoxyCodeLine{00281\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2}{Plan\_Static\_cleaner\_robot\_2}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{classbdi_1_1Plan}{bdi::Plan}}\ \{}
+\DoxyCodeLine{00282\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00284\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_a2dba23ac6af52989319f7601890ff941}{current\_step}}\ =\ 0;}
+\DoxyCodeLine{00285\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_a574f296f6d13500706478d65a8d3a70e}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00286\ }
+\DoxyCodeLine{00287\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00295\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_a8868d2e05484c7a7e8356e40933a7196}{match}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}\&\ event,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (event.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ !=\ \textcolor{stringliteral}{"{}+!"{}})\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00297\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}(\textcolor{stringliteral}{"{}ispeziona"{}},\ \{}
+\DoxyCodeLine{00298\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ \}).unify\_with(event.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}},\ subst);}
+\DoxyCodeLine{00300\ \ \ \ \ \}}
+\DoxyCodeLine{00301\ }
+\DoxyCodeLine{00309\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_ae12d28385773d44f0471b04992aa7472}{check\_context}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{bdi::BeliefBase}}\&\ bb)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00310\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ subst;}
+\DoxyCodeLine{00311\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00312\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00313\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}\ query\_lit(\textcolor{stringliteral}{"{}batteria"{}},\ \{}
+\DoxyCodeLine{00314\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}B"{}},\ \textcolor{keyword}{true}),}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{00317\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ sol\ :\ bb.query(query\_lit,\ current\_subst))\ \{}
+\DoxyCodeLine{00318\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ sol;}
+\DoxyCodeLine{00319\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00320\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00321\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}\ left\ \ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}B"{}},\ \textcolor{keyword}{true}),\ current\_subst);}
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}\ right\ =\ \doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(30.0),\ current\_subst);}
+\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ ok\ =\ \textcolor{keyword}{false};\ ok\ =\ left.\doxymbox{\hyperlink{structbdi_1_1Term_a13e6284a65a2506785c39b689d03f5c9}{as\_double}}()\ <=\ right.\doxymbox{\hyperlink{structbdi_1_1Term_a13e6284a65a2506785c39b689d03f5c9}{as\_double}}();}
+\DoxyCodeLine{00324\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ok)\ \{\ subst\ =\ current\_subst;\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};\ \}}
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00326\ \}}
+\DoxyCodeLine{00327\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00328\ \}}
+\DoxyCodeLine{00329\ \}}
+\DoxyCodeLine{00330\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00331\ \ \ \ \ \}}
+\DoxyCodeLine{00332\ }
+\DoxyCodeLine{00341\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::ExecutionStatus}}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_ae92f6d912850c8b0c77aee5e266b235a}{execute\_step}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{bdi::AgentContext}}\&\ ctx)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00342\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_a2dba23ac6af52989319f7601890ff941}{current\_step}})\ \{}
+\DoxyCodeLine{00343\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:\ \{}
+\DoxyCodeLine{00344\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}Batteria\ bassa\ ("{}}));}
+\DoxyCodeLine{00346\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}B"{}},\ \textcolor{keyword}{true}),\ subst));}
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}\%).\ Vado\ a\ ricaricare."{}}));}
+\DoxyCodeLine{00348\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{bdi::execute\_internal\_action}}(\textcolor{stringliteral}{"{}print"{}},\ args,\ subst,\ ctx))}
+\DoxyCodeLine{00349\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00350\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_a2dba23ac6af52989319f7601890ff941}{current\_step}}\ =\ 1;}
+\DoxyCodeLine{00351\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00352\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 1:\ \{}
+\DoxyCodeLine{00354\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00355\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_a574f296f6d13500706478d65a8d3a70e}{subgoal\_posted}})\ \{}
+\DoxyCodeLine{00356\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33}{post\_event}}(\doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}(\textcolor{stringliteral}{"{}+!"{}},\ \textcolor{stringliteral}{"{}ricarica"{}},\ args));}
+\DoxyCodeLine{00357\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_a574f296f6d13500706478d65a8d3a70e}{subgoal\_posted}}\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00358\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00359\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00360\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1}{has\_active\_goal}}(\textcolor{stringliteral}{"{}ricarica"{}}))\ \{}
+\DoxyCodeLine{00361\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00362\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00363\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1}{has\_failed\_goal}}(\textcolor{stringliteral}{"{}ricarica"{}}))\ \{}
+\DoxyCodeLine{00364\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_a574f296f6d13500706478d65a8d3a70e}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00365\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00366\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00367\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_a574f296f6d13500706478d65a8d3a70e}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00368\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_a2dba23ac6af52989319f7601890ff941}{current\_step}}\ =\ 2;}
+\DoxyCodeLine{00369\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00370\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00371\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::ExecutionStatus::SUCCESS}};}
+\DoxyCodeLine{00372\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00373\ \ \ \ \ \}}
+\DoxyCodeLine{00374\ }
+\DoxyCodeLine{00380\ \ \ \ \ std::unique\_ptr<bdi::Plan>\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__2_a2c65f229d22168b16ffc290408cef7c6}{clone}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{00381\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::make\_unique<Plan\_Static\_cleaner\_robot\_2>(*\textcolor{keyword}{this});}
+\DoxyCodeLine{00382\ \ \ \ \ \}}
+\DoxyCodeLine{00383\ \};}
+\DoxyCodeLine{00384\ }
+\DoxyCodeLine{00399\ }
+\DoxyCodeLine{00400\ }
+\DoxyCodeLine{00401\ }
+\DoxyCodeLine{00402\ }
+\DoxyCodeLine{00403\ }
+\DoxyCodeLine{00404\ }
+\DoxyCodeLine{00405\ }
+\DoxyCodeLine{00406\ }
+\DoxyCodeLine{00407\ }
+\DoxyCodeLine{00408\ }
+\DoxyCodeLine{00409\ }
+\DoxyCodeLine{00415\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3}{Plan\_Static\_cleaner\_robot\_3}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{classbdi_1_1Plan}{bdi::Plan}}\ \{}
+\DoxyCodeLine{00416\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00418\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a925254142555e5f8d044a1fc9cc34051}{current\_step}}\ =\ 0;}
+\DoxyCodeLine{00419\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a496af332751dde567ca4dabc2005f136}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00420\ }
+\DoxyCodeLine{00421\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00429\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_ac3eb5a727e443337d5ddd6759efca51b}{match}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}\&\ event,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00430\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (event.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ !=\ \textcolor{stringliteral}{"{}+!"{}})\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00431\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}(\textcolor{stringliteral}{"{}pulisci\_se\_sporco"{}},\ \{}
+\DoxyCodeLine{00432\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00433\ \ \ \ \ \ \ \ \ \}).unify\_with(event.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}},\ subst);}
+\DoxyCodeLine{00434\ \ \ \ \ \}}
+\DoxyCodeLine{00435\ }
+\DoxyCodeLine{00443\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a072f63eaaf0542137f2a491381c79bc2}{check\_context}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{bdi::BeliefBase}}\&\ bb)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00444\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ subst;}
+\DoxyCodeLine{00445\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00446\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}\ query\_lit(\textcolor{stringliteral}{"{}sporco"{}},\ \{}
+\DoxyCodeLine{00447\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}S"{}},\ \textcolor{keyword}{true}),}
+\DoxyCodeLine{00448\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00449\ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{00450\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ sol\ :\ bb.query(query\_lit,\ current\_subst))\ \{}
+\DoxyCodeLine{00451\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ sol;}
+\DoxyCodeLine{00452\ \ \ \ \ \ \ \ \ \ \ \ \ subst\ =\ current\_subst;\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00453\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00454\ \}}
+\DoxyCodeLine{00455\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00456\ \ \ \ \ \}}
+\DoxyCodeLine{00457\ }
+\DoxyCodeLine{00466\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::ExecutionStatus}}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_aa425abfab9271776552c53433dba2ba4}{execute\_step}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{bdi::AgentContext}}\&\ ctx)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00467\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a925254142555e5f8d044a1fc9cc34051}{current\_step}})\ \{}
+\DoxyCodeLine{00468\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:\ \{}
+\DoxyCodeLine{00469\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00470\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}Trovato\ sporco\ in:\ "{}}));}
+\DoxyCodeLine{00471\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}S"{}},\ \textcolor{keyword}{true}),\ subst));}
+\DoxyCodeLine{00472\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{bdi::execute\_internal\_action}}(\textcolor{stringliteral}{"{}print"{}},\ args,\ subst,\ ctx))}
+\DoxyCodeLine{00473\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00474\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a925254142555e5f8d044a1fc9cc34051}{current\_step}}\ =\ 1;}
+\DoxyCodeLine{00475\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00476\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00477\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 1:\ \{}
+\DoxyCodeLine{00478\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00479\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}S"{}},\ \textcolor{keyword}{true}),\ subst));}
+\DoxyCodeLine{00480\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_ac2c0d465a8b80c79e364e71d91eb9433}{is\_action\_started}}())\ \{}
+\DoxyCodeLine{00481\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a31fd1883246958699a74d73b6ba0c101}{act\_on\_environment}}(\textcolor{stringliteral}{"{}muoviti"{}},\ args);}
+\DoxyCodeLine{00482\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00483\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00484\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_adfd966a9f7940edaa68daba37f230fce}{is\_action\_completed}}())\ \{}
+\DoxyCodeLine{00485\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a925254142555e5f8d044a1fc9cc34051}{current\_step}}\ =\ 2;}
+\DoxyCodeLine{00486\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a2c36dae6f93f7918558b34801d2ec5d4}{reset\_action\_status}}();}
+\DoxyCodeLine{00487\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00488\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00489\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00490\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00491\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 2:\ \{}
+\DoxyCodeLine{00492\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00493\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}caricabatterie"{}}));}
+\DoxyCodeLine{00494\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00495\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c}{remove\_belief}}(\textcolor{stringliteral}{"{}posizione"{}},\ args);}
+\DoxyCodeLine{00496\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00497\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a925254142555e5f8d044a1fc9cc34051}{current\_step}}\ =\ 3;}
+\DoxyCodeLine{00498\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00499\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00500\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 3:\ \{}
+\DoxyCodeLine{00501\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00502\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}S"{}},\ \textcolor{keyword}{true}),\ subst));}
+\DoxyCodeLine{00503\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00504\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a1de61b80eb3452b3566b4453eb4dc623}{add\_belief}}(\textcolor{stringliteral}{"{}posizione"{}},\ args);}
+\DoxyCodeLine{00505\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00506\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a925254142555e5f8d044a1fc9cc34051}{current\_step}}\ =\ 4;}
+\DoxyCodeLine{00507\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00508\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00509\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 4:\ \{}
+\DoxyCodeLine{00510\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00511\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}S"{}},\ \textcolor{keyword}{true}),\ subst));}
+\DoxyCodeLine{00512\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_ac2c0d465a8b80c79e364e71d91eb9433}{is\_action\_started}}())\ \{}
+\DoxyCodeLine{00513\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a31fd1883246958699a74d73b6ba0c101}{act\_on\_environment}}(\textcolor{stringliteral}{"{}pulisci"{}},\ args);}
+\DoxyCodeLine{00514\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00515\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00516\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_adfd966a9f7940edaa68daba37f230fce}{is\_action\_completed}}())\ \{}
+\DoxyCodeLine{00517\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a925254142555e5f8d044a1fc9cc34051}{current\_step}}\ =\ 5;}
+\DoxyCodeLine{00518\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a2c36dae6f93f7918558b34801d2ec5d4}{reset\_action\_status}}();}
+\DoxyCodeLine{00519\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00520\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00521\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00522\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00523\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 5:\ \{}
+\DoxyCodeLine{00524\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00525\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}S"{}},\ \textcolor{keyword}{true}),\ subst));}
+\DoxyCodeLine{00526\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00527\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c}{remove\_belief}}(\textcolor{stringliteral}{"{}sporco"{}},\ args);}
+\DoxyCodeLine{00528\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00529\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a925254142555e5f8d044a1fc9cc34051}{current\_step}}\ =\ 6;}
+\DoxyCodeLine{00530\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00531\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00532\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 6:\ \{}
+\DoxyCodeLine{00533\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00534\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}Stanza\ "{}}));}
+\DoxyCodeLine{00535\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}S"{}},\ \textcolor{keyword}{true}),\ subst));}
+\DoxyCodeLine{00536\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}\ pulita!"{}}));}
+\DoxyCodeLine{00537\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{bdi::execute\_internal\_action}}(\textcolor{stringliteral}{"{}print"{}},\ args,\ subst,\ ctx))}
+\DoxyCodeLine{00538\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00539\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a925254142555e5f8d044a1fc9cc34051}{current\_step}}\ =\ 7;}
+\DoxyCodeLine{00540\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00541\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00542\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 7:\ \{}
+\DoxyCodeLine{00543\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00544\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a496af332751dde567ca4dabc2005f136}{subgoal\_posted}})\ \{}
+\DoxyCodeLine{00545\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33}{post\_event}}(\doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}(\textcolor{stringliteral}{"{}+!"{}},\ \textcolor{stringliteral}{"{}ispeziona"{}},\ args));}
+\DoxyCodeLine{00546\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a496af332751dde567ca4dabc2005f136}{subgoal\_posted}}\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00547\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00548\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00549\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1}{has\_active\_goal}}(\textcolor{stringliteral}{"{}ispeziona"{}}))\ \{}
+\DoxyCodeLine{00550\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00551\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00552\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1}{has\_failed\_goal}}(\textcolor{stringliteral}{"{}ispeziona"{}}))\ \{}
+\DoxyCodeLine{00553\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a496af332751dde567ca4dabc2005f136}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00554\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00555\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00556\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a496af332751dde567ca4dabc2005f136}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00557\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a925254142555e5f8d044a1fc9cc34051}{current\_step}}\ =\ 8;}
+\DoxyCodeLine{00558\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00559\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00560\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::ExecutionStatus::SUCCESS}};}
+\DoxyCodeLine{00561\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00562\ \ \ \ \ \}}
+\DoxyCodeLine{00563\ }
+\DoxyCodeLine{00569\ \ \ \ \ std::unique\_ptr<bdi::Plan>\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__3_a06ead115c853eef6e199e62d0161a372}{clone}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{00570\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::make\_unique<Plan\_Static\_cleaner\_robot\_3>(*\textcolor{keyword}{this});}
+\DoxyCodeLine{00571\ \ \ \ \ \}}
+\DoxyCodeLine{00572\ \};}
+\DoxyCodeLine{00573\ }
+\DoxyCodeLine{00588\ }
+\DoxyCodeLine{00589\ }
+\DoxyCodeLine{00590\ }
+\DoxyCodeLine{00591\ }
+\DoxyCodeLine{00592\ }
+\DoxyCodeLine{00593\ }
+\DoxyCodeLine{00594\ }
+\DoxyCodeLine{00595\ }
+\DoxyCodeLine{00596\ }
+\DoxyCodeLine{00597\ }
+\DoxyCodeLine{00598\ }
+\DoxyCodeLine{00604\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4}{Plan\_Static\_cleaner\_robot\_4}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{classbdi_1_1Plan}{bdi::Plan}}\ \{}
+\DoxyCodeLine{00605\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00607\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4_abb148e15664a3e2fc664cfe13ef159c4}{current\_step}}\ =\ 0;}
+\DoxyCodeLine{00608\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4_aad635518460de72d1c5b481294fe4bec}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00609\ }
+\DoxyCodeLine{00610\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00618\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4_ad4d5141fc5a44cc6af40c4577939c655}{match}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}\&\ event,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00619\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (event.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ !=\ \textcolor{stringliteral}{"{}+!"{}})\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00620\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}(\textcolor{stringliteral}{"{}pulisci\_se\_sporco"{}},\ \{}
+\DoxyCodeLine{00621\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00622\ \ \ \ \ \ \ \ \ \}).unify\_with(event.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}},\ subst);}
+\DoxyCodeLine{00623\ \ \ \ \ \}}
+\DoxyCodeLine{00624\ }
+\DoxyCodeLine{00632\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4_aede5b2297d1784a0fe61d1b2eb27ac01}{check\_context}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{bdi::BeliefBase}}\&\ bb)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00633\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ subst;}
+\DoxyCodeLine{00634\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00635\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ([\&]()\ -\/>\ \textcolor{keywordtype}{bool}\ \{}
+\DoxyCodeLine{00636\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ local\_subst\ =\ current\_subst;}
+\DoxyCodeLine{00637\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst\ =\ local\_subst;}
+\DoxyCodeLine{00638\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ local\_subst;}
+\DoxyCodeLine{00639\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00640\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}\ query\_lit(\textcolor{stringliteral}{"{}sporco"{}},\ \{}
+\DoxyCodeLine{00641\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}\_\_anon\_1"{}},\ \textcolor{keyword}{true}),}
+\DoxyCodeLine{00642\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00643\ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{00644\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ sol\ :\ bb.query(query\_lit,\ current\_subst))\ \{}
+\DoxyCodeLine{00645\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ sol;}
+\DoxyCodeLine{00646\ \ \ \ \ \ \ \ \ \ \ \ \ subst\ =\ current\_subst;\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00647\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00648\ \}}
+\DoxyCodeLine{00649\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00650\ \ \ \ \ \ \ \ \ \}())\ \{}
+\DoxyCodeLine{00651\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Negation\ failed\ (internal\ expression\ found\ a\ solution)}}
+\DoxyCodeLine{00652\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00653\ \ \ \ \ \ \ \ \ \ \ \ \ subst\ =\ current\_subst;\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00654\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00655\ \}}
+\DoxyCodeLine{00656\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00657\ \ \ \ \ \}}
+\DoxyCodeLine{00658\ }
+\DoxyCodeLine{00667\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::ExecutionStatus}}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4_a7f8f2a16f084305641436ca8acad8585}{execute\_step}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{bdi::AgentContext}}\&\ ctx)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00668\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4_abb148e15664a3e2fc664cfe13ef159c4}{current\_step}})\ \{}
+\DoxyCodeLine{00669\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:\ \{}
+\DoxyCodeLine{00670\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00671\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}Tutte\ le\ stanze\ sono\ pulite.\ Riposo."{}}));}
+\DoxyCodeLine{00672\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{bdi::execute\_internal\_action}}(\textcolor{stringliteral}{"{}print"{}},\ args,\ subst,\ ctx))}
+\DoxyCodeLine{00673\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00674\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4_abb148e15664a3e2fc664cfe13ef159c4}{current\_step}}\ =\ 1;}
+\DoxyCodeLine{00675\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00676\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00677\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 1:\ \{}
+\DoxyCodeLine{00678\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00679\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}caricabatterie"{}}));}
+\DoxyCodeLine{00680\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_ac2c0d465a8b80c79e364e71d91eb9433}{is\_action\_started}}())\ \{}
+\DoxyCodeLine{00681\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a31fd1883246958699a74d73b6ba0c101}{act\_on\_environment}}(\textcolor{stringliteral}{"{}muoviti"{}},\ args);}
+\DoxyCodeLine{00682\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00683\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00684\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_adfd966a9f7940edaa68daba37f230fce}{is\_action\_completed}}())\ \{}
+\DoxyCodeLine{00685\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4_abb148e15664a3e2fc664cfe13ef159c4}{current\_step}}\ =\ 2;}
+\DoxyCodeLine{00686\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a2c36dae6f93f7918558b34801d2ec5d4}{reset\_action\_status}}();}
+\DoxyCodeLine{00687\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00688\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00689\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00690\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00691\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 2:\ \{}
+\DoxyCodeLine{00692\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00693\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}soggiorno"{}}));}
+\DoxyCodeLine{00694\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00695\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c}{remove\_belief}}(\textcolor{stringliteral}{"{}posizione"{}},\ args);}
+\DoxyCodeLine{00696\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00697\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4_abb148e15664a3e2fc664cfe13ef159c4}{current\_step}}\ =\ 3;}
+\DoxyCodeLine{00698\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00699\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00700\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 3:\ \{}
+\DoxyCodeLine{00701\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00702\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}cucina"{}}));}
+\DoxyCodeLine{00703\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00704\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c}{remove\_belief}}(\textcolor{stringliteral}{"{}posizione"{}},\ args);}
+\DoxyCodeLine{00705\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00706\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4_abb148e15664a3e2fc664cfe13ef159c4}{current\_step}}\ =\ 4;}
+\DoxyCodeLine{00707\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00708\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00709\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 4:\ \{}
+\DoxyCodeLine{00710\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00711\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}caricabatterie"{}}));}
+\DoxyCodeLine{00712\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00713\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a1de61b80eb3452b3566b4453eb4dc623}{add\_belief}}(\textcolor{stringliteral}{"{}posizione"{}},\ args);}
+\DoxyCodeLine{00714\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00715\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4_abb148e15664a3e2fc664cfe13ef159c4}{current\_step}}\ =\ 5;}
+\DoxyCodeLine{00716\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00717\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00718\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::ExecutionStatus::SUCCESS}};}
+\DoxyCodeLine{00719\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00720\ \ \ \ \ \}}
+\DoxyCodeLine{00721\ }
+\DoxyCodeLine{00727\ \ \ \ \ std::unique\_ptr<bdi::Plan>\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__4_acadfde8d3ca8254c253e9ddcf909d5a4}{clone}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{00728\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::make\_unique<Plan\_Static\_cleaner\_robot\_4>(*\textcolor{keyword}{this});}
+\DoxyCodeLine{00729\ \ \ \ \ \}}
+\DoxyCodeLine{00730\ \};}
+\DoxyCodeLine{00731\ }
+\DoxyCodeLine{00746\ }
+\DoxyCodeLine{00747\ }
+\DoxyCodeLine{00748\ }
+\DoxyCodeLine{00749\ }
+\DoxyCodeLine{00750\ }
+\DoxyCodeLine{00751\ }
+\DoxyCodeLine{00752\ }
+\DoxyCodeLine{00753\ }
+\DoxyCodeLine{00754\ }
+\DoxyCodeLine{00755\ }
+\DoxyCodeLine{00756\ }
+\DoxyCodeLine{00762\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5}{Plan\_Static\_cleaner\_robot\_5}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{classbdi_1_1Plan}{bdi::Plan}}\ \{}
+\DoxyCodeLine{00763\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00765\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a6928ad22400cc30a5238045db9be0155}{current\_step}}\ =\ 0;}
+\DoxyCodeLine{00766\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a78d6525155c6e3a7c8a6568b44318301}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00767\ }
+\DoxyCodeLine{00768\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00776\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_ad16f82d43e78f1b9639fe08cd6900bdd}{match}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}\&\ event,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00777\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (event.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ !=\ \textcolor{stringliteral}{"{}+!"{}})\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00778\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}(\textcolor{stringliteral}{"{}ricarica"{}},\ \{}
+\DoxyCodeLine{00779\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00780\ \ \ \ \ \ \ \ \ \}).unify\_with(event.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}},\ subst);}
+\DoxyCodeLine{00781\ \ \ \ \ \}}
+\DoxyCodeLine{00782\ }
+\DoxyCodeLine{00790\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_adf8793aa41f9378511739ec2c0edb93f}{check\_context}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{bdi::BeliefBase}}\&\ bb)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00791\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ subst;}
+\DoxyCodeLine{00792\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00793\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}\ query\_lit(\textcolor{stringliteral}{"{}posizione"{}},\ \{}
+\DoxyCodeLine{00794\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}caricabatterie"{}}),}
+\DoxyCodeLine{00795\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00796\ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{00797\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ sol\ :\ bb.query(query\_lit,\ current\_subst))\ \{}
+\DoxyCodeLine{00798\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ sol;}
+\DoxyCodeLine{00799\ \ \ \ \ \ \ \ \ \ \ \ \ subst\ =\ current\_subst;\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00800\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00801\ \}}
+\DoxyCodeLine{00802\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00803\ \ \ \ \ \}}
+\DoxyCodeLine{00804\ }
+\DoxyCodeLine{00813\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::ExecutionStatus}}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_adfb4dbeecb862062f196efdfe2c92ba5}{execute\_step}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{bdi::AgentContext}}\&\ ctx)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00814\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a6928ad22400cc30a5238045db9be0155}{current\_step}})\ \{}
+\DoxyCodeLine{00815\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:\ \{}
+\DoxyCodeLine{00816\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00817\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}In\ carica..."{}}));}
+\DoxyCodeLine{00818\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{bdi::execute\_internal\_action}}(\textcolor{stringliteral}{"{}print"{}},\ args,\ subst,\ ctx))}
+\DoxyCodeLine{00819\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00820\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a6928ad22400cc30a5238045db9be0155}{current\_step}}\ =\ 1;}
+\DoxyCodeLine{00821\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00822\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00823\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 1:\ \{}
+\DoxyCodeLine{00824\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00825\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}\_\_anon\_2"{}},\ \textcolor{keyword}{true}),\ subst));}
+\DoxyCodeLine{00826\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00827\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c}{remove\_belief}}(\textcolor{stringliteral}{"{}batteria"{}},\ args);}
+\DoxyCodeLine{00828\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00829\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a6928ad22400cc30a5238045db9be0155}{current\_step}}\ =\ 2;}
+\DoxyCodeLine{00830\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00831\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00832\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 2:\ \{}
+\DoxyCodeLine{00833\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00834\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(100.0));}
+\DoxyCodeLine{00835\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00836\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a1de61b80eb3452b3566b4453eb4dc623}{add\_belief}}(\textcolor{stringliteral}{"{}batteria"{}},\ args);}
+\DoxyCodeLine{00837\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00838\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a6928ad22400cc30a5238045db9be0155}{current\_step}}\ =\ 3;}
+\DoxyCodeLine{00839\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00840\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00841\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 3:\ \{}
+\DoxyCodeLine{00842\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00843\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}Ricarica\ completata."{}}));}
+\DoxyCodeLine{00844\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{bdi::execute\_internal\_action}}(\textcolor{stringliteral}{"{}print"{}},\ args,\ subst,\ ctx))}
+\DoxyCodeLine{00845\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00846\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a6928ad22400cc30a5238045db9be0155}{current\_step}}\ =\ 4;}
+\DoxyCodeLine{00847\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00848\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00849\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 4:\ \{}
+\DoxyCodeLine{00850\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00851\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a78d6525155c6e3a7c8a6568b44318301}{subgoal\_posted}})\ \{}
+\DoxyCodeLine{00852\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33}{post\_event}}(\doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}(\textcolor{stringliteral}{"{}+!"{}},\ \textcolor{stringliteral}{"{}ispeziona"{}},\ args));}
+\DoxyCodeLine{00853\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a78d6525155c6e3a7c8a6568b44318301}{subgoal\_posted}}\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00854\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00855\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00856\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1}{has\_active\_goal}}(\textcolor{stringliteral}{"{}ispeziona"{}}))\ \{}
+\DoxyCodeLine{00857\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00858\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00859\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1}{has\_failed\_goal}}(\textcolor{stringliteral}{"{}ispeziona"{}}))\ \{}
+\DoxyCodeLine{00860\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a78d6525155c6e3a7c8a6568b44318301}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00861\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{00862\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00863\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a78d6525155c6e3a7c8a6568b44318301}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00864\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a6928ad22400cc30a5238045db9be0155}{current\_step}}\ =\ 5;}
+\DoxyCodeLine{00865\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00866\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00867\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::ExecutionStatus::SUCCESS}};}
+\DoxyCodeLine{00868\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00869\ \ \ \ \ \}}
+\DoxyCodeLine{00870\ }
+\DoxyCodeLine{00876\ \ \ \ \ std::unique\_ptr<bdi::Plan>\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__5_a1e561b5f9ea608f9de563e8d11762840}{clone}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{00877\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::make\_unique<Plan\_Static\_cleaner\_robot\_5>(*\textcolor{keyword}{this});}
+\DoxyCodeLine{00878\ \ \ \ \ \}}
+\DoxyCodeLine{00879\ \};}
+\DoxyCodeLine{00880\ }
+\DoxyCodeLine{00895\ }
+\DoxyCodeLine{00896\ }
+\DoxyCodeLine{00897\ }
+\DoxyCodeLine{00898\ }
+\DoxyCodeLine{00899\ }
+\DoxyCodeLine{00900\ }
+\DoxyCodeLine{00901\ }
+\DoxyCodeLine{00902\ }
+\DoxyCodeLine{00903\ }
+\DoxyCodeLine{00904\ }
+\DoxyCodeLine{00905\ }
+\DoxyCodeLine{00911\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6}{Plan\_Static\_cleaner\_robot\_6}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{classbdi_1_1Plan}{bdi::Plan}}\ \{}
+\DoxyCodeLine{00912\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00914\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_a845ac10cfc09d4a2e32ed638a5843147}{current\_step}}\ =\ 0;}
+\DoxyCodeLine{00915\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_aec43601dfb1ea3593fffc5da215a3e2f}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00916\ }
+\DoxyCodeLine{00917\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00925\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_a09551ec333c541bae39fef22d2b3fc1a}{match}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}\&\ event,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00926\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (event.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ !=\ \textcolor{stringliteral}{"{}+!"{}})\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00927\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}(\textcolor{stringliteral}{"{}ricarica"{}},\ \{}
+\DoxyCodeLine{00928\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00929\ \ \ \ \ \ \ \ \ \}).unify\_with(event.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}},\ subst);}
+\DoxyCodeLine{00930\ \ \ \ \ \}}
+\DoxyCodeLine{00931\ }
+\DoxyCodeLine{00939\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_a45bf61c4fe1505089836a7fa6d8cae68}{check\_context}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{bdi::BeliefBase}}\&\ bb)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00940\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ subst;}
+\DoxyCodeLine{00941\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00942\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ([\&]()\ -\/>\ \textcolor{keywordtype}{bool}\ \{}
+\DoxyCodeLine{00943\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ local\_subst\ =\ current\_subst;}
+\DoxyCodeLine{00944\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst\ =\ local\_subst;}
+\DoxyCodeLine{00945\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ local\_subst;}
+\DoxyCodeLine{00946\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00947\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}\ query\_lit(\textcolor{stringliteral}{"{}posizione"{}},\ \{}
+\DoxyCodeLine{00948\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}caricabatterie"{}}),}
+\DoxyCodeLine{00949\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{00950\ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{00951\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ sol\ :\ bb.query(query\_lit,\ current\_subst))\ \{}
+\DoxyCodeLine{00952\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ sol;}
+\DoxyCodeLine{00953\ \ \ \ \ \ \ \ \ \ \ \ \ subst\ =\ current\_subst;\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00954\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00955\ \}}
+\DoxyCodeLine{00956\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00957\ \ \ \ \ \ \ \ \ \}())\ \{}
+\DoxyCodeLine{00958\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Negation\ failed\ (internal\ expression\ found\ a\ solution)}}
+\DoxyCodeLine{00959\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00960\ \ \ \ \ \ \ \ \ \ \ \ \ subst\ =\ current\_subst;\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00961\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00962\ \}}
+\DoxyCodeLine{00963\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00964\ \ \ \ \ \}}
+\DoxyCodeLine{00965\ }
+\DoxyCodeLine{00974\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::ExecutionStatus}}\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_a5d9425d25232861bac987b1530579176}{execute\_step}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{bdi::AgentContext}}\&\ ctx)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00975\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_a845ac10cfc09d4a2e32ed638a5843147}{current\_step}})\ \{}
+\DoxyCodeLine{00976\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:\ \{}
+\DoxyCodeLine{00977\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00978\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}caricabatterie"{}}));}
+\DoxyCodeLine{00979\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_ac2c0d465a8b80c79e364e71d91eb9433}{is\_action\_started}}())\ \{}
+\DoxyCodeLine{00980\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a31fd1883246958699a74d73b6ba0c101}{act\_on\_environment}}(\textcolor{stringliteral}{"{}muoviti"{}},\ args);}
+\DoxyCodeLine{00981\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00982\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00983\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_adfd966a9f7940edaa68daba37f230fce}{is\_action\_completed}}())\ \{}
+\DoxyCodeLine{00984\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_a845ac10cfc09d4a2e32ed638a5843147}{current\_step}}\ =\ 1;}
+\DoxyCodeLine{00985\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a2c36dae6f93f7918558b34801d2ec5d4}{reset\_action\_status}}();}
+\DoxyCodeLine{00986\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00987\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00988\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00989\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00990\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 1:\ \{}
+\DoxyCodeLine{00991\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{00992\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}\_\_anon\_3"{}},\ \textcolor{keyword}{true}),\ subst));}
+\DoxyCodeLine{00993\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00994\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c}{remove\_belief}}(\textcolor{stringliteral}{"{}posizione"{}},\ args);}
+\DoxyCodeLine{00995\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00996\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_a845ac10cfc09d4a2e32ed638a5843147}{current\_step}}\ =\ 2;}
+\DoxyCodeLine{00997\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{00998\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00999\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 2:\ \{}
+\DoxyCodeLine{01000\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{01001\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}caricabatterie"{}}));}
+\DoxyCodeLine{01002\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{01003\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a1de61b80eb3452b3566b4453eb4dc623}{add\_belief}}(\textcolor{stringliteral}{"{}posizione"{}},\ args);}
+\DoxyCodeLine{01004\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{01005\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_a845ac10cfc09d4a2e32ed638a5843147}{current\_step}}\ =\ 3;}
+\DoxyCodeLine{01006\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01007\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01008\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 3:\ \{}
+\DoxyCodeLine{01009\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{01010\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_aec43601dfb1ea3593fffc5da215a3e2f}{subgoal\_posted}})\ \{}
+\DoxyCodeLine{01011\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33}{post\_event}}(\doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}(\textcolor{stringliteral}{"{}+!"{}},\ \textcolor{stringliteral}{"{}ricarica"{}},\ args));}
+\DoxyCodeLine{01012\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_aec43601dfb1ea3593fffc5da215a3e2f}{subgoal\_posted}}\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01013\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01014\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01015\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1}{has\_active\_goal}}(\textcolor{stringliteral}{"{}ricarica"{}}))\ \{}
+\DoxyCodeLine{01016\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01017\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01018\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1}{has\_failed\_goal}}(\textcolor{stringliteral}{"{}ricarica"{}}))\ \{}
+\DoxyCodeLine{01019\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_aec43601dfb1ea3593fffc5da215a3e2f}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01020\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{01021\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01022\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_aec43601dfb1ea3593fffc5da215a3e2f}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01023\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_a845ac10cfc09d4a2e32ed638a5843147}{current\_step}}\ =\ 4;}
+\DoxyCodeLine{01024\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01025\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01026\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::ExecutionStatus::SUCCESS}};}
+\DoxyCodeLine{01027\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01028\ \ \ \ \ \}}
+\DoxyCodeLine{01029\ }
+\DoxyCodeLine{01035\ \ \ \ \ std::unique\_ptr<bdi::Plan>\ \doxymbox{\hyperlink{classPlan__Static__cleaner__robot__6_a8519dd1d308e819d02f459da2f23ebed}{clone}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{01036\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::make\_unique<Plan\_Static\_cleaner\_robot\_6>(*\textcolor{keyword}{this});}
+\DoxyCodeLine{01037\ \ \ \ \ \}}
+\DoxyCodeLine{01038\ \};}
+\DoxyCodeLine{01039\ }
+\DoxyCodeLine{01054\ }
+\DoxyCodeLine{01055\ }
+\DoxyCodeLine{01056\ }
+\DoxyCodeLine{01057\ }
+\DoxyCodeLine{01058\ }
+\DoxyCodeLine{01059\ }
+\DoxyCodeLine{01060\ }
+\DoxyCodeLine{01061\ }
+\DoxyCodeLine{01062\ }
+\DoxyCodeLine{01063\ }
+\DoxyCodeLine{01064\ }
+\DoxyCodeLine{01070\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classPlan__Static__smart__robot__0}{Plan\_Static\_smart\_robot\_0}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{classbdi_1_1Plan}{bdi::Plan}}\ \{}
+\DoxyCodeLine{01071\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{01073\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__0_a8d017a28a751a63b19b57b2ff7004fbf}{current\_step}}\ =\ 0;}
+\DoxyCodeLine{01074\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__0_a5714653ffb0ffc933167a8d9b33f4b61}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01075\ }
+\DoxyCodeLine{01076\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{01084\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__0_a380f66f7e9417a37b697c18bbee4bbc7}{match}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}\&\ event,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{01085\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (event.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ !=\ \textcolor{stringliteral}{"{}+!"{}})\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01086\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}(\textcolor{stringliteral}{"{}start"{}},\ \{}
+\DoxyCodeLine{01087\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{01088\ \ \ \ \ \ \ \ \ \}).unify\_with(event.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}},\ subst);}
+\DoxyCodeLine{01089\ \ \ \ \ \}}
+\DoxyCodeLine{01090\ }
+\DoxyCodeLine{01098\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__0_ac15d2752bea5b5a652f97de49c5c4400}{check\_context}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{bdi::BeliefBase}}\&\ bb)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{01099\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ subst;}
+\DoxyCodeLine{01100\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01101\ \ \ \ \ \}}
+\DoxyCodeLine{01102\ }
+\DoxyCodeLine{01111\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::ExecutionStatus}}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__0_abe995ef1fb9618fb9ff4f4915dd54563}{execute\_step}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{bdi::AgentContext}}\&\ ctx)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{01112\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{classPlan__Static__smart__robot__0_a8d017a28a751a63b19b57b2ff7004fbf}{current\_step}})\ \{}
+\DoxyCodeLine{01113\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:\ \{}
+\DoxyCodeLine{01114\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{01115\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}Avvio\ dell'agente\ intelligente."{}}));}
+\DoxyCodeLine{01116\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{bdi::execute\_internal\_action}}(\textcolor{stringliteral}{"{}print"{}},\ args,\ subst,\ ctx))}
+\DoxyCodeLine{01117\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{01118\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__0_a8d017a28a751a63b19b57b2ff7004fbf}{current\_step}}\ =\ 1;}
+\DoxyCodeLine{01119\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01120\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01121\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 1:\ \{}
+\DoxyCodeLine{01122\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{01123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{classPlan__Static__smart__robot__0_a5714653ffb0ffc933167a8d9b33f4b61}{subgoal\_posted}})\ \{}
+\DoxyCodeLine{01124\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33}{post\_event}}(\doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}(\textcolor{stringliteral}{"{}+!"{}},\ \textcolor{stringliteral}{"{}clean\_rooms"{}},\ args));}
+\DoxyCodeLine{01125\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__0_a5714653ffb0ffc933167a8d9b33f4b61}{subgoal\_posted}}\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01126\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01127\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01128\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1}{has\_active\_goal}}(\textcolor{stringliteral}{"{}clean\_rooms"{}}))\ \{}
+\DoxyCodeLine{01129\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01130\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01131\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1}{has\_failed\_goal}}(\textcolor{stringliteral}{"{}clean\_rooms"{}}))\ \{}
+\DoxyCodeLine{01132\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__0_a5714653ffb0ffc933167a8d9b33f4b61}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01133\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{01134\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01135\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__0_a5714653ffb0ffc933167a8d9b33f4b61}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01136\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__0_a8d017a28a751a63b19b57b2ff7004fbf}{current\_step}}\ =\ 2;}
+\DoxyCodeLine{01137\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01138\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01139\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::ExecutionStatus::SUCCESS}};}
+\DoxyCodeLine{01140\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01141\ \ \ \ \ \}}
+\DoxyCodeLine{01142\ }
+\DoxyCodeLine{01148\ \ \ \ \ std::unique\_ptr<bdi::Plan>\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__0_ae8e68319606561e0178b925c77cedcf1}{clone}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{01149\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::make\_unique<Plan\_Static\_smart\_robot\_0>(*\textcolor{keyword}{this});}
+\DoxyCodeLine{01150\ \ \ \ \ \}}
+\DoxyCodeLine{01151\ \};}
+\DoxyCodeLine{01152\ }
+\DoxyCodeLine{01167\ }
+\DoxyCodeLine{01168\ }
+\DoxyCodeLine{01169\ }
+\DoxyCodeLine{01170\ }
+\DoxyCodeLine{01171\ }
+\DoxyCodeLine{01172\ }
+\DoxyCodeLine{01173\ }
+\DoxyCodeLine{01174\ }
+\DoxyCodeLine{01175\ }
+\DoxyCodeLine{01176\ }
+\DoxyCodeLine{01177\ }
+\DoxyCodeLine{01183\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classPlan__Static__smart__robot__1}{Plan\_Static\_smart\_robot\_1}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{classbdi_1_1Plan}{bdi::Plan}}\ \{}
+\DoxyCodeLine{01184\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{01186\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__1_a126a806837e60989e23329afcd2cc66c}{current\_step}}\ =\ 0;}
+\DoxyCodeLine{01187\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__1_a8e40d3a2616ac97b5091fe2ac2047936}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01188\ }
+\DoxyCodeLine{01189\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{01197\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__1_ab67103f214716b0cabb0a086d4f287ac}{match}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}\&\ event,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{01198\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (event.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ !=\ \textcolor{stringliteral}{"{}+!"{}})\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01199\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}(\textcolor{stringliteral}{"{}clean\_rooms"{}},\ \{}
+\DoxyCodeLine{01200\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{01201\ \ \ \ \ \ \ \ \ \}).unify\_with(event.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}},\ subst);}
+\DoxyCodeLine{01202\ \ \ \ \ \}}
+\DoxyCodeLine{01203\ }
+\DoxyCodeLine{01211\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__1_a7ec036a15b115c19e603bdd024d8ba8e}{check\_context}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{bdi::BeliefBase}}\&\ bb)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{01212\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ subst;}
+\DoxyCodeLine{01213\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01214\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}\ query\_lit(\textcolor{stringliteral}{"{}needs\_cleaning"{}},\ \{}
+\DoxyCodeLine{01215\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}R"{}},\ \textcolor{keyword}{true}),}
+\DoxyCodeLine{01216\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{01217\ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{01218\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ sol\ :\ bb.query(query\_lit,\ current\_subst))\ \{}
+\DoxyCodeLine{01219\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ sol;}
+\DoxyCodeLine{01220\ \ \ \ \ \ \ \ \ \ \ \ \ subst\ =\ current\_subst;\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01221\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01222\ \}}
+\DoxyCodeLine{01223\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01224\ \ \ \ \ \}}
+\DoxyCodeLine{01225\ }
+\DoxyCodeLine{01234\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::ExecutionStatus}}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__1_aa358bc88a7226dc8a306313acb5f21b8}{execute\_step}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{bdi::AgentContext}}\&\ ctx)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{01235\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{classPlan__Static__smart__robot__1_a126a806837e60989e23329afcd2cc66c}{current\_step}})\ \{}
+\DoxyCodeLine{01236\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:\ \{}
+\DoxyCodeLine{01237\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{01238\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}Vado\ a\ pulire\ la\ stanza:\ "{}}));}
+\DoxyCodeLine{01239\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}R"{}},\ \textcolor{keyword}{true}),\ subst));}
+\DoxyCodeLine{01240\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{bdi::execute\_internal\_action}}(\textcolor{stringliteral}{"{}print"{}},\ args,\ subst,\ ctx))}
+\DoxyCodeLine{01241\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{01242\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__1_a126a806837e60989e23329afcd2cc66c}{current\_step}}\ =\ 1;}
+\DoxyCodeLine{01243\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01244\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01245\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 1:\ \{}
+\DoxyCodeLine{01246\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{01247\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{namespacebdi_aa97be1b95c54cf74f5731e4359b1158d}{bdi::find\_root}}(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}R"{}},\ \textcolor{keyword}{true}),\ subst));}
+\DoxyCodeLine{01248\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{01249\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a9328e8664ed05def34b9afb13f78349c}{remove\_belief}}(\textcolor{stringliteral}{"{}dirt\_detected"{}},\ args);}
+\DoxyCodeLine{01250\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{01251\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__1_a126a806837e60989e23329afcd2cc66c}{current\_step}}\ =\ 2;}
+\DoxyCodeLine{01252\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01253\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01254\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 2:\ \{}
+\DoxyCodeLine{01255\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{01256\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{classPlan__Static__smart__robot__1_a8e40d3a2616ac97b5091fe2ac2047936}{subgoal\_posted}})\ \{}
+\DoxyCodeLine{01257\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a7a6f35710e71d24bddf717cafe73ce33}{post\_event}}(\doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}(\textcolor{stringliteral}{"{}+!"{}},\ \textcolor{stringliteral}{"{}clean\_rooms"{}},\ args));}
+\DoxyCodeLine{01258\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__1_a8e40d3a2616ac97b5091fe2ac2047936}{subgoal\_posted}}\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01259\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01260\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01261\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a159a505e67efbae011bd5508b8eb7ee1}{has\_active\_goal}}(\textcolor{stringliteral}{"{}clean\_rooms"{}}))\ \{}
+\DoxyCodeLine{01262\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01263\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01264\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ctx.\doxymbox{\hyperlink{classbdi_1_1AgentContext_a176edb87d6da82abdcd908158c8ab6a1}{has\_failed\_goal}}(\textcolor{stringliteral}{"{}clean\_rooms"{}}))\ \{}
+\DoxyCodeLine{01265\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__1_a8e40d3a2616ac97b5091fe2ac2047936}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01266\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{01267\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01268\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__1_a8e40d3a2616ac97b5091fe2ac2047936}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01269\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__1_a126a806837e60989e23329afcd2cc66c}{current\_step}}\ =\ 3;}
+\DoxyCodeLine{01270\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01271\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01272\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::ExecutionStatus::SUCCESS}};}
+\DoxyCodeLine{01273\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01274\ \ \ \ \ \}}
+\DoxyCodeLine{01275\ }
+\DoxyCodeLine{01281\ \ \ \ \ std::unique\_ptr<bdi::Plan>\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__1_af507403c47e9dd164c67cb14fc55fa9d}{clone}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{01282\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::make\_unique<Plan\_Static\_smart\_robot\_1>(*\textcolor{keyword}{this});}
+\DoxyCodeLine{01283\ \ \ \ \ \}}
+\DoxyCodeLine{01284\ \};}
+\DoxyCodeLine{01285\ }
+\DoxyCodeLine{01300\ }
+\DoxyCodeLine{01301\ }
+\DoxyCodeLine{01302\ }
+\DoxyCodeLine{01303\ }
+\DoxyCodeLine{01304\ }
+\DoxyCodeLine{01305\ }
+\DoxyCodeLine{01306\ }
+\DoxyCodeLine{01307\ }
+\DoxyCodeLine{01308\ }
+\DoxyCodeLine{01309\ }
+\DoxyCodeLine{01310\ }
+\DoxyCodeLine{01316\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classPlan__Static__smart__robot__2}{Plan\_Static\_smart\_robot\_2}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{classbdi_1_1Plan}{bdi::Plan}}\ \{}
+\DoxyCodeLine{01317\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{01319\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__2_a4dac584ac264db82993a6df673deaa94}{current\_step}}\ =\ 0;}
+\DoxyCodeLine{01320\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__2_a2a7f63a2c0e6e5969d5bd2e96e7fc43a}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01321\ }
+\DoxyCodeLine{01322\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{01330\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__2_ad75716034deef37895e4ddb52efd2af7}{match}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}\&\ event,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{01331\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (event.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ !=\ \textcolor{stringliteral}{"{}+!"{}})\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01332\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}(\textcolor{stringliteral}{"{}clean\_rooms"{}},\ \{}
+\DoxyCodeLine{01333\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{01334\ \ \ \ \ \ \ \ \ \}).unify\_with(event.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}},\ subst);}
+\DoxyCodeLine{01335\ \ \ \ \ \}}
+\DoxyCodeLine{01336\ }
+\DoxyCodeLine{01344\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__2_a1d00415a89c0734347969fef61c7920f}{check\_context}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{bdi::BeliefBase}}\&\ bb)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{01345\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ subst;}
+\DoxyCodeLine{01346\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{01347\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}\ query\_lit(\textcolor{stringliteral}{"{}low\_battery"{}},\ \{}
+\DoxyCodeLine{01348\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{01349\ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{01350\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ sol\ :\ bb.query(query\_lit,\ current\_subst))\ \{}
+\DoxyCodeLine{01351\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ sol;}
+\DoxyCodeLine{01352\ \ \ \ \ \ \ \ \ \ \ \ \ subst\ =\ current\_subst;\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01353\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01354\ \}}
+\DoxyCodeLine{01355\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01356\ \ \ \ \ \}}
+\DoxyCodeLine{01357\ }
+\DoxyCodeLine{01366\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::ExecutionStatus}}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__2_abeac60e4dda31db6d099ebf3725fd714}{execute\_step}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{bdi::AgentContext}}\&\ ctx)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{01367\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{classPlan__Static__smart__robot__2_a4dac584ac264db82993a6df673deaa94}{current\_step}})\ \{}
+\DoxyCodeLine{01368\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:\ \{}
+\DoxyCodeLine{01369\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{01370\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}Attenzione!\ La\ batteria\ e'\ troppo\ bassa.\ Ritorno\ alla\ base\ di\ ricarica."{}}));}
+\DoxyCodeLine{01371\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{bdi::execute\_internal\_action}}(\textcolor{stringliteral}{"{}print"{}},\ args,\ subst,\ ctx))}
+\DoxyCodeLine{01372\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{01373\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__2_a4dac584ac264db82993a6df673deaa94}{current\_step}}\ =\ 1;}
+\DoxyCodeLine{01374\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01375\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01376\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::ExecutionStatus::SUCCESS}};}
+\DoxyCodeLine{01377\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01378\ \ \ \ \ \}}
+\DoxyCodeLine{01379\ }
+\DoxyCodeLine{01385\ \ \ \ \ std::unique\_ptr<bdi::Plan>\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__2_ab3ec373c1dece5f9c911b8a2cfae6db7}{clone}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{01386\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::make\_unique<Plan\_Static\_smart\_robot\_2>(*\textcolor{keyword}{this});}
+\DoxyCodeLine{01387\ \ \ \ \ \}}
+\DoxyCodeLine{01388\ \};}
+\DoxyCodeLine{01389\ }
+\DoxyCodeLine{01404\ }
+\DoxyCodeLine{01405\ }
+\DoxyCodeLine{01406\ }
+\DoxyCodeLine{01407\ }
+\DoxyCodeLine{01408\ }
+\DoxyCodeLine{01409\ }
+\DoxyCodeLine{01410\ }
+\DoxyCodeLine{01411\ }
+\DoxyCodeLine{01412\ }
+\DoxyCodeLine{01413\ }
+\DoxyCodeLine{01414\ }
+\DoxyCodeLine{01420\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classPlan__Static__smart__robot__3}{Plan\_Static\_smart\_robot\_3}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{classbdi_1_1Plan}{bdi::Plan}}\ \{}
+\DoxyCodeLine{01421\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{01423\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__3_a641cbb6362d2eb387d8bbc52b3f07ca3}{current\_step}}\ =\ 0;}
+\DoxyCodeLine{01424\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__3_aaa2f909eb1a4b069fc97057863dbba9b}{subgoal\_posted}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01425\ }
+\DoxyCodeLine{01426\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{01434\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__3_a29b90e964f08289012c9819d143df7b4}{match}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Event}{bdi::Event}}\&\ event,\ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{01435\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (event.\doxymbox{\hyperlink{structbdi_1_1Event_a65c4f9d3b362d58943c435d979f2b4d2}{trigger\_type}}\ !=\ \textcolor{stringliteral}{"{}+!"{}})\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{01436\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{bdi::Literal}}(\textcolor{stringliteral}{"{}clean\_rooms"{}},\ \{}
+\DoxyCodeLine{01437\ \ \ \ \ \ \ \ \ \},\ \{}
+\DoxyCodeLine{01438\ \ \ \ \ \ \ \ \ \}).unify\_with(event.\doxymbox{\hyperlink{structbdi_1_1Event_a207946a8434ae8bf5f31ad6754d4a12e}{literal}},\ subst);}
+\DoxyCodeLine{01439\ \ \ \ \ \}}
+\DoxyCodeLine{01440\ }
+\DoxyCodeLine{01448\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__3_aca04043def2b22b042a16a4a436c43d4}{check\_context}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{classbdi_1_1BeliefBase}{bdi::BeliefBase}}\&\ bb)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{01449\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\ current\_subst\ =\ subst;}
+\DoxyCodeLine{01450\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{01451\ \ \ \ \ \}}
+\DoxyCodeLine{01452\ }
+\DoxyCodeLine{01461\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361be}{bdi::ExecutionStatus}}\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__3_aeeb2e8483143d1a1c4ea02b6e9495138}{execute\_step}}(\doxymbox{\hyperlink{namespacebdi_aab488e3667d1a819fb170aa403773f18}{bdi::Substitution}}\&\ subst,\ \doxymbox{\hyperlink{classbdi_1_1AgentContext}{bdi::AgentContext}}\&\ ctx)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{01462\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{classPlan__Static__smart__robot__3_a641cbb6362d2eb387d8bbc52b3f07ca3}{current\_step}})\ \{}
+\DoxyCodeLine{01463\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ 0:\ \{}
+\DoxyCodeLine{01464\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<bdi::Term>\ args;}
+\DoxyCodeLine{01465\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ args.push\_back(\doxymbox{\hyperlink{structbdi_1_1Term}{bdi::Term}}(\textcolor{stringliteral}{"{}Nessuna\ azione\ richiesta.\ Mi\ metto\ in\ standby."{}}));}
+\DoxyCodeLine{01466\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{namespacebdi_a03336ff7d053c6e7c5b3682c9e25742d}{bdi::execute\_internal\_action}}(\textcolor{stringliteral}{"{}print"{}},\ args,\ subst,\ ctx))}
+\DoxyCodeLine{01467\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361beab9e14d9b2886bcff408b85aefa780419}{bdi::ExecutionStatus::FAILED}};}
+\DoxyCodeLine{01468\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classPlan__Static__smart__robot__3_a641cbb6362d2eb387d8bbc52b3f07ca3}{current\_step}}\ =\ 1;}
+\DoxyCodeLine{01469\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bea43491564ebcfd38568918efbd6e840fd}{bdi::ExecutionStatus::RUNNING}};}
+\DoxyCodeLine{01470\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01471\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespacebdi_a3dc9281afe37319200e05327c2e361bead0749aaba8b833466dfcbb0428e4f89c}{bdi::ExecutionStatus::SUCCESS}};}
+\DoxyCodeLine{01472\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01473\ \ \ \ \ \}}
+\DoxyCodeLine{01474\ }
+\DoxyCodeLine{01480\ \ \ \ \ std::unique\_ptr<bdi::Plan>\ \doxymbox{\hyperlink{classPlan__Static__smart__robot__3_a738e9eff3838af89aeb8558a731244a2}{clone}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{01481\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::make\_unique<Plan\_Static\_smart\_robot\_3>(*\textcolor{keyword}{this});}
+\DoxyCodeLine{01482\ \ \ \ \ \}}
+\DoxyCodeLine{01483\ \};}
+\DoxyCodeLine{01484\ }
+
+\end{DoxyCode}

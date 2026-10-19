@@ -1,0 +1,83 @@
+\doxysection{Term.\+hpp}
+\hypertarget{TRANSPILER_2CPP__LIB_2types_2Term_8hpp_source}{}\label{TRANSPILER_2CPP__LIB_2types_2Term_8hpp_source}\index{TRANSPILER/CPP\_LIB/types/Term.hpp@{TRANSPILER/CPP\_LIB/types/Term.hpp}}
+\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2types_2Term_8hpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#ifndef\ BDI\_TERM\_HPP}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#define\ BDI\_TERM\_HPP}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2types_2Type_8hpp}{Type.hpp}}"{}}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{TRANSPILER_2CPP__LIB_2types_2TypesFwd_8hpp}{TypesFwd.hpp}}"{}}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <variant>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \textcolor{keyword}{namespace\ }\doxymbox{\hyperlink{namespacebdi}{bdi}}\ \{}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00029\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}\ \{}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keyword}{using\ }\doxymbox{\hyperlink{structbdi_1_1Term_a57769f5a87f8afe52cb648d0b83e89e6}{Value}}\ =\ std::variant<}
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ std::string,}
+\DoxyCodeLine{00040\ \ \ \ \ \ \ \ \ double,}
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ std::vector<Term>,}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ std::shared\_ptr<ListCons>,\ }
+\DoxyCodeLine{00043\ \ \ \ \ \ \ \ \ std::shared\_ptr<Literal>}
+\DoxyCodeLine{00044\ \ \ \ \ >;}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00050\ \ \ \ \ \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7dee}{Type}}\ \doxymbox{\hyperlink{structbdi_1_1Term_ad5649684fd216325a6f4bdab9f386bbf}{type}};}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00056\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term_a57769f5a87f8afe52cb648d0b83e89e6}{Value}}\ \doxymbox{\hyperlink{structbdi_1_1Term_a9e207bd02b2435da6046122a909caa3c}{value}};}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00061\ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}();}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}(std::string\ var\_name,\ \textcolor{keywordtype}{bool}\ is\_var);}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}(std::string\ str);}
+\DoxyCodeLine{00075\ }
+\DoxyCodeLine{00080\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}(\textcolor{keywordtype}{double}\ num);}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}(std::vector<Term>\ lst);}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}(\doxymbox{\hyperlink{structbdi_1_1ListCons}{ListCons}}\ lc);}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}(\doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\ comp);}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{structbdi_1_1Term_a915b07cc4918b2ae13d9332498dd2fd9}{is\_string}}()\textcolor{keyword}{\ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Term_ad5649684fd216325a6f4bdab9f386bbf}{type}}\ ==\ \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deead6c4be3eb312733d31cbb723e9eeaf8e}{STRING}};\ \}}
+\DoxyCodeLine{00101\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{structbdi_1_1Term_a2aec592216c7f4e544891f18db8e5503}{is\_number}}()\textcolor{keyword}{\ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Term_ad5649684fd216325a6f4bdab9f386bbf}{type}}\ ==\ \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deea481d87b33d576d395146f29b23f802d0}{NUMBER}};\ \}}
+\DoxyCodeLine{00102\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{structbdi_1_1Term_ad8cb1301750174a22854781a95b54d0b}{is\_variable}}()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Term_ad5649684fd216325a6f4bdab9f386bbf}{type}}\ ==\ \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deea973e9cc315b27db77a2b8b497d2490fd}{VARIABLE}};\ \}}
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{structbdi_1_1Term_a4d879fe5ed3fb91b747e2b7d77d91f44}{is\_list}}()\textcolor{keyword}{\ \ \ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Term_ad5649684fd216325a6f4bdab9f386bbf}{type}}\ ==\ \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deeabd664198f1915b8cef4a5aabaffb51dc}{LIST}};\ \}}
+\DoxyCodeLine{00104\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{structbdi_1_1Term_a983369e42ae0c5c9c4d69cff9491d628}{is\_list\_cons}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Term_ad5649684fd216325a6f4bdab9f386bbf}{type}}\ ==\ \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deea98e5fa51ecbddc2500f2385eb05ed510}{LIST\_CONS}};\ \}}
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{structbdi_1_1Term_a31254037e408b3c991526e064c57f0f9}{is\_compound}}()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Term_ad5649684fd216325a6f4bdab9f386bbf}{type}}\ ==\ \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deeae141afffd25fa2d564458bed3168c880}{COMPOUND}};\ \}}
+\DoxyCodeLine{00106\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{structbdi_1_1Term_a63f3c1dae68c8e08cf9829b6b0a08fd9}{is\_literal}}()\textcolor{keyword}{\ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Term_ad5649684fd216325a6f4bdab9f386bbf}{type}}\ ==\ \doxymbox{\hyperlink{namespacebdi_a9076fa2602616c1a374b7ba8b73c7deeae141afffd25fa2d564458bed3168c880}{COMPOUND}};\ \}}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term_ad985d4b100694d9f46878cd05de95f51}{as\_string}}()\textcolor{keyword}{\ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<std::string>(\doxymbox{\hyperlink{structbdi_1_1Term_a9e207bd02b2435da6046122a909caa3c}{value}});\ \}}
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{keywordtype}{double}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term_a13e6284a65a2506785c39b689d03f5c9}{as\_double}}()\textcolor{keyword}{\ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<double>(\doxymbox{\hyperlink{structbdi_1_1Term_a9e207bd02b2435da6046122a909caa3c}{value}});\ \}}
+\DoxyCodeLine{00110\ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term_a0d3c2e7251cae277b8eb763262e7053d}{get\_name}}()\textcolor{keyword}{\ \ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<std::string>(\doxymbox{\hyperlink{structbdi_1_1Term_a9e207bd02b2435da6046122a909caa3c}{value}});\ \}}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term_ac166f66509fb695ff59769512caa596b}{as\_variable}}()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<std::string>(\doxymbox{\hyperlink{structbdi_1_1Term_a9e207bd02b2435da6046122a909caa3c}{value}});\ \}}
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Term>\&\ \doxymbox{\hyperlink{structbdi_1_1Term_a7d70d5d6f8cc5c5ccdad863eaf64f788}{get\_list}}()\textcolor{keyword}{\ \ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<std::vector<Term>>(\doxymbox{\hyperlink{structbdi_1_1Term_a9e207bd02b2435da6046122a909caa3c}{value}});\ \}}
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Term>\&\ \doxymbox{\hyperlink{structbdi_1_1Term_a147229ff0d1a4c8929430840b2838371}{as\_list}}()\textcolor{keyword}{\ \ \ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ std::get<std::vector<Term>>(\doxymbox{\hyperlink{structbdi_1_1Term_a9e207bd02b2435da6046122a909caa3c}{value}});\ \}}
+\DoxyCodeLine{00114\ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1ListCons}{ListCons}}\&\ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term_a45ffd232a95a0b047d646dfe3db47782}{as\_list\_cons}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ *std::get<std::shared\_ptr<ListCons>>(\doxymbox{\hyperlink{structbdi_1_1Term_a9e207bd02b2435da6046122a909caa3c}{value}});\ \}}
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term_a3c1a5fc66bf11a3fefe332f9f14d2afb}{as\_compound}}()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ *std::get<std::shared\_ptr<Literal>>(\doxymbox{\hyperlink{structbdi_1_1Term_a9e207bd02b2435da6046122a909caa3c}{value}});\ \}}
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Literal}{Literal}}\&\ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structbdi_1_1Term_a68d14b4e6d8c9e9caf8b354849a81de4}{as\_literal}}()\textcolor{keyword}{\ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ *std::get<std::shared\_ptr<Literal>>(\doxymbox{\hyperlink{structbdi_1_1Term_a9e207bd02b2435da6046122a909caa3c}{value}});\ \}}
+\DoxyCodeLine{00117\ }
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ \doxymbox{\hyperlink{structbdi_1_1Term_a47f07c1114695ff9d7315e6e25e2ccbb}{list\_head}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00122\ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ \doxymbox{\hyperlink{structbdi_1_1Term_afbf08abaf378143993fd44ba5fb37500}{list\_tail}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00124\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}\ \doxymbox{\hyperlink{structbdi_1_1Term_af965711e062f08dc2b7b2cb6bee9afbc}{create\_variable}}(std::string\ name)\ \{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}(std::move(name),\ \textcolor{keyword}{true});\ \}}
+\DoxyCodeLine{00125\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}\ \doxymbox{\hyperlink{structbdi_1_1Term_adda78ebff9f761799c92c1c7f19e7c24}{create\_string}}(std::string\ str)\ \ \ \ \{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}(std::move(str));\ \}}
+\DoxyCodeLine{00126\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}\ \doxymbox{\hyperlink{structbdi_1_1Term_aa89ad3239ab4de3a5d29e46007ec0084}{create\_number}}(\textcolor{keywordtype}{double}\ num)\ \ \ \ \ \ \ \ \ \{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}(num);\ \}}
+\DoxyCodeLine{00127\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}\ \doxymbox{\hyperlink{structbdi_1_1Term_aa6e754a0f28829f9eb123dc8e8d52025}{create\_list}}(std::vector<Term>\ l)\ \ \{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{structbdi_1_1Term_a41918786bb221a0ceda4cbd6c088934a}{Term}}(std::move(l));\ \}}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00130\ \ \ \ \ std::string\ \doxymbox{\hyperlink{structbdi_1_1Term_a0337ad57591f6a83c0644633ee1a3131}{to\_string}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00132\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{structbdi_1_1Term_aa3f688b8fc49f15257796deac636c59a}{operator==}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structbdi_1_1Term}{Term}}\&\ other)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00133\ \};}
+\DoxyCodeLine{00134\ }
+\DoxyCodeLine{00135\ \}\ }
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ \textcolor{preprocessor}{\#endif\ }}
+
+\end{DoxyCode}

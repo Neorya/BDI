@@ -1,0 +1,167 @@
+\doxysection{tests\+\_\+and\+\_\+benchmarks/\+benchmarks/\+benchmark\+\_\+memory.cpp File Reference}
+\hypertarget{benchmark__memory_8cpp}{}\label{benchmark__memory_8cpp}\index{tests\_and\_benchmarks/benchmarks/benchmark\_memory.cpp@{tests\_and\_benchmarks/benchmarks/benchmark\_memory.cpp}}
+
+
+Memory Footprint, Heap Allocation, and Multi-\/\+Agent Scalability Benchmark.  
+
+
+{\ttfamily \+\#include $<$iostream$>$}\newline
+{\ttfamily \+\#include $<$vector$>$}\newline
+{\ttfamily \+\#include $<$string$>$}\newline
+{\ttfamily \+\#include $<$iomanip$>$}\newline
+{\ttfamily \+\#include $<$fstream$>$}\newline
+{\ttfamily \+\#include $<$memory$>$}\newline
+{\ttfamily \+\#include $<$new$>$}\newline
+{\ttfamily \+\#include $<$cstdlib$>$}\newline
+{\ttfamily \+\#include $<$sys/\+resource.\+h$>$}\newline
+{\ttfamily \+\#include $<$unistd.\+h$>$}\newline
+{\ttfamily \+\#include "{}CPP\+\_\+\+LIB/\+bdi\+\_\+core.\+hpp"{}}\newline
+{\ttfamily \+\#include "{}generated\+\_\+cpp\+\_\+file/\+generated\+\_\+agent\+\_\+plans.\+cpp"{}}\newline
+Include dependency graph for benchmark\+\_\+memory.\+cpp:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__memory_8cpp__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \doxymbox{\hyperlink{structMemoryTracker}{Memory\+Tracker}}
+\item 
+struct \doxymbox{\hyperlink{structProcessMemoryInfo}{Process\+Memory\+Info}}
+\item 
+struct \doxymbox{\hyperlink{structGameEnvironmentMock}{Game\+Environment\+Mock}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{benchmark__memory_8cpp_a160dcabc54bbecfc69484678cafadb81}{operator new}} (size\+\_\+t size)
+\item 
+void \doxymbox{\hyperlink{benchmark__memory_8cpp_afa145befcf5e7b83424408ca503c8637}{operator delete}} (void \texorpdfstring{$\ast$}{*}ptr) noexcept
+\item 
+void \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{benchmark__memory_8cpp_af2243bb4c2126b7b2b393e06090fbe59}{operator new\+[$\,$]\+}} (size\+\_\+t size)
+\item 
+void \doxymbox{\hyperlink{benchmark__memory_8cpp_a22aea74a1155aa798d6032da46da2391}{operator delete\+[$\,$]\+}} (void \texorpdfstring{$\ast$}{*}ptr) noexcept
+\item 
+void \doxymbox{\hyperlink{benchmark__memory_8cpp_aeb70b064678e54ac9d17095b41f45e10}{operator delete}} (void \texorpdfstring{$\ast$}{*}ptr, size\+\_\+t) noexcept
+\item 
+void \doxymbox{\hyperlink{benchmark__memory_8cpp_af43c18f24479333933613aeb791e9cf9}{operator delete\+[$\,$]\+}} (void \texorpdfstring{$\ast$}{*}ptr, size\+\_\+t) noexcept
+\item 
+\doxymbox{\hyperlink{structProcessMemoryInfo}{Process\+Memory\+Info}} \doxymbox{\hyperlink{benchmark__memory_8cpp_a5d197bff5653d6cc9317fbfb04e9ddcc}{get\+\_\+process\+\_\+memory}} ()
+\item 
+std::\+unique\+\_\+ptr$<$ \doxymbox{\hyperlink{classbdi_1_1Agent}{bdi::\+\+Agent}} $>$ \doxymbox{\hyperlink{benchmark__memory_8cpp_a2366146cf4d0c6d8c60dc876a9986f18}{create\+\_\+cleaner\+\_\+robot}} (const std::\+string \&name="{}cleaner\+\_\+robot"{})
+\item 
+std::\+unique\+\_\+ptr$<$ \doxymbox{\hyperlink{classbdi_1_1Agent}{bdi::\+\+Agent}} $>$ \doxymbox{\hyperlink{benchmark__memory_8cpp_a454aac12cf6950a6fcb511248e3ae862}{create\+\_\+smart\+\_\+robot}} (const std::\+string \&name="{}smart\+\_\+robot"{})
+\item 
+int \doxymbox{\hyperlink{benchmark__memory_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4}{main}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+static \doxymbox{\hyperlink{structMemoryTracker}{Memory\+Tracker}} \doxymbox{\hyperlink{benchmark__memory_8cpp_a33cb702b50ccc7ea729522e5df1e1d21}{g\+\_\+tracker}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Memory Footprint, Heap Allocation, and Multi-\/\+Agent Scalability Benchmark. 
+
+Measures:\+
+\begin{DoxyEnumerate}
+\item Stack memory sizeof for fundamental C++ BDI engine types.
+\item Heap allocations for real single-\/agent instances (cleaner\+\_\+robot and smart\+\_\+robot).
+\item Dynamic peak memory overhead during active deliberative execution cycles.
+\item Multi-\/agent heap scalability and OS Vm\+RSS/\+\+Vm\+Data up to 5,000 concurrent agents. 
+\end{DoxyEnumerate}
+
+\label{doc-func-members}
+\Hypertarget{benchmark__memory_8cpp_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{benchmark__memory_8cpp_a2366146cf4d0c6d8c60dc876a9986f18}\index{benchmark\_memory.cpp@{benchmark\_memory.cpp}!create\_cleaner\_robot@{create\_cleaner\_robot}}
+\index{create\_cleaner\_robot@{create\_cleaner\_robot}!benchmark\_memory.cpp@{benchmark\_memory.cpp}}
+\doxysubsubsection{\texorpdfstring{create\_cleaner\_robot()}{create\_cleaner\_robot()}}
+{\footnotesize\ttfamily \label{benchmark__memory_8cpp_a2366146cf4d0c6d8c60dc876a9986f18} 
+std::\+unique\+\_\+ptr$<$ \doxymbox{\hyperlink{classbdi_1_1Agent}{bdi::\+\+Agent}} $>$ create\+\_\+cleaner\+\_\+robot (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{ = {\ttfamily "{}cleaner\+\_\+robot"{}}}\end{DoxyParamCaption})}
+
+\Hypertarget{benchmark__memory_8cpp_a454aac12cf6950a6fcb511248e3ae862}\index{benchmark\_memory.cpp@{benchmark\_memory.cpp}!create\_smart\_robot@{create\_smart\_robot}}
+\index{create\_smart\_robot@{create\_smart\_robot}!benchmark\_memory.cpp@{benchmark\_memory.cpp}}
+\doxysubsubsection{\texorpdfstring{create\_smart\_robot()}{create\_smart\_robot()}}
+{\footnotesize\ttfamily \label{benchmark__memory_8cpp_a454aac12cf6950a6fcb511248e3ae862} 
+std::\+unique\+\_\+ptr$<$ \doxymbox{\hyperlink{classbdi_1_1Agent}{bdi::\+\+Agent}} $>$ create\+\_\+smart\+\_\+robot (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{ = {\ttfamily "{}smart\+\_\+robot"{}}}\end{DoxyParamCaption})}
+
+\Hypertarget{benchmark__memory_8cpp_a5d197bff5653d6cc9317fbfb04e9ddcc}\index{benchmark\_memory.cpp@{benchmark\_memory.cpp}!get\_process\_memory@{get\_process\_memory}}
+\index{get\_process\_memory@{get\_process\_memory}!benchmark\_memory.cpp@{benchmark\_memory.cpp}}
+\doxysubsubsection{\texorpdfstring{get\_process\_memory()}{get\_process\_memory()}}
+{\footnotesize\ttfamily \label{benchmark__memory_8cpp_a5d197bff5653d6cc9317fbfb04e9ddcc} 
+\doxymbox{\hyperlink{structProcessMemoryInfo}{Process\+Memory\+Info}} get\+\_\+process\+\_\+memory (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the caller graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=264pt]{benchmark__memory_8cpp_a5d197bff5653d6cc9317fbfb04e9ddcc_icgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__memory_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4}\index{benchmark\_memory.cpp@{benchmark\_memory.cpp}!main@{main}}
+\index{main@{main}!benchmark\_memory.cpp@{benchmark\_memory.cpp}}
+\doxysubsubsection{\texorpdfstring{main()}{main()}}
+{\footnotesize\ttfamily \label{benchmark__memory_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4} 
+int main (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Here is the call graph for this function:\+
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{benchmark__memory_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4_cgraph}
+\end{center}
+\end{figure}
+\Hypertarget{benchmark__memory_8cpp_afa145befcf5e7b83424408ca503c8637}\index{benchmark\_memory.cpp@{benchmark\_memory.cpp}!operator delete@{operator delete}}
+\index{operator delete@{operator delete}!benchmark\_memory.cpp@{benchmark\_memory.cpp}}
+\doxysubsubsection{\texorpdfstring{operator delete()}{operator delete()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{benchmark__memory_8cpp_afa145befcf5e7b83424408ca503c8637} 
+void operator delete (\begin{DoxyParamCaption}\item[{void \texorpdfstring{$\ast$}{*}}]{ptr}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [noexcept]}}
+
+\Hypertarget{benchmark__memory_8cpp_aeb70b064678e54ac9d17095b41f45e10}\index{benchmark\_memory.cpp@{benchmark\_memory.cpp}!operator delete@{operator delete}}
+\index{operator delete@{operator delete}!benchmark\_memory.cpp@{benchmark\_memory.cpp}}
+\doxysubsubsection{\texorpdfstring{operator delete()}{operator delete()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{benchmark__memory_8cpp_aeb70b064678e54ac9d17095b41f45e10} 
+void operator delete (\begin{DoxyParamCaption}\item[{void \texorpdfstring{$\ast$}{*}}]{ptr}{, }\item[{size\+\_\+t}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [noexcept]}}
+
+\Hypertarget{benchmark__memory_8cpp_a22aea74a1155aa798d6032da46da2391}\index{benchmark\_memory.cpp@{benchmark\_memory.cpp}!operator delete\+[]\+@{operator delete[]}}
+\index{operator delete\+[]\+@{operator delete[]}!benchmark\_memory.cpp@{benchmark\_memory.cpp}}
+\doxysubsubsection{\texorpdfstring{operator delete[]()}{operator delete[]()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{benchmark__memory_8cpp_a22aea74a1155aa798d6032da46da2391} 
+void operator delete\+[$\,$]\+ (\begin{DoxyParamCaption}\item[{void \texorpdfstring{$\ast$}{*}}]{ptr}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [noexcept]}}
+
+\Hypertarget{benchmark__memory_8cpp_af43c18f24479333933613aeb791e9cf9}\index{benchmark\_memory.cpp@{benchmark\_memory.cpp}!operator delete\+[]\+@{operator delete[]}}
+\index{operator delete\+[]\+@{operator delete[]}!benchmark\_memory.cpp@{benchmark\_memory.cpp}}
+\doxysubsubsection{\texorpdfstring{operator delete[]()}{operator delete[]()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{benchmark__memory_8cpp_af43c18f24479333933613aeb791e9cf9} 
+void operator delete\+[$\,$]\+ (\begin{DoxyParamCaption}\item[{void \texorpdfstring{$\ast$}{*}}]{ptr}{, }\item[{size\+\_\+t}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [noexcept]}}
+
+\Hypertarget{benchmark__memory_8cpp_a160dcabc54bbecfc69484678cafadb81}\index{benchmark\_memory.cpp@{benchmark\_memory.cpp}!operator new@{operator new}}
+\index{operator new@{operator new}!benchmark\_memory.cpp@{benchmark\_memory.cpp}}
+\doxysubsubsection{\texorpdfstring{operator new()}{operator new()}}
+{\footnotesize\ttfamily \label{benchmark__memory_8cpp_a160dcabc54bbecfc69484678cafadb81} 
+void \texorpdfstring{$\ast$}{*} operator new (\begin{DoxyParamCaption}\item[{size\+\_\+t}]{size}{}\end{DoxyParamCaption})}
+
+\Hypertarget{benchmark__memory_8cpp_af2243bb4c2126b7b2b393e06090fbe59}\index{benchmark\_memory.cpp@{benchmark\_memory.cpp}!operator new\+[]\+@{operator new[]}}
+\index{operator new\+[]\+@{operator new[]}!benchmark\_memory.cpp@{benchmark\_memory.cpp}}
+\doxysubsubsection{\texorpdfstring{operator new[]()}{operator new[]()}}
+{\footnotesize\ttfamily \label{benchmark__memory_8cpp_af2243bb4c2126b7b2b393e06090fbe59} 
+void \texorpdfstring{$\ast$}{*} operator new\+[$\,$]\+ (\begin{DoxyParamCaption}\item[{size\+\_\+t}]{size}{}\end{DoxyParamCaption})}
+
+
+
+\label{doc-var-members}
+\Hypertarget{benchmark__memory_8cpp_doc-var-members}
+\doxysubsection{Variable Documentation}
+\Hypertarget{benchmark__memory_8cpp_a33cb702b50ccc7ea729522e5df1e1d21}\index{benchmark\_memory.cpp@{benchmark\_memory.cpp}!g\_tracker@{g\_tracker}}
+\index{g\_tracker@{g\_tracker}!benchmark\_memory.cpp@{benchmark\_memory.cpp}}
+\doxysubsubsection{\texorpdfstring{g\_tracker}{g\_tracker}}
+{\footnotesize\ttfamily \label{benchmark__memory_8cpp_a33cb702b50ccc7ea729522e5df1e1d21} 
+\doxymbox{\hyperlink{structMemoryTracker}{Memory\+Tracker}} g\+\_\+tracker\hspace{0.3cm}{\ttfamily [static]}}
+
