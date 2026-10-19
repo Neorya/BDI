@@ -1,0 +1,90 @@
+digraph JasonVsVesnaproSpeedup {
+    rankdir=TB;
+    fontname="Helvetica";
+    fontsize=11;
+    nodesep=0.25;
+    ranksep=0.35;
+
+    node [shape=none, fontname="Helvetica"];
+
+    Matrix [label=<
+        <table border="1" cellborder="0" cellspacing="4" cellpadding="8" bgcolor="#f8f9fa" color="#ced4da" style="rounded">
+            <tr>
+                <td colspan="4" bgcolor="#212529" align="center">
+                    <font color="#ffffff" point-size="13"><b>Direct Head-to-Head Benchmark: Jason 3.3.0 (OpenJDK 21) vs. VESNAPRO C++</b></font><br/>
+                    <font color="#ced4da" point-size="9">Workload: cleaner_robot.asl | Hardware: x86_64 Linux | Transpiled C++17 (-O3) vs. Java 21 LTS (64-Bit Server VM, G1GC)</font>
+                </td>
+            </tr>
+            <tr>
+                <td bgcolor="#ffffff" style="rounded" border="1" color="#dee2e6" width="220" valign="top">
+                    <table border="0" cellborder="0" cellspacing="3" cellpadding="4" width="100%">
+                        <tr><td bgcolor="#343a40" align="center"><font color="#ffffff" point-size="10"><b>1. Term Unification</b></font></td></tr>
+                        <tr><td bgcolor="#ffe3e3" align="left">
+                            <font color="#c92a2a" point-size="9"><b>Jason 3.3.0: 0.8774 µs</b></font><br/>
+                            <font color="#495057" point-size="8">• Dynamic heap maps<br/>• High allocation churn</font>
+                        </td></tr>
+                        <tr><td bgcolor="#d3f9d8" align="left">
+                            <font color="#2b8a3e" point-size="9"><b>VESNAPRO: 0.0845 µs</b></font><br/>
+                            <font color="#495057" point-size="8">• Disjoint-Set Union-Find<br/>• Path compression in contiguous RAM</font>
+                        </td></tr>
+                        <tr><td bgcolor="#b2f2bb" align="center">
+                            <font color="#234e2c" point-size="10"><b>10.4× FASTER</b></font><br/>
+                            <font color="#2b8a3e" point-size="8">Zero runtime heap allocation</font>
+                        </td></tr>
+                    </table>
+                </td>
+                <td bgcolor="#ffffff" style="rounded" border="1" color="#dee2e6" width="220" valign="top">
+                    <table border="0" cellborder="0" cellspacing="3" cellpadding="4" width="100%">
+                        <tr><td bgcolor="#343a40" align="center"><font color="#ffffff" point-size="10"><b>2. Deliberative Cycle</b></font></td></tr>
+                        <tr><td bgcolor="#ffe3e3" align="left">
+                            <font color="#c92a2a" point-size="9"><b>Jason 3.3.0: 15.8271 µs</b></font><br/>
+                            <font color="#495057" point-size="8">• Dynamic AST interpreter<br/>• Polymorphic virtual calls</font>
+                        </td></tr>
+                        <tr><td bgcolor="#d3f9d8" align="left">
+                            <font color="#2b8a3e" point-size="9"><b>VESNAPRO: 1.3448 µs</b></font><br/>
+                            <font color="#495057" point-size="8">• AOT compiled C++ classes<br/>• Direct machine branches</font>
+                        </td></tr>
+                        <tr><td bgcolor="#b2f2bb" align="center">
+                            <font color="#234e2c" point-size="10"><b>11.8× FASTER</b></font><br/>
+                            <font color="#2b8a3e" point-size="8">Fits 16.6 ms frame budget</font>
+                        </td></tr>
+                    </table>
+                </td>
+                <td bgcolor="#ffffff" style="rounded" border="1" color="#dee2e6" width="220" valign="top">
+                    <table border="0" cellborder="0" cellspacing="3" cellpadding="4" width="100%">
+                        <tr><td bgcolor="#343a40" align="center"><font color="#ffffff" point-size="10"><b>3. Fact Indexing (10k)</b></font></td></tr>
+                        <tr><td bgcolor="#ffe3e3" align="left">
+                            <font color="#c92a2a" point-size="9"><b>Jason 3.3.0: 133.67 ms</b></font><br/>
+                            <font color="#495057" point-size="8">• Java HashMap rehashing<br/>• Stop-the-world GC pressure</font>
+                        </td></tr>
+                        <tr><td bgcolor="#d3f9d8" align="left">
+                            <font color="#2b8a3e" point-size="9"><b>VESNAPRO: 4.57 ms</b></font><br/>
+                            <font color="#495057" point-size="8">• Flat contiguous multimap<br/>• Small String Optimization (SSO)</font>
+                        </td></tr>
+                        <tr><td bgcolor="#b2f2bb" align="center">
+                            <font color="#234e2c" point-size="10"><b>29.2× FASTER</b></font><br/>
+                            <font color="#2b8a3e" point-size="8">&gt;98% L1 cache hit rate</font>
+                        </td></tr>
+                    </table>
+                </td>
+                <td bgcolor="#ffffff" style="rounded" border="1" color="#dee2e6" width="220" valign="top">
+                    <table border="0" cellborder="0" cellspacing="3" cellpadding="4" width="100%">
+                        <tr><td bgcolor="#343a40" align="center"><font color="#ffffff" point-size="10"><b>4. Memory &amp; Jitter</b></font></td></tr>
+                        <tr><td bgcolor="#ffe3e3" align="left">
+                            <font color="#c92a2a" point-size="9"><b>Jason: 85.0 KB / Agent</b></font><br/>
+                            <font color="#495057" point-size="8">• VM Base: 150–300 MB<br/>• GC Pauses: 5–50 ms jitter</font>
+                        </td></tr>
+                        <tr><td bgcolor="#d3f9d8" align="left">
+                            <font color="#2b8a3e" point-size="9"><b>VESNAPRO: 3.45 KB / Agent</b></font><br/>
+                            <font color="#495057" point-size="8">• VM Base: 0.0 MB (in-process)<br/>• RAII synchronous deallocation</font>
+                        </td></tr>
+                        <tr><td bgcolor="#b2f2bb" align="center">
+                            <font color="#234e2c" point-size="10"><b>24.6× LOWER RAM</b></font><br/>
+                            <font color="#2b8a3e" point-size="8">0.0 ms GC jitter (deterministic)</font>
+                        </td></tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    >];
+}

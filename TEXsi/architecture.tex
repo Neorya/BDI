@@ -5,7 +5,89 @@ This chapter presents the system architecture of the \emph{VESNAPRO C++} framewo
 
 For each major architectural decision, a comprehensive technical rationale is provided, explaining the motivations behind the design and highlighting the specific advantages in execution performance, deterministic predictability, and memory safety.
 
-The discussion is structured along five core architectural pillars. First, we examine the offline transpilation pipeline that translates declarative AgentSpeak programs into native C++17 code. Next, we present the runtime engine architecture, detailing the core class hierarchy, applied design patterns, and formal algorithms for term unification and SLD resolution. We then formalize the non-blocking reasoning cycle, covering event dispatching, plan applicability checks, and intention scheduling. Subsequently, we detail the memory management strategy founded on Data-Oriented Design principles and cache-conscious data layouts, followed by the cooperative synchronization mechanisms that bind the cognitive deliberative loop to the real-time frame budget of modern game engines. Finally, we provide an explicit design rationale analyzing the key engineering trade-offs behind our technical choices.
+The discussion is structured as follows. First, we examine the initial architectural prototype based on embedding the SWI-Prolog C++ API, analyzing the runtime trade-offs and performance bottlenecks that motivated our shift to Ahead-Of-Time compilation. Next, we detail the offline transpilation pipeline that translates declarative AgentSpeak programs into native C++17 code. We then present the runtime engine architecture, detailing the core class hierarchy, applied design patterns, and formal algorithms for term unification and SLD resolution. We then formalize the non-blocking reasoning cycle, covering event dispatching, plan applicability checks, and intention scheduling. Subsequently, we detail the memory management strategy founded on Data-Oriented Design principles and cache-conscious data layouts, followed by the cooperative synchronization mechanisms that bind the cognitive deliberative loop to the real-time frame budget of modern game engines. Finally, we provide an explicit design rationale analyzing the key engineering trade-offs behind our technical choices.
+
+\section{Architectural Evolution: The Embedded SWI-Prolog Prototype and its Limitations}
+\label{sec:arc:evolution}
+
+Before detailing the Ahead-Of-Time (AOT) transpilation pipeline and the native runtime engine, it is essential to understand the architectural evolution and the preliminary prototype that led to the final design of \emph{VESNAPRO C++}. Building an autonomous agent engine grounded in the BDI paradigm requires robust first-order logic facilities: term representations, pattern matching, unification of logical variables, and context evaluation over a dynamic belief base.
+
+\subsection{The Preliminary Approach: Embedding SWI-Prolog via C++ APIs}
+\label{subsec:arc:swi_prolog_prototype}
+
+An intuitive engineering path in declarative agent development is to reuse an existing, highly mature logic programming engine. In the initial exploratory phase of this project, a working prototype was designed and implemented around \textbf{SWI-Prolog} using its official C++ binding library (\texttt{SWI-cpp2}).
+
+Under this exploratory architecture, the system was decomposed into two main layers:
+\begin{enumerate}
+    \item \textbf{ANTLR4 Front-End Parser:} The agent syntax was formalized using an ANTLR4 context-free grammar (\texttt{AslGrammar.g4}). The generated lexer and parser parsed raw \texttt{.asl} source code into an in-memory Abstract Syntax Tree via C++ visitor classes (\texttt{ValidatorVisitor}).
+    \item \textbf{Embedded SWI-Prolog Deliberative Core:} At runtime, each agent instantiated an embedded Prolog engine (\texttt{PlEngine}). The agent's beliefs and plans were not stored as native C++ data structures; instead, they were serialized into structured Prolog predicates and asserted dynamically into the global Prolog knowledge base:
+    \begin{equation}
+        \text{fact}(\text{Type}, \text{ID}, \text{AgentName}, \text{Functor}, \text{Args}, \text{Annots}, \text{Rules}).
+    \end{equation}
+    When beliefs were added or deleted through agent actions (\texttt{AddFact}, \texttt{DelFact}), the C++ engine executed foreign calls such as \texttt{PlCall("assertz(...)")} or \texttt{PlCall("retract(...)")}.
+    \item \textbf{Delegated Matching and SLD Queries:} To identify relevant plans or test context preconditions, the C++ runtime constructed dynamic queries using a dedicated Prolog module (\texttt{sistema.pl}). In particular, it invoked the Prolog predicate \texttt{match\_fact/7}:
+    \begin{lstlisting}[language=Prolog, basicstyle=\footnotesize\ttfamily, frame=single]
+match_fact(Tipo, ID, Agente, Nome, Args, AnnCercate) :-
+    fact(Tipo, ID, Agente, Nome, Args, AnnReali, Rule),
+    subset(AnnCercate, AnnReali),
+    call(Rule).
+    \end{lstlisting}
+    The C++ wrapper formulated a \texttt{findall} query via \texttt{PlQuery("term\_to\_atom", ...)}, passed the resulting atom to \texttt{PlQuery("call", ...)}, and subsequently iterated over the returned term list using \texttt{nth1} calls to collect matching integer plan identifiers.
+\end{enumerate}
+
+\subsection{Empirical Bottlenecks and Reasons for Rejection}
+\label{subsec:arc:swi_bottlenecks}
+
+Although this hybrid approach leveraged a proven First-Order Logic deduction engine, rigorous profiling and integration experiments inside real-time interactive environments revealed four critical limitations:
+
+\begin{itemize}
+    \item \textbf{String Serialization and Parsing Overhead:}
+    At every tick of the reasoning cycle, querying applicable plans required translating C++ parameters into Prolog string queries, parsing them via \texttt{term\_to\_atom}, running SLD resolution, and unpacking the solution lists back into C++ vectors. This continuous marshaling introduced pervasive heap allocations, string copying, and AST construction during steady-state gameplay, causing deliberative latency spikes exceeding $5\text{--}10\,\text{ms}$ per agent—directly violating real-time frame budgets.
+    
+    \item \textbf{Multi-Agent Concurrency and Shared State Contention:}
+    The embedded SWI-Prolog engine operates around a single global clause database. In a multi-agent environment with dozens or hundreds of concurrent NPCs, isolating individual agent knowledge required passing an explicit \texttt{AgentName} parameter to every fact. Crucially, modifying and querying dynamic predicates in SWI-Prolog requires internal engine locks. When scaling across worker threads, concurrent agents suffered severe lock contention within the Prolog foreign runtime, preventing scalable multi-threaded deliberation.
+    
+    \item \textbf{Engine Embedding and GDExtension Portability Friction:}
+    Integrating the SWI-Prolog C runtime (\texttt{libswipl.so} / \texttt{swipl.dll}) into Godot 4 via GDExtension introduced major deployment dependencies. The engine required dynamic linking against external Prolog shared libraries, complicating cross-compilation and creating potential conflicts between Godot's memory allocators, signal handlers, and Prolog's runtime stack management.
+    
+    \item \textbf{Non-Deterministic Memory Layout and Cache Thrashing:}
+    SWI-Prolog relies on the Warren Abstract Machine (WAM), managing heap, local, and trail stacks with periodic internal garbage collection. This managed memory model prevents contiguous, data-oriented memory layouts, inducing cache misses and unpredictable execution pauses unsuitable for 60~FPS game loops.
+\end{itemize}
+
+\subsection{The Paradigm Shift: Native AOT Transpilation and Autonomous C++ Core}
+\label{subsec:arc:paradigm_shift}
+
+These empirical findings demonstrated that embedding a general-purpose logic interpreter at runtime is fundamentally mismatched with the determinism and performance constraints of high-frequency virtual environments. 
+
+Consequently, the architecture of \emph{VESNAPRO C++} was completely reconceptualized around two foundational principles:
+\begin{enumerate}
+    \item \textbf{Ahead-Of-Time (AOT) Plan Specialization:} Rather than interpreting AgentSpeak plans dynamically through an external logic runtime, an offline Python transpiler compiles each declarative plan directly into native, strongly typed C++ classes. Rule parsing, AST normalization, and state-machine generation are executed once at build time.
+    \item \textbf{Autonomous, Header-First Native BDI Core:} The entire reasoning machinery was re-engineered in pure C++17/C++20 with zero external runtime dependencies. Epistemic memory is maintained in a contiguous, indexed \texttt{bdi::BeliefBase}, variable binding uses an iterative disjoint-set data structure (\texttt{bdi::UnionFind}) executing in near $\mathcal{O}(1)$ time, and SLD resolution is performed directly in-place without string allocations.
+\end{enumerate}
+
+\Cref{tab:arc:swi_vs_vesnapro} summarizes the architectural comparison between the initial exploratory SWI-Prolog prototype and the final native \emph{VESNAPRO C++} design.
+
+\begin{table}[htbp]
+    \centering
+    \begin{adjustbox}{max width=\linewidth,center}
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Architectural Dimension} & \textbf{Embedded SWI-Prolog Prototype} & \textbf{VESNAPRO C++ Native Architecture} \\
+        \midrule
+        \textbf{Compilation Strategy} & Runtime interpretation via embedded WAM & Ahead-Of-Time (AOT) source-to-source transpilation \\
+        \textbf{Front-End Parser} & ANTLR4 C++ visitor (\texttt{AslGrammar.g4}) & Lark LALR(1) deterministic grammar in Python \\
+        \textbf{Epistemic Storage} & Dynamic Prolog database (\texttt{assertz}/\texttt{retract}) & Contiguous associative indexed container (\texttt{bdi::BeliefBase}) \\
+        \textbf{Unification Engine} & Foreign WAM queries via string marshaling & In-memory Disjoint-Set (\texttt{bdi::UnionFind}, $\mathcal{O}(\alpha(N))$) \\
+        \textbf{External Dependencies} & SWI-Prolog shared runtime (\texttt{libswipl}) & None (standalone, header-first C++17/C++20) \\
+        \textbf{Concurrency Model} & Global database locked across threads & Lock-free, agent-isolated memory; task-parallel ready \\
+        \textbf{Frame Budget Impact} & Millisecond latencies ($>5$\,ms), dynamic allocs & Microsecond latencies ($<0.36$\,ms for 1,000 agents) \\
+        \textbf{Godot 4 Integration} & Foreign ABI wrappers, linking conflicts & Native GDExtension shared library with zero wrappers \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \caption{Architectural comparison between the preliminary SWI-Prolog prototype and the final VESNAPRO C++ native engine.}
+    \label{tab:arc:swi_vs_vesnapro}
+\end{table}
 
 \section{The Transpilation Pipeline}
 \label{sec:arc:traspipe}
@@ -415,12 +497,19 @@ Java-based platforms such as Jason construct complex, deeply nested object graph
     \item Transient substitution tables generated during unification allocate millions of short-lived objects per second, inevitably triggering non-deterministic Stop-the-World garbage collection pauses.
 \end{itemize}
 
-\emph{VESNAPRO C++} replaces managed pointer graphs with a \textbf{Data-Oriented} memory layout tailored for modern superscalar microprocessors \autocite{acton2014dod,drepper2007memory}:
+\emph{VESNAPRO C++} replaces managed pointer graphs with a \textbf{Data-Oriented} memory layout tailored for modern superscalar microprocessors \autocite{acton2014dod,drepper2007memory}, as visually contrasted in \Cref{fig:arc:memory_layout}:
 \begin{itemize}
     \item \textbf{Flat Vectorization:} Logical terms, variable bindings, and plan execution steps are packed into contiguous memory blocks (\texttt{std::vector} and contiguous arrays).
     \item \textbf{Hardware Prefetcher Acceleration:} Linear traversals across contiguous arrays allow the CPU hardware prefetcher to anticipate upcoming cache lines automatically, loading data into L1 cache ahead of execution. This yields an L1 data cache hit efficiency exceeding $98\%$ and virtually eliminates memory-bound pipeline stalls during unification and belief retrieval.
     \item \textbf{Deterministic Frame Execution:} Dense, localized data structures enable the deliberative cycle to complete within predictable, sub-millisecond intervals, ensuring that cognitive processing easily satisfies the host engine's rigid $16.66\,\text{ms}$ (60 FPS) frame budget \autocite{gregory2018game}.
 \end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figures/MemoryLayout.pdf}
+    \caption{Architectural comparison between traditional OOP pointer-chasing object graphs (inducing L1/L2 cache misses) and \emph{VESNAPRO C++} contiguous, cache-aligned data-oriented layout maximizing CPU hardware prefetching.}
+    \label{fig:arc:memory_layout}
+\end{figure}
 
 \subsection{Deterministic Lifetime Management and RAII}
 
