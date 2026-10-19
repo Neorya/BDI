@@ -12,26 +12,15 @@ Building on these foundations, we analyze the industry standards for declarative
 
 Before discussing the BDI model, we introduce the foundational concepts of multi-agent systems \autocite{wooldridge2009introduction}.
 
-A \textbf{Multi-Agent System} (MAS) is a distributed computational system composed of multiple autonomous, interacting agents operating within a shared environment. Together, they solve complex, decentralized problems that are intractable for an individual agent to address alone.
+A \textbf{Multi-Agent System} (MAS) is a distributed computational system composed of multiple autonomous, interacting agents operating within a shared environment. Together, they solve complex, decentralized problems that are too difficult for a single agent to solve alone.
 
 In this context, an \textbf{agent} is a physical or virtual computational entity situated in an environment, capable of perceiving its surroundings and acting upon them autonomously, without requiring direct human or external intervention \autocite{wooldridge1995intelligent}.
 
-The core properties conventionally associated with an intelligent agent include:
-\begin{itemize}
-    \item \textbf{Autonomy:} The agent operates without the direct control of humans or external processes, retaining full authority over its internal state and actions.
-    \item \textbf{Reactivity:} The agent perceives changes in its environment and responds to them in a timely and context-aware manner.
-    \item \textbf{Proactivity:} The agent does not merely react to external stimuli, but actively takes the initiative to pursue its own long-term goals.
-    \item \textbf{Social Ability:} The agent interacts and cooperates with other agents through a structured communication language or protocol.
-\end{itemize}
+According to the canonical definition established by Wooldridge and Jennings \autocite{wooldridge1995intelligent}, an intelligent agent is characterized by four primary properties: \emph{autonomy}, operating without direct human or external intervention while retaining control over internal state and actions; \emph{reactivity}, perceiving environmental dynamics and responding in a timely, context-aware manner; \emph{proactivity}, taking the initiative to pursue persistent, long-term goals rather than merely reacting to stimuli; and \emph{social ability}, interacting and cooperating with other computational entities through structured communication protocols.
 
 Within a multi-agent system, each agent maintains its own private knowledge base, goals, and capabilities. The primary advantage of adopting a multi-agent architecture lies in its ability to connect independent entities, enabling them to cooperate, negotiate, and coordinate their plans to accomplish both global system goals and individual objectives \autocite{sycara1998multiagent}.
 
-Cooperation among agents occurs through several distinct mechanisms: 
-\begin{itemize}
-    \item \textbf{Direct Message Passing:} Messages are transmitted directly from one agent to another using structured communicative protocols.
-    \item \textbf{Environmental Modification (Stigmergy):} Agents interact indirectly by altering the shared environment. For instance, an agent may drop scent markers or trail tracks in the terrain. These modifications are subsequently perceived by other agents in their reasoning cycles to update their belief bases.
-    \item \textbf{Hierarchical Organizational Structures:} Agents are organized into formal roles and organizational hierarchies that partition responsibilities and task delegation.
-\end{itemize}
+Cooperation among agents is achieved through several complementary mechanisms: direct message passing, where structured communicative acts are exchanged across dedicated network or memory mailboxes; environmental modification (\emph{stigmergy}), where agents interact indirectly by altering the shared environment—such as leaving spatial markers or trail tracks that other agents perceive to update their belief bases; and hierarchical organizational structures, where agents assume formalized roles and responsibilities that govern task delegation.
 
 To formalize direct communication between autonomous agents, the Foundation for Intelligent Physical Agents established the international standard \textbf{FIPA-ACL} (Agent Communication Language) \autocite{fipa2002spec}. Unlike traditional imperative paradigms (such as REST APIs, RPC, or direct function invocations), communication between autonomous agents cannot force a receiver to execute an action against its internal goals or current beliefs.
 
@@ -56,13 +45,13 @@ This section explores the Belief-Desire-Intention (BDI) architecture, examining 
 \subsection{Philosophical Foundations}
 \label{sec:bg:bdi:origins}
 
-The BDI model is philosophically rooted in the seminal work of Michael E. Bratman, \emph{"Intention, Plans, and Practical Reasoning"} \autocite{bratman1987intention}.
+The BDI model is based on the foundational work of Michael E. Bratman, \emph{"Intention, Plans, and Practical Reasoning"} \autocite{bratman1987intention}.
 
 Prior to Bratman's work, action theory and classical decision theory modeled rational behavior strictly through the dual interaction between \textbf{beliefs} (what the agent considers true or false regarding the world) and \textbf{desires} (the states of affairs the agent desires or finds beneficial). 
 
 Bratman identified a critical flaw in this dual model when applied to \textbf{resource-bounded agents}: an agent situated in the physical world possesses strictly finite computational capacity, memory, and time. If an agent had to continuously recompute the optimal course of action from scratch across all desires whenever the environment undergoes minor changes, it would inevitably suffer from \textbf{deliberative deadlock} (the time spent deliberating would exceed the window of opportunity to act).
 
-To overcome this limitation, Bratman introduced the concept of \textbf{Intention} as an irreducible, distinct mental state. An intention is an action plan to which an agent has actively committed itself with substantial resolve, functioning as a stable mental state rather than a mere wishful desire.
+To overcome this limitation, Bratman introduced the concept of \textbf{Intention} as a distinct mental state. An intention is an action plan to which an agent has actively committed itself, functioning as a stable mental state rather than a mere wishful desire.
 
 Intentions perform three vital functional roles in the agent's practical reasoning cycle:
 \begin{itemize}
@@ -71,7 +60,7 @@ Intentions perform three vital functional roles in the agent's practical reasoni
     \item \textbf{Non-Reconsideration by Default:} Once an agent commits to an intention, it does not revoke it arbitrarily at every clock cycle. The intention exhibits rational inertia; it is reconsidered only when significant, unforeseen environmental events occur that either invalidate the plan's premises or indicate that the goal has succeeded or permanently failed.
 \end{itemize}
 
-Bratman's philosophical insight provided computer scientists with the cognitive justification for constraining the combinatorial search space of rational artificial agents, paving the way for formal logical modeling.
+Bratman's insight provided computer scientists with the cognitive justification for constraining the search space of rational artificial agents, making it possible to develop formal logical models.
 
 \subsection{Mathematical and Logical Formalization of the BDI Model}
 \label{sec:bg:bdi:formal}
@@ -80,7 +69,7 @@ Building upon Bratman's theory, Anand S. Rao and Michael P. Georgeff developed t
 
 Their formalization is founded upon the \textbf{Branching-Time Paradigm}. Rather than conceptualizing time as a single linear sequence of events, time is modeled as an infinite tree structure where each node represents a distinct state of the world, and each outgoing edge represents a possible transition resulting from an agent action or an environmental event. Because the agent is not omniscient, it cannot know with certainty which node corresponds to the exact current state, nor can it predict the precise future trajectory of the world.
 
-To evaluate viable courses of action, the agent filters these infinite futures through three epistemic accessibility relations:
+To evaluate viable courses of action, the agent filters these infinite futures through three accessibility relations:
 \begin{itemize}
     \item \textbf{Belief Accessibility ($\mathcal{R}_B$):} All possible futures that the agent considers logically possible given its current information.
     \item \textbf{Desire Accessibility ($\mathcal{R}_D$):} All possible futures that the agent would like to realize.
@@ -237,11 +226,7 @@ Utilizing the Union-Find structure, this approach attains a near-linear complexi
 
 While unification constitutes the atomic pattern-matching primitive of logic programming, \textbf{SLD Resolution} (\emph{Selective Linear Definite clause resolution}) represents its high-level deductive inference engine \autocite{vanemden1976semantics}.
 
-The fundamental distinction between the two processes is their scope:
-\begin{itemize}
-    \item \textbf{Unification:} A local, low-level operation comparing two individual literals to determine the minimal substitution $\theta$ that makes them syntactically identical.
-    \item \textbf{SLD Resolution:} The global search and control algorithm that proves whether a given goal can be logically derived from a knowledge base. Starting from an initial goal query $G_0$, it selects sub-goals, invokes unification against clauses in the database at each step, and manages backtracking upon failure.
-\end{itemize}
+The fundamental distinction between the two processes lies in their scope: while unification is a local, low-level pattern-matching primitive that determines the minimal variable substitution $\theta$ making two individual literals syntactically identical, SLD resolution is the overarching search and control algorithm that proves whether a goal query can be derived deductively from a set of definite clauses. Starting from an initial goal $G_0$, it sequentially selects sub-goals, applies unification against candidate clauses in the knowledge base, and manages choice points and backtracking upon resolution failure.
 
 \subsubsection{Historical Evolution: From General Resolution to SLD}
 \label{sec:bg:agentspeak:foundations:sld:history}
@@ -346,39 +331,7 @@ The operational semantics of AgentSpeak formalizes the agent's temporal evolutio
 
 \begin{figure}[H]
     \centering
-    \begin{adjustbox}{max width=\linewidth,center}
-    \begin{tikzpicture}[
-        node distance=1.1cm and 1.5cm,
-        box/.style={rectangle, draw=black!80, fill=blue!8, thick, rounded corners=3pt, minimum width=4.5cm, minimum height=0.85cm, align=center, font=\footnotesize\bfseries},
-        store/.style={cylinder, shape border rotate=90, draw=black!80, fill=orange!15, aspect=0.25, minimum width=2.4cm, minimum height=0.9cm, align=center, font=\scriptsize},
-        arrow/.style={thick, ->, >=stealth}
-    ]
-        \node (percept)   [box, fill=gray!15] {1. Perception \& Belief Update};
-        \node (bb)        [store, right=1.2cm of percept] {Belief Base ($\mathcal{B}$)};
-        
-        \node (eventsel)  [box, below=0.8cm of percept] {2. Event Selection ($S_E$)};
-        \node (eq)        [store, right=1.2cm of eventsel] {Event Queue ($\mathcal{E}$)};
-        
-        \node (relapp)    [box, below=0.8cm of eventsel] {3. Relevant \& Applicable Filter};
-        \node (pl)        [store, right=1.2cm of relapp] {Plan Library ($\mathcal{P}$)};
-        
-        \node (optsel)    [box, below=0.8cm of relapp] {4. Option Selection ($S_O$)};
-        \node (intsel)    [box, below=0.8cm of optsel] {5. Intention Execution ($S_I$)};
-        \node (ints)      [store, right=1.2cm of intsel] {Intention Pool ($\mathcal{I}$)};
-        
-        \draw [arrow] (percept) -- (bb);
-        \draw [arrow] (percept) -- (eventsel);
-        \draw [arrow] (eq) -- (eventsel);
-        \draw [arrow] (eventsel) -- (relapp);
-        \draw [arrow] (pl) -- (relapp);
-        \draw [arrow] (bb) |- (relapp);
-        \draw [arrow] (relapp) -- (optsel);
-        \draw [arrow] (optsel) -- (intsel);
-        \draw [arrow] (intsel) -- (ints);
-        \draw [arrow] (ints.east) -- ++(0.8,0) |- node[pos=0.25, right, font=\scriptsize] {Next Deliberative Tick} (percept.east);
-    \end{tikzpicture}
-    \end{adjustbox}
-    \vspace{0.4cm}
+    \includegraphics[width=0.92\linewidth]{figures/AgentSpeakReasoningCycle.pdf}
     \caption{The AgentSpeak(L) Operational Reasoning Cycle.}
     \label{fig:agentspeak_cycle}
 \end{figure}
@@ -578,63 +531,7 @@ The transpilation pipeline is grounded in classical principles of formal languag
 
 \begin{figure}[H]
 	\centering
-	\begin{tikzpicture}[
-		node distance = 1.3cm and 0cm,
-		auto,
-		stage/.style = {
-			rectangle, 
-			draw=black!80, 
-			fill=blue!6, 
-			thick,
-			rounded corners=2pt,
-			text width=8.5cm, 
-			minimum height=1cm, 
-			align=center,
-			font=\small
-		},
-		artifact/.style = {
-			font=\scriptsize\ttfamily, 
-			text=black!70, 
-			fill=white, 
-			inner sep=2pt
-		},
-		arrow/.style = {
-			-{Stealth[scale=1.1]}, 
-			thick, 
-			draw=black!75
-		}
-		]
-		
-		\node (src) [stage, fill=gray!10, dashed] 
-		{\textbf{AgentSpeak Source Code} (\texttt{.asl})};
-		
-		\node (lex) [stage, below=of src] 
-		{\textbf{1. Lexical Analysis (Lexer / DFA)}};
-		
-		\node (parse) [stage, below=of lex] 
-		{\textbf{2. Syntactic Analysis (Parser / LALR or Earley)}};
-		
-		\node (ast) [stage, below=of parse] 
-		{\textbf{3. AST Construction}};
-		
-		\node (sem) [stage, below=of ast] 
-		{\textbf{4. Semantic Analysis \& Type Checking}};
-		
-		\node (codegen) [stage, below=of sem] 
-		{\textbf{5. Template-Driven Code Generation}};
-		
-		\node (target) [stage, below=of codegen, fill=green!8, draw=green!60!black] 
-		{\textbf{Target Native C++17 Code}};
-		
-		\draw [arrow] (src)     -- node[artifact] {Character Stream} (lex);
-		\draw [arrow] (lex)     -- node[artifact] {Categorized Token Stream} (parse);
-		\draw [arrow] (parse)   -- node[artifact] {Concrete Derivation Tree} (ast);
-		\draw [arrow] (ast)     -- node[artifact] {Abstract Syntax Tree (AST)} (sem);
-		\draw [arrow] (sem)     -- node[artifact] {Decorated / Validated AST} (codegen);
-		\draw [arrow] (codegen) -- node[artifact] {Class Emission} (target);
-		
-	\end{tikzpicture}
-	\vspace{0.4cm}
+	\includegraphics[width=0.95\linewidth]{figures/TranspilerTheoryPipeline.pdf}
 	\caption{Source-to-Source Transpiler Pipeline: from AgentSpeak to native C++17}
 	\label{fig:transpiler:pipeline}
 \end{figure}
@@ -700,7 +597,7 @@ To maintain a smooth visual display free of micro-stutters, the Game Loop must c
 In real-world game software engineering, CPU time allocation is dominated by graphic rendering (approximately $8\text{--}10\,\text{ms}$) and physics/collision evaluation (approximately $2\text{--}4\,\text{ms}$). Consequently, the CPU time budget allocated to the entire Artificial Intelligence subsystem across all concurrently active NPCs is constrained to a narrow window of \textbf{1.0 to 2.5\,ms per frame}.
 
 \subsection{Architectural Implications for BDI Agents}
-This tight temporal budget imposes stringent non-functional requirements on native BDI execution:
+This tight time budget imposes strict performance requirements on native BDI execution:
 \begin{itemize}
     \item \textbf{Determinism and Zero GC Pauses}: Execution must be strictly deterministic, eliminating stochastic latency spikes caused by automated Garbage Collectors (such as Java or C\# runtimes), which routinely exceed the $16.66\,\text{ms}$ frame budget and induce visible frame drops.
     \item \textbf{Non-Blocking Time-Sliced Deliberation}: Agent reasoning cannot run in blocking loops. If a physical action requires multiple frames to complete (e.g., path navigation), the intention must suspend its execution state and yield CPU control back to the frame loop, resuming only upon receiving an asynchronous action completion signal.
@@ -713,7 +610,7 @@ This tight temporal budget imposes stringent non-functional requirements on nati
 To sustain complex multi-agent deliberation within the strict millisecond budgets imposed by real-time game engines, cognitive software architectures must be engineered around the physical realities of modern computer hardware. This section establishes the theoretical foundations of \textbf{Data-Oriented Design} (DOD), analyzes the micro-architectural mechanics of modern memory hierarchies, and explores why the simulation and gaming industries have broadly converged on this paradigm.
 
 \subsection{The Hardware Reality and the Memory Wall}
-For several decades, semiconductor engineering followed Moore's Law and Dennard scaling, yielding exponential increases in central processing unit (CPU) clock frequencies. However, dynamic random-access memory (DRAM) access latencies improved at a substantially slower pace. In their seminal analysis, Wulf and McKee \autocite{wulf1995hitting} characterized this diverging trend as the \textbf{Memory Wall}: the condition where system throughput is bounded not by arithmetic processing capacity, but by the latency of transferring data between the processor and main memory.
+For several decades, semiconductor engineering followed Moore's Law and Dennard scaling, yielding exponential increases in central processing unit (CPU) clock frequencies. However, dynamic random-access memory (DRAM) access latencies improved at a substantially slower pace. In their well-known analysis, Wulf and McKee \autocite{wulf1995hitting} described this trend as the \textbf{Memory Wall}: the condition where system throughput is bounded not by arithmetic processing capacity, but by the latency of transferring data between the processor and main memory.
 
 On modern superscalar microprocessors, arithmetic logic units operate at multi-gigahertz frequencies, capable of executing several instructions per clock cycle. Conversely, retrieving an un-cached memory word from main DRAM requires approximately $150$ to $200$ clock cycles. During this latency window, the processor's execution pipelines stall, wasting hundreds of potential instruction cycles.
 

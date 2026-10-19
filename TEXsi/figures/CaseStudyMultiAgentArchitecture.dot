@@ -1,0 +1,57 @@
+digraph CaseStudyMultiAgentArchitecture {
+    rankdir=LR;
+    fontname="Helvetica";
+    fontsize=11;
+    node [shape=box, fontname="Helvetica", fontsize=9, style="filled,rounded", fillcolor="#ffffff", color="#343a40"];
+    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+
+    subgraph cluster_cleaner {
+        label = "«Agent» CleanerRobot (R_clean)\nReactive Patrol & Cleaning Strategy";
+        style = "filled,rounded";
+        fillcolor = "#e7f5ff";
+        color = "#1971c2";
+
+        CleanerBDI [label="BDIAgentNative ('cleaner')\n+ Beliefs: at(chargestation), battery(100)\n+ Plans:\n  +!patrol : not dirt(P) <- move_to(kitchen).\n  +dirt(Pos) : true <- move_to(Pos); clean_dirt.\n  +battery(L) : L < 20 <- return_dock.", fillcolor="#d0ebff", color="#1971c2"];
+    }
+
+    subgraph cluster_smart {
+        label = "«Agent» SmartRobot (R_smart)\nDeliberative Coordination Strategy";
+        style = "filled,rounded";
+        fillcolor = "#f3d9fa";
+        color = "#ae3ec9";
+
+        SmartBDI [label="BDIAgentNative ('smart')\n+ Beliefs: at(chargestation), battery(100)\n+ Plans:\n  +!coordinate : dirt(P) & target_busy(P) <- delegate_zone.\n  +!recharge : true <- dock_charger; ?battery(100).\n  +msg(tell, dirt(P)) : true <- +dirt(P).", fillcolor="#eebefa", color="#ae3ec9"];
+    }
+
+    subgraph cluster_fipa {
+        label = "Inter-Agent Communication";
+        style = "filled,dashed";
+        fillcolor = "#fff9db";
+        color = "#f08c00";
+
+        FIPAMsg [label="FIPA-ACL Communication Channel\n.send(smart, tell, dirt(kitchen))\n.send(cleaner, achieve, patrol(living_room))", shape=note, fillcolor="#fff3bf", color="#f08c00"];
+    }
+
+    subgraph cluster_env {
+        label = "Godot 4 2D Virtual Environment Arena";
+        style = "filled,rounded";
+        fillcolor = "#f1f3f5";
+        color = "#adb5bd";
+
+        ChargingDock [label="Charging Station\n[chargestation]\nDual Docking Grid", fillcolor="#fff9db", color="#f59f00"];
+        KitchenZone  [label="Kitchen Arena\n[kitchen]\nDirt Entity Spawner", fillcolor="#e7f5ff", color="#1971c2"];
+        LivingZone   [label="Living Room Arena\n[living_room]\nDynamic Obstacles", fillcolor="#e6fcf5", color="#0ca678"];
+    }
+
+    CleanerBDI -> FIPAMsg [label="FIPA tell / untell", color="#1971c2", style=dashed];
+    FIPAMsg -> SmartBDI [label="deliver FIPA-ACL act", color="#ae3ec9", style=dashed];
+
+    CleanerBDI -> KitchenZone [label="action: move_to(kitchen)", color="#1971c2"];
+    CleanerBDI -> ChargingDock [label="action: dock()", color="#1971c2"];
+
+    SmartBDI -> LivingZone [label="action: move_to(living_room)", color="#ae3ec9"];
+    SmartBDI -> ChargingDock [label="action: dock_charger()", color="#ae3ec9"];
+
+    KitchenZone -> CleanerBDI [label="signal: dirt_detected", color="#e03131", style=dotted];
+    LivingZone -> SmartBDI [label="signal: dirt_detected", color="#e03131", style=dotted];
+}

@@ -1,0 +1,42 @@
+digraph FrameBudgetBenchmark {
+    rankdir=LR;
+    fontname="Helvetica";
+    fontsize=11;
+    node [shape=record, fontname="Helvetica", fontsize=9, style=filled, fillcolor="#ffffff", color="#212529"];
+    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+
+    subgraph cluster_budget {
+        label = "Total 60 FPS Engine Frame Budget: 16.66 ms (100.0%)";
+        style = "filled,rounded";
+        fillcolor = "#f8f9fa";
+        color = "#343a40";
+
+        Scale [label="{Total Frame Time (16.66 ms)|{0 ms | 4.16 ms (25%) | 8.33 ms (50%) | 12.50 ms (75%) | 16.66 ms (100%)}}", fillcolor="#e9ecef"];
+    }
+
+    subgraph cluster_agents {
+        label = "VESNAPRO C++ Deliberation Latency Under Concurrent Scaling (Single Tick)";
+        style = "filled,rounded";
+        fillcolor = "#e7f5ff";
+        color = "#1971c2";
+
+        A25   [label="{25 Agents | Latency: 9.29 µs | Frame Fraction: 0.06% | Status: Optimal (Instantaneous)}", fillcolor="#d3f9d8", color="#2f9e44"];
+        A50   [label="{50 Agents | Latency: 17.15 µs | Frame Fraction: 0.10% | Status: Optimal (Sub-millisecond)}", fillcolor="#d3f9d8", color="#2f9e44"];
+        A100  [label="{100 Agents | Latency: 42.24 µs | Frame Fraction: 0.25% | Status: Optimal (Negligible Overhead)}", fillcolor="#d3f9d8", color="#2f9e44"];
+        A200  [label="{200 Agents | Latency: 69.11 µs | Frame Fraction: 0.41% | Status: Optimal (Crowd Simulation Ready)}", fillcolor="#d3f9d8", color="#2f9e44"];
+        A500  [label="{500 Agents | Latency: 170.60 µs | Frame Fraction: 1.02% | Status: Optimal (Preserves 98.98% Budget)}", fillcolor="#d3f9d8", color="#2f9e44"];
+        A1000 [label="{1,000 Agents | Latency: 359.71 µs (0.36 ms) | Frame Fraction: 2.16% | Status: Optimal (Preserves 97.84% for Render/Physics)}", fillcolor="#b2f2bb", color="#0ca678", style="filled,bold"];
+    }
+
+    subgraph cluster_available {
+        label = "Remaining Headroom for Host Engine";
+        style = "filled,rounded";
+        fillcolor = "#fff9db";
+        color = "#f08c00";
+
+        Headroom [label="{Available Game Budget (97.84%)|+ Physics Simulation (PhysX / 2D Engine)\l+ Graphics Rendering & Post-Processing\l+ Audio, UI & SceneTree Navigation\l}", fillcolor="#fff3bf", color="#f08c00"];
+    }
+
+    A25 -> A50 -> A100 -> A200 -> A500 -> A1000;
+    A1000 -> Headroom [label="Yields 16.30 ms", color="#0ca678", penwidth=1.5];
+}

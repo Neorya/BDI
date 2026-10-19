@@ -15,7 +15,7 @@ digraph TranspilerPipeline {
     edge [fontname="Helvetica", fontsize=9, color="#495057"];
 
     subgraph cluster_input {
-        label = "Sorgente Utente";
+        label = "User Source Code";
         style = filled;
         color = "#e9ecef";
         ASL [label="AgentSpeak Source\n(*.asl)", fillcolor="#d0ebff", color="#1971c2", shape=note];
@@ -32,7 +32,7 @@ digraph TranspilerPipeline {
     }
 
     subgraph cluster_output {
-        label = "Codice Generato (C++)";
+        label = "Generated Native Code (C++)";
         style = filled;
         color = "#e9ecef";
         GenPlans [label="generated_agent_plans.cpp\n(Static Plan Classes)", fillcolor="#d3f9d8", color="#2f9e44", shape=note];
@@ -46,7 +46,7 @@ digraph TranspilerPipeline {
         BDICore [label="bdi_core.hpp\n(Agent, Plan, BeliefBase,\nIntention, Term, Unify)", fillcolor="#ffc9c9", color="#e03131", shape=box3d];
     }
 
-    ASL -> Grammar [label="Token & Parse"];
+    ASL -> Grammar [label="Tokenize & Parse"];
     Grammar -> AST [label="Parse Tree -> AST"];
     AST -> Template [label="Intermediate Dicts"];
     Template -> GenPlans [label="Render Plans"];
@@ -112,19 +112,19 @@ digraph ReasoningCycleSequence {
     node [shape=box, fontname="Helvetica", fontsize=10, style="filled,rounded", fillcolor="#f1f3f5", color="#495057"];
     edge [fontname="Helvetica", fontsize=9, color="#212529"];
 
-    P1 [label="1. Inizio Ciclo: Agent::reasoning_cycle()", fillcolor="#e7f5ff", color="#1c7ed6"];
-    P2 [label="2. Sincronizzazione Percezioni & Revisione Credenze (BeliefBase::add / remove)", fillcolor="#e7f5ff", color="#1c7ed6"];
-    P3 [label="3. Generazione Eventi di Credenza (+b / -b)", fillcolor="#e7f5ff", color="#1c7ed6"];
-    P4 [label="4. Selezione Evento S_E dalla Coda (deque<Event>)", fillcolor="#fff9db", color="#f59f00"];
-    P5 [label="5. Calcolo Piani Rilevanti T_r (Trigger Unification)", fillcolor="#fff9db", color="#f59f00"];
-    P6 [label="6. Verifica Contesto nei Piani Applicabili T_c (BeliefBase Context Query)", fillcolor="#fff9db", color="#f59f00"];
-    P7 [label="7. Selezione Piano S_O (Scelta del Piano Vincente)", fillcolor="#fff9db", color="#f59f00"];
-    P8 [label="8. Selezione Intenzione S_I (Round-Robin tra Intenzioni Attive)", fillcolor="#e6fcf5", color="#0ca678"];
-    P9 [label="9. Esecuzione Passo in Cima allo Stack (Action / Sub-Goal / Test-Goal)", fillcolor="#e6fcf5", color="#0ca678"];
-    P10 [label="10. Cleanup & Ritiro Intenzioni Completate / Fallite", fillcolor="#e6fcf5", color="#0ca678"];
+    P1 [label="1. Cycle Start: Agent::reasoning_cycle()", fillcolor="#e7f5ff", color="#1c7ed6"];
+    P2 [label="2. Perception Sync & Belief Revision (BeliefBase::add / remove)", fillcolor="#e7f5ff", color="#1c7ed6"];
+    P3 [label="3. Belief Event Generation (+b / -b)", fillcolor="#e7f5ff", color="#1c7ed6"];
+    P4 [label="4. Event Selection S_E from Queue (deque<Event>)", fillcolor="#fff9db", color="#f59f00"];
+    P5 [label="5. Relevant Plan Retrieval T_r (Trigger Unification)", fillcolor="#fff9db", color="#f59f00"];
+    P6 [label="6. Context Evaluation for Applicable Plans T_c (BeliefBase Context Query)", fillcolor="#fff9db", color="#f59f00"];
+    P7 [label="7. Option Selection S_O (Winning Plan Selection)", fillcolor="#fff9db", color="#f59f00"];
+    P8 [label="8. Intention Selection S_I (Round-Robin Across Active Intentions)", fillcolor="#e6fcf5", color="#0ca678"];
+    P9 [label="9. Execute Top Call-Stack Step (Action / Sub-Goal / Test-Goal)", fillcolor="#e6fcf5", color="#0ca678"];
+    P10 [label="10. Cleanup & Retiring of Completed / Failed Intentions", fillcolor="#e6fcf5", color="#0ca678"];
 
     P1 -> P2 -> P3 -> P4 -> P5 -> P6 -> P7 -> P8 -> P9 -> P10;
-    P10 -> P1 [label="Prossimo Tick (Fixed 60 Hz)", style=dashed, color="#868e96"];
+    P10 -> P1 [label="Next Tick (Fixed 60 Hz)", style=dashed, color="#868e96"];
 }
 \enddot
 
@@ -140,7 +140,7 @@ digraph MemoryLayout {
     node [shape=record, fontname="Helvetica", fontsize=9, style=filled];
 
     subgraph cluster_oop {
-        label = "Tradizionale OOP (Java / C++ Sparso - Cache Thrashing)";
+        label = "Traditional OOP (Java / Sparse C++ - Cache Thrashing)";
         style = filled;
         color = "#ffe3e3";
         NodeA [label="{Agent Object A | ptr_beliefs | ptr_plans | ptr_intentions}", fillcolor="#ffc9c9"];
@@ -151,10 +151,10 @@ digraph MemoryLayout {
     }
 
     subgraph cluster_dod {
-        label = "VESNAPRO Data-Oriented Layout (Contiguo in Cache Line)";
+        label = "VESNAPRO Data-Oriented Layout (Contiguous in Cache Line)";
         style = filled;
         color = "#d3f9d8";
-        ContigTable [label="{<f0> Literal 0 | <f1> Literal 1 | <f2> Literal 2 | <f3> Literal 3 | <f4> Literal 4 | <f5> ...} | {64-byte Cache Line | 100% Cache Hit | Prefetcher Attivo}", fillcolor="#b2f2bb"];
+        ContigTable [label="{<f0> Literal 0 | <f1> Literal 1 | <f2> Literal 2 | <f3> Literal 3 | <f4> Literal 4 | <f5> ...} | {64-byte Cache Line | 100% Cache Hit | Active Prefetcher}", fillcolor="#b2f2bb"];
     }
 }
 \enddot

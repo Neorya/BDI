@@ -5,14 +5,7 @@ This chapter presents the system architecture of the \emph{VESNAPRO C++} framewo
 
 For each major architectural decision, a comprehensive technical rationale is provided, explaining the motivations behind the design and highlighting the specific advantages in execution performance, deterministic predictability, and memory safety.
 
-This chapter is organized into five main sections: 
-\begin{itemize}
-    \item \textbf{The Transpilation Pipeline:} Details the end-to-end source-to-source compilation process, tracing the transformation of declarative AgentSpeak source files (\texttt{.asl}) into a native C++17 library.
-    \item \textbf{VESNAPRO C++ Engine Architecture:} Illustrates the macro-components of the native runtime environment, detailing the core class hierarchy, the applied software design patterns (Prototype, State Machine, Action Handle, Mediator, Observer), and the formal algorithms powering First-Order Logic Unification and SLD Resolution.
-    \item \textbf{Reasoning Cycle Design:} Outlines the operational execution loop of the cognitive agent, formalizing mailbox communication, event dispatching, plan context verification, and round-robin intention scheduling.
-    \item \textbf{Memory Management and Data-Oriented Architecture:} Explains the practical application of Data-Oriented Design (DOD), contiguous cache-aligned data layouts, Resource Acquisition Is Initialization (RAII), and in-place tagged unions (\texttt{std::variant}), designed to guarantee deterministic execution and eliminate Garbage Collection latency spikes.
-    \item \textbf{Game Loop Integration:} Examines how the agent's deliberative reasoning cycle is cooperatively synchronized with the deterministic tick rate of a real-time game engine to maintain a stable 60 FPS frame budget.
-\end{itemize}
+The discussion is structured along five core architectural pillars. First, we examine the offline transpilation pipeline that translates declarative AgentSpeak programs into native C++17 code. Next, we present the runtime engine architecture, detailing the core class hierarchy, applied design patterns, and formal algorithms for term unification and SLD resolution. We then formalize the non-blocking reasoning cycle, covering event dispatching, plan applicability checks, and intention scheduling. Subsequently, we detail the memory management strategy founded on Data-Oriented Design principles and cache-conscious data layouts, followed by the cooperative synchronization mechanisms that bind the cognitive deliberative loop to the real-time frame budget of modern game engines. Finally, we provide an explicit design rationale analyzing the key engineering trade-offs behind our technical choices.
 
 \section{The Transpilation Pipeline}
 \label{sec:arc:traspipe}
@@ -23,50 +16,23 @@ Operating as an offline source-to-source compiler, the transpiler is implemented
 
 \begin{figure}[htbp]
     \centering
-    \begin{adjustbox}{max width=\linewidth,center}
-    \begin{tikzpicture}[block/.style = {rectangle, rounded corners, draw=black, thick, fill=blue!10, 
-                        minimum width=3.5cm, minimum height=1.2cm, text centered, font=\small\bfseries},
-                        data/.style = {rectangle, draw=black!70, dashed, fill=gray!10, 
-                        minimum width=3cm, minimum height=1cm, text centered, font=\ttfamily},
-                        arrow/.style = {thick, ->, >=stealth}
-                       ]
-        \node (input)  [data] {AgentSpeak (.asl)};
-        \node (parser) [block, below=1cm of input] {1. Lexical \& Syntactic Analysis};
-        \node (ir)     [data, below=1cm of parser] {Intermediate Representation (IR)};
-        \node (gen)    [block, below=1cm of ir] {2. Template Code Generation};
-        \node (output) [data, below=1cm of gen] {Native C++17 (.cpp / .hpp)};
-
-        \draw [arrow] (input) -- (parser);
-        \draw [arrow] (parser) -- (ir);
-        \draw [arrow] (ir) -- (gen);
-        \draw [arrow] (gen) -- (output);
-    \end{tikzpicture}
-    \end{adjustbox}
-    \vspace{0.4cm}
-    \caption{Transpilation Pipeline Flowchart}
+    \includegraphics[width=\textwidth]{figures/TranspilationArchitectureFlow.pdf}
+    \caption{Component and Dataflow Architecture of the Ahead-Of-Time Transpilation Pipeline.}
     \label{fig:transpilation_flow}
 \end{figure}
 
-The pipeline operates in three distinct stages:
-\begin{enumerate}
-    \item \textbf{Lexical and Syntactic Analysis:} The pipeline begins by processing the raw \texttt{.asl} source scripts. Using the \emph{Lark} parsing library configured with its optimized \textbf{LALR(1)} engine (which guarantees deterministic $\mathcal{O}(n)$ linear-time parsing, outperforming general dynamic Earley parsers), the transpiler tokenizes the input stream according to formal EBNF grammatical specifications. It then constructs a concrete Abstract Syntax Tree (AST) representing the agent's initial beliefs, goals, deductive Horn rules, and procedural plans.
-    
-    \item \textbf{Semantic Analysis and Intermediate Representation (IR):} The raw AST is traversed to enforce logical consistency and type safety. Free logic variables, context guard conditions, and plan trigger expressions are validated and normalized into a strongly typed \textbf{Intermediate Representation} (IR). This phase strips away declarative syntactic sugar, restructuring cognitive rules into an intermediate object model directly aligned with C++ class abstractions.
-    
-    \item \textbf{Template-Driven Code Generation:} In the final phase, the normalized IR is rendered into native C++17 source and header files using the \emph{Jinja2} templating engine. Each declarative plan is synthesized into a dedicated C++ class encapsulating a deterministic, discrete step-by-step state machine. By resolving pattern-matching dispatch and AST traversal at compile time, the generated code eliminates runtime interpretation overhead, allowing the agent logic to execute within microsecond deadlines.
-\end{enumerate}
+The transpilation pipeline operates across three sequential transformation stages. In the first stage, \emph{Lexical and Syntactic Analysis}, the toolchain processes raw \texttt{.asl} source scripts using the Lark parsing library configured in deterministic LALR(1) mode. This guarantees $\mathcal{O}(n)$ linear-time tokenization against formal EBNF specifications, constructing a concrete Abstract Syntax Tree (AST) representing initial beliefs, goals, deductive Horn rules, and procedural plans.
+
+In the second stage, \emph{Semantic Analysis and Intermediate Representation (IR)}, the raw AST is traversed to validate logical consistency and type safety. Free logic variables, context guards, and plan trigger expressions are normalized into a strongly typed intermediate representation. This phase strips away declarative syntactic sugar, restructuring cognitive rules into an intermediate object model directly aligned with native C++ abstractions.
+
+In the third stage, \emph{Template-Driven Code Generation}, the normalized IR is rendered into native C++17 source and header files using the Jinja2 templating engine. Each declarative plan is synthesized into a dedicated C++ class encapsulating a deterministic step-by-step state machine. By resolving pattern-matching dispatch and AST traversal at compile time, the generated code eliminates runtime interpretation overhead, allowing the agent logic to execute within microsecond deadlines.
 
 \section{VESNAPRO C++ Engine Architecture}
 \label{sec:arc:engine}
 
 The runtime engine of \emph{VESNAPRO C++} is designed as an autonomous, header-first C++17 library organized around an object-oriented class hierarchy. Unlike classical cognitive architectures that require a Java Virtual Machine (JVM) or an interpreted scripting runtime, the engine compiles directly into native machine code. This native design guarantees deterministic memory layouts, predictable instruction pipelines, and zero-overhead interoperation with modern game engines.
 
-To establish both architectural clarity and rigorous engineering foundations, this section breaks down the engine across three structural pillars:
-\begin{itemize}
-    \item The core class hierarchy and domain responsibilities;
-    \item The software design patterns governing agent state and concurrency;
-    \item The formal deductive algorithms powering First-Order Logic Unification and SLD Resolution.
-\end{itemize}
+To establish both architectural clarity and rigorous engineering foundations, this section analyzes the engine across three structural dimensions: the core class hierarchy and domain responsibilities, the software design patterns governing agent state and concurrency, and the formal deductive algorithms powering first-order logic unification and SLD resolution.
 
 \subsection{Core Class Hierarchy and Structural Responsibilities}
 \label{subsec:arc:classes}
@@ -123,11 +89,11 @@ The central orchestrator of the runtime is the \texttt{bdi::Agent} class, which 
         \item Compound terms (functor with nested argument terms);
         \item Inductive list structures (\texttt{[Head | Tail]}).
     \end{itemize}
-    To guarantee strict real-time performance and prevent heap allocations during matching, \texttt{bdi::Term} is implemented as an in-place tagged union (\texttt{std::variant}), leveraging Small String Optimization (SSO) for short symbols.
+    To guarantee strict real-time performance and prevent heap allocations during matching, \texttt{bdi::Term} is implemented as an in-place tagged union (\texttt{std::variant}), using Small String Optimization (SSO) for short symbols.
     
     \item \textbf{\texttt{bdi::Literal}:} Represents a formal first-order predicate atom, serving as the foundational semantic unit for beliefs in the \texttt{BeliefBase}, trigger events in the event queue, and sub-goals within plans. A \texttt{Literal} encapsulates a predicate functor name (\texttt{std::string}), an ordered vector of argument terms (\texttt{std::vector<Term>}), and an optional list of bracketed annotations (\texttt{std::vector<Term>}). These annotations enable epistemic meta-knowledge, such as tracking knowledge provenance (e.g., \texttt{[source(percept)]}) or confidence degrees, without altering the predicate's formal arity.
     
-    \item \textbf{\texttt{bdi::Substitution} (\texttt{bdi::UnionFind}):} Encapsulates the variable binding environment and equivalence classes produced during First-Order Logic unification and SLD resolution. Unlike classical symbolic interpreters that recursively duplicate deep associative mapping tables across derivation steps, \emph{VESNAPRO C++} aliases \texttt{Substitution} to \texttt{bdi::UnionFind}, a Disjoint-Set data structure implementing two-pass iterative path compression. By mapping logic variables to integer indices within a contiguous vector and performing in-place dereferencing, it resolves variable equivalence chains in near constant time $\mathcal{O}(1)$ in practice, drastically reducing allocation churn and memory fragmentation compared to traditional AST interpreters.
+    \item \textbf{\texttt{bdi::Substitution} (\texttt{bdi::UnionFind}):} Encapsulates the variable binding environment and equivalence classes produced during First-Order Logic unification and SLD resolution. Unlike classical symbolic interpreters that recursively duplicate deep associative mapping tables across derivation steps, \emph{VESNAPRO C++} aliases \texttt{Substitution} to \texttt{bdi::UnionFind}, a Disjoint-Set data structure implementing two-pass iterative path compression. By mapping logic variables to integer indices within a contiguous vector and performing in-place dereferencing, it resolves variable equivalence chains in near constant time $\mathcal{O}(1)$ in practice, greatly reducing memory allocations and fragmentation compared to traditional AST interpreters.
 \end{itemize}
 \noindent
 Beyond the individual responsibilities of these abstractions, the overall runtime organization is governed by three fundamental architectural principles designed to maximize decoupling, memory safety, and deterministic execution:
@@ -149,7 +115,7 @@ Beyond the individual responsibilities of these abstractions, the overall runtim
 \subsection{Architectural Design Patterns}
 \label{subsec:arc:patterns}
 
-To satisfy the stringent performance and determinism requirements of real-time virtual simulations, \emph{VESNAPRO C++} incorporates several classic software design patterns into its core architecture:
+To satisfy the strict performance and determinism requirements of real-time virtual simulations, \emph{VESNAPRO C++} incorporates several classic software design patterns into its core architecture:
 
 \begin{enumerate}
     \item \textbf{The Prototype Pattern:}
@@ -458,7 +424,7 @@ Java-based platforms such as Jason construct complex, deeply nested object graph
 
 \subsection{Deterministic Lifetime Management and RAII}
 
-All dynamically allocated entities adhere strictly to the \textbf{Resource Acquisition Is Initialization} (RAII) idiom. Under RAII, resource lifecycles are explicitly bound to the scope and lifetime of stack- or container-allocated objects. Manual memory management via raw pointers (\texttt{new} and \texttt{delete}) is completely superseded by smart pointers that enforce clear ownership semantics:
+All dynamically allocated entities adhere strictly to the \textbf{Resource Acquisition Is Initialization} (RAII) idiom. Under RAII, resource lifecycles are explicitly bound to the scope and lifetime of stack- or container-allocated objects. Manual memory management via raw pointers (\texttt{new} and \texttt{delete}) is completely replaced by smart pointers that enforce clear ownership semantics:
 \begin{itemize}
     \item \textbf{\texttt{std::unique\_ptr}:} Implements strict exclusive ownership with zero runtime memory overhead compared to a raw pointer. It ensures that exactly one owner holds the allocated resource. When the smart pointer goes out of scope or is explicitly erased, its managed resource is immediately and deterministically destroyed. Exclusive ownership prevents accidental aliasing; resources cannot be copied, but can be efficiently transferred using move semantics (\texttt{std::move}).
     \item \textbf{\texttt{std::shared\_ptr}:} Implements shared ownership among multiple references using an atomic reference-counting control block. The managed resource is automatically deallocated as soon as the reference count reaches zero.
@@ -486,9 +452,9 @@ When an atomic symbol or functor name fits within this capacity, no heap allocat
 The architectural combination of Data-Oriented memory layout, deterministic RAII ownership, and in-place tagged unions directly translates into key strategic advantages for commercial and enterprise production:
 
 \begin{itemize}
-    \item \textbf{Massive Agent Concurrency and Infrastructure Cost Reduction:} In enterprise-scale simulations, such as defense training environments, digital twins, urban mobility networks, and large-scale video game worlds, systems must simulate populations of thousands of autonomous cognitive agents simultaneously. Managed academic platforms exhaust memory and CPU bandwidth with only hundreds of agents, forcing organizations to deploy expensive, multi-node cloud clusters. By maximizing computational density and data locality, \emph{VESNAPRO C++} allows thousands of deliberative agents to execute concurrently on a single commodity server node, drastically lowering cloud hosting and infrastructure expenses.
+    \item \textbf{Massive Agent Concurrency and Infrastructure Cost Reduction:} In enterprise-scale simulations, such as defense training environments, digital twins, urban mobility networks, and large-scale video game worlds, systems must simulate populations of thousands of autonomous cognitive agents simultaneously. Managed academic platforms exhaust memory and CPU bandwidth with only hundreds of agents, forcing organizations to deploy expensive, multi-node cloud clusters. By maximizing computational density and data locality, \emph{VESNAPRO C++} allows thousands of deliberative agents to execute concurrently on a single commodity server node, significantly lowering cloud hosting and infrastructure expenses.
     
-    \item \textbf{Architectural Synergy with Commercial ECS Engines:} Modern commercial game engines have decisively standardized around data-oriented models, such as Unity's DOTS and Unreal Engine's Mass Entity System \autocite{fabian2018dod}. Designing the cognitive core with data-oriented layouts facilitates zero-copy memory interoperability with host game engines, avoiding data serialization layers and the heavy foreign function interface (FFI) overhead inherent to external JVM processes.
+    \item \textbf{Compatibility with Commercial ECS Engines:} Modern commercial game engines have decisively standardized around data-oriented models, such as Unity's DOTS and Unreal Engine's Mass Entity System \autocite{fabian2018dod}. Designing the cognitive core with data-oriented layouts facilitates zero-copy memory interoperability with host game engines, avoiding data serialization layers and the heavy foreign function interface (FFI) overhead inherent to external JVM processes.
 
     \item \textbf{Continuous 24/7 Production Stability:} Enterprise simulation servers and persistent virtual worlds cannot tolerate memory leaks or long-term heap fragmentation, which frequently degrade managed runtimes over extended operational runs. Combining data-oriented structures with RAII guarantees strict allocation boundaries and synchronous resource reclamation without runtime degradation, mitigating production risks.
 
@@ -514,7 +480,7 @@ During each frame tick, the node delegates execution to \texttt{bdi::Agent::reas
 
 In classical BDI logic, actions are formalized as instantaneous state transitions. In video games, however, most external actions are \emph{durative} and span across multiple frames or seconds (e.g., walking along a navigation path, playing an animation, or awaiting a collision trigger). If an agent blocked its execution thread waiting for an in-game action to complete, the entire game engine would freeze.
 
-To resolve this impedance mismatch, \emph{VESNAPRO C++} introduces the \textbf{Action Handle Pattern}:
+To resolve this timing difference, \emph{VESNAPRO C++} introduces the \textbf{Action Handle Pattern}:
 \begin{enumerate}
     \item When an intention step executes an external gameplay action (e.g., \texttt{moveTo(X, Y)}), the native engine instantiates a \texttt{BDIActionHandle} object and transitions the intention's state to \texttt{ExecutionStatus::SUSPENDED}.
     \item The agent emits a deferred Godot signal (\texttt{action\_requested}) carrying the action functor, parameters, and the handle reference, immediately returning control to the game loop.
@@ -528,3 +494,60 @@ To resolve this impedance mismatch, \emph{VESNAPRO C++} introduces the \textbf{A
 Traditional agent systems often poll the global environmental state at the beginning of each cycle to refresh their beliefs. In complex game scenes with hundreds of entities, global polling incurs quadratic computational overhead and causes continuous cache thrashing.
 
 \emph{VESNAPRO C++} substitutes polling with a \textbf{signal-driven, push-based perception model}. Game engine spatial sensors (such as \texttt{Area3D} collision zones or line-of-sight raycasts) connect their native signals directly to the agent node. Environmental changes are converted into strongly typed \texttt{bdi::Event} instances only when physical state transitions occur. These events are placed into the agent's thread-safe event queue, ensuring that the belief base remains synchronized with the physical game state with zero overhead during idle frames.
+
+\section{Design Rationale and Engineering Trade-Offs}
+\label{sec:arc:rationale}
+
+Designing a real-time cognitive architecture requires balancing expressive power, developer workflow, and strict hardware constraints. This section provides an explicit technical rationale for three critical engineering decisions made during the development of \emph{VESNAPRO C++}, contrasting each choice with viable alternatives.
+
+\subsection{Parser Architecture: Python Lark LALR(1) vs. Native Compiler Generators}
+\label{subsec:arc:rationale:parser}
+
+A central design choice was selecting the parsing technology for the Ahead-of-Time transpiler. In compiler engineering, two prominent alternatives were evaluated: generating a native C++ parser using established tools such as \textbf{ANTLR4} or \textbf{Flex/Bison}, versus building a lightweight Python pipeline using the \textbf{Lark} parsing library.
+
+We chose Python with Lark configured in \textbf{LALR(1)} mode for three practical reasons:
+\begin{itemize}
+    \item \textbf{Offline Build Simplicity and Toolchain Ergonomics:} The transpiler operates strictly offline during asset compilation, converting \texttt{.asl} source files into C++ translation units before the game engine is built. Using Python eliminates heavy dependencies from the build pipeline (such as a Java runtime required by ANTLR4, or external generator binaries required by Flex/Bison). Developers and game artists only need a standard Python installation to compile agent scripts.
+    \item \textbf{Deterministic Linear Parsing Time:} Lark's LALR(1) engine guarantees deterministic $\mathcal{O}(n)$ linear-time tokenization and parsing, where $n$ is the number of tokens in the source file. It explicitly detects shift/reduce and reduce/reduce grammatical conflicts at startup, unlike generalized Earley or GLR parsers that can degrade to cubic complexity $\mathcal{O}(n^3)$ on ambiguous rules.
+    \item \textbf{Direct Integration with Templating Engines:} Python allows seamless data exchange between the parsed Abstract Syntax Tree (AST) and the Jinja2 code generator. Transforming declarative nodes into specialized C++ classes is accomplished in a clean, maintainable script without intermediate serialization or external binding layers.
+\end{itemize}
+
+\subsection{Memory Representation: Tagged Unions (\texttt{std::variant}) vs. Virtual Polymorphism}
+\label{subsec:arc:rationale:variant}
+
+In logic programming systems, terms are heterogeneous: a term may represent an integer scalar, a floating-point number, an atomic symbol, an unbound logic variable, or a compound predicate structure. In classical object-oriented systems (such as Jason in Java, or typical academic C++ prototypes), terms are modeled through a polymorphic class hierarchy rooted at an abstract base class (e.g., \texttt{virtual class Term}), with derived classes such as \texttt{VariableTerm}, \texttt{ScalarTerm}, and \texttt{CompoundTerm}.
+
+While conceptually simple, this classic inheritance model has severe performance drawbacks in real-time game loops:
+\begin{itemize}
+    \item \textbf{Pointer Chasing and Cache Misses:} In a polymorphic hierarchy, every term must be allocated on the heap via dynamic memory (\texttt{new}) and referenced through a pointer (\texttt{Term*}). These individual allocations are scattered across the memory space. When the unification engine traverses nested term arguments, each pointer dereference causes a cache line fetch, frequently missing the L1/L2 cache and stalling CPU execution.
+    \item \textbf{Virtual Table (vtable) Indirection:} Every method call (such as comparing types or retrieving values) requires indirect branch resolution through the object's virtual method table, preventing the compiler from inlining functions.
+    \item \textbf{Allocation Churn and Heap Fragmentation:} Creating and deleting thousands of temporary term objects during context queries produces continuous heap fragmentation, eventually degrading memory allocation speed.
+\end{itemize}
+
+To solve these problems, \emph{VESNAPRO C++} represents terms using \textbf{\texttt{std::variant}} with value semantics. This design provides key advantages:
+\begin{itemize}
+    \item \textbf{Contiguous In-Place Storage:} All alternative types share a single stack- or vector-allocated buffer sized to the largest variant member. Terms in a predicate argument list are stored contiguously in memory (\texttt{std::vector<bdi::Term>}), allowing the CPU hardware prefetcher to load argument data into L1 cache before it is processed.
+    \item \textbf{Zero Heap Allocations for Small Symbols:} Combining \texttt{std::variant} with Small String Optimization (SSO) allows scalar values, variables, and short functor strings to be manipulated without a single dynamic heap allocation.
+    \item \textbf{Compile-Time Type Dispatch:} Type inspection uses \texttt{std::holds\_alternative} or \texttt{std::visit}, which the C++ compiler expands into direct jump tables or inlined machine instructions, eliminating virtual call overhead.
+\end{itemize}
+
+\subsection{Concurrency Model: Stackless Cooperative Coroutines vs. OS Threads}
+\label{subsec:arc:rationale:concurrency}
+
+In complex simulations and video games, autonomous agents must often pursue multiple intentions concurrently (e.g., navigating toward a target while actively monitoring for enemy threats and managing energy levels). A common multi-agent design assigns an operating system thread (such as POSIX threads or \texttt{std::thread}) to each agent or active intention.
+
+However, using OS threads for fine-grained cognitive intentions in game engines is impractical:
+\begin{itemize}
+    \item \textbf{Context Switch Overhead:} If a scene contains 500 agents each running 3 concurrent intentions, the operating system kernel must schedule and switch among 1,500 active threads. Kernel context switches consume thousands of CPU cycles, quickly exhausting the 16.6~ms per-frame budget.
+    \item \textbf{Synchronization and Locking Contention:} Accessing shared world data or belief bases across concurrent OS threads requires mutexes and locks. In real-time game engines, thread contention leads to priority inversion and frame stutter.
+    \item \textbf{Non-Deterministic Scheduling:} Operating system thread schedulers do not guarantee deterministic execution orders, making bug reproduction and synchronized gameplay recording difficult.
+\end{itemize}
+
+To avoid these issues, \emph{VESNAPRO C++} adopts a **stackless cooperative coroutine** model. Each generated plan is compiled into a discrete finite-state machine (FSM). During each frame tick, the agent's single-threaded reasoning cycle iterates over its active intentions in a round-robin order, advancing each plan by exactly one operational step. 
+
+This cooperative model provides three major benefits:
+\begin{itemize}
+    \item \textbf{Zero Synchronization Overhead:} Because intention stepping runs cooperatively within the host engine's main thread (or a dedicated per-agent worker), shared data structures require no locks during regular deliberation steps.
+    \item \textbf{Strict Bounded Execution:} Each intention step completes in nanoseconds, guaranteeing that total cognitive work per frame scales linearly with the number of active intentions and stays comfortably within the frame budget.
+    \item \textbf{Deterministic Replayability:} Because scheduling order and state progression are completely deterministic, simulation runs are 100\% reproducible, which is essential for game testing and network synchronization.
+\end{itemize}

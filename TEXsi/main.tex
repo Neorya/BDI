@@ -14,27 +14,16 @@
 
 \author{Francesco Matano}
 
-\advisor{Davide Ancona}
+\advisor{Davide Ancona, Viviana Mascardi}
 
-\examiner{Viviana Mascardi}
+\examiner{Giovanni Lagorio}
 
 \maketitle
 
 \begin{abstract}
-	The Belief-Desire-Intentions (BDI) architecture has now become an architectural and technological standard for 
-	the development of NPCs (Non-Player Characters) in video games and various simulation contexts.
-	The technology studied and analyzed in this thesis is the open-source Jason platform. However, 
-	this platform is developed in Java, which leads to performance inefficiencies and architectural limitations in 
-	highly optimized game development environments.
-	The main objective of this work is to design and develop a custom transpiler capable of translating AgentSpeak 
-	source files directly into C++ source code. This generated code is specifically structured to interface and 
-	communicate with a custom, high-performance C++ BDI framework that mirrors the core functionalities and semantics 
-	of Jason.
-	To fully carry out this task, the following were studied in depth: the operational mechanisms of the Jason 
-	platform and the theoretical concepts necessary for a complete understanding of BDI execution loops.
-	The final result of this thesis is a standalone compilation tool integrated into a versatile plugin that can be 
-	used across major game engines, such as Unity, Unreal Engine, and Godot, bridging the gap between declarative agent 
-	programming and native game loops.
+	The Belief-Desire-Intention (BDI) paradigm represents one of the most theoretically sound and expressive cognitive architectures for autonomous agents. However, while commercial video game development demands strict real-time guarantees ($\le 16.6$\,ms at 60~FPS) and has historically relied on lower-level procedural solutions such as Behavior Trees and Finite State Machines, the adoption of declarative BDI platforms has been severely hindered by the performance overhead, non-deterministic Garbage Collection stalls, and memory footprint of established interpreters, notably the Java-based Jason platform.
+	This thesis addresses this technological gap by designing and developing \textbf{VESNAPRO C++}, an Ahead-of-Time (AOT) transpilation framework and native runtime engine that translates declarative AgentSpeak programs directly into optimized, strongly typed C++17 source code. The synthesized plan classes execute on a custom, cache-conscious BDI core that incorporates the Martelli-Montanari term unification algorithm with Tarjan's Disjoint-Set path compression, an iterative SLD resolution engine with bounded choice-point stacks, and an asynchronous GDExtension bridge for the Godot 4 game engine.
+	Extensive empirical benchmarking across four dedicated workbenches demonstrates sub-microsecond reasoning cycle latencies ($\approx 0.63\,\mu\text{s}$ per agent), predictable frame-budget compliance across thousands of concurrent entities, and execution speedups of two orders of magnitude compared to Jason 3.3.0 running on OpenJDK 21, showing that declarative logic-driven cognitive agents can be deployed natively within modern real-time game loops.
 \end{abstract}
 
 \tableofcontents

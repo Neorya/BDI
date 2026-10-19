@@ -1,0 +1,54 @@
+digraph GodotSceneTreeBridge {
+    rankdir=TB;
+    fontname="Helvetica";
+    fontsize=11;
+    node [shape=box, fontname="Helvetica", fontsize=9, style="filled,rounded", fillcolor="#ffffff", color="#343a40"];
+    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+
+    subgraph cluster_scenetree {
+        label = "Godot 4 Engine SceneTree (Host Node Hierarchy)";
+        style = "filled,rounded";
+        fillcolor = "#f1f3f5";
+        color = "#adb5bd";
+
+        MainScene [label="godot::Node2D (Scene Root)\n- world_grid : TileMap\n- nav_server : NavigationServer2D", fillcolor="#e9ecef"];
+        CharacterBody [label="godot::CharacterBody2D (NPC Body)\n- velocity : Vector2\n+ move_and_slide() : bool\n+ _on_agent_action(name, args, handle)", fillcolor="#d0ebff", color="#1971c2"];
+        SpriteNode [label="godot::Sprite2D (Visual Mesh)\n+ texture : Texture2D", fillcolor="#e9ecef"];
+        CollisionNode [label="godot::CollisionShape2D (Collider)\n+ shape : CircleShape2D", fillcolor="#e9ecef"];
+
+        MainScene -> CharacterBody [label="parent-child"];
+        CharacterBody -> SpriteNode [label="child"];
+        CharacterBody -> CollisionNode [label="child"];
+    }
+
+    subgraph cluster_gdextension {
+        label = "GDExtension Native ABI Layer";
+        style = "filled,rounded";
+        fillcolor = "#fff9db";
+        color = "#f08c00";
+
+        BDIAgentNative [label="godot::BDIAgentNative (Node)\n- agent_ : unique_ptr<bdi::Agent>\n- cycles_per_frame_ : int\n+ _ready() / _process(delta)\n+ add_belief(name, args)\n+ post_event(trig, name, args)\n[signal] environment_action(name, args, handle)", fillcolor="#ffffff", color="#f08c00"];
+
+        BDIActionHandle [label="godot::BDIActionHandle (RefCounted)\n- intention_ : bdi::Intention*\n+ complete() : void\n+ fail() : void", fillcolor="#ffffff", color="#f08c00"];
+    }
+
+    subgraph cluster_bdicore {
+        label = "VESNAPRO C++ Deliberation Core";
+        style = "filled,rounded";
+        fillcolor = "#e6fcf5";
+        color = "#0ca678";
+
+        BDIAgent [label="bdi::Agent (Deliberation Engine)\n- beliefs_ : BeliefBase\n- plan_library_ : vector<Plan*>\n- intentions_ : vector<Intention*>\n+ reasoningCycle() : void\n+ postEvent(e : Event) : void", fillcolor="#ffffff", color="#0ca678"];
+
+        BDIIntention [label="bdi::Intention (Task Stack)\n- stack_ : vector<PlanFrame>\n- is_waiting_action_ : bool\n+ execute_step() : void\n+ set_action_completed() : void", fillcolor="#ffffff", color="#0ca678"];
+
+        BDIAgent -> BDIIntention [label="manages intention pool"];
+    }
+
+    CharacterBody -> BDIAgentNative [label="hosts as child node", arrowhead=diamond];
+    BDIAgentNative -> BDIAgent [label="instantiates & ticks", arrowhead=diamond, color="#1971c2"];
+    BDIAgentNative -> CharacterBody [label="emits environment_action", color="#e03131", penwidth=1.3];
+    BDIAgentNative -> BDIActionHandle [label="creates handle", style=dashed];
+    CharacterBody -> BDIActionHandle [label="invokes handle.complete()", color="#0ca678", style=dashed];
+    BDIActionHandle -> BDIIntention [label="unblocks intention step", color="#0ca678", penwidth=1.3];
+}

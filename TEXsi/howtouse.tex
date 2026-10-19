@@ -1,13 +1,13 @@
-\chapter{Plugin Integration Guide}
+\chapter{Case Study and Game Engine Deployment}
 \label{ch:howtouse}
 
 This chapter bridges the software engineering implementation with practical game engine deployment. It is dedicated specifically to the methodology of using, configuring, and integrating the BDI framework within modern game engines:
 First, it outlines the end-to-end developer workflow for authoring, compiling, and integrating native BDI agents within the \textbf{Godot 4.x} game engine via the GDExtension architecture. Second, it presents a concrete, fully implemented multi-agent case study based on autonomous cleaning robots operating in a 2D environment, demonstrating declarative AgentSpeak behavior, asynchronous action completion, and dynamic belief revision in practice. The comprehensive quantitative experimental evaluation, stress testing, and comparative benchmarks against Jason 3.3.0 are subsequently presented in \Cref{ch:conclusion}.
 
-\section{Developer Workflow and Godot Integration Guide}
+\section{Integration Workflow and Engine Architecture in Godot 4}
 \label{sec:workflow_overview}
 
-This section provides a practical, step-by-step operational guide for developers wishing to integrate and deploy the BDI framework within the Godot Engine. It outlines the foundational software prerequisites and traces the complete progression from authoring high-level declarative AgentSpeak specifications to configuring, compiling, and executing native autonomous agent nodes inside a real-time game scene.
+This section describes the operational methodology for deploying the native BDI framework within the Godot Engine. It traces the complete progression from authoring high-level declarative AgentSpeak specifications to configuring, compiling, and executing native autonomous agent nodes inside a real-time game scene.
 
 \subsection{Prerequisites and Environment Setup}
 \label{subsec:prerequisites}
@@ -120,41 +120,8 @@ func _on_agent_action(action_name: String, args: Array, handle: RefCounted):
 
 \begin{figure}[H]
     \centering
-    \begin{adjustbox}{max width=\linewidth,center}
-    \begin{tikzpicture}[
-        node distance=1.2cm and 1.8cm,
-        treenode/.style={rectangle, draw=black!85, fill=blue!12, thick, rounded corners=3pt, minimum width=4.4cm, minimum height=0.95cm, align=left, font=\footnotesize\ttfamily},
-        bdi/.style={rectangle, draw=black!85, fill=green!25, thick, rounded corners=3pt, minimum width=4.8cm, minimum height=0.95cm, align=left, font=\footnotesize\bfseries\ttfamily},
-        bridge/.style={rectangle, draw=black!85, dashed, fill=orange!15, thick, rounded corners=4pt, minimum width=5.8cm, minimum height=2.2cm, align=center, font=\footnotesize},
-        arrow/.style={very thick, ->, >=stealth}
-    ]
-        \node (root) [treenode, fill=gray!25] {Node2D (Main Scene)};
-        \node (level) [treenode, below left=1.0cm and 0.4cm of root] {TileMap (World Grid)};
-        \node (char) [treenode, below right=1.0cm and 0.4cm of root] {CharacterBody2D (Agent)};
-        
-        \node (sprite) [treenode, below left=1.1cm and 0.9cm of char] {Sprite2D (Visual)};
-        \node (col) [treenode, below=1.1cm of char] {CollisionShape2D};
-        \node (bdi) [bdi, below right=1.1cm and 0.9cm of char] {BDIAgentNative (GDExtension)};
-        
-        \draw [thick] (root) -| (level);
-        \draw [thick] (root) -| (char);
-        \draw [thick] (char) -| (sprite);
-        \draw [thick] (char) -- (col);
-        \draw [thick] (char) -| (bdi);
-        
-        \node (bridge) [bridge, right=1.8cm of bdi] {
-            \textbf{\normalsize Perception-Action Interface}\\[4pt]
-            $\bullet$ \texttt{add\_belief(name, args)}\\
-            $\bullet$ \texttt{environment\_action(name, args, h)}\\
-            $\bullet$ \texttt{handle.call("complete")}
-        };
-        
-        \draw [arrow, blue!75!black] (bdi) -- node[above=2pt, font=\scriptsize\bfseries] {signal} (bridge);
-        \draw [arrow, red!75!black] (bridge.north) |- node[above=2pt, pos=0.7, font=\scriptsize\bfseries] {async callback} (char.east);
-    \end{tikzpicture}
-    \end{adjustbox}
-    \vspace{0.4cm}
-    \caption{Godot SceneTree node hierarchy and asynchronous GDExtension bridge.}
+    \includegraphics[width=\linewidth]{figures/GodotSceneTreeBridge.pdf}
+    \caption{UML architecture of the Godot SceneTree hierarchy and asynchronous GDExtension bridge.}
     \label{fig:godot_scenetree_bridge}
 \end{figure}
 
@@ -166,7 +133,7 @@ To validate the practical operability of the framework, a 2D multi-agent simulat
 \subsection{Declarative AgentSpeak Behavior}
 \label{subsec:asl_behavior}
 
-The primary cleaning agent (\texttt{cleaner\_robot.asl}) demonstrates recursive patrol, epistemic belief revision, opportunistic dirty-room cleaning, and goal-directed battery management:
+The primary cleaning agent (\texttt{cleaner\_robot.asl}) demonstrates recursive patrol, belief revision, opportunistic dirty-room cleaning, and goal-directed battery management:
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -286,48 +253,8 @@ This decouples symbolic deliberation from spatial rendering. The agent intention
 
 \begin{figure}[H]
     \centering
-    \begin{adjustbox}{max width=\linewidth,center}
-    \begin{tikzpicture}[
-        room/.style={rectangle, draw=black!85, very thick, rounded corners=6pt, minimum width=4.8cm, minimum height=3.0cm, align=center, font=\normalsize\bfseries},
-        robot/.style={circle, draw=black!85, very thick, minimum size=1.5cm, font=\small\bfseries, align=center},
-        pathline/.style={dashed, line width=1.3pt, ->, >=stealth}
-    ]
-        \node (chargestation) [room, fill=yellow!20] at (0, 0) {
-            Charging Station\\[3pt]
-            {\footnotesize \texttt{chargestation}}\\[8pt] 
-            \fbox{\footnotesize\bfseries Dock Left} \hspace{4pt} \fbox{\footnotesize\bfseries Dock Right}\\[4pt]
-            {\scriptsize \textcolor{black!60}{(Power Grid: 100\% Recharging)}}
-        };
-        
-        \node (kitchen) [room, fill=blue!12] at (6.8, 2.2) {
-            Kitchen Arena\\[3pt]
-            {\footnotesize \texttt{kitchen}}\\[8pt]
-            \textcolor{red!80!black}{\small $\blacksquare$ Dirt Entity 1}\\[3pt]
-            {\scriptsize \textcolor{blue!70!black}{[Area: $8\times 8$ Tiles, Priority High]}}
-        };
-        
-        \node (living) [room, fill=green!12] at (6.8, -2.2) {
-            Living Room Arena\\[3pt]
-            {\footnotesize \texttt{living\_room}}\\[8pt]
-            \textcolor{red!80!black}{\small $\blacksquare$ Dirt Entity 2}\\[3pt]
-            {\scriptsize \textcolor{green!60!black}{[Area: $12\times 10$ Tiles, Priority Normal]}}
-        };
-
-        \node (cleaner) [robot, fill=cyan!35, draw=blue!85!black] at (-1.1, -0.2) {$R_{\text{clean}}$\\[-2pt]{\tiny (Patrol)}};
-        \node (smart)   [robot, fill=purple!35, draw=purple!85!black] at (1.1, -0.2) {$R_{\text{smart}}$\\[-2pt]{\tiny (BDI)}};
-
-        \draw [pathline, blue!75!black] (cleaner) to[out=55, in=190] 
-            node[above, sloped, font=\small\ttfamily, fill=white, inner sep=2pt, rounded corners=2pt] {\texttt{muoviti(kitchen)}} (kitchen.west);
-            
-        \draw [pathline, purple!75!black] (smart) to[out=-55, in=170] 
-            node[below, sloped, font=\small\ttfamily, fill=white, inner sep=2pt, rounded corners=2pt] {\texttt{muoviti(living\_room)}} (living.west);
-            
-        \draw [pathline, orange!85!black, <->] (kitchen.south) to[out=-90, in=90] 
-            node[right=3pt, font=\footnotesize\bfseries, fill=white, inner sep=2pt, rounded corners=2pt] {Corridor / Inter-Agent Coordination} (living.north);
-    \end{tikzpicture}
-    \end{adjustbox}
-    \vspace{0.4cm}
-    \caption{Spatial 2D layout and multi-agent coordination arena in Godot 4.}
+    \includegraphics[width=\linewidth]{figures/CaseStudyMultiAgentArchitecture.pdf}
+    \caption{Multi-agent coordination architecture, cognitive plans, and environment interactions in Godot 4.}
     \label{fig:case_study_map}
 \end{figure}
 

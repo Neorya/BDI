@@ -1,0 +1,19 @@
+digraph ReasoningCycleSequence {
+    rankdir=TB;
+    node [shape=box, fontname="Helvetica", fontsize=10, style="filled,rounded", fillcolor="#f1f3f5", color="#495057"];
+    edge [fontname="Helvetica", fontsize=9, color="#212529"];
+
+    P1 [label="1. Cycle Start: Agent::reasoning_cycle()", fillcolor="#e7f5ff", color="#1c7ed6"];
+    P2 [label="2. Perception Sync & Belief Revision (BeliefBase::add / remove)", fillcolor="#e7f5ff", color="#1c7ed6"];
+    P3 [label="3. Belief Event Generation (+b / -b)", fillcolor="#e7f5ff", color="#1c7ed6"];
+    P4 [label="4. Event Selection S_E from Queue (deque<Event>)", fillcolor="#fff9db", color="#f59f00"];
+    P5 [label="5. Relevant Plan Retrieval T_r (Trigger Unification)", fillcolor="#fff9db", color="#f59f00"];
+    P6 [label="6. Context Evaluation for Applicable Plans T_c (BeliefBase Context Query)", fillcolor="#fff9db", color="#f59f00"];
+    P7 [label="7. Option Selection S_O (Winning Plan Selection)", fillcolor="#fff9db", color="#f59f00"];
+    P8 [label="8. Intention Selection S_I (Round-Robin Across Active Intentions)", fillcolor="#e6fcf5", color="#0ca678"];
+    P9 [label="9. Execute Top Call-Stack Step (Action / Sub-Goal / Test-Goal)", fillcolor="#e6fcf5", color="#0ca678"];
+    P10 [label="10. Cleanup & Retiring of Completed / Failed Intentions", fillcolor="#e6fcf5", color="#0ca678"];
+
+    P1 -> P2 -> P3 -> P4 -> P5 -> P6 -> P7 -> P8 -> P9 -> P10;
+    P10 -> P1 [label="Next Tick (Fixed 60 Hz)", style=dashed, color="#868e96"];
+}

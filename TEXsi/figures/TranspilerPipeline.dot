@@ -1,0 +1,45 @@
+digraph TranspilerPipeline {
+    rankdir=LR;
+    node [shape=box, fontname="Helvetica", fontsize=10, style="filled,rounded", fillcolor="#f8f9fa", color="#343a40"];
+    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+
+    subgraph cluster_input {
+        label = "User Source Code";
+        style = filled;
+        color = "#e9ecef";
+        ASL [label="AgentSpeak Source\n(*.asl)", fillcolor="#d0ebff", color="#1971c2", shape=note];
+    }
+
+    subgraph cluster_transpiler {
+        label = "Transpiler Pipeline (Python)";
+        style = filled;
+        color = "#e9ecef";
+        
+        Grammar [label="Grammar.py\n(Lark CFG Grammar)", fillcolor="#fff3bf", color="#f08c00"];
+        AST [label="AgentSpeakToData.py\n(AST Data Transformer)", fillcolor="#fff3bf", color="#f08c00"];
+        Template [label="Cpp_template.py\n(Jinja2 Code Generator)", fillcolor="#fff3bf", color="#f08c00"];
+    }
+
+    subgraph cluster_output {
+        label = "Generated Native Code (C++)";
+        style = filled;
+        color = "#e9ecef";
+        GenPlans [label="generated_agent_plans.cpp\n(Static Plan Classes)", fillcolor="#d3f9d8", color="#2f9e44", shape=note];
+        GenMain  [label="main.cpp\n(Agent Instantiation & Boot)", fillcolor="#d3f9d8", color="#2f9e44", shape=note];
+    }
+
+    subgraph cluster_runtime {
+        label = "C++ Core Library (CPP_LIB)";
+        style = filled;
+        color = "#e9ecef";
+        BDICore [label="bdi_core.hpp\n(Agent, Plan, BeliefBase,\nIntention, Term, Unify)", fillcolor="#ffc9c9", color="#e03131", shape=box3d];
+    }
+
+    ASL -> Grammar [label="Tokenize & Parse"];
+    Grammar -> AST [label="Parse Tree -> AST"];
+    AST -> Template [label="Intermediate Dicts"];
+    Template -> GenPlans [label="Render Plans"];
+    Template -> GenMain [label="Render Setup"];
+    GenPlans -> BDICore [label="Implements\nbdi::Plan"];
+    GenMain -> BDICore [label="Instantiates\nbdi::Agent"];
+}

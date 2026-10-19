@@ -1,40 +1,12 @@
 \chapter{Introduction}
 \label{ch:introduction}
 
-The \textbf{Belief-Desire-Intention} (\ac{BDI}) architecture has established itself as a foundational cognitive model for developing autonomous \textbf{Non-Player Characters} (NPCs) in modern video games and interactive simulations. By modeling human-like practical reasoning through the primary mental attitudes of \emph{beliefs}, \emph{desires}, and \emph{intentions}, BDI enables agents to balance reactive decision-making with proactive, goal-driven behaviors.
+The \textbf{Belief-Desire-Intention} (\ac{BDI}) architecture represents one of the most theoretically grounded and expressive cognitive models for autonomous agent behavior in artificial intelligence. Originally founded upon Michael Bratman's philosophical action theory \autocite{bratman1987intention} and formalized in modal logics by Rao and Georgeff \autocite{rao1995bdi}, BDI models rational agency through three primary mental attitudes: \emph{beliefs} (the agent's informational state), \emph{desires} (its motivational objectives), and \emph{intentions} (its committed operational plans). This balance allows autonomous agents to reconcile reactive decision-making with proactive, long-term goal pursuit.
 
 \begin{figure}[htbp]
     \centering
-    \begin{adjustbox}{max width=\linewidth,center}
-    \begin{tikzpicture}[
-        node distance=1.5cm,
-        box/.style={rectangle, draw=black!80, fill=blue!10, thick, rounded corners=3pt, minimum width=2.8cm, minimum height=1.0cm, align=center, font=\small\bfseries},
-        mental/.style={rectangle, draw=black!80, fill=orange!15, thick, rounded corners=3pt, minimum width=2.6cm, minimum height=0.9cm, align=center, font=\small},
-        env/.style={rectangle, draw=black!80, fill=gray!15, thick, rounded corners=5pt, minimum width=11cm, minimum height=1.0cm, align=center, font=\small\bfseries},
-        arrow/.style={thick, ->, >=stealth}
-    ]
-        \node (env) [env] {External Virtual Environment (Game World / Physics Engine)};
-
-        \node (percept) [box, above left=1.2cm and -1.0cm of env] {Perception\\{\scriptsize (Sensors / Percepts)}};
-        \node (action)  [box, above right=1.2cm and -1.0cm of env] {Action\\{\scriptsize (Actuators / Durative Tasks)}};
-
-        \node (beliefs)    [mental, above=1.2cm of percept] {Beliefs ($\mathcal{B}$)\\{\scriptsize (World State)}};
-        \node (desires)    [mental, right=1.0cm of beliefs] {Desires / Goals ($\mathcal{D}$)\\{\scriptsize (Motivational State)}};
-        \node (intentions) [mental, right=1.0cm of desires] {Intentions ($\mathcal{I}$)\\{\scriptsize (Committed Plans)}};
-
-        \node (delib) [box, fill=green!15, above=0.9cm of desires, minimum width=8.5cm] {BDI Deliberative Engine (Reasoning Cycle)};
-
-        \draw [arrow] (env.north -| percept.south) -- (percept.south);
-        \draw [arrow] (percept) -- (beliefs);
-        \draw [arrow] (beliefs) -- (delib);
-        \draw [arrow] (desires) -- (delib);
-        \draw [arrow] (delib) -- (intentions);
-        \draw [arrow] (intentions) -- (action);
-        \draw [arrow] (action.south) -- (env.north -| action.south);
-    \end{tikzpicture}
-    \end{adjustbox}
-    \vspace{0.35cm}
-    \caption{Conceptual schema of the Belief-Desire-Intention (BDI) architecture interacting with a game environment.}
+    \includegraphics[width=\linewidth]{figures/BDIConceptualArchitecture.pdf}
+    \caption{Conceptual architecture of the Belief-Desire-Intention (BDI) deliberative engine interacting with the virtual game environment.}
     \label{fig:bdi_conceptual_loop}
 \end{figure}
 
@@ -42,29 +14,24 @@ The \textbf{Belief-Desire-Intention} (\ac{BDI}) architecture has established its
 
 Within academia, \textbf{Jason} \autocite{bordini2007jason} represents one of the most prominent, expressive, and feature-complete platforms for BDI agent development. It implements the \textbf{AgentSpeak(L)} language and provides a rich standard library covering inter-agent communication, belief annotations, and reflective internal actions. However, Jason is implemented entirely on top of the \textbf{Java Virtual Machine} (JVM).
 
-This reliance introduces substantial architectural barriers in high-performance, real-time game engines:
-\begin{itemize}
-    \item \textbf{Non-Deterministic Latency:} The automated JVM Garbage Collector introduces unpredictable pause times during execution cycles, violating frame budget constraints.
-    \item \textbf{Lack of Fine-Grained Memory Control:} The managed VM abstraction prevents deterministic memory layout optimizations, cache locality tuning, and manual allocation lifecycles.
-    \item \textbf{Strict Frame Budgeting:} Game loops demand real-time guarantees (typically $\le 16.6$\,ms at 60 FPS), even when coordinating hundreds of concurrent autonomous agents \autocite{millington2019game}.
-\end{itemize}
+This reliance introduces substantial architectural barriers in high-performance, real-time game engines. Chief among these is non-deterministic latency: automated JVM garbage collection introduces unpredictable pause times during execution cycles, directly violating frame budget constraints. Furthermore, the managed VM abstraction prevents deterministic memory layout optimizations, cache locality tuning, and manual allocation lifecycles. These shortcomings are critical because modern game loops demand rigorous real-time guarantees—typically bounded at $\le 16.6$\,ms at 60 FPS or $\le 8.3$\,ms at 120 FPS—even when coordinating hundreds of concurrent autonomous agents in shared virtual worlds \autocite{millington2019game}.
 
 While popular industry alternatives, such as \textbf{Behavior Trees} (BT) and \textbf{Goal-Oriented Action Planning} (GOAP), provide predictable execution profiles, they lack the declarative expressiveness, formal logic grounding, and explicit meta-level reasoning inherent to BDI architectures.
 
-Consequently, a significant technological gap persists between the \emph{high-level cognitive expressiveness} of declarative agent programming and the \emph{low-level performance constraints} of real-time game engines. Bridging this divide represents the central objective of this thesis.
+Therefore, a clear gap remains between the \emph{high-level expressiveness} of declarative agent programming and the \emph{low-level performance requirements} of real-time game engines. Closing this gap is the main goal of this thesis.
 
 \section{Content and Structure of the Thesis}
 
-To address this challenge, this thesis designs and develops an \textbf{Ahead-of-Time (AOT) Transpiler} capable of translating declarative AgentSpeak source files directly into native, strongly typed \textbf{C++17} source code. This transpiled code is designed to interface with a custom, high-performance C++ \ac{BDI} runtime framework that faithfully replicates the operational semantics and core functionalities of Jason, incorporating the \emph{Martelli-Montanari} unification algorithm backed by Tarjan's Disjoint-Set data structure.
+To address this challenge, this thesis designs and develops an \textbf{Ahead-of-Time (AOT) Transpiler} that translates declarative AgentSpeak source files directly into native, strongly typed \textbf{C++17} code. This transpiled code interfaces with a custom, high-performance C++ \ac{BDI} runtime framework that reproduces the operational semantics and core features of Jason, using the \emph{Martelli-Montanari} unification algorithm with Tarjan's Disjoint-Set data structure.
 
-The resulting toolchain provides a standalone compilation utility and an extensible plugin seamlessly integrated into major modern game engines, with a primary focus on \emph{Godot 4} via GDExtension, as well as architecture support for \emph{Unreal Engine} and \emph{Unity}.
+The resulting toolchain provides a standalone compilation tool and an extensible plugin natively integrated into modern game engines, with a primary focus on \emph{Godot 4} via GDExtension, as well as architectural support for \emph{Unreal Engine} and \emph{Unity}.
 
-The remainder of this thesis is structured as follows:
-\begin{itemize}
-    \item \textbf{\Cref{ch:background} (Background):} Establishes the foundational theoretical concepts, exploring the BDI paradigm, the syntax and semantics of AgentSpeak, the Jason architecture, compiler theory, and game engine frame budgeting.
-    \item \textbf{\Cref{ch:related} (Related Work):} Surveys the state of the art across game AI architectures, declarative BDI platforms, game engine integration bridges, and native C++ BDI implementations.
-    \item \textbf{\Cref{ch:architecture} (Architecture):} Details the design of the \emph{VESNAPRO C++} transpilation pipeline, the native core engine, the unification algorithms, and memory management strategies.
-    \item \textbf{\Cref{ch:implementation} (Implementation):} Presents the concrete engineering details, including grammar specifications, AST transformations, and the Godot GDExtension bridge.
-    \item \textbf{\Cref{ch:howtouse} (Plugin Integration Guide and Case Study):} Demonstrates the practical developer workflow, plugin configuration, and a fully functional 2D multi-agent cleaning robot case study in Godot 4.
-    \item \textbf{\Cref{ch:conclusion} (Empirical Evaluation, Conclusions, and Future Work):} Reports the extensive quantitative benchmark results across four evaluation workbenches, assesses real-time frame budget scalability, synthesizes contributions, examines architectural trade-offs, and outlines future research avenues.
-\end{itemize}
+Specifically, the primary contributions of this thesis are:
+\begin{enumerate}
+    \item \textbf{Ahead-of-Time Transpiler Toolchain:} An end-to-end source-to-source compiler pipeline that translates declarative AgentSpeak programs into specialized, type-safe C++17 plan classes, removing runtime interpretation overhead and dynamic AST traversals.
+    \item \textbf{Cache-Conscious Native BDI Core Runtime:} An autonomous C++ runtime engine using the Martelli-Montanari unification algorithm with Tarjan's Disjoint-Set path compression, an iterative SLD resolution engine with bounded choice-point stacks, and contiguous memory layouts.
+    \item \textbf{Game Engine GDExtension Integration:} A native C++ integration bridge for Godot 4 via GDExtension, supporting asynchronous multi-frame action execution and declarative signal dispatching without stalling graphical frame loops.
+    \item \textbf{Empirical Benchmarking and Evaluation:} A detailed quantitative evaluation across four dedicated workbenches profiling micro-latencies, heap allocations, cognitive stress scalability, and direct comparisons against Jason 3.3.0 running on OpenJDK 21.
+\end{enumerate}
+
+The remainder of this thesis is organized into six subsequent chapters. \Cref{ch:background} establishes foundational theoretical concepts, exploring the BDI paradigm, the formal syntax and operational semantics of AgentSpeak(L), the internal architecture of Jason, compiler theory, and real-time game engine frame budgeting. \Cref{ch:related} surveys the state of the art across commercial game AI architectures, declarative BDI platforms, game engine integration bridges, and native systems-level agent frameworks. \Cref{ch:architecture} details the system architecture of the \emph{VESNAPRO C++} framework, including the transpilation pipeline, the native core engine, term unification algorithms, and memory layout strategies. \Cref{ch:implementation} discusses the concrete engineering implementation, covering the Lark grammar specifications, AST transformations, the C++ runtime components, and the Godot GDExtension bridge. \Cref{ch:howtouse} presents the developer workflow and engine deployment through a fully realized 2D multi-agent cleaning robot case study in Godot 4. Finally, \Cref{ch:conclusion} provides a comprehensive quantitative evaluation across four dedicated benchmarking workbenches, assesses real-time frame budget scalability, synthesizes the core contributions, and outlines promising directions for future research.

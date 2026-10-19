@@ -4,7 +4,7 @@ digraph TranspilerPipeline {
     edge [fontname="Helvetica", fontsize=9, color="#495057"];
 
     subgraph cluster_input {
-        label = "Sorgente Utente";
+        label = "User Source Code";
         style = filled;
         color = "#e9ecef";
         ASL [label="AgentSpeak Source\n(*.asl)", fillcolor="#d0ebff", color="#1971c2", shape=note];
@@ -21,7 +21,7 @@ digraph TranspilerPipeline {
     }
 
     subgraph cluster_output {
-        label = "Codice Generato (C++)";
+        label = "Generated Native Code (C++)";
         style = filled;
         color = "#e9ecef";
         GenPlans [label="generated_agent_plans.cpp\n(Static Plan Classes)", fillcolor="#d3f9d8", color="#2f9e44", shape=note];
@@ -35,7 +35,7 @@ digraph TranspilerPipeline {
         BDICore [label="bdi_core.hpp\n(Agent, Plan, BeliefBase,\nIntention, Term, Unify)", fillcolor="#ffc9c9", color="#e03131", shape=box3d];
     }
 
-    ASL -> Grammar [label="Token & Parse"];
+    ASL -> Grammar [label="Tokenize & Parse"];
     Grammar -> AST [label="Parse Tree -> AST"];
     AST -> Template [label="Intermediate Dicts"];
     Template -> GenPlans [label="Render Plans"];

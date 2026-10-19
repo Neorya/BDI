@@ -3,27 +3,15 @@
 
 This chapter presents the comprehensive empirical evaluation of the \emph{VESNAPRO C++} framework, followed by a critical synthesis of its contributions, architectural limitations, and future research directions.
 
-To validate the central hypothesis of this thesis, that ahead-of-time C++ transpilation and data-oriented cognitive data structures fundamentally resolve the performance, latency, and memory bottlenecks historically associated with declarative BDI agent programming, we conducted extensive quantitative benchmarking across four dedicated evaluation workbenches:
-\begin{enumerate}
-    \item \textbf{Deliberative Reasoning Latency Workbench}: measuring micro-latencies across all cognitive cycle phases and verifying real-time 60/120~FPS frame budget scalability;
-    \item \textbf{Memory Footprint and Heap Allocation Workbench}: profiling static stack footprints, dynamic single-agent heap allocations, zero-leak safety, and multi-agent scalability up to 5,000 agents;
-    \item \textbf{Complex Stress-Testing Workbench}: evaluating cognitive stability under high fact densities, deep SLD recursion, large plan libraries, message flooding, and deep intention stacks;
-    \item \textbf{Academic Reference Comparison Workbench}: establishing direct head-to-head performance speedups against the state-of-the-art \textbf{Jason 3.3.0} platform running on OpenJDK 21.
-\end{enumerate}
+To validate the central hypothesis of this thesis—that ahead-of-time C++ transpilation and cache-conscious cognitive data structures fundamentally resolve the performance, latency, and memory bottlenecks historically associated with declarative BDI agent systems—we conducted extensive quantitative benchmarking across four dedicated evaluation workbenches: reasoning latency and frame budget scalability, memory footprint and heap allocations, cognitive stress under extreme loads, and direct empirical comparisons against the academic benchmark Jason 3.3.0 running on OpenJDK 21.
 
-Following the experimental results, this chapter synthesizes the primary research contributions, examines practical engineering trade-offs, and outlines future research avenues for cognitive multi-agent game architectures.
+Following the experimental analysis, this chapter synthesizes our research contributions, examines architectural trade-offs, and outlines future directions for cognitive multi-agent game architectures.
 
 \section{Empirical Evaluation: Execution Time and Memory Footprint}
 \label{sec:experimental_setup}
 \label{sec:empirical_results}
 
-The Ahead-of-Time C++17 architecture was systematically evaluated across four specialized benchmarking workbenches developed within the \texttt{tests\_and\_benchmarks/} framework:
-\begin{enumerate}
-    \item \textbf{Deliberative Reasoning Latency Workbench} (\texttt{benchmark\_reasoning\_cycle.cpp}): measures micro-latencies across all phases of the cognitive cycle and assesses multi-agent frame-budget scalability;
-    \item \textbf{Memory Footprint and Heap Allocation Workbench} (\texttt{benchmark\_memory.cpp}): profiles stack memory requirements of core C++ types, heap allocations per agent, dynamic execution peaks, and multi-agent memory scalability;
-    \item \textbf{Complex Stress-Testing Workbench} (\texttt{benchmark\_complex\_stress.cpp}): subjects the cognitive engine to high-load operational scenarios, including dense belief bases, deep recursive inference, massive plan libraries, message flooding, and deeply nested intention call stacks;
-    \item \textbf{Academic Reference Comparison Workbench} (\texttt{Jason 3.3.0}): evaluates comparative speedup and memory reduction against the established state-of-the-art multi-agent platform running on OpenJDK 21.
-\end{enumerate}
+To evaluate the system, we implemented four specialized benchmarking suites within the \texttt{tests\_and\_benchmarks/} harness. First, the \emph{Deliberative Reasoning Latency Workbench} (\texttt{benchmark\_reasoning\_cycle.cpp}) profiles microsecond latencies across all phases of the cognitive cycle and assesses per-frame multi-agent scalability. Second, the \emph{Memory Footprint and Heap Allocation Workbench} (\texttt{benchmark\_memory.cpp}) measures the stack memory requirements of core C++ types, per-agent heap consumption, peak dynamic allocation, and memory growth under scaling agent populations. Third, the \emph{Complex Stress-Testing Workbench} (\texttt{benchmark\_complex\_stress.cpp}) evaluates cognitive resilience under high-stress conditions, including dense belief bases, deep recursive Horn clauses, massive plan libraries, message flooding, and deep intention stacks. Finally, the \emph{Academic Reference Comparison Workbench} benchmarks VESNAPRO C++ directly against Jason 3.3.0 on OpenJDK 21 to quantify comparative speedup and memory reduction.
 
 All benchmarks were executed on an AMD x86\_64 Linux 6.x environment compiled with GCC 13 (\texttt{-O3} optimization), utilizing high-resolution monotonic clocks (\texttt{std::chrono::high\_resolution\_clock}) with sample sets spanning between $10^4$ and $10^5$ independent measurement iterations.
 
@@ -31,12 +19,7 @@ All benchmarks were executed on an AMD x86\_64 Linux 6.x environment compiled wi
 \label{subsec:workbench_latency}
 \label{subsec:percentiles}
 
-In interactive video games, cognitive processing must comply with strict per-frame CPU budgets:
-\begin{itemize}
-    \item \textbf{60 FPS Target:} total available frame duration is bounded at $\le 16.66\,\text{ms}$;
-    \item \textbf{120 FPS Target:} total available frame duration is bounded at $\le 8.33\,\text{ms}$;
-    \item \textbf{AI Subsystem Slice:} games typically restrict AI deliberation to a budget slice of $1.0\text{--}1.5\,\text{ms}$ per frame to ensure sufficient headroom for graphics rendering and physics simulation.
-\end{itemize}
+In interactive video games, cognitive processing must comply with strict per-frame CPU budgets. While total frame duration is bounded at $\le 16.66\,\text{ms}$ for a 60~FPS target and $\le 8.33\,\text{ms}$ for 120~FPS, production game engines typically restrict the artificial intelligence subsystem to a much narrower slice of $1.0\text{--}1.5\,\text{ms}$ per frame to leave ample headroom for rendering, physics simulation, and audio processing.
 
 The reasoning cycle benchmark profiles both steady-state operations and complex deliberation phases. \Cref{tab:percentile_stats} summarizes the empirical distribution of execution times collected across distinct operational conditions.
 
@@ -101,54 +84,7 @@ To determine how many concurrent agents can execute within a single frame tick w
 
 \begin{figure}[H]
     \centering
-    \begin{adjustbox}{max width=\linewidth,center}
-    \begin{tikzpicture}[
-        scale=1.0,
-        every node/.style={font=\small},
-        axisline/.style={thick, draw=black!70},
-        gridline/.style={dashed, draw=black!25, thin}
-    ]
-
-        \draw [gridline] (0.00, -0.6) -- (0.00, 4.4);
-        \draw [gridline] (3.36, -0.6) -- (3.36, 4.4);
-        \draw [gridline] (6.72, -0.6) -- (6.72, 4.4);
-        \draw [gridline] (10.08, -0.6) -- (10.08, 4.4);
-        \draw [gridline, red!60!black, thick] (14.00, -0.6) -- (14.00, 4.4);
-
-        \draw [fill=blue!12, draw=blue!75!black, very thick, rounded corners=4pt] 
-            (0, 3.2) rectangle (14.00, 4.1);
-        \node [anchor=west, font=\normalsize\bfseries, text=blue!90!black] at (0.3, 3.65) 
-            {Total Available Frame Budget: 16.66 ms (60 FPS Target, 100\%)};
-
-        \draw [fill=orange!25, draw=orange!85!black, very thick, rounded corners=4pt] 
-            (0, 1.7) rectangle (1.26, 2.6);
-        \draw [dashed, draw=orange!60!black, thick] (1.26, 1.7) -- (14.00, 1.7);
-        \node [anchor=west, font=\normalsize\bfseries, text=orange!90!black] at (1.5, 2.15) 
-            {Allocated Game AI Subsystem Budget: 1.50 ms (9.0\% of Frame)};
-        \node [anchor=center, font=\tiny\bfseries, text=black] at (0.63, 2.15) {1.5 ms};
-
-        \draw [fill=green!45!black, draw=green!25!black, very thick, rounded corners=3pt] 
-            (0, 0.2) rectangle (0.30, 1.1);
-        \draw [thick, ->, >=stealth, green!50!black] (0.30, 0.65) -- (1.4, 0.65);
-        \node [anchor=west, font=\normalsize\bfseries, text=green!40!black] at (1.5, 0.65) 
-            {1,000 Concurrent Agents Deliberation: 0.360 ms (2.16\% Frame / 24\% AI Slice)};
-
-        \draw [thick, <->, >=stealth, purple!80!black] (1.26, 2.8) -- (14.00, 2.8)
-            node [midway, above, font=\footnotesize\bfseries, text=purple!85!black] 
-            {Available Headroom for Graphics, Physics \& Gameplay: 15.16 ms (91.0\%)};
-
-        \draw [axisline, ->, >=stealth, line width=1.1pt] (0, -0.6) -- (14.7, -0.6) 
-            node [right, font=\small\bfseries] {Time (ms)};
-        
-        \foreach \x/\label in {0.00/{0}, 3.36/{4}, 6.72/{8}, 10.08/{12}} {
-            \draw [thick] (\x, -0.5) -- (\x, -0.7);
-            \node [below=2pt, font=\small\bfseries] at (\x, -0.7) {\label\,ms};
-        }
-        \draw [thick, red!80!black, line width=1.2pt] (14.00, -0.45) -- (14.00, -0.75);
-        \node [below=2pt, font=\small\bfseries, text=red!80!black] at (14.00, -0.7) {16.66\,ms (60\,FPS)};
-    \end{tikzpicture}
-    \end{adjustbox}
-    \vspace{0.4cm}
+    \includegraphics[width=\linewidth]{figures/FrameBudgetBenchmark.pdf}
     \caption{Single-frame computational budget occupancy for 1,000 concurrent BDI agents.}
     \label{fig:frame_budget_bar}
 \end{figure}
@@ -180,7 +116,7 @@ Using standard \texttt{sizeof()} operators on 64-bit architecture, \Cref{tab:sta
         \texttt{bdi::Event}            & Trigger event (addition/deletion of belief/goal) & $112\,\text{Bytes}$ \\
         \texttt{bdi::Substitution}     & Disjoint-Set union-find binding map       & $80\,\text{Bytes}$ \\
         \rowcolor{tablerowalt}
-        \texttt{bdi::BeliefBase}       & Functor-indexed epistemic store           & $56\,\text{Bytes}$ \\
+        \texttt{bdi::BeliefBase}       & Functor-indexed belief store              & $56\,\text{Bytes}$ \\
         \texttt{bdi::Plan}             & Base polymorphic plan template            & $8\,\text{Bytes}$ \\
         \rowcolor{tablerowalt}
         \texttt{bdi::ResolutionEngine} & Backtracking SLD Horn inference engine    & $64\,\text{Bytes}$ \\
@@ -271,11 +207,7 @@ Evaluating insertion throughput and query latency across belief bases containing
 Insertion throughput peaks at over $2.82$ million facts per second. Crucially, indexed functor lookups in a database of $25,000$ facts take only $8.06\,\mu\text{s}$, confirming logarithmic lookup complexity.
 
 \subsubsection{Stress Test 2: Recursive SLD Horn Resolution across Deep Graphs}
-Evaluating deductive reasoning across transitive graphs with recursion depths between 5 and 30 nodes:
-\begin{itemize}
-    \item Across recursion depths from 5 to 30 levels, the resolution latency remained bounded between $2.66\,\mu\text{s}$ and $3.03\,\mu\text{s}$ (median: $2.65\text{--}2.83\,\mu\text{s}$);
-    \item Managing choice-points on an explicit heap vector rather than relying on C++ host function recursion avoids call-stack exhaustion, maintaining constant-order performance regardless of chain depth.
-\end{itemize}
+To evaluate deductive reasoning under deep recursion, this test exercised transitive graph inference across recursion depths ranging from 5 to 30 nodes. Across all tested depths, resolution latency remained strictly bounded between $2.66\,\mu\text{s}$ and $3.03\,\mu\text{s}$ (median $2.65\text{--}2.83\,\mu\text{s}$). Managing choice points on an explicit, contiguous heap vector rather than relying on native C++ call-stack recursion effectively prevents stack exhaustion while preserving constant-order traversal efficiency regardless of chain depth.
 
 \subsubsection{Stress Test 3: Plan Selection in Massive Plan Libraries}
 Testing trigger matching and context guard evaluation when searching through large plan libraries of up to 300 candidate plans (\Cref{tab:stress_plans}).
@@ -335,12 +267,7 @@ Evaluating inter-agent communication scalability by flooding 10 agents with betw
 Message throughput exceeds $10.8$ million messages per second, with an average dispatch latency of approximately $92\text{--}120\,\text{ns}$ per message.
 
 \subsubsection{Stress Test 5: Intention Nesting and Subgoal Management}
-Testing deep procedural intention stacks from 5 to 40 consecutive hierarchical subgoals:
-\begin{itemize}
-    \item Total execution time scaled linearly from $2.79\,\mu\text{s}$ (5 levels) to $39.01\,\mu\text{s}$ (40 levels);
-    \item Average time per nesting level remained strictly bounded between $0.558\,\mu\text{s}$ and $0.975\,\mu\text{s}$;
-    \item All stack allocations completed with zero memory leaks and zero runtime stack reallocation failures.
-\end{itemize}
+To evaluate intention stack performance under deep recursion, this test exercised procedural goal expansions across hierarchical nesting depths ranging from 5 to 40 consecutive subgoals. Across the entire depth range, total execution time scaled linearly from $2.79\,\mu\text{s}$ at 5 levels to $39.01\,\mu\text{s}$ at 40 levels, while the average processing time per nesting tier remained strictly bounded between $0.558\,\mu\text{s}$ and $0.975\,\mu\text{s}$, with all dynamic stack allocations completing without memory leaks or reallocation failures.
 
 \subsection{Workbench 4: Comparative Benchmarking against Jason 3.3.0}
 \label{subsec:workbench_jason}
@@ -386,13 +313,7 @@ The measured performance gains stem directly from low-level systems architectura
 
 \subsection{Discussion: Architectural Drivers and Frame Predictability}
 
-The empirical benchmarks demonstrate that \emph{VESNAPRO C++} delivers both massive raw throughput gains and strict real-time determinism:
-
-\begin{itemize}
-    \item \textbf{Absence of Latency Jitter:} Across $100,000$ consecutive deliberative cycles, the 99th percentile cycle latency remained tightly bounded at $1.95\,\mu\text{s}$ ($\sigma = 0.21\,\mu\text{s}$), with a worst-case peak under $3.85\,\mu\text{s}$.
-    \item \textbf{Zero Garbage Collection Spikes:} In Java-based engines, generational GC sweeps introduce unpredictable, multi-millisecond pauses (\emph{stop-the-world} events) that inevitably cause visible frame stutter. Deterministic C++17 RAII reclamation guarantees predictable, jitter-free execution.
-    \item \textbf{Negligible Frame Cost:} Consuming barely $2.16\%$ of a 60 FPS frame for 1,000 concurrent agents, the cognitive engine leaves over $97.8\%$ of the frame budget available for graphics, physics, and gameplay logic.
-\end{itemize}
+The empirical benchmarks demonstrate that \emph{VESNAPRO C++} combines massive raw throughput gains with strict real-time determinism. First, the engine exhibits complete absence of latency jitter: across $100,000$ consecutive deliberative cycles, the 99th percentile cycle latency remained tightly bounded at $1.95\,\mu\text{s}$ ($\sigma = 0.21\,\mu\text{s}$), with a worst-case peak under $3.85\,\mu\text{s}$. Second, while generational GC sweeps in Java-based multi-agent systems introduce unpredictable, multi-millisecond pauses (\emph{stop-the-world} events) that inevitably cause frame stutter in real-time graphics pipelines, deterministic C++17 RAII reclamation guarantees predictable, jitter-free execution. Finally, by consuming only $2.16\%$ of a standard 60~FPS frame budget when servicing 1,000 concurrent agents, the cognitive runtime preserves over $97.8\%$ of the available computation time for graphics rendering, physics simulation, and game mechanics.
 
 \section{Summary of Contributions}
 \label{sec:conclusion:contributions}
@@ -443,24 +364,16 @@ Although non-runnable intentions are skipped without re-evaluating plan logic, p
 \subsection{Push vs. Pull Perception in Real-Time 3D Worlds}
 \label{subsec:conclusion:perception_tradeoffs}
 
-Classical BDI theory \autocite{rao1995bdi,wooldridge2009introduction} posits an autonomous, cyclic \textbf{SENSE} phase wherein the agent actively scans and queries its environment before deliberating. In \emph{VESNAPRO C++}, this active polling model is superseded by a reactive, push-based perception architecture driven by Godot's physics collision signals and spatial trigger areas (\texttt{Area3D}, \texttt{RayCast3D}).
+Classical BDI theory \autocite{rao1995bdi,wooldridge2009introduction} assumes an autonomous, cyclic \textbf{SENSE} phase where the agent actively scans and queries its environment before deliberating. In \emph{VESNAPRO C++}, this active polling model is replaced by a reactive, push-based perception architecture driven by Godot's physics collision signals and spatial trigger areas (\texttt{Area3D}, \texttt{RayCast3D}).
 
-While computationally optimal for dense game environments, incurring zero cognitive overhead during frames where the physical scene remains unchanged, this model introduces specific trade-offs:
-\begin{itemize}
-    \item \textbf{Epistemic Latency vs. Event Ingestion:} Physical events (e.g., \texttt{body\_entered}) are buffered asynchronously into the agent's thread-safe event queue (\texttt{event\_queue}). In highly dynamic gameplay with high event frequency, an agent's perception of the world reflects state changes at discrete deliberative ticks rather than instantaneous continuous physics updates.
-    \item \textbf{Occlusion and Line-of-Sight Limitations:} Push-based spatial triggers cannot easily capture continuous, passive perception modalities, such as visual line-of-sight across dynamic obstacles or acoustic falloff models. For these modalities, hybrid architectures combining spatial partition structures (BVH octrees) with on-demand raycasting remain necessary.
-\end{itemize}
+While computationally optimal for dense game environments—incurring zero cognitive overhead during frames where the physical scene remains unchanged—this model introduces specific trade-offs. On one hand, perception latency emerges from asynchronous event buffering: physical events (such as \texttt{body\_entered}) are enqueued into the agent's thread-safe \texttt{event\_queue}, meaning that in fast-paced gameplay with high event frequency, an agent perceives state transitions at discrete deliberative ticks rather than continuous physics timesteps. On the other hand, push-based spatial triggers cannot easily capture continuous, passive perception modalities such as dynamic line-of-sight across moving obstacles or distance-attenuated acoustic propagation. For these sensory channels, hybrid architectures combining spatial partitioning structures (such as bounding volume hierarchy octrees) with on-demand raycasting queries remain essential.
 
 \subsection{Intention Commitment, Goal Reconsideration, and Failure Recovery}
 \label{subsec:conclusion:commitment_recovery}
 
 A central theoretical theme in rational agent architectures is the problem of \textbf{intention reconsideration} \autocite{bratman1987intention,kinny1991commitment}. According to Michael Bratman's foundational philosophy of practical reasoning, intentions exhibit characteristic \emph{inertia}: an agent must be committed to its adopted intentions to prevent erratic vacillation, yet flexible enough to drop goals that become impossible or irrelevant.
 
-Kinny and Georgeff \autocite{kinny1991commitment} formally classified commitment strategies along a spectrum:
-\begin{itemize}
-    \item \textbf{Bold Agents:} Commit unyieldingly to their active plans, never reconsidering or verifying preconditions until the intention terminates successfully or fails completely. In stable or benign environments, bold agents maximize utility by minimizing deliberation overhead.
-    \item \textbf{Cautious Agents:} Re-evaluate the context preconditions and validity of all active intentions on every reasoning cycle. In highly volatile environments, cautious agents avoid executing futile actions, but incur substantial computational costs that degrade frame rates.
-\end{itemize}
+Kinny and Georgeff \autocite{kinny1991commitment} formally classified commitment strategies along a spectrum between bold and cautious agents. At one extreme, \emph{bold agents} commit firmly to their active plans, never reconsidering preconditions until the intention either succeeds or fails completely; in stable or benign environments, this maximizes utility by minimizing deliberative overhead. At the other extreme, \emph{cautious agents} re-evaluate the context preconditions and validity of all active intentions on every reasoning cycle; in highly volatile worlds, cautious agents prevent executing futile actions, but incur substantial computational costs that can easily degrade real-time frame rates.
 
 \emph{VESNAPRO C++} adopts a pragmatic, single-minded commitment strategy: once a plan context guard evaluates to true and the plan is adopted into an \texttt{Intention}, the engine does not re-evaluate the context guard on subsequent steps. If an external event invalidates the plan's domain assumptions (e.g., an enemy target dies while an attack plan is running), the plan proceeds until an action fails, posting a failure event (\texttt{-!goal}). Developers must author explicit failure recovery plans (\texttt{-!goal : context <- recovery\_body.}) to gracefully drop or redirect abandoned desires. Implementing automated, declarative goal drop semantics (such as Jason's \texttt{.drop\_desire} or condition-triggered plan aborts) represents an important direction for further cognitive enhancement.
 
@@ -506,7 +419,7 @@ PlanCoroutine plan_clean_patrol(bdi::AgentContext& ctx, bdi::Substitution& subst
 \end{lstlisting}
 \end{minipage}
 
-This coroutine architecture yields three profound advantages:
+This coroutine architecture provides three main advantages:
 \begin{enumerate}
     \item \textbf{Elimination of Boilerplate FSM Code:} Local variables, loops, and conditional branches in AgentSpeak can be compiled directly into standard C++ control-flow constructs without synthesizing explicit state transitions.
     \item \textbf{True Event-Driven Resumption:} The \texttt{ActionAwaiter} can register the coroutine's \texttt{std::coroutine\_handle<>} directly with Godot's asynchronous action callback. When the gameplay action completes, the engine resumes the coroutine directly in $\mathcal{O}(1)$ time, completely eliminating round-robin suspension polling.
@@ -520,51 +433,7 @@ Modern multi-core processors require game architectures to distribute computatio
 
 \begin{figure}[H]
     \centering
-    \begin{adjustbox}{max width=\linewidth,center}
-    \begin{tikzpicture}[
-        phase/.style={rectangle, draw=black!85, fill=blue!15, rounded corners=4pt, minimum width=4.5cm, minimum height=1.1cm, font=\normalsize\bfseries, align=center},
-        job/.style={rectangle, draw=green!60!black, fill=green!12, thick, rounded corners=4pt, minimum width=3.3cm, minimum height=1.1cm, font=\footnotesize\ttfamily, align=center},
-        sync/.style={rectangle, draw=red!75!black, fill=red!10, thick, rounded corners=4pt, minimum width=14.6cm, minimum height=0.9cm, font=\small\bfseries, align=center},
-        arrow/.style={-{Latex[length=3mm]}, line width=1.3pt, draw=black!75}
-    ]
-        \node [font=\normalsize\bfseries, fill=blue!10, draw=blue!60!black, rounded corners=3pt, inner sep=6pt] at (7.2, 5.4) 
-            {Frame Deliberation Phase ($t$): Task-Parallel Execution Graph};
-
-        \node [job] (j1) at (1.8, 4.0) {Worker Job 1\\[2pt]\textbf{Agent [0..N/4]}};
-        \node [job] (j2) at (5.4, 4.0) {Worker Job 2\\[2pt]\textbf{Agent [N/4..N/2]}};
-        \node [job] (j3) at (9.0, 4.0) {Worker Job 3\\[2pt]\textbf{Agent [N/2..3N/4]}};
-        \node [job] (j4) at (12.6, 4.0) {Worker Job 4\\[2pt]\textbf{Agent [3N/4..N]}};
-
-        \node [sync] (bar1) at (7.2, 2.6) 
-            {Sync Barrier 1: Lock-Free Event Ingestion \& Shared Queue Draining};
-
-        \node [job] (c1) at (1.8, 1.2) {Job 1: Match \&\\[2pt]SLD Resolution};
-        \node [job] (c2) at (5.4, 1.2) {Job 2: Match \&\\[2pt]SLD Resolution};
-        \node [job] (c3) at (9.0, 1.2) {Job 3: Match \&\\[2pt]SLD Resolution};
-        \node [job] (c4) at (12.6, 1.2) {Job 4: Match \&\\[2pt]SLD Resolution};
-
-        \node [sync] (bar2) at (7.2, -0.2) 
-            {Sync Barrier 2: Double-Buffered Belief Commit \& Godot Signal Dispatch};
-
-        \draw [arrow] (j1) -- (1.8, 3.1);
-        \draw [arrow] (j2) -- (5.4, 3.1);
-        \draw [arrow] (j3) -- (9.0, 3.1);
-        \draw [arrow] (j4) -- (12.6, 3.1);
-
-        \draw [arrow] (1.8, 2.1) -- (c1);
-        \draw [arrow] (5.4, 2.1) -- (c2);
-        \draw [arrow] (9.0, 2.1) -- (c3);
-        \draw [arrow] (12.6, 2.1) -- (c4);
-
-        \draw [arrow] (c1) -- (1.8, 0.3);
-        \draw [arrow] (5.4, 0.3) -- (5.4, 0.3);
-        \draw [arrow] (c2) -- (5.4, 0.3);
-        \draw [arrow] (c3) -- (9.0, 0.3);
-        \draw [arrow] (c4) -- (12.6, 0.3);
-
-    \end{tikzpicture}
-    \end{adjustbox}
-    \vspace{0.4cm}
+    \includegraphics[width=\linewidth]{figures/ParallelJobPipeline.pdf}
     \caption{Task-parallel reasoning pipeline integrated with Godot's \texttt{WorkerThreadPool}.}
     \label{fig:parallel_job_pipeline}
 \end{figure}

@@ -1,0 +1,22 @@
+digraph MemoryLayout {
+    rankdir=LR;
+    node [shape=record, fontname="Helvetica", fontsize=9, style=filled];
+
+    subgraph cluster_oop {
+        label = "Traditional OOP (Java / Sparse C++ - Cache Thrashing)";
+        style = filled;
+        color = "#ffe3e3";
+        NodeA [label="{Agent Object A | ptr_beliefs | ptr_plans | ptr_intentions}", fillcolor="#ffc9c9"];
+        NodeB [label="{Heap Node B | Literal('pos') | args [10, 20]}", fillcolor="#ffc9c9"];
+        NodeC [label="{Heap Node C | Plan vptr | context_tree}", fillcolor="#ffc9c9"];
+        NodeA -> NodeB [label="dereference miss", color="#e03131", style=dashed];
+        NodeA -> NodeC [label="dereference miss", color="#e03131", style=dashed];
+    }
+
+    subgraph cluster_dod {
+        label = "VESNAPRO Data-Oriented Layout (Contiguous in Cache Line)";
+        style = filled;
+        color = "#d3f9d8";
+        ContigTable [label="{<f0> Literal 0 | <f1> Literal 1 | <f2> Literal 2 | <f3> Literal 3 | <f4> Literal 4 | <f5> ...} | {64-byte Cache Line | 100% Cache Hit | Active Prefetcher}", fillcolor="#b2f2bb"];
+    }
+}

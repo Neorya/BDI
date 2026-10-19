@@ -1,0 +1,69 @@
+digraph AgentSpeakReasoningCycle {
+    rankdir=TB;
+    fontname="Helvetica";
+    fontsize=11;
+    node [shape=box, fontname="Helvetica", fontsize=9, style="filled,rounded", fillcolor="#f8f9fa", color="#343a40"];
+    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+
+    Start [label="Start Deliberative Tick\n(Engine Frame Boundary)", shape=oval, fillcolor="#dee2e6", color="#495057", style=filled];
+    
+    subgraph cluster_perception {
+        label = "Phase A: Perception & Epistemic Update";
+        style = "filled,rounded";
+        fillcolor = "#e7f5ff";
+        color = "#1971c2";
+        
+        PerceptUpdate [label="1. Ingest Perceptions &\nExecute Belief Revision Function (BRF)", fillcolor="#ffffff"];
+        BeliefStore   [label="{«store»\nBelief Base (B)|+ Ground Beliefs\l+ Deductive Rules\l}", shape=record, fillcolor="#d0ebff", color="#1971c2"];
+        GenEvents     [label="2. Generate Belief Events\n(+b / -b added to Queue)", fillcolor="#ffffff"];
+    }
+
+    subgraph cluster_selection {
+        label = "Phase B: Deliberation & Plan Selection";
+        style = "filled,rounded";
+        fillcolor = "#fff9db";
+        color = "#f08c00";
+
+        EventQueue    [label="{«store»\nEvent Queue (E)|+ External Percept Events\l+ Internal Sub-goal Events\l}", shape=record, fillcolor="#fff3bf", color="#f08c00"];
+        EventSelect   [label="3. Event Selection (S_E)\nSelect Highest-Priority Event", fillcolor="#ffffff"];
+        
+        PlanLibrary   [label="{«store»\nPlan Library (P)|+ Trigger Literals\l+ Context Expressions\l+ Body Instructions\l}", shape=record, fillcolor="#fff3bf", color="#f08c00"];
+        RelevantPlans [label="4. Relevant Plan Filtering (T_r)\nUnify Event with Trigger Schemas", fillcolor="#ffffff"];
+        ApplicablePlans [label="5. Applicable Plan Evaluation (T_c)\nVerify Context via SLD Resolution on B", fillcolor="#ffffff"];
+        OptionSelect  [label="6. Option Selection (S_O)\nSelect Winning Plan from T_c", fillcolor="#ffffff"];
+    }
+
+    subgraph cluster_execution {
+        label = "Phase C: Intention Scheduling & Execution";
+        style = "filled,rounded";
+        fillcolor = "#e6fcf5";
+        color = "#0ca678";
+
+        IntentionPool [label="{«store»\nIntention Pool (I)|+ Active Intention Stacks\l+ Suspended Wait Handles\l}", shape=record, fillcolor="#b2f2bb", color="#0ca678"];
+        IntentionSelect [label="7. Intention Selection (S_I)\nRound-Robin Fair Scheduling", fillcolor="#ffffff"];
+        ExecuteStep   [label="8. Execute Current Step in Plan Body\nAction / Sub-Goal / Query / Wait", fillcolor="#ffffff"];
+        StackUpdate   [label="9. Update Plan Call-Stack\nPop Completed Frames / Advance Step", fillcolor="#ffffff"];
+    }
+
+    End [label="Deliberative Pass Complete\nYield Execution to Host Engine", shape=oval, fillcolor="#dee2e6", color="#495057", style=filled];
+
+    Start -> PerceptUpdate;
+    PerceptUpdate -> BeliefStore [label="Mutate Facts", color="#1971c2"];
+    PerceptUpdate -> GenEvents;
+    GenEvents -> EventQueue [label="Push (+b / -b)", color="#f08c00"];
+
+    EventQueue -> EventSelect [label="Extract Event", color="#f08c00"];
+    EventSelect -> RelevantPlans;
+    PlanLibrary -> RelevantPlans [label="Match Triggers", color="#f08c00"];
+    RelevantPlans -> ApplicablePlans [label="Candidate Triggers"];
+    BeliefStore -> ApplicablePlans [label="Evaluate Context Guards", style=dashed, color="#1971c2"];
+    ApplicablePlans -> OptionSelect [label="Applicable Set (T_c)"];
+
+    OptionSelect -> IntentionPool [label="Adopt Plan (New or Stack)", color="#0ca678"];
+    IntentionPool -> IntentionSelect [label="Active Intentions", color="#0ca678"];
+    IntentionSelect -> ExecuteStep;
+    ExecuteStep -> StackUpdate [label="Instruction Result"];
+    ExecuteStep -> EventQueue [label="Post Sub-Goal (+!g)", style=dashed, color="#f08c00"];
+    StackUpdate -> End;
+    End -> Start [label="Next Deliberative Tick (60 Hz)", style=dashed, color="#868e96"];
+}

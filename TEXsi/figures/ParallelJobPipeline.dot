@@ -1,0 +1,61 @@
+digraph ParallelJobPipeline {
+    rankdir=TB;
+    fontname="Helvetica";
+    fontsize=11;
+    node [shape=box, fontname="Helvetica", fontsize=9, style="filled,rounded", fillcolor="#ffffff", color="#343a40"];
+    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+
+    Start [label="Frame Deliberation Phase (t)\nTask-Parallel Graph Dispatch", shape=oval, fillcolor="#dee2e6", color="#495057", style=filled];
+
+    subgraph cluster_workers {
+        label = "Phase 1: Worker Thread Pool Deliberation (Task Graph Partition)";
+        style = "filled,rounded";
+        fillcolor = "#e7f5ff";
+        color = "#1971c2";
+
+        Job1 [label="Worker Job 1\nAgent Partition [0 .. N/4]\nPerception Ingestion", fillcolor="#d0ebff", color="#1971c2"];
+        Job2 [label="Worker Job 2\nAgent Partition [N/4 .. N/2]\nPerception Ingestion", fillcolor="#d0ebff", color="#1971c2"];
+        Job3 [label="Worker Job 3\nAgent Partition [N/2 .. 3N/4]\nPerception Ingestion", fillcolor="#d0ebff", color="#1971c2"];
+        Job4 [label="Worker Job 4\nAgent Partition [3N/4 .. N]\nPerception Ingestion", fillcolor="#d0ebff", color="#1971c2"];
+    }
+
+    SyncBarrier1 [label="«barrier» Synchronization Barrier 1\nLock-Free Event Ingestion & Shared Queue Draining", shape=box, fillcolor="#ffe3e3", color="#e03131", style="filled,bold", width=8.0];
+
+    subgraph cluster_resolution {
+        label = "Phase 2: Concurrent Deliberation & SLD Resolution";
+        style = "filled,rounded";
+        fillcolor = "#e6fcf5";
+        color = "#0ca678";
+
+        ResJob1 [label="Job 1: Trigger Matching &\nSLD Context Resolution", fillcolor="#b2f2bb", color="#0ca678"];
+        ResJob2 [label="Job 2: Trigger Matching &\nSLD Context Resolution", fillcolor="#b2f2bb", color="#0ca678"];
+        ResJob3 [label="Job 3: Trigger Matching &\nSLD Context Resolution", fillcolor="#b2f2bb", color="#0ca678"];
+        ResJob4 [label="Job 4: Trigger Matching &\nSLD Context Resolution", fillcolor="#b2f2bb", color="#0ca678"];
+    }
+
+    SyncBarrier2 [label="«barrier» Synchronization Barrier 2\nDouble-Buffered Belief Base Commit & Godot Main Thread Signal Dispatch", shape=box, fillcolor="#ffe3e3", color="#e03131", style="filled,bold", width=8.0];
+
+    End [label="Deliberation Frame Tick Complete\nEngine Processes Physics & Render Pass", shape=oval, fillcolor="#dee2e6", color="#495057", style=filled];
+
+    Start -> Job1;
+    Start -> Job2;
+    Start -> Job3;
+    Start -> Job4;
+
+    Job1 -> SyncBarrier1;
+    Job2 -> SyncBarrier1;
+    Job3 -> SyncBarrier1;
+    Job4 -> SyncBarrier1;
+
+    SyncBarrier1 -> ResJob1;
+    SyncBarrier1 -> ResJob2;
+    SyncBarrier1 -> ResJob3;
+    SyncBarrier1 -> ResJob4;
+
+    ResJob1 -> SyncBarrier2;
+    ResJob2 -> SyncBarrier2;
+    ResJob3 -> SyncBarrier2;
+    ResJob4 -> SyncBarrier2;
+
+    SyncBarrier2 -> End;
+}
