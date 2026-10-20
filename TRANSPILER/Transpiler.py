@@ -128,8 +128,14 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
     @param output_dir Destination directory for generated C++ files (default: "generated_cpp_file").
     @param mode Compilation mode ("standalone" or "godot").
     """
-    # Initialize Lark LALR parser and custom AST transformer
-    parser      = Lark(agentspeak_grammar, parser="lalr")
+    # Initialize Lark parser from Grammar.lark (with Earley fallback for extended syntax)
+    parser_lalr = None
+    try:
+        parser_lalr = Lark(agentspeak_grammar, parser="lalr")
+    except Exception:
+        pass
+    parser_earley = Lark(agentspeak_grammar, parser="earley")
+
     transformer = AgentSpeakToData()
     agents      = []
 
@@ -145,8 +151,17 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
         with open(path, "r", encoding="utf-8") as f:
             asl_code = f.read()
 
-        #  Parse source code and transform into structured AST
-        extracted = transformer.transform(parser.parse(asl_code))
+        # Parse source code using LALR (fast) or Earley (robust) and transform into structured AST
+        try:
+            if parser_lalr is not None:
+                tree = parser_lalr.parse(asl_code)
+            else:
+                tree = parser_earley.parse(asl_code)
+        except Exception:
+            tree = parser_earley.parse(asl_code)
+
+        extracted = transformer.transform(tree)
+        extracted = [node for node in extracted if isinstance(node, dict) and node.get("type") != "directive"]
 
         #  Normalize and link logical nodes in context guards across all plans
         for node in extracted:
@@ -154,9 +169,16 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
                 node["context"] = normalize_logic_expr(node["context"])
                 link_logic_nodes(node["context"])
 
-        #  Internal helper to flatten Horn rule bodies into conjunction lists
         def flatten_rule_body(body_node):
-            if not isinstance(body_node, dict): return []
+            """
+            @brief Recursively flattens an AST logical expression tree into a sequence of Horn rule antecedent literals.
+            @details Decomposes logical AND expressions into a linear list of antecedent conditions.
+            Converts negated conditions (`logical_not`) into internal `~not~` literals to support Negation as Failure (NAF).
+            @param body_node AST node representing the rule body or context condition.
+            @return Flat list of literal dictionaries representing the conjunctive antecedent goals.
+            """
+            if not isinstance(body_node, dict):
+                return []
             if body_node.get("type") == "logical_and":
                 return flatten_rule_body(body_node["left"]) + flatten_rule_body(body_node["right"])
             elif body_node.get("type") == "belief_check":

@@ -76,15 +76,15 @@ class AgentSpeakToData(Transformer):
     @return A dictionary representing the literal.
     """
     def literal(self, m):
-        ## In AgentSpeak grammar, a literal consists of:
-        ## - functor
-        ## - arguments
-        ## - annotations
-        functor, args, annots = m[0], [], []
+        functor, args, annots = "", [], []
+        if m and str(m[0]) == "~":
+            functor = f"~{m[1]}"
+            rest = m[2:]
+        else:
+            functor = m[0]
+            rest = m[1:]
         
-        ## Iterate through elements of the parser node and populate
-        ## functor, arguments, and annotations
-        for item in m[1:]:
+        for item in rest:
             if isinstance(item, list):
                 annots = item
             elif isinstance(item, dict):
@@ -163,27 +163,120 @@ class AgentSpeakToData(Transformer):
                 "args": literal["args"], "annotations": literal["annotations"],
                 "context": ctx}
 
+    """
+    @brief Extracts an achievement goal step (!goal).
+    @param m Elements of the node (functor and optional arguments).
+    @return A dictionary representing the achievement goal.
+    """
     def achievement_goal(self, m):
-        return {"type": "achievement_goal", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
+        # Filter out None elements to keep only valid arguments
+        args = [x for x in m[1:] if x is not None]
+        return {"type": "achievement_goal", "functor": m[0], "args": args}
 
+    """
+    @brief Extracts a parallel goal step (!!goal).
+    @param m Elements of the node (functor and optional arguments).
+    @return A dictionary representing the parallel goal.
+    """
     def parallel_goal(self, m):
-        return {"type": "parallel_goal", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
+        # Filter out None elements to keep only valid arguments
+        args = [x for x in m[1:] if x is not None]
+        return {"type": "parallel_goal", "functor": m[0], "args": args}
 
+    """
+    @brief Extracts a test goal step (?goal).
+    @param m Elements of the node (functor and optional arguments).
+    @return A dictionary representing the test goal.
+    """
     def test_goal(self, m):
-        return {"type": "test_goal", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
+        # Filter out None elements to keep only valid arguments
+        args = [x for x in m[1:] if x is not None]
+        return {"type": "test_goal", "functor": m[0], "args": args}
 
+    """
+    @brief Extracts a plan label annotation (@name).
+    @param m Elements of the node containing the plan label token.
+    @return A dictionary representing the plan label.
+    """
+    def plan_label(self, m):
+        return {"type": "plan_label", "label": str(m[0])}
+
+    """
+    @brief Extracts the context guard expression of an AgentSpeak plan.
+    @param m Elements of the node containing the context condition.
+    @return The extracted context expression dictionary.
+    """
+    def plan_context(self, m):
+        return m[0]
+
+    """
+    @brief Captures a preprocessor or ecosystem directive (e.g., { include(...) }).
+    @param m Elements of the directive node.
+    @return A dictionary representing the raw directive.
+    """
+    def directive(self, m):
+        return {"type": "directive", "raw": str(m[0])}
+
+    """
+    @brief Transforms a variable assignment or unification step in a plan body (Var = Val).
+    @param m Elements of the assignment node: target variable and assigned value expression.
+    @return A dictionary representing the assignment operation.
+    """
+    def assignment(self, m):
+        return {"type": "assignment", "var": m[0], "val": m[1]}
+
+    """
+    @brief Extracts a mental update step (+belief, -belief, -+belief).
+    @param m Elements of the node: mental operator (+, -, -+) and target belief literal.
+    @return A dictionary representing the belief revision step.
+    """
     def mental_update(self, m):
-        return {"type": "mental_update", "op": str(m[0]), "functor": m[1], "args": [x for x in m[2:] if x is not None]}
+        op = str(m[0])
+        lit = m[1]
+        if isinstance(lit, dict):
+            return {
+                "type": "mental_update",
+                "op": op,
+                "functor": lit.get("functor", ""),
+                "args": lit.get("args", []),
+                "annotations": lit.get("annotations", [])
+            }
+        args = [x for x in m[2:] if x is not None]
+        return {"type": "mental_update", "op": op, "functor": str(m[1]), "args": args}
 
+    """
+    @brief Extracts an internal action (.action(Args)) executed synchronously by the agent.
+    @param m Elements of the node: action functor and optional arguments.
+    @return A dictionary representing the internal action invocation.
+    """
     def internal_action(self, m):
-        return {"type": "internal_action", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
+        # Filter out None elements to keep only valid arguments
+        args = [x for x in m[1:] if x is not None]
+        return {"type": "internal_action", "functor": m[0], "args": args}
 
+    """
+    @brief Extracts an external action (action(Args)) dispatched to the environment or game engine.
+    @param m Elements of the node: external action functor and optional arguments.
+    @return A dictionary representing the external action invocation.
+    """
     def external_action(self, m):
-        return {"type": "external_action", "functor": m[0], "args": [x for x in m[1:] if x is not None]}
+        # Filter out None elements to keep only valid arguments
+        args = [x for x in m[1:] if x is not None]
+        return {"type": "external_action", "functor": m[0], "args": args}
 
+    """
+    @brief Flattens comma-separated list item elements into a Python list.
+    @param m Item elements captured in list brackets.
+    @return Python list of elements.
+    """
     def list_contents(self, m):
         return list(m)
 
+    """
+    @brief Extracts a list expression literal ([X, Y, Z] or []).
+    @param m Elements of the list node.
+    @return A dictionary representing a contiguous list structure.
+    """
     def list_expr(self, m):
         contents = m[0] if m else []
         if contents is None:
@@ -192,15 +285,101 @@ class AgentSpeakToData(Transformer):
             contents = [contents]
         return {"type": "list", "elements": contents}
 
+    """
+    @brief Constructs a recursive head-tail cons decomposition ([Head | Tail]).
+    @param m Elements comprising head item(s) and tail list expression.
+    @return A nested dictionary representation of the list cons cell.
+    """
     def list_head_tail(self, m):
-        return {"type": "list_head_tail", "head": m[0], "tail": m[1]}
+        if len(m) == 2:
+            return {"type": "list_head_tail", "head": m[0], "tail": m[1]}
+        tail = m[-1]
+        for item in reversed(m[:-1]):
+            tail = {"type": "list_head_tail", "head": item, "tail": tail}
+        return tail
 
-    def arith_add(self, m): return {"type": "arith_add", "left": m[0], "right": m[1]}
-    def arith_sub(self, m): return {"type": "arith_sub", "left": m[0], "right": m[1]}
-    def arith_mul(self, m): return {"type": "arith_mul", "left": m[0], "right": m[1]}
-    def arith_div(self, m): return {"type": "arith_div", "left": m[0], "right": m[1]}
-    def arith_neg(self, m): return {"type": "arith_neg", "operand": m[0]}
+    """
+    @brief Transforms an arithmetic addition expression (Left + Right).
+    @param m Left and right operand sub-trees.
+    @return A dictionary representing the binary addition node.
+    """
+    def arith_add(self, m):
+        return {"type": "arith_add", "left": m[0], "right": m[1]}
 
-    def body(self, m):   return list(m)
-    def plan(self, m):   return {"type": "plan", "trigger": m[0], "context": m[1], "body": m[2]}
-    def source(self, m): return m
+    """
+    @brief Transforms an arithmetic subtraction expression (Left - Right).
+    @param m Left and right operand sub-trees.
+    @return A dictionary representing the binary subtraction node.
+    """
+    def arith_sub(self, m):
+        return {"type": "arith_sub", "left": m[0], "right": m[1]}
+
+    """
+    @brief Transforms an arithmetic multiplication expression (Left * Right).
+    @param m Left and right operand sub-trees.
+    @return A dictionary representing the binary multiplication node.
+    """
+    def arith_mul(self, m):
+        return {"type": "arith_mul", "left": m[0], "right": m[1]}
+
+    """
+    @brief Transforms an arithmetic division expression (Left / Right).
+    @param m Left and right operand sub-trees.
+    @return A dictionary representing the binary division node.
+    """
+    def arith_div(self, m):
+        return {"type": "arith_div", "left": m[0], "right": m[1]}
+
+    """
+    @brief Transforms a unary arithmetic negation expression (-Operand).
+    @param m Operand sub-tree to negate.
+    @return A dictionary representing the unary arithmetic negation node.
+    """
+    def arith_neg(self, m):
+        return {"type": "arith_neg", "operand": m[0]}
+
+    """
+    @brief Extracts sequential plan body steps.
+    @param m List of plan body step dictionaries.
+    @return List of non-empty body steps.
+    """
+    def body(self, m):
+        if not m:
+            return []
+        return [x for x in m if x is not None]
+
+    """
+    @brief Constructs a complete AgentSpeak plan AST node from its constituents.
+    @details Assembles optional plan label, triggering event (+!, -!, +?, -?, +b, -b),
+    context guard condition, and sequential body actions.
+    @param m Elements matched by the plan grammar rule.
+    @return A structured dictionary representing the plan.
+    """
+    def plan(self, m):
+        label = None
+        trig = None
+        ctx = {"type": "true"}
+        bdy = []
+        for item in m:
+            if isinstance(item, dict):
+                if item.get("type") == "trigger":
+                    trig = item
+                elif item.get("type") == "plan_label":
+                    label = item.get("label")
+                elif item.get("type") in ("logical_or", "logical_and", "logical_not", "belief_check", "comparison", "true"):
+                    ctx = item
+            elif isinstance(item, list):
+                bdy = item
+            elif hasattr(item, "data") and item.data == "body":
+                bdy = list(item.children)
+            elif isinstance(item, str) and item.startswith("@"):
+                label = item
+        return {"type": "plan", "trigger": trig, "context": ctx, "body": bdy, "label": label}
+
+    """
+    @brief Passthrough handler for epistemic belief source annotation tokens.
+    @param m Source node elements.
+    @return Preserved source elements.
+    """
+    def source(self, m):
+        return m

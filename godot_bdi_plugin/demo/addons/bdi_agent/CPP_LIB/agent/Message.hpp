@@ -41,6 +41,6 @@ struct Message {
     bdi::Term content;          
 };
 
-} // namespace bdi
+}
 
 #endif // BDI_MESSAGE_HPP

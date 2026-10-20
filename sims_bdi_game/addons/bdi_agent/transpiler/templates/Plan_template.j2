@@ -362,6 +362,9 @@ public:
                 {%- elif step.type == 'mental_update' %}
                 {% if step.op == '+' %}
                 ctx.add_belief("{{ step.functor }}", args);
+                {% elif step.op == '-+' %}
+                ctx.remove_belief("{{ step.functor }}", args);
+                ctx.add_belief("{{ step.functor }}", args);
                 {% else %}
                 ctx.remove_belief("{{ step.functor }}", args);
                 {% endif %}

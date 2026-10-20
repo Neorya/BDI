@@ -2,8 +2,11 @@
 // and ?start is the entry point of the grammar file
 ?start: source
 
-// A source file can have any number of plans, beliefs, or initial goals
-source: (plan | belief | initial_goal)*
+// A source file can have any number of plans, beliefs, initial goals, or directives
+source: (directive | plan | belief | initial_goal)*
+
+// Directives like { include("...") } or { register_function(...) }
+directive: "{" /[^}]+/ "}"
 
 // The initial goal in agentspeak follows 
 // this syntax: !goal.
@@ -17,8 +20,13 @@ initial_goal: "!" literal "."
 belief: literal  [":-" context] "."
 
 // A plan is composed of: 
-// trigger (plan name) : context (plan conditions) <- body (plan actions)
-plan: trigger ":" context _LARROW body "."
+// [optional_label] trigger [: context] [<- body] .
+plan: [plan_label] trigger [plan_context] _LARROW body "."
+    | [plan_label] trigger [plan_context] "."
+
+plan_label: "@" (CNAME | VARIABLE) [annotations]
+plan_context: ":" context
+
 _LARROW.2: "<-"
 
 // There are different types of triggers within agentspeak:
@@ -28,8 +36,9 @@ _LARROW.2: "<-"
 // -? : DropTestGoal
 // + : Add Belief 
 // - : Drop Belief
+// -+ : Replace Belief
 trigger: TRIGGER_TYPE literal
-TRIGGER_TYPE: "+!" | "-!" | "+?" | "-?" | "+" | "-"
+TRIGGER_TYPE: "+!" | "-!" | "+?" | "-?" | "-+" | "+" | "-"
 
 // A literal is a predicate with zero or more arguments
 // Annotations are used to describe the literal
@@ -53,10 +62,11 @@ context: logical_expr
 
 ?primary_expr: literal -> belief_check
              | comparison
+             | internal_action
              | "(" logical_expr ")"
 
 comparison: arith_expr COMPARE_OP arith_expr
-COMPARE_OP: ">=" | "<=" | "==" | "\\==" | "\\=" | ">" | "<"
+COMPARE_OP: ">=" | "<=" | "==" | "\\==" | "\\=" | ">" | "<" | "="
 
 body: step (";" step)*
 
@@ -66,11 +76,14 @@ body: step (";" step)*
      | mental_update
      | internal_action
      | external_action
+     | assignment
+
+assignment: VARIABLE "=" arith_expr
 
 parallel_goal:    "!!" functor ["(" argument ("," argument)* ")"]
 achievement_goal: "!"  functor ["(" argument ("," argument)* ")"]
 test_goal:        "?"  functor ["(" argument ("," argument)* ")"]
-mental_update:    TRIGGER_TYPE functor ["(" argument ("," argument)* ")"]
+mental_update:    TRIGGER_TYPE literal
 internal_action: "." functor ["(" argument ("," argument)* ")"]
 external_action:      functor ["(" argument ("," argument)* ")"]
 
@@ -94,22 +107,23 @@ external_action:      functor ["(" argument ("," argument)* ")"]
            | NUMBER -> num_const
 
 list_expr: "[" [list_contents] "]"
-?list_contents: argument ("," argument)*
-              | argument "|" argument -> list_head_tail
+?list_contents: list_head_tail
+              | argument ("," argument)*
+
+list_head_tail: argument ("," argument)* "|" argument
 
 VARIABLE.2: /[A-Z_][a-zA-Z0-9_]*/
+NUMBER: /\d+(\.\d+)?/
 
 // import some library and useful stuff 
 // for automatically parse common things
 // in this case common.WS is useful to ignore whitespace
 // common.CNAME is useful to parse C-like names
 // common.ESCAPED_STRING is useful to parse strings
-// common.NUMBER is useful to parse numbers
 // common.CPP_COMMENT is useful to parse C++ comments
 // common.C_COMMENT is useful to parse C comments
 %import common.CNAME
 %import common.ESCAPED_STRING
-%import common.NUMBER
 %import common.WS
 %import common.CPP_COMMENT
 %import common.C_COMMENT

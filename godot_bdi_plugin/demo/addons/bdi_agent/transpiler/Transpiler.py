@@ -1,16 +1,16 @@
 """
 @file Transpiler.py
-@brief Transpilation pipeline from AgentSpeak (.asl) sources to native C++ code for Godot and Standalone.
-
-This script represents the core of the Python transpiler. It uses the Lark library to parse 
-the AgentSpeak grammar, transform the .asl source code into an Abstract Syntax Tree (AST), 
-and finally generate the corresponding C++ code using Jinja2 templates.
+@brief Compilation and transpiling pipeline from AgentSpeak (.asl) sources to native C++ code.
+@details Serves as the primary entrypoint for the Python transpiler.
+Uses the Lark parsing library to parse the AgentSpeak EBNF grammar, converts .asl source files
+into a structured Abstract Syntax Tree (AST) via AgentSpeakToData, and synthesizes the corresponding
+C++ source code (for standalone execution or Godot Engine GDExtension module) using Jinja2 templates.
 """
 
 import os
 import sys
 
-# Ensure the current transpiler directory is included in sys.path to import dependencies
+# Configure path insertion to allow importing sibling transpiler modules
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from jinja2 import Template
@@ -23,68 +23,73 @@ from AgentSpeakToData import AgentSpeakToData
 
 def normalize_logic_expr(expr):
     """
-    @brief Converts literals used as boolean conditions into explicit belief checks (`belief_check`).
-    
-    Traverses the logical expression tree and transforms each literal into a node of type 
-    belief_check, recursively handling conjunctions (AND), disjunctions (OR), and negations (NOT).
-    @param expr The logical expression to normalize.
-    @return The normalized logical expression.
+    @brief Converts literal predicates used as boolean conditions into explicit belief checks (`belief_check`).
+    @details Recursively traverses the logical expression tree (plan context guard)
+    and transforms each literal node into a 'belief_check' node, handling logical AND,
+    OR, and NOT operators.
+    @param expr AST dictionary representing the logical expression to normalize.
+    @return The normalized logical expression dictionary.
     """
-    # If the expression is not a dictionary (e.g. primitive boolean), return it as is
+
+    # If the expression is not a dictionary (e.g. boolean primitive), return unchanged
     if not isinstance(expr, dict):
         return expr
 
     t = expr.get("type")
     
-    # If the node is a literal, convert it into an explicit belief check (belief_check)
+    # If node is a pure literal, convert to explicit belief check
     if t == "literal":
         return {"type": "belief_check", **{k: v for k, v in expr.items() if k != "type"}}
         
-    # If the node is a logical AND or OR operator, recursively normalize the left and right branches
+    # If node is binary AND or OR, recursively normalize both branches
     if t in ("logical_and", "logical_or"):
         expr["left"]  = normalize_logic_expr(expr["left"])
         expr["right"] = normalize_logic_expr(expr["right"])
     elif t == "logical_not":
-        # If it is a logical negation, normalize the nested sub-expression
+        # If unary NOT, normalize nested inner expression
         expr["expr"] = normalize_logic_expr(expr["expr"])
     return expr
 
 
 def link_logic_nodes(expr, parent_and=None):
     """
-    @brief Adds a reference to the parent node to properly handle backtracking.
-    
-    Recursively links nodes in the logical expression tree, saving a reference 
-    to the parent AND node to enable correct execution of C++ context evaluation.
-    @param expr The current logical expression.
+    @brief Assigns parent node references to logical expression nodes for backtracking support.
+    @details Traverses the logical condition tree in a plan context, storing references
+    to the enclosing `logical_and` parent node to ensure proper control flow and substitution
+    restoration (backtracking) during C++ code generation.
+    @param expr Current logical expression node.
     @param parent_and Reference to the parent `logical_and` node, if present.
     """
-    # If the expression is not a dictionary, terminate traversal
+    # Base termination condition for non-dictionary nodes
     if not isinstance(expr, dict):
         return
 
-    # Store reference to the parent AND node
+    # Store reference to parent AND node
     expr["_parent_and"] = parent_and
 
-    # If the current node is an AND, link left and right children
+    # Recursive traversal based on node type
     if expr["type"] == "logical_and":
         link_logic_nodes(expr["left"],  expr)
         link_logic_nodes(expr["right"], parent_and)
     elif expr["type"] == "logical_or":
-        # If it is an OR, pass the parent AND to both branches
         link_logic_nodes(expr["left"],  parent_and)
         link_logic_nodes(expr["right"], parent_and)
     elif expr["type"] == "logical_not":
-        # For logical negation, isolate the sub-node context
+        # In negated branch, binding environment is isolated
         link_logic_nodes(expr["expr"], None)
 
 
 def ensure_source_annotation(target, default_source="self"):
     """
-    @brief Ensures that a belief or list of annotations contains an epistemic [source(...)] annotation.
-    If no source annotation is present, implicitly adds [source(default_source)] (default: 'self').
-    Supports passing either a belief AST dictionary or an annotations list.
+    @brief Ensures that a belief or annotation list contains an epistemic [source(...)] annotation.
+    @details If no explicit belief source annotation is present, implicitly adds
+    [source(default_source)] (default: 'self'). Supports passing either a belief AST dictionary
+    or a list of annotations.
+    @param target Belief dictionary or list of annotations.
+    @param default_source Default source identifier string ("self").
+    @return Updated list of annotations with guaranteed epistemic source.
     """
+    # Case where target is a full belief AST dictionary
     if isinstance(target, dict):
         annotations = target.get("annotations", [])
         for ann in annotations:
@@ -98,6 +103,7 @@ def ensure_source_annotation(target, default_source="self"):
         }
         target["annotations"] = list(annotations) + [new_ann]
         return target["annotations"]
+    # Case where target is directly a list of annotation terms
     elif isinstance(target, list):
         for ann in target:
             if isinstance(ann, dict) and ann.get("functor") == "source":
@@ -114,44 +120,65 @@ def ensure_source_annotation(target, default_source="self"):
 
 def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
     """
-    @brief Compiles AgentSpeak (.asl) source files into native C++ implementations.
-    
-    Parses .asl files using Lark, extracts facts, rules, and plans for each agent, 
-    normalizes logical contexts, and renders C++ sources and headers for Godot or Standalone.
-    @param file_paths List of `.asl` file paths to compile.
+    @brief Compiles one or more AgentSpeak (.asl) source files into native C++ code.
+    @details Parses the provided .asl files using Lark, extracts facts, Horn rules, and plans,
+    normalizes context guard expressions, and renders C++ sources and headers
+    via Jinja2 templates for standalone execution or Godot Engine plugin integration.
+    @param file_paths List of `.asl` source file paths to compile.
     @param output_dir Destination directory for generated C++ files (default: "generated_cpp_file").
-    @param mode Output mode ("standalone" or "godot").
+    @param mode Compilation mode ("standalone" or "godot").
     """
-    # Initialize Lark LALR parser with the AgentSpeak grammar and the C++ transformer
-    parser      = Lark(agentspeak_grammar, parser="lalr")
+    # Initialize Lark parser from Grammar.lark (with Earley fallback for extended syntax)
+    parser_lalr = None
+    try:
+        parser_lalr = Lark(agentspeak_grammar, parser="lalr")
+    except Exception:
+        pass
+    parser_earley = Lark(agentspeak_grammar, parser="earley")
+
     transformer = AgentSpeakToData()
     agents      = []
 
-    # Iterate through all .asl file paths passed as arguments
+    # Process each .asl file path argument
     for path in file_paths:
-
-        # Check that the .asl file exists on disk
+        # Verify source file existence on disk
         if not os.path.exists(path):
             print(f"[ERROR] File not found: {path}")
             continue
 
-        # Extract agent name by stripping file extension
+        # Determine agent name from file base name
         agent_name = os.path.splitext(os.path.basename(path))[0]
         with open(path, "r", encoding="utf-8") as f:
             asl_code = f.read()
 
-        # Parse and transform syntax tree to produce agent data AST
-        extracted = transformer.transform(parser.parse(asl_code))
+        # Parse source code using LALR (fast) or Earley (robust) and transform into structured AST
+        try:
+            if parser_lalr is not None:
+                tree = parser_lalr.parse(asl_code)
+            else:
+                tree = parser_earley.parse(asl_code)
+        except Exception:
+            tree = parser_earley.parse(asl_code)
 
-        # Normalize logical expressions in contexts of all extracted plans
+        extracted = transformer.transform(tree)
+        extracted = [node for node in extracted if isinstance(node, dict) and node.get("type") != "directive"]
+
+        #  Normalize and link logical nodes in context guards across all plans
         for node in extracted:
             if node["type"] == "plan" and node["context"]["type"] != "true":
                 node["context"] = normalize_logic_expr(node["context"])
                 link_logic_nodes(node["context"])
 
-        # Internal helper to flatten Horn rule bodies
         def flatten_rule_body(body_node):
-            if not isinstance(body_node, dict): return []
+            """
+            @brief Recursively flattens an AST logical expression tree into a sequence of Horn rule antecedent literals.
+            @details Decomposes logical AND expressions into a linear list of antecedent conditions.
+            Converts negated conditions (`logical_not`) into internal `~not~` literals to support Negation as Failure (NAF).
+            @param body_node AST node representing the rule body or context condition.
+            @return Flat list of literal dictionaries representing the conjunctive antecedent goals.
+            """
+            if not isinstance(body_node, dict):
+                return []
             if body_node.get("type") == "logical_and":
                 return flatten_rule_body(body_node["left"]) + flatten_rule_body(body_node["right"])
             elif body_node.get("type") == "belief_check":
@@ -170,13 +197,13 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
         rules = []
         beliefs = []
         
-        # Separate simple facts from Horn rules with conditions in context
+        #  Separate simple atomic facts from Horn rules with antecedent bodies
         for d in extracted:
             if d["type"] == "belief":
                 annots = ensure_source_annotation(d.get("annotations", []))
                 d["annotations"] = annots
                 if d.get("context") is not None:
-                    # If it has a context, it is a Horn rule
+                    # Has context: constitutes a Horn rule
                     head = {
                         "functor": d["functor"],
                         "args": d["args"],
@@ -185,10 +212,10 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
                     flat_body = flatten_rule_body(d["context"])
                     rules.append({"head": head, "body": flat_body})
                 else:
-                    # Otherwise it is a simple fact (initial belief)
+                    # Otherwise represents an unconditional fact (initial belief)
                     beliefs.append(d)
 
-        # Save processed agent and its plans, beliefs, and rules
+        #  Store compiled agent metadata and extracted components
         agents.append({
             "name":    agent_name,
             "plans":   [d for d in extracted if d["type"] == "plan"],
@@ -196,13 +223,12 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
             "rules":   rules,
         })
 
-    # Create output directory if it does not already exist
+    # Create destination directory if it does not exist
     os.makedirs(output_dir, exist_ok=True)
 
-    # Initialize Jinja2 template for C++ plan logic
+    #  Render C++ plan implementations using Jinja2 template
     plan_tpl = Template(cpp_plan_template_logic)
 
-    # Generate generated_agent_plans.cpp containing compiled plan functions
     with open(os.path.join(output_dir, "generated_agent_plans.cpp"), "w", encoding="utf-8") as f:
         if mode == "godot":
             f.write('#include <iostream>\n#include "../../TRANSPILER/CPP_LIB/bdi_core.hpp"\n\n')
@@ -213,7 +239,7 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
                 f.write(plan_tpl.render(plan_id=f"{agent['name']}_{i}", data=plan))
                 f.write("\n\n")
 
-    # Generate headers for Godot integration or standalone main.cpp
+    # Generate headers for Godot Engine or standalone main.cpp
     if mode == "godot":
         with open(os.path.join(output_dir, "generated_agent_setup.hpp"), "w", encoding="utf-8") as f:
             f.write(Template(gd_agent_template).render(agents=agents))
@@ -223,11 +249,11 @@ def compile_mas(file_paths, output_dir="generated_cpp_file", mode="standalone"):
         with open(os.path.join(output_dir, "main.cpp"), "w", encoding="utf-8") as f:
             f.write(Template(cpp_main_template).render(agents=agents))
 
-    print(f"[TRANSPILER] Generation completed in '{output_dir}' ({len(agents)} agents, mode={mode}).")
+    print(f"[TRANSPILER] Generation successfully completed in '{output_dir}' ({len(agents)} agents, mode={mode}).")
 
 
 if __name__ == "__main__":
-    # Command-line argument handling when running script directly
+    # Parse command-line arguments when invoked as main script
     if len(sys.argv) < 2:
         print("Usage: python3 Transpiler.py [--godot] <file1.asl> [file2.asl ...]")
     else:
@@ -235,7 +261,7 @@ if __name__ == "__main__":
         mode = "standalone"
         output_dir = "generated_cpp_file"
         
-        # If --godot flag is passed, set output mode and target folder for Godot plugin
+        # Recognize optional --godot flag to redirect output to Godot plugin folder
         if "--godot" in args:
             mode = "godot"
             args.remove("--godot")
@@ -246,5 +272,7 @@ if __name__ == "__main__":
             else:
                 output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "godot_bdi_plugin", "generated")
         
-        # Run compilation on provided AgentSpeak files
+        # Run compilation across specified AgentSpeak source files
         compile_mas(args, output_dir=output_dir, mode=mode)
+
+

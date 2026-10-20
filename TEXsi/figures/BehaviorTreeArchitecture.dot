@@ -1,0 +1,38 @@
+digraph BehaviorTreeArchitecture {
+    rankdir=TB;
+    fontname="Helvetica";
+    fontsize=11;
+    nodesep=0.3;
+    ranksep=0.45;
+
+    node [fontname="Helvetica", fontsize=9, shape=record, style="filled,rounded", color="#343a40"];
+    edge [fontname="Helvetica", fontsize=8, color="#495057"];
+
+    // Shared Blackboard
+    Blackboard [shape=note, label="{Blackboard (Shared State)|HasTarget: true\lTargetDist: 8.5m\lAmmoCount: 4\lHealthRatio: 0.85\l}", fillcolor="#fff9db", color="#f08c00"];
+
+    // Control Nodes
+    Root [label="{Root|Fallback (?)}", fillcolor="#d0ebff", color="#1971c2", penwidth=1.5];
+    CombatSeq [label="{Combat Branch|Sequence (→)}", fillcolor="#d0ebff", color="#1971c2"];
+    PatrolSeq [label="{Patrol Branch|Sequence (→)}", fillcolor="#d0ebff", color="#1971c2"];
+
+    // Leaf Nodes
+    CondTarget [label="{Condition|HasTarget?}", fillcolor="#e7f5ff", color="#1c7ed6"];
+    CondAmmo [label="{Condition|Ammo &gt; 0?}", fillcolor="#e7f5ff", color="#1c7ed6"];
+    ActionShoot [label="{Action|ShootTarget\n[RUNNING / SUCCESS]}", fillcolor="#d3f9d8", color="#2f9e44", penwidth=1.5];
+    ActionPatrol [label="{Action|FollowWaypoints\n[RUNNING]}", fillcolor="#d3f9d8", color="#2f9e44"];
+
+    // Tree hierarchy
+    Root -> CombatSeq [label="1st"];
+    Root -> PatrolSeq [label="2nd (fallback)"];
+
+    CombatSeq -> CondTarget;
+    CombatSeq -> CondAmmo;
+    CombatSeq -> ActionShoot;
+
+    PatrolSeq -> ActionPatrol;
+
+    // Blackboard read edges
+    Blackboard -> CondTarget [style=dashed, color="#f08c00", label="reads"];
+    Blackboard -> CondAmmo [style=dashed, color="#f08c00", label="reads"];
+}

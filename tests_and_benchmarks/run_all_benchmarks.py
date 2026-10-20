@@ -37,6 +37,12 @@ def ensure_generated_plans():
         print("[*] C++ plans found in:", plans_file)
 
 def run_latency_benchmark() -> bool:
+    """
+    @brief Compiles and runs the reasoning cycle latency and frame budget benchmark.
+    @details Measures reasoning step duration (sub-microsecond) across varying agent counts
+    and validates compliance with real-time game engine frame budgets (16.66 ms at 60 FPS, 8.33 ms at 120 FPS).
+    @return True if benchmark succeeds, False otherwise.
+    """
     print("\n" + "=" * 70)
     print(" [BENCHMARK 1/2] REASONING LATENCY & FRAME BUDGET (60/120 FPS)")
     print("=" * 70)
@@ -67,6 +73,12 @@ def run_latency_benchmark() -> bool:
     return res_run.returncode == 0
 
 def run_memory_benchmark() -> bool:
+    """
+    @brief Compiles and runs the heap memory consumption and allocation scalability benchmark.
+    @details Tracks heap usage per agent, Term object allocations, and substitution overhead
+    under varying belief base and intention load.
+    @return True if benchmark succeeds, False otherwise.
+    """
     print("\n" + "=" * 70)
     print(" [BENCHMARK 2/2] HEAP CONSUMPTION, ALLOCATIONS & SCALABILITY")
     print("=" * 70)
@@ -97,6 +109,12 @@ def run_memory_benchmark() -> bool:
     return res_run.returncode == 0
 
 def run_stress_benchmark() -> bool:
+    """
+    @brief Compiles and runs complex stress tests: deep SLD resolution graphs and event flooding.
+    @details Stresses the engine with deep recursive Horn clauses, mass message broadcasting,
+    and high-concurrency intention pools.
+    @return True if benchmark succeeds, False otherwise.
+    """
     print("\n" + "=" * 70)
     print(" [BENCHMARK 3/3] COMPLEX STRESS TESTS: SCALABILITY, SLD GRAPHS & FLOODING")
     print("=" * 70)

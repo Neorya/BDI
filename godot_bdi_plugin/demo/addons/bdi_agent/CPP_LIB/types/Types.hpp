@@ -1,10 +1,10 @@
 /**
  * @file Types.hpp
- * @brief Base types for BDI agent logical reasoning.
- *
- * Umbrella header: includes all modular logical types.
- * For targeted dependencies, include individual headers directly
- * (e.g. types/Term.hpp, types/Literal.hpp, types/UnionFind.hpp, types/Unify.hpp).
+ * @brief Umbrella header for basic types of the BDI logical framework.
+ * 
+ * This file systematically includes all modular components of the BDI
+ * logical library (`TypesFwd`, `Type`, `Term`, `ListCons`, `Literal`, `UnionFind`, `TermImpl`, `Unify`).
+ * Include this header to access the full logical term hierarchy and unification engine.
  */
 
 #ifndef BDI_TYPES_HPP
@@ -19,4 +19,6 @@
 #include "TermImpl.hpp"
 #include "Unify.hpp"
 
-#endif 
+#endif // BDI_TYPES_HPP
+
+ 

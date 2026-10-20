@@ -3,11 +3,11 @@
 
 This chapter presents the comprehensive empirical evaluation of the \emph{VESNAPRO C++} framework, followed by a critical synthesis of its contributions, architectural limitations, and future research directions.
 
-To validate the central hypothesis of this thesis—that ahead-of-time C++ transpilation and cache-conscious cognitive data structures fundamentally resolve the performance, latency, and memory bottlenecks historically associated with declarative BDI agent systems—we conducted extensive quantitative benchmarking across four dedicated evaluation workbenches: reasoning latency and frame budget scalability, memory footprint and heap allocations, cognitive stress under extreme loads, and direct empirical comparisons against the academic benchmark Jason 3.3.0 running on OpenJDK 21.
+To validate the central hypothesis of this thesis, namely that ahead-of-time C++ transpilation and cache-conscious cognitive data structures fundamentally resolve the performance, latency, and memory bottlenecks historically associated with declarative BDI agent systems, we conducted extensive quantitative benchmarking across four dedicated evaluation workbenches: reasoning latency and frame budget scalability, memory footprint and heap allocations, cognitive stress under extreme loads, and direct empirical comparisons against the academic benchmark Jason 3.3.0 running on OpenJDK 21.
 
 Following the experimental analysis, this chapter synthesizes our research contributions, examines architectural trade-offs, and outlines future directions for cognitive multi-agent game architectures.
 
-\section{Empirical Evaluation: Execution Time and Memory Footprint}
+\section{Empirical Evaluation}
 \label{sec:experimental_setup}
 \label{sec:empirical_results}
 
@@ -15,7 +15,7 @@ To evaluate the system, we implemented four specialized benchmarking suites with
 
 All benchmarks were executed on an AMD x86\_64 Linux 6.x environment compiled with GCC 13 (\texttt{-O3} optimization), utilizing high-resolution monotonic clocks (\texttt{std::chrono::high\_resolution\_clock}) with sample sets spanning between $10^4$ and $10^5$ independent measurement iterations.
 
-\subsection{Workbench 1: Deliberative Reasoning Latency and Real-Time Frame Budgets}
+\subsection{Reasoning Latency and Frame Budgets}
 \label{subsec:workbench_latency}
 \label{subsec:percentiles}
 
@@ -91,7 +91,7 @@ To determine how many concurrent agents can execute within a single frame tick w
 
 As illustrated in \Cref{fig:frame_budget_bar}, simulating 1,000 active BDI agents simultaneously within the same frame tick takes only $0.3597\,\text{ms}$, well within the $1.5\,\text{ms}$ AI budget slice and consuming barely $2.16\%$ of the overall 60 FPS frame time.
 
-\subsection{Workbench 2: Memory Footprint and Heap Allocation Profiling}
+\subsection{Memory Footprint and Heap Allocation}
 \label{subsec:workbench_memory}
 
 In production game engines, memory consumption and memory layout are critical determinants of cache locality and platform viability. The memory workbench evaluated both static stack footprint and dynamic heap allocations.
@@ -173,12 +173,12 @@ To measure system memory behavior at scale, the workbench tracked process Reside
 
 The average heap consumption remains invariant at $\sim 3.45\text{--}3.46\,\text{KB}$ per agent. Even a massive population of 5,000 fully autonomous cognitive agents requires less than $17\,\text{MB}$ of dynamic heap and less than $24\,\text{MB}$ of total operating system RSS, proving total feasibility on constrained platforms such as mobile devices and standalone VR headsets.
 
-\subsection{Workbench 3: Complex Stress-Testing Workbench}
+\subsection{Cognitive Stress Testing}
 \label{subsec:workbench_stress}
 
 The complex stress-testing suite evaluated five high-load scenarios targeting critical algorithmic pathways:
 
-\subsubsection{Stress Test 1: Massive BeliefBase Scaling}
+\subsubsection{Massive BeliefBase Scaling}
 Evaluating insertion throughput and query latency across belief bases containing up to $25,000$ ground facts (\Cref{tab:stress_bb}).
 
 \begin{table}[H]
@@ -206,10 +206,10 @@ Evaluating insertion throughput and query latency across belief bases containing
 
 Insertion throughput peaks at over $2.82$ million facts per second. Crucially, indexed functor lookups in a database of $25,000$ facts take only $8.06\,\mu\text{s}$, confirming logarithmic lookup complexity.
 
-\subsubsection{Stress Test 2: Recursive SLD Horn Resolution across Deep Graphs}
+\subsubsection{Recursive SLD Horn Resolution}
 To evaluate deductive reasoning under deep recursion, this test exercised transitive graph inference across recursion depths ranging from 5 to 30 nodes. Across all tested depths, resolution latency remained strictly bounded between $2.66\,\mu\text{s}$ and $3.03\,\mu\text{s}$ (median $2.65\text{--}2.83\,\mu\text{s}$). Managing choice points on an explicit, contiguous heap vector rather than relying on native C++ call-stack recursion effectively prevents stack exhaustion while preserving constant-order traversal efficiency regardless of chain depth.
 
-\subsubsection{Stress Test 3: Plan Selection in Massive Plan Libraries}
+\subsubsection{Plan Selection in Large Libraries}
 Testing trigger matching and context guard evaluation when searching through large plan libraries of up to 300 candidate plans (\Cref{tab:stress_plans}).
 
 \begin{table}[H]
@@ -239,7 +239,7 @@ Testing trigger matching and context guard evaluation when searching through lar
 
 Scanning a library of 300 compiled candidate plans with compound logical guards requires only $13.87\,\mu\text{s}$ (less than $0.083\%$ of a 60 FPS frame), verifying that large rule sets do not degrade real-time performance.
 
-\subsubsection{Stress Test 4: Multi-Agent Message Flooding Throughput}
+\subsubsection{Multi-Agent Message Flooding}
 Evaluating inter-agent communication scalability by flooding 10 agents with between $10,000$ and $100,000$ simulated FIPA/KQML messages (\Cref{tab:stress_messages}).
 
 \begin{table}[H]
@@ -266,10 +266,10 @@ Evaluating inter-agent communication scalability by flooding 10 agents with betw
 
 Message throughput exceeds $10.8$ million messages per second, with an average dispatch latency of approximately $92\text{--}120\,\text{ns}$ per message.
 
-\subsubsection{Stress Test 5: Intention Nesting and Subgoal Management}
+\subsubsection{Intention Nesting and Subgoal Management}
 To evaluate intention stack performance under deep recursion, this test exercised procedural goal expansions across hierarchical nesting depths ranging from 5 to 40 consecutive subgoals. Across the entire depth range, total execution time scaled linearly from $2.79\,\mu\text{s}$ at 5 levels to $39.01\,\mu\text{s}$ at 40 levels, while the average processing time per nesting tier remained strictly bounded between $0.558\,\mu\text{s}$ and $0.975\,\mu\text{s}$, with all dynamic stack allocations completing without memory leaks or reallocation failures.
 
-\subsection{Workbench 4: Comparative Benchmarking against Jason 3.3.0}
+\subsection{Comparative Benchmarking against Jason}
 \label{subsec:workbench_jason}
 \label{subsec:analysis_breakdown}
 \label{sec:conclusion:empirical_comparison}
@@ -315,12 +315,32 @@ The measured performance gains stem directly from low-level systems architectura
     \item \textbf{Union-Find Unification vs. Dynamic Heap Maps:} In Jason, variable substitutions allocate short-lived heap maps. The C++ engine implements Tarjan's Disjoint-Set Union-Find with path compression in contiguous memory, delivering a \textbf{10.4$\times$ speedup} ($0.0845\,\mu\text{s}$ vs. $0.8774\,\mu\text{s}$) with zero steady-state heap allocations.
     \item \textbf{Ahead-of-Time Plan Synthesis vs. AST Traversal:} Compiling plans into native C++ classes replaces runtime AST walks with inlined machine-code branches, delivering an \textbf{11.8$\times$ speedup} in deliberative cycle latency ($1.3448\,\mu\text{s}$ vs. $15.8271\,\mu\text{s}$).
     \item \textbf{Contiguous Multimap Indexing vs. Synchronized Java Collections:} Indexing 10,000 facts is \textbf{29.2$\times$ faster} in C++ ($4.57\,\text{ms}$ vs. $133.67\,\text{ms}$) by optimizing cache locality and eliminating Java Garbage Collector churn.
-    \item \textbf{Eradication of Garbage Collection Jitter:} Because steady-state plan stepping operates with deterministic RAII deallocation, the native engine produces \textbf{zero Garbage Collection pauses}, guaranteeing predictable frame delivery for 60 and 120 FPS games.
+    \item \textbf{Elimination of Garbage Collection Pauses:} Because steady-state plan stepping operates with deterministic RAII deallocation, the native engine produces \textbf{zero Garbage Collection pauses}, guaranteeing predictable frame delivery for 60 and 120 FPS games.
 \end{enumerate}
 
-\subsection{Discussion: Architectural Drivers and Frame Predictability}
+\subsection{Architectural Drivers and Predictability}
 
 The empirical benchmarks demonstrate that \emph{VESNAPRO C++} combines massive raw throughput gains with strict real-time determinism. First, the engine exhibits complete absence of latency jitter: across $100,000$ consecutive deliberative cycles, the 99th percentile cycle latency remained tightly bounded at $1.95\,\mu\text{s}$ ($\sigma = 0.21\,\mu\text{s}$), with a worst-case peak under $3.85\,\mu\text{s}$. Second, while generational GC sweeps in Java-based multi-agent systems introduce unpredictable, multi-millisecond pauses (\emph{stop-the-world} events) that inevitably cause frame stutter in real-time graphics pipelines, deterministic C++17 RAII reclamation guarantees predictable, jitter-free execution. Finally, by consuming only $2.16\%$ of a standard 60~FPS frame budget when servicing 1,000 concurrent agents, the cognitive runtime preserves over $97.8\%$ of the available computation time for graphics rendering, physics simulation, and game mechanics.
+
+\section{Addressing the Research Questions}
+\label{sec:conclusion:answering_rqs}
+
+Grounding our conclusions on the empirical findings obtained across the four benchmarking workbenches and the multi-agent case study, we can now provide explicit, quantitative answers to the three Research Questions formulated in \Cref{sec:intro:research_questions}:
+
+\paragraph{RQ1: Declarative AOT Transpilation and Semantic Fidelity.}
+\emph{Can the complete operational semantics of declarative AgentSpeak(L) be compiled Ahead-Of-Time into native, strongly typed C++17 state machines without sacrificing authorial declarative clarity or requiring an external runtime virtual machine?}
+
+\textbf{Answer:} Yes. The Lark-based source-to-source compiler developed in this work proves that declarative BDI constructs, including epistemic belief annotations (\texttt{[source(...)]}), strong default negation (NAF), dynamic plan triggers (\texttt{+!g}, \texttt{-!g}, \texttt{+b}, \texttt{-b}), and First-Order context guards, can be synthesized entirely into native C++17 plan classes. As evidenced by the Cleaner Robot case study (\Cref{ch:howtouse}), developers author agent behaviors in pure, expressive AgentSpeak without writing manual C++ callback boilerplate. The transpiler inlines execution steps into deterministic FSM switch-case dispatchers, eliminating dynamic AST traversal while preserving complete semantic parity with the reference Jason platform. All cognitive processing executes entirely in compiled native machine code without any JVM or foreign interpreter dependency.
+
+\paragraph{RQ2: Real-Time Determinism and Frame Budget Predictability.}
+\emph{Can a native systems-level BDI architecture eliminate non-deterministic Garbage Collection pauses and bound cognitive deliberation latencies to strictly predictable sub-millisecond intervals, satisfying rigid 60~FPS and 120~FPS frame budgets?}
+
+\textbf{Answer:} Yes. As demonstrated in Workbench 1 (\Cref{tab:frame_multiagent}) and Workbench 4 (\Cref{tab:benchmark_comparison}), the single-agent reasoning cycle requires merely $1.34\,\mu\text{s}$ (an \textbf{11.8$\times$ speedup} over Jason's $15.83\,\mu\text{s}$). Across $100,000$ consecutive cycles, the 99th percentile latency remained tightly bounded at $1.95\,\mu\text{s}$ ($\sigma = 0.21\,\mu\text{s}$), with zero latency spikes. When scaling to a dense population of 1,000 concurrent autonomous agents, the complete cognitive deliberation consumes only $0.36\,\text{ms}$, utilizing merely \textbf{2.16\%} of a standard 60~FPS frame budget ($16.66\,\text{ms}$) and leaving \textbf{97.84\%} of frame time for graphics rendering and physics simulation (\Cref{fig:frame_budget_bar}). Crucially, deterministic C++ RAII resource destruction completely eliminates Java Stop-the-World Garbage Collection stalls, delivering strictly jitter-free ($0.0\,\text{ms}$ GC pause) frame compliance.
+
+\paragraph{RQ3: Cache-Conscious Scalability and Algorithmic Efficiency.}
+\emph{How significantly does Data-Oriented memory layout combined with Tarjan's Disjoint-Set (Union-Find) unification improve computational throughput and memory footprint compared to JVM-based object-graph interpreters?}
+
+\textbf{Answer:} Substantially, across all measured dimensions. Combining Tarjan's Disjoint-Set Union-Find algorithm with path compression and rank-based merging delivers a \textbf{10.4$\times$ speedup} in term unification ($0.0845\,\mu\text{s}$ vs. $0.8774\,\mu\text{s}$), operating entirely within contiguous stack and vector memory with zero heap allocation during steady-state pattern matching. Furthermore, contiguous belief storage coupled with Small String Optimization (SSO) enables inserting and indexing 10,000 beliefs in $4.57\,\text{ms}$, achieving a \textbf{29.2$\times$ speedup} over Jason's $133.67\,\text{ms}$ through enhanced L1/L2 CPU cache locality (\Cref{fig:arc:memory_layout}). In terms of memory consumption, an active native agent requires only $\approx 3.45\,\text{KB}$ of heap RAM compared to $\approx 85.0\,\text{KB}$ in Jason (\Cref{tab:benchmark_comparison}), representing a \textbf{24.6$\times$ reduction} in per-agent memory footprint and completely eliminating the $150\text{--}300\,\text{MB}$ JVM runtime baseline overhead.
 
 \section{Summary of Contributions}
 \label{sec:conclusion:contributions}
@@ -344,7 +364,7 @@ The primary contributions accomplished in this work are summarized as follows:
 
 While the proposed framework successfully achieves its core objectives, several engineering trade-offs and operational limitations warrant in-depth technical discussion:
 
-\subsection{Durative Action Suspension and Intention Scheduling Overhead}
+\subsection{Durative Actions and Scheduling Overhead}
 \label{subsec:conclusion:durative_overhead}
 
 In declarative AgentSpeak(L), action execution is formalized as an instantaneous atomic state reduction ($\langle ag, \mathcal{I} \rangle \longrightarrow \langle ag', \mathcal{I}' \rangle$). In interactive game engines, however, physical behaviors are inherently durative, spanning dozens or hundreds of frames (e.g., character navigation along pathfinding waypoints, playing multi-stage skeletal animations, or awaiting physics collision triggers).
@@ -373,7 +393,7 @@ Although non-runnable intentions are skipped without re-evaluating plan logic, p
 
 Classical BDI theory \autocite{rao1995bdi,wooldridge2009introduction} assumes an autonomous, cyclic \textbf{SENSE} phase where the agent actively scans and queries its environment before deliberating. In \emph{VESNAPRO C++}, this active polling model is replaced by a reactive, push-based perception architecture driven by Godot's physics collision signals and spatial trigger areas (\texttt{Area3D}, \texttt{RayCast3D}).
 
-While computationally optimal for dense game environments—incurring zero cognitive overhead during frames where the physical scene remains unchanged—this model introduces specific trade-offs. On one hand, perception latency emerges from asynchronous event buffering: physical events (such as \texttt{body\_entered}) are enqueued into the agent's thread-safe \texttt{event\_queue}, meaning that in fast-paced gameplay with high event frequency, an agent perceives state transitions at discrete deliberative ticks rather than continuous physics timesteps. On the other hand, push-based spatial triggers cannot easily capture continuous, passive perception modalities such as dynamic line-of-sight across moving obstacles or distance-attenuated acoustic propagation. For these sensory channels, hybrid architectures combining spatial partitioning structures (such as bounding volume hierarchy octrees) with on-demand raycasting queries remain essential.
+While computationally optimal for dense game environments, incurring zero cognitive overhead during frames where the physical scene remains unchanged, this model introduces specific trade-offs. On one hand, perception latency emerges from asynchronous event buffering: physical events (such as \texttt{body\_entered}) are enqueued into the agent's thread-safe \texttt{event\_queue}, meaning that in fast-paced gameplay with high event frequency, an agent perceives state transitions at discrete deliberative ticks rather than continuous physics timesteps. On the other hand, push-based spatial triggers cannot easily capture continuous, passive perception modalities such as dynamic line-of-sight across moving obstacles or distance-attenuated acoustic propagation. For these sensory channels, hybrid architectures combining spatial partitioning structures (such as bounding volume hierarchy octrees) with on-demand raycasting queries remain essential.
 
 \subsection{Intention Commitment, Goal Reconsideration, and Failure Recovery}
 \label{subsec:conclusion:commitment_recovery}
@@ -463,7 +483,7 @@ By pairing the \texttt{bdi::Message} structure with a compact binary serializati
     \item \textbf{Hierarchical Multi-Agent Systems:} Offloading high-level strategic reasoning (e.g., faction command decisions) to dedicated server threads while running tactical micro-behaviors natively on client machines.
 \end{itemize}
 
-\subsection{Cross-Engine Portability: Unreal Engine 5 and Unity}
+\subsection{Cross-Engine Portability}
 \label{subsec:conclusion:cross_engine}
 
 A defining engineering achievement of \emph{VESNAPRO C++} is the complete decoupling of the cognitive core (\texttt{bdi\_core}) from the host game engine. Because \texttt{bdi\_core} depends strictly on the standard C++17 library with zero third-party framework bindings, the runtime can be ported directly to other industry-standard engines:

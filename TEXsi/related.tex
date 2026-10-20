@@ -1,9 +1,7 @@
 \chapter{Related Work}
 \label{ch:related}
 
-This chapter provides a critical analysis of related work and the state of the art concerning agent behavior modeling in video games, real-time interactive simulations, and multi-agent systems (MAS).
-
-This chapter surveys the state of the art in agent behavior modeling across video games, interactive real-time simulations, and multi-agent systems. We begin by evaluating established commercial game AI paradigms—such as Finite State Machines, Behavior Trees, and Goal-Oriented Action Planning—assessing their trade-offs between reactive execution speed and cognitive expressiveness under strict real-time frame budgets. Next, we review declarative symbolic logic platforms founded on the Belief-Desire-Intention paradigm, focusing on AgentSpeak(L) and the reference Jason interpreter. We then examine prior attempts to bridge cognitive agents with graphical engines via middleware and network sockets, analyze native systems-level BDI implementations alongside logic program compilation techniques, and conclude by positioning the contributions of \emph{VESNAPRO C++} against existing literature.
+This chapter surveys the state of the art in agent behavior modeling across video games, interactive real-time simulations, and multi-agent systems. We begin by evaluating established commercial game AI paradigms, including Finite State Machines, Behavior Trees, and Goal-Oriented Action Planning, assessing their trade-offs between reactive execution speed and cognitive expressiveness under strict real-time frame budgets. Next, we review declarative symbolic logic platforms founded on the Belief-Desire-Intention paradigm, focusing on AgentSpeak(L) and the reference Jason interpreter. We then examine prior attempts to bridge cognitive agents with graphical engines via middleware and network sockets, analyze native systems-level BDI implementations alongside logic program compilation techniques, and conclude by positioning the contributions of \emph{VESNAPRO C++} against existing literature.
 
 \section{Game AI Architectures and Interactive Simulations}
 \label{sec:rw:game_ai}
@@ -12,19 +10,19 @@ In modern video game development and interactive real-time simulations, managing
 
 At a standard display refresh rate of \textbf{60 FPS}, the total frame budget is approximately \textbf{16.6\,ms} (shrinking to \textbf{8.3\,ms} at \textbf{120 FPS}). Because the majority of this time is consumed by graphical rendering, physics calculations, and spatial audio processing, the Artificial Intelligence subsystem is typically restricted to a tight window of \textbf{1.0 to 2.5\,ms per frame}. Furthermore, execution must be strictly \emph{deterministic}, avoiding erratic latency spikes or runtime stalls (\emph{hitches}).
 
-To meet these demanding real-time guarantees, the gaming industry has developed and refined several primary decision-making architectures. A comparative taxonomy of the four predominant paradigms—Finite State Machines, Behavior Trees, Planning Architectures (GOAP/HTN), and Declarative BDI—is synthesized in \Cref{fig:rw:paradigms_comparison}.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{figures/GameAiParadigmsComparison.pdf}
-    \caption{Architectural taxonomy of decision-making paradigms in real-time games and interactive simulations: (a) Finite State Machines, (b) Behavior Trees, (c) Automated Planning (GOAP/HTN), and (d) Declarative BDI (VESNAPRO / AgentSpeak).}
-    \label{fig:rw:paradigms_comparison}
-\end{figure}
+To meet these demanding real-time guarantees, the gaming industry has developed and refined several primary decision-making architectures, ranging from reactive state machines to hierarchical trees, heuristic planners, and mathematical utility models.
 
 \subsection{Finite State Machines (FSM)}
 \label{sec:rw:game_ai:fsm}
 
-Finite State Machines \autocite{millington2019game}, alongside their hierarchical variant (\textbf{Hierarchical FSM} or HFSM), represent the oldest and most widely deployed architectural model for non-player characters. In an FSM, an agent resides in exactly one active state at any given time, transitioning to a target state when triggered by specific environmental events or evaluated conditions.
+Finite State Machines \autocite{millington2019game}, alongside their hierarchical variant (\textbf{Hierarchical FSM} or HFSM), represent the oldest and most widely deployed architectural model for non-player characters. In an FSM, an agent resides in exactly one active state at any given time, transitioning to a target state when triggered by specific environmental events or evaluated conditions. An illustrative topology of a Finite State Machine with sensory transition triggers is depicted in \Cref{fig:rw:fsm}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/FsmArchitecture.pdf}
+    \caption{Illustrative Finite State Machine (FSM) architecture: discrete behavioral states, sensory transition triggers, and state graph topology.}
+    \label{fig:rw:fsm}
+\end{figure}
 
 In terms of runtime performance, Finite State Machines offer two clear advantages: state transitions execute in $\mathcal{O}(1)$ constant time with minimal memory allocations, making them exceptionally fast, while their conceptual simplicity makes them straightforward to author and debug for basic, predictable behaviors (such as a guard alternating between patrol, alert, and attack states). 
 
@@ -33,7 +31,14 @@ However, FSMs suffer from well-documented limitations in complex virtual environ
 \subsection{Behavior Trees (BT)}
 \label{sec:rw:game_ai:bt}
 
-Behavior Trees \autocite{colledanchise2018behavior} have become the de facto industry standard for commercial game AI, natively featured in engines like Unreal Engine and Unity. A Behavior Tree is a directed acyclic graph structured hierarchically as a tree, driven by a periodic tick signal propagated from the root to the leaves. 
+Behavior Trees \autocite{colledanchise2018behavior} have become the de facto industry standard for commercial game AI, natively featured in engines like Unreal Engine and Unity. A Behavior Tree is a directed acyclic graph structured hierarchically as a tree, driven by a periodic tick signal propagated from the root to the leaves. The canonical hierarchical structure of a Behavior Tree, featuring composite control nodes, execution leaves, and shared blackboard communication, is illustrated in \Cref{fig:rw:bt}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/BehaviorTreeArchitecture.pdf}
+    \caption{Illustrative Behavior Tree (BT) architecture: hierarchical execution of Composite control nodes (Fallback, Sequence), Leaf execution nodes (Conditions, Actions), and shared Blackboard storage.}
+    \label{fig:rw:bt}
+\end{figure}
 
 At every cycle, each visited node evaluates its logic and returns one of three execution states:
 \begin{itemize}
@@ -64,7 +69,14 @@ On the other hand, Behavior Trees evaluate simple boolean conditions against fla
 \subsection{Goal-Oriented Action Planning (GOAP)}
 \label{sec:rw:game_ai:goap}
 
-Introduced by Jeff Orkin in the landmark title \emph{F.E.A.R.} \autocite{orkin2004three}, Goal-Oriented Action Planning decouples decision-making from procedural scripts by formulating behavior as an automated planning problem. 
+Introduced by Jeff Orkin in the landmark title \emph{F.E.A.R.} \autocite{orkin2004three}, Goal-Oriented Action Planning decouples decision-making from procedural scripts by formulating behavior as an automated planning problem. The backward A* action chaining mechanism of Goal-Oriented Action Planning is depicted in \Cref{fig:rw:goap}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figures/GoapArchitecture.pdf}
+    \caption{Illustrative Goal-Oriented Action Planning (GOAP) architecture: backward A* search connecting current world state to target goal via precondition and effect action chaining.}
+    \label{fig:rw:goap}
+\end{figure}
 
 Instead of hard-coding command sequences, an agent possesses a pool of atomic actions, each annotated with necessary \textbf{preconditions} and resulting \textbf{effects}. When an objective (\emph{Goal}) is adopted, a graph search algorithm (typically \textbf{A*}) explores the state space in reverse from the goal state to the current world state, synthesizing an optimal, least-cost sequence of actions at runtime.
 
@@ -75,7 +87,14 @@ However, the primary drawback of GOAP is the computational cost of runtime A* se
 \subsection{Hierarchical Task Networks (HTN)}
 \label{sec:rw:game_ai:htn}
 
-Hierarchical Task Networks (HTN) represent the modern evolution of automated planning in AAA video games (e.g., \emph{Killzone}, \emph{Transformers}, and \emph{Horizon Zero Dawn}) \autocite{millington2019game}.
+Hierarchical Task Networks (HTN) represent the modern evolution of automated planning in AAA video games (e.g., \emph{Killzone}, \emph{Transformers}, and \emph{Horizon Zero Dawn}) \autocite{millington2019game}. The recursive decomposition of compound strategic tasks into concrete primitive leaf actions within an HTN is illustrated in \Cref{fig:rw:htn}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/HtnArchitecture.pdf}
+    \caption{Illustrative Hierarchical Task Network (HTN) architecture: top-down decomposition of compound strategic tasks into concrete primitive leaf actions via conditional methods.}
+    \label{fig:rw:htn}
+\end{figure}
 
 Unlike GOAP, which searches unstructured state spaces from scratch, HTN planning applies a \emph{top-down} decomposition approach: high-level strategic objectives (\textbf{Compound Tasks}) are recursively decomposed into sub-tasks and ultimately into executable \textbf{Primitive Tasks} using predefined, domain-specific methods guarded by contextual preconditions.
 
@@ -86,7 +105,14 @@ Conversely, HTN systems suffer from decomposition rigidity: every valid decompos
 \subsection{Utility-Based AI}
 \label{sec:rw:game_ai:utility}
 
-Utility-based decision systems (\emph{Utility AI}) \autocite{millington2019game} model NPC decision-making through mathematical utility theory. At every decision cycle, each candidate action is scored by evaluating continuous mathematical response curves over multiple weighted environmental and internal variables (e.g., health, ammunition, distance to target), producing a normalized utility value in $[0, 1]$.
+Utility-based decision systems (\emph{Utility AI}) \autocite{millington2019game} model NPC decision-making through mathematical utility theory. At every decision cycle, each candidate action is scored by evaluating continuous mathematical response curves over multiple weighted environmental and internal variables (e.g., health, ammunition, distance to target), producing a normalized utility value in $[0, 1]$. The decision pipeline of a Utility-Based AI system, spanning continuous curve evaluations, multi-criteria scoring, and action arbitration, is shown in \Cref{fig:rw:utility}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figures/UtilityAiArchitecture.pdf}
+    \caption{Illustrative Utility-Based AI architecture: evaluating continuous response curves across environmental inputs, scoring candidate behaviors, and selecting the highest-utility action via argmax arbitration.}
+    \label{fig:rw:utility}
+\end{figure}
 
 Utility AI excels at generating smooth, nuanced behavior by replacing rigid binary conditions with continuous mathematical response curves. This facilitates natural priority arbitration among competing goals (such as balancing self-preservation against offensive tactics) without sudden, jarring transitions.
 
@@ -154,7 +180,7 @@ These shortcomings highlight that the barrier preventing declarative BDI agents 
 
 This fundamental realization provides the primary scientific and architectural rationale for the solution presented in this thesis: \textbf{VESNAPRO C++} retains the declarative power, belief annotations, and formal reasoning semantics of Jason/AgentSpeak, but compiles plans \emph{Ahead-Of-Time} (AOT) into native, strongly typed C++17 state machines that execute cooperatively within the host engine's frame tick with \textbf{zero garbage collection overhead}.
 
-\subsection{Alternative Declarative BDI Platforms: Jadex, 2APL, and GOAL}
+\subsection{Alternative BDI Platforms}
 \label{sec:rw:bdi_languages:other_bdi}
 
 In parallel with Jason, the multi-agent systems community has developed several deliberative platforms:
@@ -166,12 +192,12 @@ In parallel with Jason, the multi-agent systems community has developed several 
 
 Although these platforms provide sophisticated theoretical abstractions, they all rely on interpreted execution over managed virtual machines (JVM), remaining fundamentally incompatible with the hard temporal constraints of real-time game engines.
 
-\section{Integration of BDI Systems in Virtual Environments and Game Engines}
+\section{BDI Integration in Game Engines}
 \label{sec:rw:bdi_in_games}
 
 The combination of BDI declarative expressiveness and the visual realism of modern game engines has motivated numerous studies over the past fifteen years. The solutions explored in the literature fall into two main architectural categories.
 
-\subsection{Approaches Based on IPC Bridges, EIS Middleware, and Network Sockets}
+\subsection{IPC Bridges and Network Middleware}
 \label{sec:rw:bdi_in_games:ipc_bridges}
 
 The most common strategy in the scientific literature maintains the game engine (in C++ or C\#) and the BDI interpreter (on the JVM) as two separate operating processes, communicating via \emph{Inter-Process Communication} (IPC), TCP/UDP sockets, WebSockets, or dedicated middleware like the \textbf{Environment Interface Standard} (EIS) \autocite{behrens2011eis}.
@@ -205,7 +231,7 @@ A structural contrast between the conventional decoupled architecture (reliant o
     \label{fig:rw:bridge_bottleneck}
 \end{figure}
 
-\subsection{Native Integrations via JNI (Java Native Interface)}
+\subsection{Native Integration via JNI}
 \label{sec:rw:bdi_in_games:jni}
 
 To bypass network socket overhead, some works have investigated \emph{in-process embedding} of the JVM directly inside the game process via the \textbf{Java Native Interface} (JNI).
@@ -225,7 +251,7 @@ Targeting platforms with strict real-time constraints (such as robotics and embe
 
 However, existing native C++ BDI frameworks present significant limitations for game development. Chief among these is the absence of an Ahead-of-Time transpiler: developers must write agent behaviors imperatively by hand in C++, subclassing abstract plan classes, writing manual lambda preconditions, and storing variables in untyped mapping structures (\texttt{std::map<std::string, Variant>}). This hand-written boilerplate is error-prone and sacrifices declarative clarity. Furthermore, without compile-time type specialization, these engines interpret logical expressions at runtime via recursive graph traversals, causing cache misses. Finally, because they were developed primarily for robotics, they lack native integration with game engine scene graphs, physics signals, and per-frame tick budgets.
 
-\subsection{Ahead-Of-Time (AOT) Compilation of Logic and Agent Languages}
+\subsection{AOT Compilation of Agent Languages}
 \label{sec:rw:native_bdi:aot_compilation}
 
 AOT compilation for symbolic logic originated with the \textbf{Warren Abstract Machine (WAM)} \autocite{warren1983abstract} for Prolog and subsequent toolchains that translated logic predicates directly to C (e.g., \emph{wam2c}, GNU Prolog). However, classical logic compilation targets offline, exhaustive theorem proving via depth-first SLD search \autocite{vanemden1976semantics}; it lacks the reactive, event-driven primitives central to BDI: dynamic belief updates, intention scheduling, and plan trigger matching.

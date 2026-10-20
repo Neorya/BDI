@@ -7,12 +7,12 @@ For each major architectural decision, a comprehensive technical rationale is pr
 
 The discussion is structured as follows. First, we examine the initial architectural prototype based on embedding the SWI-Prolog C++ API, analyzing the runtime trade-offs and performance bottlenecks that motivated our shift to Ahead-Of-Time compilation. Next, we detail the offline transpilation pipeline that translates declarative AgentSpeak programs into native C++17 code. We then present the runtime engine architecture, detailing the core class hierarchy, applied design patterns, and formal algorithms for term unification and SLD resolution. We then formalize the non-blocking reasoning cycle, covering event dispatching, plan applicability checks, and intention scheduling. Subsequently, we detail the memory management strategy founded on Data-Oriented Design principles and cache-conscious data layouts, followed by the cooperative synchronization mechanisms that bind the cognitive deliberative loop to the real-time frame budget of modern game engines. Finally, we provide an explicit design rationale analyzing the key engineering trade-offs behind our technical choices.
 
-\section{Architectural Evolution: The Embedded SWI-Prolog Prototype and its Limitations}
+\section{The Embedded SWI-Prolog Prototype}
 \label{sec:arc:evolution}
 
 Before detailing the Ahead-Of-Time (AOT) transpilation pipeline and the native runtime engine, it is essential to understand the architectural evolution and the preliminary prototype that led to the final design of \emph{VESNAPRO C++}. Building an autonomous agent engine grounded in the BDI paradigm requires robust first-order logic facilities: term representations, pattern matching, unification of logical variables, and context evaluation over a dynamic belief base.
 
-\subsection{The Preliminary Approach: Embedding SWI-Prolog via C++ APIs}
+\subsection{Embedding SWI-Prolog via C++ APIs}
 \label{subsec:arc:swi_prolog_prototype}
 
 An intuitive engineering path in declarative agent development is to reuse an existing, highly mature logic programming engine. In the initial exploratory phase of this project, a working prototype was designed and implemented around \textbf{SWI-Prolog} using its official C++ binding library (\texttt{SWI-cpp2}).
@@ -42,7 +42,7 @@ Although this hybrid approach leveraged a proven First-Order Logic deduction eng
 
 \begin{itemize}
     \item \textbf{String Serialization and Parsing Overhead:}
-    At every tick of the reasoning cycle, querying applicable plans required translating C++ parameters into Prolog string queries, parsing them via \texttt{term\_to\_atom}, running SLD resolution, and unpacking the solution lists back into C++ vectors. This continuous marshaling introduced pervasive heap allocations, string copying, and AST construction during steady-state gameplay, causing deliberative latency spikes exceeding $5\text{--}10\,\text{ms}$ per agent—directly violating real-time frame budgets.
+    At every tick of the reasoning cycle, querying applicable plans required translating C++ parameters into Prolog string queries, parsing them via \texttt{term\_to\_atom}, running SLD resolution, and unpacking the solution lists back into C++ vectors. This continuous marshaling introduced pervasive heap allocations, string copying, and AST construction during steady-state gameplay, causing deliberative latency spikes exceeding $5\text{--}10\,\text{ms}$ per agent, directly violating real-time frame budgets.
     
     \item \textbf{Multi-Agent Concurrency and Shared State Contention:}
     The embedded SWI-Prolog engine operates around a single global clause database. In a multi-agent environment with dozens or hundreds of concurrent NPCs, isolating individual agent knowledge required passing an explicit \texttt{AgentName} parameter to every fact. Crucially, modifying and querying dynamic predicates in SWI-Prolog requires internal engine locks. When scaling across worker threads, concurrent agents suffered severe lock contention within the Prolog foreign runtime, preventing scalable multi-threaded deliberation.
@@ -54,7 +54,7 @@ Although this hybrid approach leveraged a proven First-Order Logic deduction eng
     SWI-Prolog relies on the Warren Abstract Machine (WAM), managing heap, local, and trail stacks with periodic internal garbage collection. This managed memory model prevents contiguous, data-oriented memory layouts, inducing cache misses and unpredictable execution pauses unsuitable for 60~FPS game loops.
 \end{itemize}
 
-\subsection{The Paradigm Shift: Native AOT Transpilation and Autonomous C++ Core}
+\subsection{Native AOT Transpilation and C++ Core}
 \label{subsec:arc:paradigm_shift}
 
 These empirical findings demonstrated that embedding a general-purpose logic interpreter at runtime is fundamentally mismatched with the determinism and performance constraints of high-frequency virtual environments. 
@@ -358,7 +358,7 @@ and evaluate context precondition guards against the current belief base.
 These cognitive operations require robust symbolic manipulation governed by two formal algorithms: 
 First-Order Logic Unification and SLD Resolution.
 
-\subsubsection{First-Order Term Unification via Tarjan's Disjoint-Set Union-Find}
+\subsubsection{Term Unification via Union-Find}
 Unification is the computational process of finding a variable substitution $\theta$ that makes two first-order 
 expressions syntactically identical ($t_1\theta = t_2\theta$). 
 The substitution $\theta$ is termed the \emph{Most General Unifier} (MGU) if any other unifying 
@@ -369,7 +369,7 @@ Classical symbolic interpreters (such as Jason in Java or Prolog engines) repres
 mapping tables. 
 When unifying deep compound terms, these engines recursively duplicate term structures and instantiate new substitution 
 objects on the heap. 
-In a real-time game simulation running at 60 FPS, continuously allocating and discarding substitution maps triggers frequent memory fragmentation and catastrophic Garbage Collection latency spikes.
+In a real-time game simulation running at 60 FPS, continuously allocating and discarding substitution maps triggers frequent memory fragmentation and severe Garbage Collection latency spikes.
 
 \paragraph{Unification Algorithms:}
 In the background section we have discussed the general unification algorithms. Here we will focus on the unification algorithms that have been used for the project of this thesis.
@@ -401,7 +401,7 @@ Furthermore, because variable nodes are stored in a contiguous \texttt{std::vect
 
 Compound terms and lists are unified structurally: predicate functors and arities must match identically, after which argument vectors are unified pairwise. For Prolog-style head-tail list patterns (\texttt{[Head | Tail]}), the engine provides specialized tail-recursive list decomposition (\texttt{unify\_list\_cons}) that unifies list elements sequentially without intermediate vector cloning.
 
-\subsubsection{Iterative SLD Resolution with Backtracking and Negation as Failure}
+\subsubsection{Iterative SLD Resolution and NAF}
 While ground facts in the \texttt{bdi::BeliefBase} can be checked directly through index lookups, AgentSpeak programs frequently define complex deductive domain rules expressed as definite Horn clauses:
 \begin{equation}
     \text{Head} \leftarrow \text{Body}_1 \wedge \text{Body}_2 \wedge \dots \wedge \text{Body}_m
@@ -485,7 +485,7 @@ Memory architecture and resource management represent core pillars of \emph{VESN
 
 In interactive real-time simulations, unconstrained heap allocations and non-deterministic reclamation introduce severe frame latency spikes and memory fragmentation. To guarantee deterministic execution and sustained high throughput across hundreds of concurrent agents, the engine translates data-oriented principles into practical C++ architectural structures.
 
-\subsection{Architectural Memory Layout: Contiguous Buffers vs. Object Graphs}
+\subsection{Contiguous Buffers vs. Object Graphs}
 \label{subsec:arc:dod_layout}
 
 A fundamental architectural divergence between \emph{VESNAPRO C++} and conventional academic BDI platforms lies in the physical organization of mental state and logical terms.
@@ -565,7 +565,7 @@ Rather than executing an autonomous infinite loop in a background thread, the ag
 
 During each frame tick, the node delegates execution to \texttt{bdi::Agent::reasoningCycle()}. Deliberation is strictly bounded: each active intention advances by at most a single atomic operational step per tick. By cooperatively slicing plan execution across successive game frames, cognitive processing naturally coexists with rendering, guaranteeing that agent deliberation never monopolizes CPU time or breaches the $16.66\,\text{ms}$ frame deadline.
 
-\subsection{Asynchronous Durative Actions and the Action Handle Pattern}
+\subsection{Asynchronous Durative Actions}
 
 In classical BDI logic, actions are formalized as instantaneous state transitions. In video games, however, most external actions are \emph{durative} and span across multiple frames or seconds (e.g., walking along a navigation path, playing an animation, or awaiting a collision trigger). If an agent blocked its execution thread waiting for an in-game action to complete, the entire game engine would freeze.
 
@@ -587,9 +587,9 @@ Traditional agent systems often poll the global environmental state at the begin
 \section{Design Rationale and Engineering Trade-Offs}
 \label{sec:arc:rationale}
 
-Designing a real-time cognitive architecture requires balancing expressive power, developer workflow, and strict hardware constraints. This section provides an explicit technical rationale for three critical engineering decisions made during the development of \emph{VESNAPRO C++}, contrasting each choice with viable alternatives.
+Designing a real-time cognitive architecture requires balancing expressive power, developer workflow, and strict hardware constraints. This section provides an explicit technical rationale for four critical engineering decisions made during the development of \emph{VESNAPRO C++}, contrasting each choice with viable alternatives.
 
-\subsection{Parser Architecture: Python Lark LALR(1) vs. Native Compiler Generators}
+\subsection{Lark LALR(1) vs. Native Generators}
 \label{subsec:arc:rationale:parser}
 
 A central design choice was selecting the parsing technology for the Ahead-of-Time transpiler. In compiler engineering, two prominent alternatives were evaluated: generating a native C++ parser using established tools such as \textbf{ANTLR4} or \textbf{Flex/Bison}, versus building a lightweight Python pipeline using the \textbf{Lark} parsing library.
@@ -601,7 +601,7 @@ We chose Python with Lark configured in \textbf{LALR(1)} mode for three practica
     \item \textbf{Direct Integration with Templating Engines:} Python allows seamless data exchange between the parsed Abstract Syntax Tree (AST) and the Jinja2 code generator. Transforming declarative nodes into specialized C++ classes is accomplished in a clean, maintainable script without intermediate serialization or external binding layers.
 \end{itemize}
 
-\subsection{Memory Representation: Tagged Unions (\texttt{std::variant}) vs. Virtual Polymorphism}
+\subsection{Tagged Unions vs. Class Hierarchies}
 \label{subsec:arc:rationale:variant}
 
 In logic programming systems, terms are heterogeneous: a term may represent an integer scalar, a floating-point number, an atomic symbol, an unbound logic variable, or a compound predicate structure. In classical object-oriented systems (such as Jason in Java, or typical academic C++ prototypes), terms are modeled through a polymorphic class hierarchy rooted at an abstract base class (e.g., \texttt{virtual class Term}), with derived classes such as \texttt{VariableTerm}, \texttt{ScalarTerm}, and \texttt{CompoundTerm}.
@@ -620,7 +620,7 @@ To solve these problems, \emph{VESNAPRO C++} represents terms using \textbf{\tex
     \item \textbf{Compile-Time Type Dispatch:} Type inspection uses \texttt{std::holds\_alternative} or \texttt{std::visit}, which the C++ compiler expands into direct jump tables or inlined machine instructions, eliminating virtual call overhead.
 \end{itemize}
 
-\subsection{Concurrency Model: Stackless Cooperative Coroutines vs. OS Threads}
+\subsection{Cooperative Coroutines vs. OS Threads}
 \label{subsec:arc:rationale:concurrency}
 
 In complex simulations and video games, autonomous agents must often pursue multiple intentions concurrently (e.g., navigating toward a target while actively monitoring for enemy threats and managing energy levels). A common multi-agent design assigns an operating system thread (such as POSIX threads or \texttt{std::thread}) to each agent or active intention.
@@ -640,3 +640,12 @@ This cooperative model provides three major benefits:
     \item \textbf{Strict Bounded Execution:} Each intention step completes in nanoseconds, guaranteeing that total cognitive work per frame scales linearly with the number of active intentions and stays comfortably within the frame budget.
     \item \textbf{Deterministic Replayability:} Because scheduling order and state progression are completely deterministic, simulation runs are 100\% reproducible, which is essential for game testing and network synchronization.
 \end{itemize}
+
+\subsection{Declarative AgentSpeak(L) Semantics vs. Imperative Extensions}
+\label{subsec:arc:rationale:declarative_vs_imperative}
+
+A critical design choice in our transpiler pipeline is strict adherence to the formal, declarative semantics of original AgentSpeak(L) \autocite{rao1995bdi,bordini2007jason}, intentionally omitting procedural imperative extensions such as inline \texttt{for} loops or nested \texttt{if-else} branches popularized by pragmatic additions to Jason.
+
+In traditional object-oriented or procedural programming, developers frequently structure decision-making via monolithic conditional ladders. In cognitive BDI architectures, however, embedding imperative \texttt{if-else} branching within plan bodies represents a recognized anti-pattern that violates the principle of practical deliberation. In pure AgentSpeak(L), branch selection is strictly delegated to the \textbf{Context Guard} of candidate plans (\texttt{+!goal : context <- body.}). This architectural separation guarantees that if the environmental belief base transitions during deliberation, the intention scheduler can dynamically select alternative applicable plans rather than executing a hardcoded procedural pathway.
+
+Furthermore, introducing unbounded imperative loops (\texttt{for}, \texttt{while}) within a plan step would break the non-blocking execution guarantee of the cognitive cycle. Under our cooperative interleaving model, each intention executes exactly one discrete atomic operational step per game frame tick, ensuring deterministic sub-microsecond latency ($\approx 0.28\,\mu\text{s}$) fully compatible with a 60~FPS rendering budget ($16.66\,\text{ms}$). Iterative behaviors are instead formalized declaratively through recursive sub-goal invocation (\texttt{!process([H|T])}) or vectorized internal actions (\texttt{.findall}, \texttt{.count}), allowing intention stepping to yield smoothly across frame boundaries.

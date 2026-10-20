@@ -1,0 +1,43 @@
+digraph HtnArchitecture {
+    rankdir=TB;
+    fontname="Helvetica";
+    fontsize=11;
+    nodesep=0.3;
+    ranksep=0.45;
+
+    node [fontname="Helvetica", fontsize=9, shape=record, style="filled,rounded", color="#343a40"];
+    edge [fontname="Helvetica", fontsize=8, color="#495057"];
+
+    // Compound Tasks
+    RootTask [label="{Root Compound Task|NeutralizeThreat}", fillcolor="#d0ebff", color="#1971c2", penwidth=1.5];
+
+    // Methods
+    subgraph cluster_methods {
+        label = "Domain Decomposition Methods (Conditional)";
+        style = "filled,rounded";
+        fillcolor = "#f8f9fa";
+        color = "#ced4da";
+
+        MethodAssault [label="{Method 1: DirectAssault|Context: Ammo &gt; 50% &amp; Dist &lt; 15m\l}", fillcolor="#fff9db", color="#f08c00"];
+        MethodSnipe [label="{Method 2: RangedAmbush|Context: HasSniper &amp; Dist &gt; 30m\l}", fillcolor="#fff9db", color="#f08c00"];
+    }
+
+    // Subtasks
+    TaskFlank [label="{Subtask (Compound)|FlankPosition}", fillcolor="#e7f5ff", color="#1971c2"];
+    TaskAim [label="{Primitive Task|AimAtTarget\l[executes in game]\l}", fillcolor="#d3f9d8", color="#2f9e44"];
+    TaskFire [label="{Primitive Task|FireWeapon\l[executes in game]\l}", fillcolor="#d3f9d8", color="#2f9e44", penwidth=1.5];
+
+    // Primitive leaf tasks
+    TaskCover [label="{Primitive Task|TakeHighGround\l[executes in game]\l}", fillcolor="#d3f9d8", color="#2f9e44"];
+    TaskSnipeFire [label="{Primitive Task|SnipeTarget\l[executes in game]\l}", fillcolor="#d3f9d8", color="#2f9e44"];
+
+    RootTask -> MethodAssault [label="decomposes"];
+    RootTask -> MethodSnipe [label="decomposes (alt)"];
+
+    MethodAssault -> TaskFlank;
+    TaskFlank -> TaskAim;
+    TaskAim -> TaskFire;
+
+    MethodSnipe -> TaskCover;
+    TaskCover -> TaskSnipeFire;
+}

@@ -1,6 +1,9 @@
 /**
  * @file Type.hpp
- * @brief Enumeration of data types supported by a Term in AgentSpeak.
+ * @brief Definition of data types supported by a logical Term in AgentSpeak.
+ * 
+ * This file enumerates the semantic categories of expressions and values
+ * handled by the BDI reasoning engine and the unification algorithm.
  */
 
 #ifndef BDI_TYPE_HPP
@@ -10,16 +13,37 @@ namespace bdi {
 
 /**
  * @enum Type
- * @brief Data types supported by a `Term` in AgentSpeak:
- * @li STRING: String constants (e.g. `"hello"`)
- * @li NUMBER: Numerical values (e.g. `42.0`, `3.14`)
- * @li VARIABLE: Unbound or bound variables (e.g. `X`, `Y`)
- * @li LIST: Complete Prolog-style lists (e.g. `[1, 2, 3]`)
- * @li LIST_CONS: `Cons` pairs for Prolog lists (e.g. `[Head|Tail]`)
- * @li COMPOUND: Structured predicates/functors (e.g. `temperature(room, 22.5)`)
+ * @brief Data types and syntactic forms representable within a `Term` structure:
+ * 
+ * @var Type::STRING
+ * Constant strings and zero-arity atomic functors (e.g., `"open_door"`, `"north"`).
+ * 
+ * @var Type::NUMBER
+ * Double-precision floating-point scalar values (e.g., `42.0`, `-3.14`).
+ * 
+ * @var Type::VARIABLE
+ * Logical variables identified by an alphanumeric identifier (e.g., `"X"`, `"Target"`), free or bound.
+ * 
+ * @var Type::LIST
+ * Finite Prolog-style sequence of terms (e.g., `[1, 2, 3]`), stored in contiguous arrays.
+ * 
+ * @var Type::LIST_CONS
+ * Head-tail cons cell pair used for partial list pattern matching (e.g., `[Head | Tail]`).
+ * 
+ * @var Type::COMPOUND
+ * Compound predicates or functional terms (e.g., `temperature(kitchen, 21.5)` or `send(agent1, msg)`).
  */
-enum Type { STRING, NUMBER, VARIABLE, LIST, LIST_CONS, COMPOUND };
+enum Type { 
+    STRING,    ///< Constant string or atomic functor
+    NUMBER,    ///< Real number (double)
+    VARIABLE,  ///< Logical variable
+    LIST,      ///< Closed list of terms
+    LIST_CONS, ///< Cons pair [Head|Tail]
+    COMPOUND   ///< Compound term / literal predicate
+};
 
-} 
+}
 
-#endif 
+#endif // BDI_TYPE_HPP
+
+ 

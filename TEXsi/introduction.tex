@@ -14,11 +14,27 @@ The \textbf{Belief-Desire-Intention} (\ac{BDI}) architecture represents one of t
 
 Within academia, \textbf{Jason} \autocite{bordini2007jason} represents one of the most prominent, expressive, and feature-complete platforms for BDI agent development. It implements the \textbf{AgentSpeak(L)} language and provides a rich standard library covering inter-agent communication, belief annotations, and reflective internal actions. However, Jason is implemented entirely on top of the \textbf{Java Virtual Machine} (JVM).
 
-This reliance introduces substantial architectural barriers in high-performance, real-time game engines. Chief among these is non-deterministic latency: automated JVM garbage collection introduces unpredictable pause times during execution cycles, directly violating frame budget constraints. Furthermore, the managed VM abstraction prevents deterministic memory layout optimizations, cache locality tuning, and manual allocation lifecycles. These shortcomings are critical because modern game loops demand rigorous real-time guarantees—typically bounded at $\le 16.6$\,ms at 60 FPS or $\le 8.3$\,ms at 120 FPS—even when coordinating hundreds of concurrent autonomous agents in shared virtual worlds \autocite{millington2019game}.
+This reliance introduces substantial architectural barriers in high-performance, real-time game engines. Chief among these is non-deterministic latency: automated JVM garbage collection introduces unpredictable pause times during execution cycles, directly violating frame budget constraints. Furthermore, the managed VM abstraction prevents deterministic memory layout optimizations, cache locality tuning, and manual allocation lifecycles. These shortcomings are critical because modern game loops demand rigorous real-time guarantees (typically bounded at $\le 16.6$\,ms at 60 FPS or $\le 8.3$\,ms at 120 FPS), even when coordinating hundreds of concurrent autonomous agents in shared virtual worlds \autocite{millington2019game}.
 
 While popular industry alternatives, such as \textbf{Behavior Trees} (BT) and \textbf{Goal-Oriented Action Planning} (GOAP), provide predictable execution profiles, they lack the declarative expressiveness, formal logic grounding, and explicit meta-level reasoning inherent to BDI architectures.
 
 Therefore, a clear gap remains between the \emph{high-level expressiveness} of declarative agent programming and the \emph{low-level performance requirements} of real-time game engines. Closing this gap is the main goal of this thesis.
+
+\section{Research Questions}
+\label{sec:intro:research_questions}
+
+To systematically investigate and resolve this fundamental architectural dichotomy, this thesis defines three guiding \textbf{Research Questions} (\textbf{RQ}):
+
+\begin{description}
+    \item[\textbf{RQ1 (Declarative AOT Transpilation and Semantic Fidelity):}] 
+    \emph{Can the complete operational semantics of declarative AgentSpeak(L), including belief annotations, First-Order Logic unification, Horn clause deduction, and dynamic plan trigger dispatching, be compiled Ahead-Of-Time into native, strongly typed C++17 state machines without sacrificing authorial declarative clarity or requiring an external runtime virtual machine?}
+    
+    \item[\textbf{RQ2 (Real-Time Determinism and Frame Budget Predictability):}] 
+    \emph{Can a native systems-level BDI architecture eliminate non-deterministic Garbage Collection pauses and bound cognitive deliberation latencies to strictly predictable sub-millisecond intervals, thereby satisfying the rigid frame budgets of modern 60~FPS ($16.6\,\text{ms}$) and 120~FPS ($8.3\,\text{ms}$) interactive graphical simulations?}
+    
+    \item[\textbf{RQ3 (Cache-Conscious Scalability and Algorithmic Efficiency):}] 
+    \emph{How significantly does combining a Data-Oriented memory layout (contiguous term vectors, Small String Optimization) with Tarjan's Disjoint-Set (Union-Find) unification improve computational throughput and per-agent memory footprint compared to established academic JVM-based object-graph interpreters when scaling across hundreds of concurrent autonomous agents?}
+\end{description}
 
 \section{Content and Structure of the Thesis}
 

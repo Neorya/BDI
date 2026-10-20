@@ -33,6 +33,12 @@ from test_transpiler_suite import TestTranspilerSuite
 from test_transpiler import TestTranspiler
 
 def run_python_unit_tests() -> bool:
+    """
+    @brief Executes Phase 1: Python unit tests for the AST transformer and Lark grammar.
+    @details Loads tests from `TestTranspilerSuite` and `TestTranspiler`, covering belief annotations,
+    Horn clauses, context guard normalization, and Jinja2 C++ code generation.
+    @return True if all tests pass, False otherwise.
+    """
     print("\n" + "=" * 70)
     print(" [PHASE 1/4] PYTHON UNIT TESTS (AST, Lark Grammar, Epistemic Sources)")
     print("=" * 70)
@@ -53,6 +59,12 @@ def run_python_unit_tests() -> bool:
     return True
 
 def run_cpp_resolution_test() -> bool:
+    """
+    @brief Executes Phase 2: C++ unit test validating the SLD Resolution Engine.
+    @details Compiles and runs `test_resolution.cpp` with g++ -std=c++17, verifying Martelli-Montanari
+    unification with Tarjan's Disjoint-Set union-find, occurs check, and backtrackable choice points.
+    @return True if compilation and SLD execution succeed, False otherwise.
+    """
     print("\n" + "=" * 70)
     print(" [PHASE 2/4] C++ UNIT TEST (SLD Unify Resolution Engine)")
     print("=" * 70)
@@ -88,6 +100,12 @@ def run_cpp_resolution_test() -> bool:
     return True
 
 def run_cpp_functional_validation() -> bool:
+    """
+    @brief Executes Phase 3: C++ functional test suites for agent perception, epistemic sources, and Horn deduction.
+    @details Generates static plan classes from `cleaner_robot.asl` and `smart_robot.asl`, compiles `test_bdi_validation.cpp`,
+    and executes 5 validation suites verifying belief addition/removal, asymmetric annotation unification, and Horn rules.
+    @return True if all 5 suites achieve 100% pass rate, False otherwise.
+    """
     print("\n" + "=" * 70)
     print(" [PHASE 3/4] C++ FUNCTIONAL TESTS (Smart Robot, Cleaner, Epistemic Sources, Horn)")
     print("=" * 70)
@@ -129,6 +147,14 @@ def run_cpp_functional_validation() -> bool:
     return True
 
 def run_mas_scenarios() -> bool:
+    """
+    @brief Executes Phase 4: Full Multi-Agent System (MAS) end-to-end integration scenarios (A to H).
+    @details For each scenario:
+    1. Transpiles participating agent .asl files into standalone C++ code.
+    2. Builds the simulation binary using g++ -std=c++17 -pthread.
+    3. Runs the compiled executable and matches console output against expected semantic tokens.
+    @return True if all 8 scenarios pass, False otherwise.
+    """
     print("\n" + "=" * 70)
     print(" [PHASE 4/4] MULTI-AGENT SYSTEM (MAS) END-TO-END SCENARIOS (8 Scenarios: A - H)")
     print("=" * 70)

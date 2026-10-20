@@ -20,7 +20,7 @@ According to the canonical definition established by Wooldridge and Jennings \au
 
 Within a multi-agent system, each agent maintains its own private knowledge base, goals, and capabilities. The primary advantage of adopting a multi-agent architecture lies in its ability to connect independent entities, enabling them to cooperate, negotiate, and coordinate their plans to accomplish both global system goals and individual objectives \autocite{sycara1998multiagent}.
 
-Cooperation among agents is achieved through several complementary mechanisms: direct message passing, where structured communicative acts are exchanged across dedicated network or memory mailboxes; environmental modification (\emph{stigmergy}), where agents interact indirectly by altering the shared environment—such as leaving spatial markers or trail tracks that other agents perceive to update their belief bases; and hierarchical organizational structures, where agents assume formalized roles and responsibilities that govern task delegation.
+Cooperation among agents is achieved through several complementary mechanisms: direct message passing, where structured communicative acts are exchanged across dedicated network or memory mailboxes; environmental modification (\emph{stigmergy}), where agents interact indirectly by altering the shared environment (such as leaving spatial markers or trail tracks that other agents perceive to update their belief bases); and hierarchical organizational structures, where agents assume formalized roles and responsibilities that govern task delegation.
 
 To formalize direct communication between autonomous agents, the Foundation for Intelligent Physical Agents established the international standard \textbf{FIPA-ACL} (Agent Communication Language) \autocite{fipa2002spec}. Unlike traditional imperative paradigms (such as REST APIs, RPC, or direct function invocations), communication between autonomous agents cannot force a receiver to execute an action against its internal goals or current beliefs.
 
@@ -228,7 +228,7 @@ While unification constitutes the atomic pattern-matching primitive of logic pro
 
 The fundamental distinction between the two processes lies in their scope: while unification is a local, low-level pattern-matching primitive that determines the minimal variable substitution $\theta$ making two individual literals syntactically identical, SLD resolution is the overarching search and control algorithm that proves whether a goal query can be derived deductively from a set of definite clauses. Starting from an initial goal $G_0$, it sequentially selects sub-goals, applies unification against candidate clauses in the knowledge base, and manages choice points and backtracking upon resolution failure.
 
-\subsubsection{Historical Evolution: From General Resolution to SLD}
+\subsubsection{Evolution of SLD Resolution}
 \label{sec:bg:agentspeak:foundations:sld:history}
 
 The principle of using resolution for automated theorem proving was introduced in 1965 by J. Alan Robinson \autocite{robinson1965resolution}. Robinson's general resolution principle operates over arbitrary clauses in Conjunctive Normal Form (CNF): given two complementary literals $A$ and $\neg B$ unifiable via MGU $\theta$, the rule eliminates both literals and merges the remaining disjuncts into a resolvent.
@@ -629,7 +629,7 @@ Crucially, modern memory controllers never transfer individual bytes across the 
 
 Furthermore, modern processors incorporate hardware prefetchers that continuously monitor data access streams. When memory is traversed with predictable, linear strides (as through a contiguous array), the prefetcher anticipates future reads and proactively loads succeeding cache lines from DRAM into the L1 cache before the CPU explicitly requests them, effectively hiding memory latency.
 
-\subsection{The Paradigm Shift: Object-Oriented vs. Data-Oriented Design}
+\subsection{Object-Oriented vs. Data-Oriented Design}
 For decades, commercial and academic software development was dominated by \textbf{Object-Oriented Programming} (OOP). OOP models software systems around human-centric conceptual abstractions: domain entities are encapsulated into objects bundling mutable state and polymorphic behavior. 
 
 While OOP provides valuable cognitive abstractions for high-level architectural decomposition, it exhibits severe micro-architectural deficiencies when applied to compute-intensive, real-time domains:
