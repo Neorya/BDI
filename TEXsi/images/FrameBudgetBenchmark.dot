@@ -1,42 +1,86 @@
 digraph FrameBudgetBenchmark {
-    rankdir=LR;
+    rankdir=TB;
     fontname="Helvetica";
-    fontsize=11;
-    node [shape=record, fontname="Helvetica", fontsize=9, style=filled, fillcolor="#ffffff", color="#212529"];
-    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+    fontsize=12;
+    compound=true;
 
-    subgraph cluster_budget {
-        label = "Total 60 FPS Engine Frame Budget: 16.66 ms (100.0%)";
-        style = "filled,rounded";
-        fillcolor = "#f8f9fa";
-        color = "#343a40";
+    node [fontname="Helvetica", shape=none, margin=0];
 
-        Scale [label="{Total Frame Time (16.66 ms)|{0 ms | 4.16 ms (25%) | 8.33 ms (50%) | 12.50 ms (75%) | 16.66 ms (100%)}}", fillcolor="#e9ecef"];
-    }
+    BudgetMatrix [label=<
+        <table border="0" cellborder="0" cellspacing="10" cellpadding="0">
+            <!-- Header Block: Total Frame Budget -->
+            <tr>
+                <td colspan="4" bgcolor="#212529" cellpadding="10">
+                    <font color="#ffffff" point-size="14"><b>Total 60 FPS Game Engine Frame Budget: 16.66 ms (100.0%)</b></font><br/>
+                    <font color="#ced4da" point-size="11">Standard real-time interactive game loop target window</font>
+                </td>
+            </tr>
 
-    subgraph cluster_agents {
-        label = "VESNAPRO C++ Deliberation Latency Under Concurrent Scaling (Single Tick)";
-        style = "filled,rounded";
-        fillcolor = "#e7f5ff";
-        color = "#1971c2";
+            <!-- Section 1: Deliberative Latency Under Scaling -->
+            <tr>
+                <td colspan="4" bgcolor="#1971c2" cellpadding="8">
+                    <font color="#ffffff" point-size="13"><b>VESNAPRO C++ Deliberative Latency Across Concurrent Agent Populations</b></font>
+                </td>
+            </tr>
+            <tr bgcolor="#e7f5ff">
+                <td border="1" color="#a5d8ff" cellpadding="6" width="130"><b>Agent Population</b></td>
+                <td border="1" color="#a5d8ff" cellpadding="6" width="130"><b>Single-Tick Latency</b></td>
+                <td border="1" color="#a5d8ff" cellpadding="6" width="140"><b>Frame Budget Fraction</b></td>
+                <td border="1" color="#a5d8ff" cellpadding="6" width="220"><b>Real-Time Execution Status</b></td>
+            </tr>
+            <tr bgcolor="#ffffff">
+                <td border="1" color="#dee2e6" cellpadding="6"><b>25 Agents</b></td>
+                <td border="1" color="#dee2e6" cellpadding="6">9.29 µs</td>
+                <td border="1" color="#dee2e6" cellpadding="6">0.06%</td>
+                <td border="1" color="#dee2e6" cellpadding="6" bgcolor="#d3f9d8"><font color="#2b8a3e"><b>Optimal (Instantaneous)</b></font></td>
+            </tr>
+            <tr bgcolor="#f8f9fa">
+                <td border="1" color="#dee2e6" cellpadding="6"><b>50 Agents</b></td>
+                <td border="1" color="#dee2e6" cellpadding="6">17.15 µs</td>
+                <td border="1" color="#dee2e6" cellpadding="6">0.10%</td>
+                <td border="1" color="#dee2e6" cellpadding="6" bgcolor="#d3f9d8"><font color="#2b8a3e"><b>Optimal (Instantaneous)</b></font></td>
+            </tr>
+            <tr bgcolor="#ffffff">
+                <td border="1" color="#dee2e6" cellpadding="6"><b>100 Agents</b></td>
+                <td border="1" color="#dee2e6" cellpadding="6">42.24 µs</td>
+                <td border="1" color="#dee2e6" cellpadding="6">0.25%</td>
+                <td border="1" color="#dee2e6" cellpadding="6" bgcolor="#d3f9d8"><font color="#2b8a3e"><b>Optimal (Negligible Overhead)</b></font></td>
+            </tr>
+            <tr bgcolor="#f8f9fa">
+                <td border="1" color="#dee2e6" cellpadding="6"><b>200 Agents</b></td>
+                <td border="1" color="#dee2e6" cellpadding="6">69.11 µs</td>
+                <td border="1" color="#dee2e6" cellpadding="6">0.41%</td>
+                <td border="1" color="#dee2e6" cellpadding="6" bgcolor="#d3f9d8"><font color="#2b8a3e"><b>Optimal (Crowd Simulation Ready)</b></font></td>
+            </tr>
+            <tr bgcolor="#ffffff">
+                <td border="1" color="#dee2e6" cellpadding="6"><b>500 Agents</b></td>
+                <td border="1" color="#dee2e6" cellpadding="6">170.60 µs (0.17 ms)</td>
+                <td border="1" color="#dee2e6" cellpadding="6">1.02%</td>
+                <td border="1" color="#dee2e6" cellpadding="6" bgcolor="#d3f9d8"><font color="#2b8a3e"><b>Optimal (Preserves 98.98% Budget)</b></font></td>
+            </tr>
+            <tr bgcolor="#ebfbee">
+                <td border="2" color="#2b8a3e" cellpadding="7"><b>1,000 Agents</b></td>
+                <td border="2" color="#2b8a3e" cellpadding="7"><b>359.71 µs (0.36 ms)</b></td>
+                <td border="2" color="#2b8a3e" cellpadding="7"><b>2.16% of 16.66 ms</b></td>
+                <td border="2" color="#2b8a3e" cellpadding="7" bgcolor="#b2f2bb"><font color="#0ca678" point-size="11"><b>STRICT REAL-TIME COMPLIANT</b></font></td>
+            </tr>
 
-        A25   [label="{25 Agents | Latency: 9.29 µs | Frame Fraction: 0.06% | Status: Optimal (Instantaneous)}", fillcolor="#d3f9d8", color="#2f9e44"];
-        A50   [label="{50 Agents | Latency: 17.15 µs | Frame Fraction: 0.10% | Status: Optimal (Sub-millisecond)}", fillcolor="#d3f9d8", color="#2f9e44"];
-        A100  [label="{100 Agents | Latency: 42.24 µs | Frame Fraction: 0.25% | Status: Optimal (Negligible Overhead)}", fillcolor="#d3f9d8", color="#2f9e44"];
-        A200  [label="{200 Agents | Latency: 69.11 µs | Frame Fraction: 0.41% | Status: Optimal (Crowd Simulation Ready)}", fillcolor="#d3f9d8", color="#2f9e44"];
-        A500  [label="{500 Agents | Latency: 170.60 µs | Frame Fraction: 1.02% | Status: Optimal (Preserves 98.98% Budget)}", fillcolor="#d3f9d8", color="#2f9e44"];
-        A1000 [label="{1,000 Agents | Latency: 359.71 µs (0.36 ms) | Frame Fraction: 2.16% | Status: Optimal (Preserves 97.84% for Render/Physics)}", fillcolor="#b2f2bb", color="#0ca678", style="filled,bold"];
-    }
-
-    subgraph cluster_available {
-        label = "Remaining Headroom for Host Engine";
-        style = "filled,rounded";
-        fillcolor = "#fff9db";
-        color = "#f08c00";
-
-        Headroom [label="{Available Game Budget (97.84%)|+ Physics Simulation (PhysX / 2D Engine)\l+ Graphics Rendering & Post-Processing\l+ Audio, UI & SceneTree Navigation\l}", fillcolor="#fff3bf", color="#f08c00"];
-    }
-
-    A25 -> A50 -> A100 -> A200 -> A500 -> A1000;
-    A1000 -> Headroom [label="Yields 16.30 ms", color="#0ca678", penwidth=1.5];
+            <!-- Section 2: Headroom Breakdown -->
+            <tr>
+                <td colspan="4" bgcolor="#e67700" cellpadding="8">
+                    <font color="#ffffff" point-size="13"><b>Available Frame Time for Host Game Engine: 16.30 ms (97.84%)</b></font>
+                </td>
+            </tr>
+            <tr bgcolor="#fff9db">
+                <td border="1" color="#ffd43b" cellpadding="6" colspan="2" align="left">
+                    <b>• Physics Simulation:</b> 2D / 3D Collision, RigidBody Steps<br/>
+                    <b>• Audio Processing:</b> Spatial Sound, DSP Mixing
+                </td>
+                <td border="1" color="#ffd43b" cellpadding="6" colspan="2" align="left">
+                    <b>• Graphics Pipeline:</b> Meshes, Shaders, Lighting, Post-Processing<br/>
+                    <b>• Gameplay Systems:</b> AnimationTrees, Camera, UI Layout
+                </td>
+            </tr>
+        </table>
+    >];
 }

@@ -4,7 +4,7 @@
 This chapter details the concrete software engineering artifacts, class hierarchies, data structures, and method signatures constituting the \emph{VESNAPRO C++} framework. 
 In accordance with the architectural design principles established in \Cref{ch:architecture}, the implementation bridges high-level declarative logic programming with real-time, interactive simulation environments. 
 
-To provide a comprehensive, rigorous, and logically structured exposition, this chapter is organized into four primary sections. \Cref{sec:impl:python} covers the Python-based AOT transpiler toolchain and the multi-stage source-to-source compilation pipeline that translates declarative AgentSpeak (\texttt{.asl}) scripts into optimized native C++17 translation units. \Cref{sec:impl:cpp} details the native runtime engine (\texttt{bdi\_core}), exposing its core data layouts, unification structures, indexed belief storage, SLD resolution, and deliberative execution loops. \Cref{sec:impl:game_engine} presents the native integration with the Godot 4 game engine via GDExtension, explaining the bidirectional communication model, asynchronous durative action tracking, and type marshalling. Finally, \Cref{sec:impl:summary} synthesizes the architectural achievements, structural guarantees, and runtime performance characteristics of the complete system.
+To provide a logically structured exposition, this chapter is organized into four primary sections. \Cref{sec:impl:python} covers the Python-based AOT transpiler toolchain and the multi-stage source-to-source compilation pipeline that translates declarative AgentSpeak (\texttt{.asl}) scripts into optimized native C++17 translation units. \Cref{sec:impl:cpp} details the native runtime engine (\texttt{bdi\_core}), exposing its core data layouts, unification structures, indexed belief storage, SLD resolution, and deliberative execution loops. \Cref{sec:impl:game_engine} presents the native integration with the Godot 4 game engine via GDExtension, explaining the bidirectional communication model, asynchronous durative action tracking, and type marshalling. Finally, \Cref{sec:impl:summary} synthesizes the architectural achievements, structural guarantees, and runtime performance characteristics of the complete system.
 
 To maintain an authoritative engineering specification without extraneous boilerplate, code listings throughout this chapter focus exclusively on the \textbf{core, principal classes}, exposing their structural member attributes and method signatures.
 
@@ -67,7 +67,7 @@ In Rao's original 1996 formulation, the syntax of an AgentSpeak(L) program was d
 where $\mathit{ag}$ denotes an agent specification, $\mathit{bs}$ is the initial set of beliefs, $\mathit{ps}$ is the plan library, $\mathit{te}$ represents a triggering event, $\mathit{ct}$ is the logical context guard, and $h$ is the plan body consisting of external actions $a$, sub-goals ($!g$), test goals ($?g$), or internal belief updates ($+b, -b$).
 
 \paragraph{Syntactic Limitations of Original AgentSpeak(L):}
-As evident from Equation~\eqref{eq:impl:agentspeak_original_bnf}, the original language specification was strictly minimal and lacked several essential constructs required for realistic agent development:
+As evident from Equation~\eqref{eq:impl:agentspeak_original_bnf}, the original language specification was  minimal and lacked several essential constructs required for realistic agent development:
 \begin{itemize}
     \item \textbf{Absence of Epistemic Annotations:} Rao's original syntax defined beliefs purely as standard first-order atomic predicates $\mathit{at}$, with no mechanism to track epistemic metadata or provenance (such as \texttt{[source(percept)]} or \texttt{[source(sender)]}). In practical multi-agent environments, provenance tracking is vital to differentiate direct sensory perceptions from beliefs communicated by other agents or internal hypotheses.
     \item \textbf{Absence of Deductive Horn Rules:} The original grammar only admitted ground facts in the belief base. It did not support Prolog-style deduction rules with antecedents (\texttt{literal :- context.}).
@@ -76,20 +76,25 @@ As evident from Equation~\eqref{eq:impl:agentspeak_original_bnf}, the original l
 \end{itemize}
 
 \paragraph{The Extended Lark Grammar (\texttt{Grammar.lark}):}
-To overcome these limitations while preserving mathematical rigor, the VESNAPRO transpiler implements an extended, modern EBNF grammar compiled via the Lark parsing engine. Listing~\ref{lst:impl:lark_grammar} highlights the core syntactic productions for plans, context guards, epistemic annotations, and trigger events, while the complete lexer, terminal tokens, and arithmetic factor rules are documented in \Cref{app:grammar}:
+To overcome these limitations while preserving mathematical rigor, the VESNAPRO transpiler implements an extended, modern EBNF grammar compiled via the Lark parsing engine. Listing~\ref{lst:impl:lark_grammar} highlights the core syntactic productions for plans, context guards, epistemic annotations, directives, assignments, and trigger events, while the complete lexer, terminal tokens, and arithmetic factor rules are documented in \Cref{app:grammar}:
 
 \noindent
 \begin{lstlisting}[language=Python, caption={Core extended AgentSpeak Lark grammar productions (\texttt{Grammar.lark})}, label={lst:impl:lark_grammar}]
 ?start: source
-source: (plan | belief | initial_goal)*
+source: (directive | plan | belief | initial_goal)*
 
+directive:    "{" /[^}]+/ "}"
 initial_goal: "!" literal "."
 belief:       literal [":-" context] "."
-plan:         trigger ":" context _LARROW body "."
+
+plan:         [plan_label] trigger [plan_context] _LARROW body "."
+            | [plan_label] trigger [plan_context] "."
+plan_label:   "@" (CNAME | VARIABLE) [annotations]
+plan_context: ":" context
 _LARROW.2:    "<-"
 
 trigger:      TRIGGER_TYPE literal
-TRIGGER_TYPE: "+!" | "-!" | "+?" | "-?" | "+" | "-"
+TRIGGER_TYPE: "+!" | "-!" | "+?" | "-?" | "-+" | "+" | "-"
 
 literal:      functor ["(" argument ("," argument)* ")"] [annotations]
 annotations:  "[" literal ("," literal)* "]"
@@ -102,17 +107,38 @@ context:      logical_expr | "true" -> true_context
                     | logical_conjunction "&" logical_negation -> logical_and
 ?logical_negation:    ("not" | "~") logical_negation -> logical_not
                     | primary_expr
+?primary_expr:       literal -> belief_check
+                    | comparison
+                    | internal_action
+                    | "(" logical_expr ")"
+
+comparison:   arith_expr COMPARE_OP arith_expr
+COMPARE_OP:   ">=" | "<=" | "==" | "\\==" | "\\=" | ">" | "<" | "="
 
 body:         step (";" step)*
 ?step:        parallel_goal | achievement_goal | test_goal 
             | mental_update | internal_action  | external_action
+            | assignment
+
+assignment:   VARIABLE "=" arith_expr
 \end{lstlisting}
+
+\paragraph{Language Extensions and Grammar Capabilities:}
+Compared to the minimal Rao specification, the extended grammar introduces several key capabilities:
+\begin{itemize}
+    \item \textbf{Ecosystem Directives (\texttt{directive}):} Delimited by curly braces \texttt{\{ include(...) \}} or \texttt{\{ register\_function(...) \}}, directives allow modular inter-agent file inclusion and preprocessor configurations without disrupting the declarative syntax.
+    \item \textbf{Plan Labels and Optional Guards/Bodies:} Plans support optional Jason-style symbolic labels (\texttt{@label}) with epistemic annotations, optional context guards (\texttt{plan\_context}, defaulting to \texttt{true} if omitted), and bodyless plans (\texttt{[plan\_label] trigger [plan\_context].}) for reactive event absorption without imperative actions.
+    \item \textbf{Atomic Belief Replacement (\texttt{-+}):} The trigger operator set includes \texttt{-+}, permitting atomic belief revision that replaces existing belief instances with new groundings in a single cycle.
+    \item \textbf{In-Context Internal Actions:} The production \texttt{?primary\_expr} admits \texttt{internal\_action}, allowing internal query predicates (e.g., math functions or introspection routines) to be evaluated directly within context guards.
+    \item \textbf{In-Body Variable Assignments (\texttt{assignment}):} Enables explicit arithmetic and unification assignments of the form \texttt{VARIABLE = arith\_expr} within the plan body, binding expressions dynamically into the active intention's substitution environment.
+    \item \textbf{Arbitrary Head-Tail List Decompositions:} The list expression grammar supports multi-element head decompositions (\texttt{list\_head\_tail: argument ("," argument)* "|" argument}), parsing patterns like \texttt{[H1, H2 | Tail]} recursively.
+\end{itemize}
 
 \paragraph{Deterministic LALR(1) Parsing and the \texttt{.2} Priority Modifier:}
 A central technical design decision in \texttt{Grammar.lark} is the usage of the explicit \texttt{.2} priority modifier attached to specific terminal productions, notably \texttt{\_LARROW.2} and \texttt{VARIABLE.2}:
 \begin{itemize}
     \item \textbf{Lexical Ambiguity between Plan Arrows and Relational Comparisons (\texttt{\_LARROW.2}):}
-    Because the transpiler relies on a strictly deterministic \textbf{LALR(1)} parser, the tokenizer processes the incoming character stream sequentially using a single-character lookahead window. 
+    Because the transpiler relies on a  deterministic \textbf{LALR(1)} parser, the tokenizer processes the incoming character stream sequentially using a single-character lookahead window. 
     In the AgentSpeak syntax, the left-arrow operator \texttt{<-} marks the transition from the plan context guard to the operational body (\texttt{plan: trigger ":" context \_LARROW body "."}). Concurrently, the context condition permits relational comparison expressions containing the standard less-than operator \texttt{<} (\texttt{COMPARE\_OP: ... | "<"}).
     
     Under standard lexing semantics without priority ranking, when the tokenizer encounters the character \texttt{<}, it faces an immediate prefix conflict: it could greedily emit the terminal \texttt{<} as a relational operator, prematurely categorizing it before verifying whether the succeeding character is a hyphen \texttt{-}. Such an early reduction would fatally misparse the plan arrow as an incomplete comparison expression, causing an immediate syntax error.
@@ -129,8 +155,6 @@ A central technical design decision in \texttt{Grammar.lark} is the usage of the
 
 The \texttt{AgentSpeakToData} class (located in \texttt{TRANSPILER/AgentSpeakToData.py}) extends \texttt{lark.Transformer}. It parses match tokens bottom-up, building intermediate typed dictionary representations reflecting the AST hierarchy.
 
-\noindent
-\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Python, caption={\texttt{AgentSpeakToData} class attributes and method signatures}]
 from lark import Transformer
 
@@ -142,6 +166,7 @@ class AgentSpeakToData(Transformer):
     def string_const(self, m: list) -> dict: ...
     def num_const(self, m: list) -> dict: ...
     def list_expr(self, m: list) -> dict: ...
+    def list_contents(self, m: list) -> list: ...
     def list_head_tail(self, m: list) -> dict: ...
     def literal(self, m: list) -> dict: ...
     def annotations(self, m: list) -> list: ...
@@ -152,11 +177,14 @@ class AgentSpeakToData(Transformer):
     def logical_not(self, m: list) -> dict: ...
     def belief_check(self, m: list) -> dict: ...
     def comparison(self, m: list) -> dict: ...
+    def context(self, m: list) -> dict: ...
     def arith_add(self, m: list) -> dict: ...
     def arith_sub(self, m: list) -> dict: ...
     def arith_mul(self, m: list) -> dict: ...
     def arith_div(self, m: list) -> dict: ...
     def arith_neg(self, m: list) -> dict: ...
+    def directive(self, m: list) -> dict: ...
+    def assignment(self, m: list) -> dict: ...
     def achievement_goal(self, m: list) -> dict: ...
     def test_goal(self, m: list) -> dict: ...
     def mental_update(self, m: list) -> dict: ...
@@ -165,27 +193,29 @@ class AgentSpeakToData(Transformer):
     def parallel_goal(self, m: list) -> dict: ...
     def body(self, m: list) -> list: ...
     def trigger(self, m: list) -> dict: ...
+    def plan_label(self, m: list) -> dict: ...
+    def plan_context(self, m: list) -> dict: ...
     def plan(self, m: list) -> dict: ...
     def initial_goal(self, m: list) -> dict: ...
+    def source(self, m: list) -> list: ...
 \end{lstlisting}
-\end{minipage}
 
 \subsubsection{Semantic Node Schemas and Extraction Rules}
 
 The transformation methods in \texttt{AgentSpeakToData} traverse parse tree nodes bottom-up, converting them into typed dictionaries. Rather than analyzing each helper method in isolation, the AST transformation can be organized into four cohesive functional categories:
 \begin{enumerate}
-    \item \textbf{Primitive Terms and Constants:} Extracts identifiers, strings, and numeric constants. Logical variables are tagged as \texttt{"variable"}; anonymous wildcards (\texttt{\_}) are dynamically replaced with synthesized identifiers (\texttt{\_\_anon\_k}) by incrementing \texttt{anon\_counter}. Bracketed sequences are mapped to homogeneous lists or Prolog head-tail pairs (\texttt{[H | T]}).
-    \item \textbf{Epistemic Beliefs and Rules:} Assembles predicate literals by binding functor identifiers, arguments, and bracketed source annotations (\texttt{[source(...)]}). For deductive Horn rules, \texttt{belief} preserves the rule's premise as a nested context guard dictionary (\texttt{head :- context.}).
-    \item \textbf{Context Guards and Logic:} Transforms context guards into structured boolean formulas. Bare literals become epistemic queries (\texttt{belief\_check}), boolean operators (\texttt{\&}, \texttt{|}, \texttt{not}) are mapped to binary and unary nodes, and relational comparisons (\texttt{>}, \texttt{<=}, etc.) or arithmetic operations (\texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}) retain their operand subtrees for C++ expression synthesis.
-    \item \textbf{Plans, Triggers, and Procedural Steps:} Encapsulates plan triggers (\texttt{+!}, \texttt{-!}, \texttt{+?}, \texttt{-?}, \texttt{+}, \texttt{-}) and constructs sequential body steps: synchronous achievement goals (\texttt{!}), parallel asynchronous goals (\texttt{!!}), test goals (\texttt{?}), mental updates (\texttt{+b}, \texttt{-b}), dot-prefixed internal actions (\texttt{.print}), and external environmental effectors.
+    \item \textbf{Primitive Terms and Constants:} Extracts identifiers, strings, and numeric constants. Logical variables are tagged as \texttt{"variable"}; anonymous wildcards (\texttt{\_}) are dynamically replaced with synthesized identifiers (\texttt{\_\_anon\_k}) by incrementing \texttt{anon\_counter}. Bracketed sequences are mapped to homogeneous lists or recursive Prolog head-tail pairs (\texttt{[H1, H2 | T]}).
+    \item \textbf{Directives, Epistemic Beliefs, and Rules:} Captures ecosystem directives (\texttt{"directive"}) containing raw inclusion code. Assembles predicate literals by binding functor identifiers, arguments, and bracketed source annotations (\texttt{[source(...)]}). For deductive Horn rules, \texttt{belief} preserves the rule's premise as a nested context guard dictionary (\texttt{head :- context.}).
+    \item \textbf{Context Guards and Logic:} Transforms context guards into structured boolean formulas. Bare literals become epistemic queries (\texttt{belief\_check}), internal actions are preserved as queries, boolean operators (\texttt{\&}, \texttt{|}, \texttt{not}) are mapped to binary and unary nodes, and relational comparisons (\texttt{>=}, \texttt{<=}, \texttt{==}, \texttt{\textbackslash==}, \texttt{\textbackslash=}, \texttt{>}, \texttt{<}, \texttt{=}) or arithmetic operations (\texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}) retain their operand subtrees for C++ expression synthesis.
+    \item \textbf{Plans, Triggers, and Procedural Steps:} Encapsulates plan triggers (\texttt{+!}, \texttt{-!}, \texttt{+?}, \texttt{-?}, \texttt{-+}, \texttt{+}, \texttt{-}), captures optional plan labels (\texttt{@label}), and constructs sequential body steps: synchronous achievement goals (\texttt{!}), parallel asynchronous goals (\texttt{!!}), test goals (\texttt{?}), mental updates (\texttt{+b}, \texttt{-b}, \texttt{-+b}), in-body variable assignments (\texttt{X = expr}), dot-prefixed internal actions (\texttt{.print}), and external environmental effectors.
 \end{enumerate}
 
-\Cref{tab:ast_node_schemas} provides the complete structural schema of the intermediate AST node dictionaries produced across these four categories.
+\Cref{tab:ast_node_schemas} provides the complete structural schema of the intermediate AST node dictionaries produced across these functional categories.
 
-\begin{table}[H]
+\begin{table}[htbp]
     \centering
-    \begin{adjustbox}{max width=\linewidth,center}
-    \small
+    \begin{adjustbox}{max width=\linewidth, max totalheight=0.82\textheight, keepaspectratio, center}
+    \footnotesize
     \begin{tabularx}{\linewidth}{l l >{\raggedright\arraybackslash}X}
         \toprule
         \rowcolor{tableheader}
@@ -199,9 +229,10 @@ The transformation methods in \texttt{AgentSpeakToData} traverse parse tree node
         \rowcolor{tablerowalt}
             & \texttt{"list\_head\_tail"}    & \texttt{\{"head": dict, "tail": dict\}} \\
         \midrule
-        \textbf{Epistemic Beliefs}
-            & \texttt{"literal"}             & \texttt{\{"functor": str, "args": list, "annotations": list\}} \\
+        \textbf{Directives \& Beliefs}
+            & \texttt{"directive"}           & \texttt{\{"raw": str\}} (e.g., \texttt{\{ include("...") \}}) \\
         \rowcolor{tablerowalt}
+            & \texttt{"literal"}             & \texttt{\{"functor": str, "args": list, "annotations": list\}} \\
             & \texttt{"belief"}              & \texttt{\{"functor", "args", "annotations", "context": dict | None\}} \\
         \midrule
         \textbf{Context Guards}
@@ -211,21 +242,26 @@ The transformation methods in \texttt{AgentSpeakToData} traverse parse tree node
             & \texttt{"logical\_not"}        & \texttt{\{"expr": dict\}} (negation-as-failure) \\
         \rowcolor{tablerowalt}
             & \texttt{"comparison"}         & \texttt{\{"left": dict, "op": str, "right": dict\}} \\
+            & \texttt{"internal\_action"}   & \texttt{\{"functor": str, "args": list\}} (in-guard action query) \\
+        \rowcolor{tablerowalt}
             & \texttt{"arith\_add"} \dots    & \texttt{\{"left": dict, "right": dict\}} \\
         \midrule
         \textbf{Plans \& Steps}
+            & \texttt{"plan\_label"}         & \texttt{\{"label": str\}} (\texttt{@name}) \\
+        \rowcolor{tablerowalt}
             & \texttt{"trigger"}             & \texttt{\{"trigger\_type": str, "literal": dict\}} \\
-        \rowcolor{tablerowalt}
             & \texttt{"achievement\_goal"}   & \texttt{\{"functor": str, "args": list\}} (\texttt{!goal}) \\
-            & \texttt{"parallel\_goal"}      & \texttt{\{"functor": str, "args": list\}} (\texttt{!!goal}) \\
         \rowcolor{tablerowalt}
+            & \texttt{"parallel\_goal"}      & \texttt{\{"functor": str, "args": list\}} (\texttt{!!goal}) \\
             & \texttt{"test\_goal"}          & \texttt{\{"functor": str, "args": list\}} (\texttt{?goal}) \\
-            & \texttt{"mental\_update"}      & \texttt{\{"op": str, "functor": str, "args": list\}} (\texttt{+b}, \texttt{-b}) \\
+        \rowcolor{tablerowalt}
+            & \texttt{"mental\_update"}      & \texttt{\{"op": str, "functor": str, "args": list, "annotations": list\}} (\texttt{+b}, \texttt{-b}, \texttt{-+b}) \\
+            & \texttt{"assignment"}         & \texttt{\{"var": dict, "val": dict\}} (\texttt{X = expr}) \\
         \rowcolor{tablerowalt}
             & \texttt{"internal\_action"}    & \texttt{\{"functor": str, "args": list\}} (\texttt{.action}) \\
             & \texttt{"external\_action"}    & \texttt{\{"functor": str, "args": list\}} \\
         \rowcolor{tablerowalt}
-            & \texttt{"plan"}                & \texttt{\{"trigger": dict, "context": dict, "body": list\}} \\
+            & \texttt{"plan"}                & \texttt{\{"trigger": dict, "context": dict, "body": list, "label": str | None\}} \\
         \bottomrule
     \end{tabularx}
     \end{adjustbox}
@@ -723,7 +759,7 @@ The translation scheme maps each logical operator to dedicated C++ control flow 
     \item \textbf{Relational Comparisons (\texttt{comparison}):} Computes left and right expressions using \texttt{render\_term\_inline\_eval} and executes native C++ comparisons (\texttt{>}, \texttt{<}, \texttt{>=}, \texttt{<=}, \texttt{==}, \texttt{!=}). If the relational test succeeds, it proceeds to downstream conditions.
     \item \textbf{Negation-as-Failure (\texttt{logical\_not}):} Wraps the negated formula inside an immediately invoked C++ lambda closure (\texttt{[\&]() -> bool \{ ... \}())}. The lambda evaluates the inner query: if any satisfying belief is found, it returns \texttt{false} (negation fails). Only if the search space is exhausted without a match does the lambda complete, allowing execution to proceed along the success path.
 \end{itemize}
-This translation replaces interpreted resolution loops with compiler-optimized native C++ iteration, delivering sub-microsecond context verification.
+This translation replaces interpreted resolution loops with compiler-optimized native C++ iteration, delivering context verification at the microsecond scale (mean $1.19\,\mu\text{s}$ for trigger matching, unification and context check, see \Cref{tab:percentile_stats}).
 
 \subsubsection{Trigger Matching Method (\texttt{match})}
 
@@ -915,7 +951,7 @@ The native runtime library (\texttt{bdi\_core}) implements an autonomous, header
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=\textwidth]{images/BDIClassDiagram.pdf}
+    \includegraphics[width=0.90\textwidth]{images/BDIClassDiagram.pdf}
     \caption{UML Class Diagram of the native C++ BDI Core Runtime (\texttt{CPP\_LIB/}).}
     \label{fig:impl:bdi_uml_classes}
 \end{figure}
@@ -1303,7 +1339,7 @@ The operational semantics of the native agent is governed by the \texttt{reasoni
     \label{fig:impl:reasoning_sequence}
 \end{figure}
 
-At each invocation of \texttt{reasoningCycle()}, the agent advances its cognitive state through five strictly ordered phases:
+At each invocation of \texttt{reasoningCycle()}, the agent advances its cognitive state through five ordered phases:
 
 \paragraph{Phase 1: Message Consumption and FIPA-ACL Decoding}
 The cycle begins by acquiring a fine-grained mutex on the agent's incoming mailbox (\texttt{mailbox\_mutex}) and popping the oldest pending communicative act. The message is interpreted according to its FIPA-ACL performative:
@@ -1333,7 +1369,7 @@ If the intention pool is non-empty, the scheduler advances exactly one step of t
     \item \textbf{Failure and Fallback Activation (\texttt{FAILED}):} If an environmental action fails or an intermediate precondition is violated, the goal is registered in \texttt{failed\_goals} and a failure event (\texttt{-!goal}) is immediately posted to \texttt{event\_queue}. This enables contingency plans matching the failure trigger to engage autonomously, implementing robust self-healing behaviour.
 \end{itemize}
 
-By structuring each iteration as an atomic, non-blocking time-slice, the entire \texttt{reasoningCycle()} executes in sub-microsecond latency ($\sim 1.0\text{--}1.5\,\mu s$), completely eliminating thread synchronization bottlenecks and ensuring full compatibility with high-framerate real-time game engine budgets.
+By structuring each iteration as an atomic, non-blocking time-slice, the entire \texttt{reasoningCycle()} executes in about one microsecond (mean $1.34\,\mu\text{s}$, 99th percentile $1.95\,\mu\text{s}$), avoiding thread synchronization bottlenecks and remaining compatible with high-framerate real-time game engine budgets.
 
 \subsection{\texttt{bdi::Plan}: Abstract Base Class for Compiled Plans}
 \label{subsec:impl:plan}
@@ -1462,7 +1498,7 @@ The structures define the messaging contracts as follows:
 \section{Game Engine Integration via GDExtension}
 \label{sec:impl:game_engine}
 
-A primary objective of \emph{VESNAPRO C++} is providing zero-overhead interoperability with real-time game engines. The framework integrates directly with the \textbf{Godot 4} engine via its \textbf{GDExtension} C++ ABI. This section describes how communication between the native BDI cognitive engine and the game simulation is structured.
+A primary objective of \emph{VESNAPRO C++} is providing low-overhead, in-process interoperability with real-time game engines. The framework integrates directly with the \textbf{Godot 4} engine via its \textbf{GDExtension} C++ ABI. This section describes how communication between the native BDI cognitive engine and the game simulation is structured.
 
 \subsection{Architecture of the GDExtension Bridge}
 \label{subsec:impl:gdextension_arch}
@@ -1668,7 +1704,33 @@ The marshalling routines convert between first-order logic terms and Godot dynam
     \end{itemize}
 \end{itemize}
 
+\subsection{Godot Editor Tooling: \texttt{EditorPlugin} and \texttt{BDIAgentNode}}
+\label{subsec:impl:godot_editor_plugin}
+
+In addition to the low-level C++ GDExtension core, the framework packages high-level engine tooling implemented in GDScript as an official Godot addon (\texttt{addons/bdi\_agent/}). This tooling bridges the gap between the C++ compilation pipeline and Godot's visual design environment, enabling developers to modify, transpile, and recompile cognitive classes without opening an external terminal.
+
+\subsubsection{Toolbar Action Injection and Build Orchestration (\texttt{bdi\_plugin.gd})}
+The \texttt{bdi\_plugin.gd} script extends Godot's \texttt{EditorPlugin}. Running with the \texttt{@tool} pragma directly inside the running editor process, it integrates into the engine's lifecycle:
+\begin{itemize}
+    \item \textbf{Toolbar Modification (\texttt{\_enter\_tree}):} Instantiates a native UI button labeled \texttt{"Transpile ASL"} and mounts it directly into Godot's primary top toolbar via \texttt{add\_control\_to\_container(CONTAINER\_TOOLBAR, btn)}. It also registers the custom node type \texttt{BDIAgentNode} into the editor's node creation catalog.
+    \item \textbf{Autonomous Transpilation and Build Orchestration (\texttt{\_on\_transpile\_pressed}):} When clicked, the callback automates the full compilation toolchain:
+    \begin{enumerate}
+        \item Traverses \texttt{res://asl/}, gathering all declarative agent source files. If the directory is uninitialized, it automatically provisions baseline demonstration agents.
+        \item Resolves absolute host filesystem paths using \texttt{ProjectSettings.globalize\_path()} and executes \texttt{python3 Transpiler.py --godot} through Godot's non-blocking \texttt{OS.execute()}.
+        \item Upon code generation, it immediately triggers the SCons build automation system (\texttt{scons -C ... platform=linux target=template\_debug}), compiling the native C++ plan classes and refreshing the GDExtension shared library in \texttt{res://bin/}.
+        \item Diagnostic compilation outputs are piped live into the Godot Editor Output Dock, notifying the developer of build success or lexical/semantic errors without leaving the editor.
+    \end{enumerate}
+\end{itemize}
+
+\subsubsection{Visual Scene Integration Wrapper (\texttt{bdi\_agent\_node.gd})}
+The \texttt{bdi\_agent\_node.gd} script acts as a high-level GDScript façade for the native C++ class:
+\begin{itemize}
+    \item \textbf{Exported Inspector Configuration:} Declares \texttt{@export var agent\_name: String}, \texttt{@export var cycles\_per\_frame: int}, and \texttt{@export var active: bool}, exposing these parameters directly inside Godot's Inspector dock for visual tweaking.
+    \item \textbf{Dynamic \texttt{ClassDB} Instantiation:} During \texttt{\_ready()}, it queries Godot's reflection system via \texttt{ClassDB.can\_instantiate("BDIAgentNative")}, instantiates the underlying C++ node, mounts it as a child in the SceneTree, and connects its C++ \texttt{environment\_action} signal to GDScript.
+    \item \textbf{Runtime Agent Manipulation API:} Provides idiomatic GDScript functions (\texttt{add\_belief}, \texttt{remove\_belief}, \texttt{check\_belief}, \texttt{post\_event}) that marshal script data types and forward commands to the internal C++ agent instance.
+\end{itemize}
+
 \section{Implementation Summary}
 \label{sec:impl:summary}
 
-The classes presented across \Cref{sec:impl:python,sec:impl:cpp,sec:impl:game_engine} collectively realize a robust, type-safe, and cache-conscious BDI implementation. By replacing dynamic tree-walking interpreters with ahead-of-time synthesized C++ plan classes and pairing them with contiguous tagged-union terms, iterative SLD resolution, and a native GDExtension bridge into Godot 4, the framework achieves sub-microsecond reasoning latency compatible with 60~FPS real-time game engine budgets.
+The classes presented across \Cref{sec:impl:python,sec:impl:cpp,sec:impl:game_engine} collectively realize a robust, type-safe, and cache-conscious BDI implementation. By replacing dynamic tree-walking interpreters with ahead-of-time synthesized C++ plan classes and pairing them with contiguous tagged-union terms, iterative SLD resolution, and a native GDExtension bridge into Godot 4, the framework reaches a reasoning cycle of about $1.34\,\mu\text{s}$, compatible with 60~FPS real-time game engine budgets.

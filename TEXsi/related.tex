@@ -6,9 +6,9 @@ This chapter surveys the state of the art in agent behavior modeling across vide
 \section{Game AI Architectures and Interactive Simulations}
 \label{sec:rw:game_ai}
 
-In modern video game development and interactive real-time simulations, managing Non-Player Character (NPC) behavior is strictly bound to unforgiving computational constraints \autocite{gregory2018game,millington2019game}. The full cognitive cycle, spanning \emph{perception}, \emph{deliberation}, and \emph{action execution}, must complete reliably within the fractional time slice of a single graphical frame. 
+In modern video game development and interactive real-time simulations, managing Non-Player Character (NPC) behavior is  bound to unforgiving computational constraints \autocite{gregory2018game,millington2019game}. The full cognitive cycle, spanning \emph{perception}, \emph{deliberation}, and \emph{action execution}, must complete reliably within the fractional time slice of a single graphical frame. 
 
-At a standard display refresh rate of \textbf{60 FPS}, the total frame budget is approximately \textbf{16.6\,ms} (shrinking to \textbf{8.3\,ms} at \textbf{120 FPS}). Because the majority of this time is consumed by graphical rendering, physics calculations, and spatial audio processing, the Artificial Intelligence subsystem is typically restricted to a tight window of \textbf{1.0 to 2.5\,ms per frame}. Furthermore, execution must be strictly \emph{deterministic}, avoiding erratic latency spikes or runtime stalls (\emph{hitches}).
+At a standard display refresh rate of \textbf{60 FPS}, the total frame budget is approximately \textbf{16.6\,ms} (shrinking to \textbf{8.3\,ms} at \textbf{120 FPS}). Because the majority of this time is consumed by graphical rendering, physics calculations, and spatial audio processing, the Artificial Intelligence subsystem is typically restricted to a tight window of \textbf{1.0 to 2.5\,ms per frame}. Execution must be  \emph{deterministic}, avoiding erratic latency spikes or runtime stalls (\emph{hitches}).
 
 To meet these demanding real-time guarantees, the gaming industry has developed and refined several primary decision-making architectures, ranging from reactive state machines to hierarchical trees, heuristic planners, and mathematical utility models.
 
@@ -26,7 +26,7 @@ Finite State Machines \autocite{millington2019game}, alongside their hierarchica
 
 In terms of runtime performance, Finite State Machines offer two clear advantages: state transitions execute in $\mathcal{O}(1)$ constant time with minimal memory allocations, making them exceptionally fast, while their conceptual simplicity makes them straightforward to author and debug for basic, predictable behaviors (such as a guard alternating between patrol, alert, and attack states). 
 
-However, FSMs suffer from well-documented limitations in complex virtual environments. As behavioral requirements grow, the number of required states and transitions expands combinatorially ($\mathcal{O}(n^2)$), quickly leading to tangled, unmaintainable state graphs known as the state explosion problem. Furthermore, FSMs operate purely reactively without explicit models of beliefs, desires, or internal deliberation, preventing agents from dynamically resolving conflicting goals or replanning when unexpected environmental changes occur.
+However, FSMs suffer from well-documented limitations in complex virtual environments. As behavioral requirements grow, the number of required states and transitions expands combinatorially ($\mathcal{O}(n^2)$), quickly leading to tangled, unmaintainable state graphs known as the state explosion problem.  FSMs operate purely reactively without explicit models of beliefs, desires, or internal deliberation, preventing agents from dynamically resolving conflicting goals or replanning when unexpected environmental changes occur.
 
 \subsection{Behavior Trees (BT)}
 \label{sec:rw:game_ai:bt}
@@ -47,7 +47,7 @@ At every cycle, each visited node evaluates its logic and returns one of three e
     \item \texttt{RUNNING}: The task spans multiple frames and is still actively executing.
 \end{itemize}
 
-Nodes are fundamentally categorized into two functional classes:
+Nodes are categorized into two functional classes:
 \begin{itemize}
     \item \textbf{Control Nodes (Composite Nodes):}
     \begin{itemize}
@@ -58,7 +58,7 @@ Nodes are fundamentally categorized into two functional classes:
     \item \textbf{Leaf Nodes (Execution Nodes):}
     \begin{itemize}
         \item \emph{Action Nodes:} Execute concrete game operations (e.g., pathfinding, playing animations). These are typically durative and return \texttt{RUNNING} across multiple frames until finished.
-        \item \emph{Condition Nodes:} Instantaneous atomic tests evaluating boolean predicates against the world state or blackboard data, returning strictly \texttt{SUCCESS} or \texttt{FAILURE}.
+        \item \emph{Condition Nodes:} Instantaneous atomic tests evaluating boolean predicates against the world state or blackboard data, returning \texttt{SUCCESS} or \texttt{FAILURE}.
     \end{itemize}
 \end{itemize}
 
@@ -80,7 +80,7 @@ Introduced by Jeff Orkin in the landmark title \emph{F.E.A.R.} \autocite{orkin20
 
 Instead of hard-coding command sequences, an agent possesses a pool of atomic actions, each annotated with necessary \textbf{preconditions} and resulting \textbf{effects}. When an objective (\emph{Goal}) is adopted, a graph search algorithm (typically \textbf{A*}) explores the state space in reverse from the goal state to the current world state, synthesizing an optimal, least-cost sequence of actions at runtime.
 
-GOAP enables emergent behaviors: agents can formulate multi-step action sequences to overcome unforeseen obstacles without requiring designers to script every possible situation explicitly. Furthermore, action definitions remain decoupled, since adding a new capability requires only specifying its preconditions and effects rather than modifying existing procedural scripts.
+GOAP enables emergent behaviors: agents can formulate multi-step action sequences to overcome unforeseen obstacles without requiring designers to script every possible situation explicitly. Action definitions remain decoupled, since adding a new capability requires only specifying its preconditions and effects rather than modifying existing procedural scripts.
 
 However, the primary drawback of GOAP is the computational cost of runtime A* search over large state spaces. This search overhead limits the number of agents that can replan concurrently within a single frame budget. In addition, world state representations in GOAP are typically restricted to boolean vectors or primitive dictionaries, lacking the expressive power of structured first-order logic terms.
 
@@ -100,7 +100,7 @@ Unlike GOAP, which searches unstructured state spaces from scratch, HTN planning
 
 By combining structured decomposition rules, HTN planning provides strong authorial control and search efficiency: the decomposition tree significantly restricts the search space compared to flat A* search, while naturally representing complex, multi-stage tactical procedures spanning long time horizons.
 
-Conversely, HTN systems suffer from decomposition rigidity: every valid decomposition path must be anticipated and authored beforehand, meaning that unmodeled world states can easily cause the planner to fail. Furthermore, despite conceptual similarities to BDI plan expansion, standard game HTN systems operate over static, imperative data structures rather than first-order logic terms, lacking formal Horn clause deduction and variable unification.
+Conversely, HTN systems suffer from decomposition rigidity: every valid decomposition path must be anticipated and authored beforehand, meaning that unmodeled world states can easily cause the planner to fail. Despite conceptual similarities to BDI plan expansion, standard game HTN systems operate over static, imperative data structures rather than first-order logic terms, lacking formal Horn clause deduction and variable unification.
 
 \subsection{Utility-Based AI}
 \label{sec:rw:game_ai:utility}
@@ -116,7 +116,7 @@ Utility-based decision systems (\emph{Utility AI}) \autocite{millington2019game}
 
 Utility AI excels at generating smooth, nuanced behavior by replacing rigid binary conditions with continuous mathematical response curves. This facilitates natural priority arbitration among competing goals (such as balancing self-preservation against offensive tactics) without sudden, jarring transitions.
 
-Nonetheless, utility systems present substantial engineering challenges. Calibrating interdependent curves and numeric weights across dozens of candidate behaviors becomes increasingly difficult as game complexity grows. More fundamentally, utility evaluators cannot natively capture causal dependencies, multi-step temporal plans, or symbolic memory, limiting their applicability for high-level tactical coordination.
+Nonetheless, utility systems present substantial engineering challenges. Calibrating interdependent curves and numeric weights across dozens of candidate behaviors becomes increasingly difficult as game complexity grows. More utility evaluators cannot natively capture causal dependencies, multi-step temporal plans, or symbolic memory, limiting their applicability for high-level tactical coordination.
 
 \section{The BDI Paradigm and Declarative Agent Languages}
 \label{sec:rw:bdi_languages}
@@ -130,7 +130,7 @@ The \textbf{Belief-Desire-Intention} (BDI) architecture, formalized by Rao and G
 
 \subsection{AgentSpeak(L) and the Jason Platform}
 \label{sec:rw:bdi_languages:jason}
-To translate BDI theory into a concrete and rigorous computational model, Rao formulated the logical language \textbf{AgentSpeak(L)} \autocite{rao1996agentspeak}.
+To translate BDI theory into a concrete computational model, Rao formulated the logical language \textbf{AgentSpeak(L)} \autocite{rao1996agentspeak}.
 AgentSpeak(L) bridges formal logic programming with reactive planning: an agent's mental state is composed of a dynamic database of First-Order Logic beliefs, an event queue capturing sensory stimuli and goal adoptions, and a predefined catalog of procedural rules termed the \emph{Plan Library}.
 
 Each plan adheres to the canonical declarative syntax:
@@ -145,7 +145,7 @@ where:
 \end{itemize}
 
 \paragraph{The Jason Platform: Practical Extensions and Industry Benchmark:}
-The most comprehensive, authoritative, and widely adopted implementation of AgentSpeak is \textbf{Jason} \autocite{bordini2007jason}, an open-source interpreter developed in Java by Rafael H. Bordini, Jomi F. H{\"u}bner, and Michael Wooldridge. 
+The most widely adopted implementation of AgentSpeak is \textbf{Jason} \autocite{bordini2007jason}, an open-source interpreter developed in Java by Rafael H. Bordini, Jomi F. H{\"u}bner, and Michael Wooldridge. 
 
 Jason elevated AgentSpeak from an idealized theoretical calculus to a full-featured, practical programming platform for Multi-Agent Systems (MAS) through key architectural enhancements:
 \begin{itemize}
@@ -178,7 +178,7 @@ Despite its preeminence in academic research, autonomous simulation, and multi-a
 
 These shortcomings highlight that the barrier preventing declarative BDI agents from entering mainstream game development is not a conceptual flaw in the BDI paradigm or the AgentSpeak language, but rather an \emph{architectural mismatch caused by JVM runtime interpretation, unmanaged multi-threading, and decoupled process bridges}.
 
-This fundamental realization provides the primary scientific and architectural rationale for the solution presented in this thesis: \textbf{VESNAPRO C++} retains the declarative power, belief annotations, and formal reasoning semantics of Jason/AgentSpeak, but compiles plans \emph{Ahead-Of-Time} (AOT) into native, strongly typed C++17 state machines that execute cooperatively within the host engine's frame tick with \textbf{zero garbage collection overhead}.
+This realization provides the primary scientific and architectural rationale for the solution presented in this thesis: \textbf{VESNAPRO C++} retains the declarative power, belief annotations, and formal reasoning semantics of Jason/AgentSpeak, but compiles plans \emph{Ahead-Of-Time} (AOT) into native, strongly typed C++17 state machines that execute cooperatively within the host engine's frame tick with \textbf{zero garbage collection overhead}.
 
 \subsection{Alternative BDI Platforms}
 \label{sec:rw:bdi_languages:other_bdi}
@@ -190,7 +190,7 @@ In parallel with Jason, the multi-agent systems community has developed several 
     \item \textbf{GOAL (Goal-Oriented Agent Language)} \autocite{hindriks2009goal}: Structures agent decision-making around declarative goals and mental state transitions, providing strong logical guarantees regarding goal commitment and termination.
 \end{itemize}
 
-Although these platforms provide sophisticated theoretical abstractions, they all rely on interpreted execution over managed virtual machines (JVM), remaining fundamentally incompatible with the hard temporal constraints of real-time game engines.
+Although these platforms provide sophisticated theoretical abstractions, they all rely on interpreted execution over managed virtual machines (JVM), remaining  incompatible with the hard temporal constraints of real-time game engines.
 
 \section{BDI Integration in Game Engines}
 \label{sec:rw:bdi_in_games}
@@ -237,7 +237,7 @@ A structural contrast between the conventional decoupled architecture (reliant o
 To bypass network socket overhead, some works have investigated \emph{in-process embedding} of the JVM directly inside the game process via the \textbf{Java Native Interface} (JNI).
 
 \paragraph{Limitations:}
-Although JNI eliminates socket latency, continuous passing of object references and repeated data marshaling between C++ native memory and the Java heap imposes substantial CPU overhead. Furthermore, it does not eliminate JVM Garbage Collection pauses and introduces severe cross-compilation complexity on constrained platforms (e.g., game consoles or mobile devices).
+Although JNI eliminates socket latency, continuous passing of object references and repeated data marshaling between C++ native memory and the Java heap imposes substantial CPU overhead. It does not eliminate JVM Garbage Collection pauses and introduces severe cross-compilation complexity on constrained platforms (e.g., game consoles or mobile devices).
 
 \section{Native BDI Implementations and AOT Compilation}
 \label{sec:rw:native_bdi}
@@ -249,7 +249,7 @@ Confronted with the performance bottlenecks of Java-based interpreters, research
 
 Targeting platforms with strict real-time constraints (such as robotics and embedded systems), native C++ BDI frameworks have been developed (such as \emph{LightBDI} and various \emph{ROS-BDI} nodes).
 
-However, existing native C++ BDI frameworks present significant limitations for game development. Chief among these is the absence of an Ahead-of-Time transpiler: developers must write agent behaviors imperatively by hand in C++, subclassing abstract plan classes, writing manual lambda preconditions, and storing variables in untyped mapping structures (\texttt{std::map<std::string, Variant>}). This hand-written boilerplate is error-prone and sacrifices declarative clarity. Furthermore, without compile-time type specialization, these engines interpret logical expressions at runtime via recursive graph traversals, causing cache misses. Finally, because they were developed primarily for robotics, they lack native integration with game engine scene graphs, physics signals, and per-frame tick budgets.
+However, existing native C++ BDI frameworks present significant limitations for game development. Chief among these is the absence of an Ahead-of-Time transpiler: developers must write agent behaviors imperatively by hand in C++, subclassing abstract plan classes, writing manual lambda preconditions, and storing variables in untyped mapping structures (\texttt{std::map<std::string, Variant>}). This hand-written boilerplate is error-prone and sacrifices declarative clarity. Without compile-time type specialization, these engines interpret logical expressions at runtime via recursive graph traversals, causing cache misses. Because they were developed primarily for robotics, they lack native integration with game engine scene graphs, physics signals, and per-frame tick budgets.
 
 \subsection{AOT Compilation of Agent Languages}
 \label{sec:rw:native_bdi:aot_compilation}
@@ -269,7 +269,7 @@ Unlike academic JVM-based BDI platforms relying on IPC bridges, \emph{VESNAPRO C
 \begin{enumerate}
     \item \textbf{Dedicated AOT Transpiler:} An Ahead-Of-Time compiler translates declarative AgentSpeak source files (\texttt{.asl}) directly into modern, strongly typed C++17 classes. Developers retain high-level declarative clarity without writing manual C++ boilerplate.
     \item \textbf{High-Performance Unification via Union-Find:} The C++ inference engine incorporates an optimized unification algorithm grounded in the \textbf{Disjoint-Set (Union-Find)} data structure \autocite{tarjan1975unionfind}, significantly speeding up variable pattern matching compared to traditional recursive algorithms.
-    \item \textbf{In-Engine Game Loop Integration:} The resulting framework compiles as a native extension (via Godot 4 \textbf{GDExtension}, or C++ plugins for Unreal Engine and Unity), ensuring deterministic, time-sliced reasoning executed directly inside the engine's frame tick with \textbf{zero GC pauses} and \textbf{zero IPC latency}.
+    \item \textbf{In-Engine Game Loop Integration:} The resulting framework compiles as a native extension (via Godot 4 \textbf{GDExtension}, or C++ plugins for Unreal Engine and Unity), ensuring deterministic, time-sliced reasoning executed directly inside the engine's frame tick with \textbf{no GC pauses} and \textbf{no IPC latency} by construction.
 \end{enumerate}
 
 The following comparative analysis synthesizes the key differentiators of the surveyed architectures against the proposed solution across six critical dimensions, summarized in \Cref{tab:rw:comparative_taxonomy}: logical expressiveness, term unification, decision complexity, runtime determinism, inter-process overhead, and compilation strategy.
@@ -300,7 +300,7 @@ The following comparative analysis synthesizes the key differentiators of the su
 \end{table}
 
 \paragraph{Logical Expressiveness.}
-Traditional game AI architectures operate at fundamentally lower levels of logical abstraction. \textbf{FSM/HFSM} models encode behavior as discrete state transitions with no symbolic reasoning capability. \textbf{Behavior Trees} introduce hierarchical task decomposition but remain limited to boolean evaluations on shared blackboard variables. \textbf{GOAP} and \textbf{HTN} planners advance to propositional state representations, yet still lack first-order predicate logic, belief annotations, and Horn clause inference. In contrast, both \textbf{Jason} and \textbf{VESNAPRO C++} support the full AgentSpeak specification, providing maximum logical expressiveness with structured terms, logical variables, and rule-based belief queries. Native C++ frameworks such as \textbf{LightBDI} achieve medium-to-high expressiveness, but require developers to encode agent logic imperatively rather than declaratively.
+Traditional game AI architectures operate at lower levels of logical abstraction. \textbf{FSM/HFSM} models encode behavior as discrete state transitions with no symbolic reasoning capability. \textbf{Behavior Trees} introduce hierarchical task decomposition but remain limited to boolean evaluations on shared blackboard variables. \textbf{GOAP} and \textbf{HTN} planners advance to propositional state representations, yet still lack first-order predicate logic, belief annotations, and Horn clause inference. In contrast, both \textbf{Jason} and \textbf{VESNAPRO C++} support the full AgentSpeak specification, providing maximum logical expressiveness with structured terms, logical variables, and rule-based belief queries. Native C++ frameworks such as \textbf{LightBDI} achieve medium-to-high expressiveness, but require developers to encode agent logic imperatively rather than declaratively.
 
 \paragraph{Term Unification.}
 First-order term unification is entirely absent in FSM, Behavior Tree, GOAP, and HTN architectures, which rely on direct variable lookups or propositional matching. Jason implements full syntactic unification within the JVM, incurring managed-memory overhead. LightBDI provides runtime unification through dynamically typed data structures. VESNAPRO C++ implements a compile-time optimized unification engine based on the \textbf{Union-Find} data structure with union-by-rank and path compression, achieving near-constant amortized cost per unification step ($\mathcal{O}(\alpha(n))$, where $\alpha$ denotes the inverse Ackermann function).

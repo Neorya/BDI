@@ -1,39 +1,130 @@
 /**
- * @file main.cpp
- * @brief Entry point del Sistema Multi-Agente generato.
+ * @file Main_template.j2
+ * @brief Jinja2 template for generating the entry point (main.cpp) of the standalone Multi-Agent System (MAS).
  * 
- * Questo file istanzia gli agenti e avvia il ciclo di ragionamento.
- * Generato automaticamente dal transpiler.
+ * This template takes the list of agents translated by the transpiler and synthesizes
+ * the `main.cpp` source file. The generated file handles:
+ * - Instantiating BDI agents (`bdi::Agent`).
+ * - Registering compiled static plans.
+ * - Initializing the knowledge base (facts and deductive rules).
+ * - Spawning a dedicated persistent C++ thread for each agent (`std::thread`).
+ * - Running reasoning cycles (`reasoningCycle`) in parallel.
+ * 
+ * @param agents List of agent objects containing name, plans, beliefs, and logical rules.
  */
 #include <iostream>
 #include <vector>
-#include <unistd.h>
-#include <future>
+#include <thread>
+#include <atomic>
+#include <chrono>
 #include "../CPP_LIB/bdi_core.hpp"
 #include "generated_agent_plans.cpp"
 
-int main() {
-    std::cout << "--- Avvio Sistema Multi-Agente BDI ---" << std::endl;
-    std::vector<bdi::Agent*> agents;
 
+
+/**
+ * @brief Main function of the generated standalone program.
+ * 
+ * Configures all agents defined in the AgentSpeak specifications, enqueues
+ * initial events, and manages persistent multithreaded execution of BDI cycles.
+ * 
+ * @return 0 upon successful completion.
+ */
+int main() {
+    std::cout << "--- Starting BDI Multi-Agent System ---" << std::endl;
+    std::vector<bdi::Agent*> agents;
+    {
+        // Instantiate BDI agent
+        bdi::Agent* a = new bdi::Agent("buyer");
+        agents.push_back(a);
+
+        // Register compiled plans in the agent's PlanLibrary
+        a->registerPlan(new Plan_Static_buyer_0());
+        a->registerPlan(new Plan_Static_buyer_1());
+
+        // Initialize initial facts in the BeliefBase
+        a->getBeliefBase().add(
+            "budget",
+            { bdi::Term(100.0) },
+            { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
+        );
+        a->getBeliefBase().add(
+            "wanted",
+            { bdi::Term("laptop"),bdi::Term(80.0) },
+            { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
+        );
+
+        // Initialize Prolog-style logical rules in the ResolutionEngine
+    }
+    {
+        // Instantiate BDI agent
+        bdi::Agent* a = new bdi::Agent("vendor");
+        agents.push_back(a);
+
+        // Register compiled plans in the agent's PlanLibrary
+        a->registerPlan(new Plan_Static_vendor_0());
+        a->registerPlan(new Plan_Static_vendor_1());
+
+        // Initialize initial facts in the BeliefBase
+        a->getBeliefBase().add(
+            "stock",
+            { bdi::Term("laptop"),bdi::Term(75.0) },
+            { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
+        );
+        a->getBeliefBase().add(
+            "stock",
+            { bdi::Term("phone"),bdi::Term(500.0) },
+            { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
+        );
+
+        // Initialize Prolog-style logical rules in the ResolutionEngine
+        a->getResolutionEngine().add_clause(bdi::Clause(
+            bdi::Literal(
+                            "can_sell", 
+                            { bdi::Term("Item", true),bdi::Term("Price", true) },
+                            { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
+                        ),
+            {
+                    bdi::Literal(
+                        "stock", 
+                        { bdi::Term("Item", true),bdi::Term("MinPrice", true) },
+                        {  }
+                    )
+            }
+        ));
+    }
+
+    // Dispatch initial startup event to the first agent
     if (!agents.empty())
         agents[0]->postEvent(bdi::Event("+!", "start", {}));
 
-    for (int cycle = 1; cycle <= 50; ++cycle) {
-        std::cout << "\n--- Ciclo MAS " << cycle << " ---" << std::endl;
-        std::vector<std::future<void>> futures;
-        futures.reserve(agents.size());
-        for (auto* agent : agents) {
-            futures.push_back(std::async(std::launch::async, [agent]() {
+    /**
+     * @brief Multithreaded parallel execution of BDI reasoning cycles.
+     * Each agent runs in a dedicated, persistent std::thread.
+     */
+    std::vector<std::thread> agent_threads;
+    agent_threads.reserve(agents.size());
+
+    for (auto* agent : agents) {
+        agent_threads.emplace_back([agent]() {
+            for (int cycle = 1; cycle <= 150; ++cycle) {
                 agent->reasoningCycle();
-            }));
-        }
-        for (auto& fut : futures) {
-            fut.get();
-        }
-        usleep(100000);
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            }
+        });
     }
 
-    for (auto* agent : agents) delete agent;
+    // Wait for all agent threads to complete
+    for (auto& t : agent_threads) {
+        if (t.joinable()) {
+            t.join();
+        }
+    }
+
+    // Clean up dynamically allocated resources
+    for (auto* agent : agents) {
+        delete agent;
+    }
+
     return 0;
 }

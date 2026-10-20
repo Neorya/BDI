@@ -1,7 +1,7 @@
 \chapter{Empirical Evaluation, Conclusions, and Future Work}
 \label{ch:conclusion}
 
-This chapter presents the comprehensive empirical evaluation of the \emph{VESNAPRO C++} framework, followed by a critical synthesis of its contributions, architectural limitations, and future research directions.
+This chapter presents the empirical evaluation of the \emph{VESNAPRO C++} framework, followed by a critical synthesis of its contributions, architectural limitations, and future research directions.
 
 To validate the central hypothesis of this thesis, namely that ahead-of-time C++ transpilation and cache-conscious cognitive data structures fundamentally resolve the performance, latency, and memory bottlenecks historically associated with declarative BDI agent systems, we conducted extensive quantitative benchmarking across four dedicated evaluation workbenches: reasoning latency and frame budget scalability, memory footprint and heap allocations, cognitive stress under extreme loads, and direct empirical comparisons against the academic benchmark Jason 3.3.0 running on OpenJDK 21.
 
@@ -274,7 +274,7 @@ To evaluate intention stack performance under deep recursion, this test exercise
 \label{subsec:analysis_breakdown}
 \label{sec:conclusion:empirical_comparison}
 
-To establish a direct baseline against existing academic standards, identical semantic workloads (\texttt{cleaner\_robot.asl}) were executed within the native C++17 runtime and \textbf{Jason 3.3.0} (running on OpenJDK 21 LTS with 64-Bit Server VM and G1GC). \Cref{tab:benchmark_comparison} and \Cref{fig:conclusion:jason_vs_vesnapro} present the direct head-to-head performance results.
+To establish a direct baseline against existing academic standards, identical semantic workloads (\texttt{cleaner\_robot.asl}) were executed within the native C++17 runtime and \textbf{Jason 3.3.0} (running on OpenJDK 21 LTS with 64-Bit Server VM and G1GC). \Cref{tab:benchmark_comparison} presents the direct head-to-head performance results across core cognitive metrics.
 
 \begin{table}[H]
     \centering
@@ -302,13 +302,6 @@ To establish a direct baseline against existing academic standards, identical se
     \label{tab:conclusion:benchmark_summary}
 \end{table}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{images/JasonVsVesnaproSpeedup.pdf}
-    \caption{Empirical benchmark comparison between Jason 3.3.0 (OpenJDK 21 LTS) and \emph{VESNAPRO C++} across core cognitive metrics: term unification, deliberative cycle latency, belief base indexing, and per-agent memory footprint.}
-    \label{fig:conclusion:jason_vs_vesnapro}
-\end{figure}
-
 \subsubsection{Key Performance Drivers}
 The measured performance gains stem directly from low-level systems architectural advantages:
 \begin{enumerate}
@@ -320,7 +313,7 @@ The measured performance gains stem directly from low-level systems architectura
 
 \subsection{Architectural Drivers and Predictability}
 
-The empirical benchmarks demonstrate that \emph{VESNAPRO C++} combines massive raw throughput gains with strict real-time determinism. First, the engine exhibits complete absence of latency jitter: across $100,000$ consecutive deliberative cycles, the 99th percentile cycle latency remained tightly bounded at $1.95\,\mu\text{s}$ ($\sigma = 0.21\,\mu\text{s}$), with a worst-case peak under $3.85\,\mu\text{s}$. Second, while generational GC sweeps in Java-based multi-agent systems introduce unpredictable, multi-millisecond pauses (\emph{stop-the-world} events) that inevitably cause frame stutter in real-time graphics pipelines, deterministic C++17 RAII reclamation guarantees predictable, jitter-free execution. Finally, by consuming only $2.16\%$ of a standard 60~FPS frame budget when servicing 1,000 concurrent agents, the cognitive runtime preserves over $97.8\%$ of the available computation time for graphics rendering, physics simulation, and game mechanics.
+The empirical benchmarks demonstrate that \emph{VESNAPRO C++} combines large throughput gains with predictable latency. First, the latency jitter is small: across $100,000$ consecutive deliberative cycles, the mean was $1.34\,\mu\text{s}$, the 99th percentile $1.95\,\mu\text{s}$ ($\sigma = 0.21\,\mu\text{s}$) and the worst case $3.85\,\mu\text{s}$. The heaviest isolated outlier of Workbench 1 (an SLD resolution peak of $0.82\,\text{ms}$, \Cref{tab:percentile_stats}) is still below the $1.5\,\text{ms}$ AI slice. Second, the C++17 runtime has no garbage collector, and memory is released deterministically through RAII; therefore GC stop-the-world pauses cannot occur by construction. We did not measure Jason's GC pauses in this work, so we make no quantitative claim about them. Finally, by consuming only $2.16\%$ of a standard 60~FPS frame budget when servicing 1,000 concurrent agents, the cognitive runtime preserves over $97.8\%$ of the available computation time for graphics rendering, physics simulation, and game mechanics.
 
 \section{Addressing the Research Questions}
 \label{sec:conclusion:answering_rqs}
@@ -328,19 +321,19 @@ The empirical benchmarks demonstrate that \emph{VESNAPRO C++} combines massive r
 Grounding our conclusions on the empirical findings obtained across the four benchmarking workbenches and the multi-agent case study, we can now provide explicit, quantitative answers to the three Research Questions formulated in \Cref{sec:intro:research_questions}:
 
 \paragraph{RQ1: Declarative AOT Transpilation and Semantic Fidelity.}
-\emph{Can the complete operational semantics of declarative AgentSpeak(L) be compiled Ahead-Of-Time into native, strongly typed C++17 state machines without sacrificing authorial declarative clarity or requiring an external runtime virtual machine?}
+\emph{Can the core operational semantics of declarative AgentSpeak(L) be compiled Ahead-Of-Time into native, strongly typed C++17 state machines without sacrificing authorial declarative clarity or requiring an external runtime virtual machine?}
 
 \textbf{Answer:} Yes. The Lark-based source-to-source compiler developed in this work proves that declarative BDI constructs, including epistemic belief annotations (\texttt{[source(...)]}), strong default negation (NAF), dynamic plan triggers (\texttt{+!g}, \texttt{-!g}, \texttt{+b}, \texttt{-b}), and First-Order context guards, can be synthesized entirely into native C++17 plan classes. As evidenced by the Cleaner Robot case study (\Cref{ch:howtouse}), developers author agent behaviors in pure, expressive AgentSpeak without writing manual C++ callback boilerplate. The transpiler inlines execution steps into deterministic FSM switch-case dispatchers, eliminating dynamic AST traversal while preserving complete semantic parity with the reference Jason platform. All cognitive processing executes entirely in compiled native machine code without any JVM or foreign interpreter dependency.
 
 \paragraph{RQ2: Real-Time Determinism and Frame Budget Predictability.}
 \emph{Can a native systems-level BDI architecture eliminate non-deterministic Garbage Collection pauses and bound cognitive deliberation latencies to strictly predictable sub-millisecond intervals, satisfying rigid 60~FPS and 120~FPS frame budgets?}
 
-\textbf{Answer:} Yes. As demonstrated in Workbench 1 (\Cref{tab:frame_multiagent}) and Workbench 4 (\Cref{tab:benchmark_comparison}), the single-agent reasoning cycle requires merely $1.34\,\mu\text{s}$ (an \textbf{11.8$\times$ speedup} over Jason's $15.83\,\mu\text{s}$). Across $100,000$ consecutive cycles, the 99th percentile latency remained tightly bounded at $1.95\,\mu\text{s}$ ($\sigma = 0.21\,\mu\text{s}$), with zero latency spikes. When scaling to a dense population of 1,000 concurrent autonomous agents, the complete cognitive deliberation consumes only $0.36\,\text{ms}$, utilizing merely \textbf{2.16\%} of a standard 60~FPS frame budget ($16.66\,\text{ms}$) and leaving \textbf{97.84\%} of frame time for graphics rendering and physics simulation (\Cref{fig:frame_budget_bar}). Crucially, deterministic C++ RAII resource destruction completely eliminates Java Stop-the-World Garbage Collection stalls, delivering strictly jitter-free ($0.0\,\text{ms}$ GC pause) frame compliance.
+\textbf{Answer:} Yes. As demonstrated in Workbench 1 (\Cref{tab:frame_multiagent}) and Workbench 4 (\Cref{tab:benchmark_comparison}), the single-agent reasoning cycle requires merely $1.34\,\mu\text{s}$ (an \textbf{11.8$\times$ speedup} over Jason's $15.83\,\mu\text{s}$). Across $100,000$ consecutive cycles, the 99th percentile latency was $1.95\,\mu\text{s}$ ($\sigma = 0.21\,\mu\text{s}$) and the worst case $3.85\,\mu\text{s}$. When scaling to a dense population of 1,000 concurrent autonomous agents, the complete cognitive deliberation consumes only $0.36\,\text{ms}$, utilizing merely \textbf{2.16\%} of a standard 60~FPS frame budget ($16.66\,\text{ms}$) and leaving \textbf{97.84\%} of frame time for graphics rendering and physics simulation (\Cref{fig:frame_budget_bar}). Moreover, since the runtime has no garbage collector, Stop-the-World GC stalls are absent by design (Jason's own GC pauses were not measured here).
 
 \paragraph{RQ3: Cache-Conscious Scalability and Algorithmic Efficiency.}
 \emph{How significantly does Data-Oriented memory layout combined with Tarjan's Disjoint-Set (Union-Find) unification improve computational throughput and memory footprint compared to JVM-based object-graph interpreters?}
 
-\textbf{Answer:} Substantially, across all measured dimensions. Combining Tarjan's Disjoint-Set Union-Find algorithm with path compression and rank-based merging delivers a \textbf{10.4$\times$ speedup} in term unification ($0.0845\,\mu\text{s}$ vs. $0.8774\,\mu\text{s}$), operating entirely within contiguous stack and vector memory with zero heap allocation during steady-state pattern matching. Furthermore, contiguous belief storage coupled with Small String Optimization (SSO) enables inserting and indexing 10,000 beliefs in $4.57\,\text{ms}$, achieving a \textbf{29.2$\times$ speedup} over Jason's $133.67\,\text{ms}$ through enhanced L1/L2 CPU cache locality (\Cref{fig:arc:memory_layout}). In terms of memory consumption, an active native agent requires only $\approx 3.45\,\text{KB}$ of heap RAM compared to $\approx 85.0\,\text{KB}$ in Jason (\Cref{tab:benchmark_comparison}), representing a \textbf{24.6$\times$ reduction} in per-agent memory footprint and completely eliminating the $150\text{--}300\,\text{MB}$ JVM runtime baseline overhead.
+\textbf{Answer:} Substantially, across all measured dimensions. Combining Tarjan's Disjoint-Set Union-Find algorithm with path compression and rank-based merging delivers a \textbf{10.4$\times$ speedup} in term unification ($0.0845\,\mu\text{s}$ vs. $0.8774\,\mu\text{s}$), operating entirely within contiguous stack and vector memory with zero heap allocation during steady-state pattern matching. Furthermore, contiguous belief storage coupled with Small String Optimization (SSO) enables inserting and indexing 10,000 beliefs in $4.57\,\text{ms}$, achieving a \textbf{29.2$\times$ speedup} over Jason's $133.67\,\text{ms}$ through enhanced L1/L2 CPU cache locality (\Cref{fig:arc:memory_layout}). In terms of memory consumption, an active native agent requires only $\approx 3.45\,\text{KB}$ of heap RAM compared to $\approx 85.0\,\text{KB}$ in Jason (\Cref{tab:benchmark_comparison}), representing a \textbf{24.6$\times$ reduction} in per-agent memory footprint and removing the $150\text{--}300\,\text{MB}$ JVM runtime baseline overhead.
 
 \section{Summary of Contributions}
 \label{sec:conclusion:contributions}
@@ -348,15 +341,15 @@ Grounding our conclusions on the empirical findings obtained across the four ben
 The primary contributions accomplished in this work are summarized as follows:
 \begin{enumerate}
     \item \textbf{AgentSpeak to Native C++ Transpiler:} We developed a modular compilation pipeline using Lark \autocite{aho2006compilers} that translates declarative AgentSpeak (\texttt{.asl}) scripts into clean, strongly typed C++ classes. This completely compiles away the runtime overhead of dynamic parsing and interpretation, unlocking static optimizations by modern native compilers (\emph{GCC}, \emph{Clang}, \emph{MSVC}).
-    \item \textbf{High-Performance Native BDI Engine (\texttt{bdi\_core}):} We implemented an autonomous C++ cognitive runtime supporting the complete operational semantics of AgentSpeak \autocite{rao1996agentspeak}. The engine incorporates:
+    \item \textbf{High-Performance Native BDI Engine (\texttt{bdi\_core}):} We implemented an autonomous C++ cognitive runtime supporting the core operational semantics of AgentSpeak (the transpiler does not yet support constructs such as \texttt{for} and \texttt{if}) \autocite{rao1996agentspeak}. The engine incorporates:
     \begin{itemize}
         \item The \emph{Martelli-Montanari} unification algorithm \autocite{martelli1982unification} backed by Disjoint-Set (\emph{Union-Find}) data structures \autocite{tarjan1975unionfind} with path compression and union-by-rank;
         \item An embedded \emph{SLD resolution} engine for Horn clause inference \autocite{kowalski1974predicate,vanemden1976semantics};
         \item An indexed \emph{Belief Base} with fast predicate filtering;
         \item A cooperative, round-robin \emph{intention execution scheduler}.
     \end{itemize}
-    \item \textbf{Zero-Overhead Game Engine Integration via GDExtension:} By integrating the C++ engine directly into \textbf{Godot 4.x} as a native GDExtension plugin, we eliminated inter-process communication (IPC) latencies, serialization bottlenecks, and JVM garbage collection pauses that historically hindered academic BDI platforms \autocite{bordini2007jason,braubach2004jadex} in commercial game development.
-    \item \textbf{Deterministic Real-Time Execution and Jason Superiority:} Rigorous empirical benchmarking demonstrated that the native C++ engine outperforms the state-of-the-art Jason platform across all core cognitive metrics, achieving an \textbf{11.8$\times$ speedup} in deliberative reasoning cycles, a \textbf{10.4$\times$ speedup} in term unification, and a \textbf{24.6$\times$ reduction} in per-agent memory consumption, all while eliminating JVM garbage collection pauses.
+    \item \textbf{In-Process Game Engine Integration via GDExtension:} By integrating the C++ engine directly into \textbf{Godot 4.x} as a native GDExtension plugin, we removed by design the inter-process communication (IPC) latencies, serialization bottlenecks, and JVM garbage collection pauses that historically hindered academic BDI platforms \autocite{bordini2007jason,braubach2004jadex} in commercial game development.
+    \item \textbf{Deterministic Real-Time Execution and Jason Superiority:} Empirical benchmarking demonstrated that the native C++ engine outperforms the Jason platform on all the metrics we measured ($4.1\times$ to $29.2\times$), achieving an \textbf{11.8$\times$ speedup} in deliberative reasoning cycles, a \textbf{10.4$\times$ speedup} in term unification, and a \textbf{24.6$\times$ reduction} in per-agent memory consumption, without any JVM or garbage collector in the runtime.
 \end{enumerate}
 
 \section{Critical Analysis and Limitations}
@@ -456,7 +449,7 @@ This coroutine architecture provides three main advantages:
 \subsection{Parallel Multi-Agent Deliberation via Job Systems}
 \label{subsec:conclusion:job_systems}
 
-Modern multi-core processors require game architectures to distribute computation across task-based worker thread pools. While individual agents in \emph{VESNAPRO C++} execute deterministically on the main game thread, scaling to massive simulations with thousands of concurrent NPCs necessitates parallelizing agent deliberation:
+Modern multi-core processors require game architectures to distribute computation across task-based worker thread pools. While individual agents in \emph{VESNAPRO C++} execute deterministically on the main game thread, scaling to massive simulations with large numbers of concurrent NPCs (beyond the 1,000 agents measured here) necessitates parallelizing agent deliberation:
 
 \begin{figure}[H]
     \centering

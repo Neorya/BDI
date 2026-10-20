@@ -27,9 +27,9 @@ digraph GodotSceneTreeBridge {
         fillcolor = "#fff9db";
         color = "#f08c00";
 
-        BDIAgentNative [label="godot::BDIAgentNative (Node)\n- agent_ : unique_ptr<bdi::Agent>\n- cycles_per_frame_ : int\n+ _ready() / _process(delta)\n+ add_belief(name, args)\n+ post_event(trig, name, args)\n[signal] environment_action(name, args, handle)", fillcolor="#ffffff", color="#f08c00"];
+        BDIAgentNative [label="godot::BDIAgentNative (Node)\n- agent : bdi::Agent*\n- agent_name : String\n- cycles_per_frame : int\n- active : bool\n+ _ready() / _process(delta)\n+ add_belief(name, args)\n+ post_event(trig, name, args)\n[signal] environment_action(name, args, handle)", fillcolor="#ffffff", color="#f08c00"];
 
-        BDIActionHandle [label="godot::BDIActionHandle (RefCounted)\n- intention_ : bdi::Intention*\n+ complete() : void\n+ fail() : void", fillcolor="#ffffff", color="#f08c00"];
+        BDIActionHandle [label="godot::BDIActionHandle (RefCounted)\n- intention : bdi::Intention*\n- agent_node : BDIAgentNative*\n- resolved : bool\n+ complete() : void\n+ fail() : void", fillcolor="#ffffff", color="#f08c00"];
     }
 
     subgraph cluster_bdicore {
@@ -38,11 +38,11 @@ digraph GodotSceneTreeBridge {
         fillcolor = "#e6fcf5";
         color = "#0ca678";
 
-        BDIAgent [label="bdi::Agent (Deliberation Engine)\n- beliefs_ : BeliefBase\n- plan_library_ : vector<Plan*>\n- intentions_ : vector<Intention*>\n+ reasoningCycle() : void\n+ postEvent(e : Event) : void", fillcolor="#ffffff", color="#0ca678"];
+        BDIAgent [label="bdi::Agent (Deliberation Engine)\n- belief_base : BeliefBase\n- plan_library : vector<unique_ptr<Plan>>\n- intentions : vector<unique_ptr<Intention>>\n+ reasoningCycle() : void\n+ postEvent(e : Event) : void", fillcolor="#ffffff", color="#0ca678"];
 
-        BDIIntention [label="bdi::Intention (Task Stack)\n- stack_ : vector<PlanFrame>\n- is_waiting_action_ : bool\n+ execute_step() : void\n+ set_action_completed() : void", fillcolor="#ffffff", color="#0ca678"];
+        BDIIntention [label="bdi::Intention (implements AgentContext)\n- plan : unique_ptr<Plan>\n- subst : Substitution\n- action_started : bool\n+ step() : ExecutionStatus\n+ complete_action() : void", fillcolor="#ffffff", color="#0ca678"];
 
-        BDIAgent -> BDIIntention [label="manages intention pool"];
+        BDIAgent -> BDIIntention [label="schedules intention pool"];
     }
 
     CharacterBody -> BDIAgentNative [label="hosts as child node", arrowhead=diamond];

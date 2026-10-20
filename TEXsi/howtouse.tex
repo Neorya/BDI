@@ -2,7 +2,7 @@
 \label{ch:howtouse}
 
 This chapter bridges the software engineering implementation with practical usage, both in standalone terminal environments and in commercial game engine deployments:
-First, it details the \textbf{standalone command-line workflow}, explaining how to invoke the transpiler from the terminal to synthesize self-contained C++ executables without game engine dependencies. Second, it outlines the end-to-end developer workflow for authoring, compiling, and integrating native BDI agents within the \textbf{Godot 4.x} game engine via the GDExtension architecture. Third, it presents a concrete, fully implemented multi-agent case study based on autonomous cleaning robots operating in a 2D environment, demonstrating declarative AgentSpeak behavior, asynchronous action completion, and dynamic belief revision in practice. The comprehensive quantitative experimental evaluation, stress testing, and comparative benchmarks against Jason 3.3.0 are subsequently presented in \Cref{ch:conclusion}.
+First, it details the \textbf{standalone command-line workflow}, explaining how to invoke the transpiler from the terminal to synthesize self-contained C++ executables without game engine dependencies. Second, it outlines the end-to-end developer workflow for authoring, compiling, and integrating native BDI agents within the \textbf{Godot 4.x} game engine via the GDExtension architecture. Third, it presents a concrete, fully implemented multi-agent case study based on autonomous cleaning robots operating in a 2D environment, demonstrating declarative AgentSpeak behavior, asynchronous action completion, and dynamic belief revision in practice. The quantitative experimental evaluation, stress testing, and comparative benchmarks against Jason 3.3.0 are subsequently presented in \Cref{ch:conclusion}.
 
 \section{Standalone CLI Workflow and Terminal Execution}
 \label{sec:standalone_cli_workflow}
@@ -63,27 +63,45 @@ g++ -std=c++17 -O2 -pthread \
 To illustrate the terminal workflow, consider a decentralized negotiation system composed of a \texttt{buyer} agent and a \texttt{vendor} agent.
 
 \paragraph{1. The AgentSpeak Sources}
-The buyer initializes a purchase goal, requesting a quote from the vendor:
+The buyer initializes a purchase goal, requesting a quote from the vendor using the FIPA performative \texttt{"achieve"}:
 \begin{lstlisting}[language=C++, caption={\texttt{buyer.asl} - Terminal-based buyer agent}]
+// Buyer Agent
 budget(100).
-!start.
+wanted("laptop", 80).
 
-+!start : budget(B) <-
-    .print("Buyer: Requesting quote for laptop at max 80...");
-    .send(vendor, tell, quote_request("laptop", 80)).
++!start : wanted(Item, Price) <-
+    .print("Buyer: Requesting quote for", Item, "at max", Price);
+    .send("vendor", "achieve", request_quote(Item, Price)).
 
-+offer("laptop", Price)[source(vendor)] : budget(B) & Price <= 80 <-
-    .print("Buyer: Accepting offer for laptop at price ", Price, "...");
-    -+budget(B - Price);
-    .print("Buyer: Transaction complete. New budget: ", B - Price).
++!deal_accepted(Item, FinalPrice) : budget(B) & B >= FinalPrice <-
+    .print("Buyer: Accepting offer for", Item, "at price", FinalPrice);
+    -budget(B);
+    +budget(B - FinalPrice);
+    .print("Buyer: Transaction complete. New budget:", B - FinalPrice).
 \end{lstlisting}
 
-The vendor evaluates incoming quote requests and replies with an offer if the proposed price is acceptable:
+The vendor evaluates incoming quote requests via deductive Horn rules and replies with a deal confirmation if the proposed price meets its inventory constraints:
 \begin{lstlisting}[language=C++, caption={\texttt{vendor.asl} - Terminal-based vendor agent}]
-+quote_request("laptop", MaxPrice)[source(Sender)] : MaxPrice >= 75 <-
-    .print("Vendor: Offer for laptop of 80 ACCEPTED.");
-    .send(Sender, tell, offer("laptop", 80)).
+// Vendor Agent
+stock("laptop", 75).
+stock("phone", 500).
+
+can_sell(Item, Price) :- stock(Item, MinPrice) & Price >= MinPrice .
+
++!request_quote(Item, OfferPrice) : can_sell(Item, OfferPrice) <-
+    .print("Vendor: Offer for", Item, "of", OfferPrice, "ACCEPTED.");
+    .send("buyer", "achieve", deal_accepted(Item, OfferPrice)).
+
++!request_quote(Item, OfferPrice) : not can_sell(Item, OfferPrice) <-
+    .print("Vendor: Offer for", Item, "of", OfferPrice, "REJECTED. Insufficient price.").
 \end{lstlisting}
+
+\paragraph{Epistemic Provenance and the \texttt{.send} Primitive:}
+A critical design principle in AgentSpeak communicative semantics is the division of responsibility between the sender and the receiver regarding provenance metadata:
+\begin{itemize}
+    \item \textbf{Sender Invocations Do Not Include \texttt{[source(...)]}:} The internal action signature is \texttt{.send(Receiver, Performative, Content)}. The sender does \emph{not} supply the epistemic source annotation within the message payload. Allowing the sender to self-declare arbitrary provenance would violate security guarantees and trust assumptions.
+    \item \textbf{Automatic Middleware Injection:} When the recipient receives the message in its mailbox queue, the BDI reasoning cycle engine automatically stamps the authenticated sender's identity onto the incoming event or belief literal (\texttt{ann.push\_back(Term(Literal("source", \{ Term(msg.sender) \})))}) as shown in \Cref{subsec:impl:agentspeaktodata}. Consequently, receiver plans may optionally match against \texttt{[source(Sender)]} in their trigger patterns to extract or enforce the identity of the interlocutor.
+\end{itemize}
 
 \paragraph{2. Transpilation and Execution}
 Compiling and launching the scenario directly from the terminal:
@@ -101,13 +119,19 @@ g++ -std=c++17 -O2 -pthread -I TRANSPILER/CPP_LIB generated_cpp_file/main.cpp -o
 \paragraph{3. Terminal Output Trace}
 The simulation executes natively in sub-millisecond time, producing the deterministic interleaved BDI execution trace:
 \begin{lstlisting}[language=bash]
-[Agent: buyer] Buyer: Requesting quote for laptop at max 80...
-[Agent: vendor] Vendor: Offer for laptop of 80 ACCEPTED.
-[Agent: buyer] Buyer: Accepting offer for laptop at price 80...
-[Agent: buyer] Buyer: Transaction complete. New budget: 20...
+--- Starting BDI Multi-Agent System ---
+[buyer] Triggered plan for: start
+Buyer: Requesting quote for laptop at max 80
+[SEND] From: buyer To: vendor Perf: achieve Content: request_quote(laptop, 80)
+[vendor] Triggered plan for: request_quote
+Vendor: Offer for laptop of 80 ACCEPTED.
+[SEND] From: vendor To: buyer Perf: achieve Content: deal_accepted(laptop, 80)
+[buyer] Triggered plan for: deal_accepted
+Buyer: Accepting offer for laptop at price 80
+Buyer: Transaction complete. New budget: 20
 \end{lstlisting}
 
-This demonstrates that the full expressive power of declarative AgentSpeak(L)---including epistemic belief annotations (\texttt{[source(vendor)]}), communicative performatives (\texttt{.send}), belief revision (\texttt{-+}), and goal deliberation---operates autonomously as pure C++17 native code, without requiring a game engine or JVM interpreter.
+This demonstrates that the full expressive power of declarative AgentSpeak(L)---including epistemic belief annotations (\texttt{[source(...)]}), communicative performatives (\texttt{.send}), Horn clause deduction (\texttt{can\_sell :- ...}), and belief revision (\texttt{-budget(B); +budget(...)})---operates autonomously as pure C++17 native code, without requiring a game engine or JVM interpreter.
 
 \section{Godot 4 Integration Workflow}
 \label{sec:workflow_overview}
@@ -148,13 +172,63 @@ pip install scons
 \end{lstlisting}
 \end{enumerate}
 
-\subsection{Step-by-Step Plugin Integration Workflow}
+\subsection{The Godot Editor Plugin Architecture: Zero-Terminal Workflow}
+\label{subsec:godot_editor_plugin_workflow}
+
+A major usability limitation of traditional multi-agent programming environments is the disruptive context switching required between the game engine, external text editors, terminal emulators, and low-level build systems. Game designers and gameplay programmers must typically leave the game engine interface, run command-line transpilation scripts, invoke native compilers, and verify dynamic library linking before being able to test changes inside their game scenes.
+
+To eliminate this friction, \emph{VESNAPRO} provides a fully integrated \textbf{Godot Editor Plugin} (\texttt{bdi\_plugin.gd} and \texttt{bdi\_agent\_node.gd}, packaged as an addon under \texttt{res://addons/bdi\_agent/}). Once activated in Godot's \textbf{Project Settings $\to$ Plugins}, the plugin modifies the engine's graphical user interface, enabling developers to author, transpile, compile, and configure cognitive agents \textbf{entirely within the Godot editor, without ever opening a terminal}.
+
+\paragraph{Main Toolbar Modification and Automated Build Orchestration:}
+The plugin extends Godot's \texttt{EditorPlugin} class. During editor initialization (\texttt{\_enter\_tree()}), it injects a custom tool button directly into the Godot main editor toolbar:
+\begin{lstlisting}[language=Python, caption={Toolbar button injection in \texttt{bdi\_plugin.gd}}]
+@tool
+extends EditorPlugin
+
+var btn: Button
+
+func _enter_tree():
+    # Instantiate and label the compilation button
+    btn = Button.new()
+    btn.text = "Transpile ASL"
+    btn.pressed.connect(_on_transpile_pressed)
+    
+    # Inject directly into the engine's top toolbar container
+    add_control_to_container(CONTAINER_TOOLBAR, btn)
+    
+    # Register the BDIAgentNode custom type in the Create Node catalog
+    add_custom_type("BDIAgentNode", "Node", preload("bdi_agent_node.gd"), null)
+\end{lstlisting}
+
+When the developer clicks the \textbf{"Transpile ASL"} button on the top toolbar, the plugin executes the automated compilation pipeline (\texttt{\_on\_transpile\_pressed()}):
+\begin{enumerate}
+    \item \textbf{Autonomous File Discovery:} Scans the project directory \texttt{res://asl/} for all AgentSpeak source files (\texttt{*.asl}). If the folder is empty or absent, it provisions demo scripts (\texttt{cleaner\_robot.asl}, \texttt{smart\_robot.asl}) automatically.
+    \item \textbf{In-Editor Python Transpilation:} Translates all project paths from Godot virtual URIs (\texttt{res://}) into host absolute paths and invokes \texttt{Transpiler.py --godot} via Godot's non-blocking \texttt{OS.execute()}. The output stream is captured in real time and directed to the Godot Editor Output Dock.
+    \item \textbf{Automated SCons Native Recompilation:} Upon successful transpiler code generation in \texttt{generated/}, the plugin immediately locates the project's \texttt{SConstruct} and triggers SCons compilation (\texttt{scons -C ... platform=linux target=template\_debug}) via \texttt{OS.execute()}.
+    \item \textbf{Hot Reload Notification:} The newly compiled GDExtension dynamic library (\texttt{.so} or \texttt{.dll}) is updated in \texttt{res://bin/}, and the developer is notified via the editor console: \texttt{--- Transpilazione e compilazione C++ completate con successo! ---}.
+\end{enumerate}
+
+\paragraph{The \texttt{BDIAgentNode} SceneTree Wrapper:}
+To provide first-class integration with Godot's visual scene editor and GDScript, the addon introduces \texttt{BDIAgentNode} (\texttt{bdi\_agent\_node.gd}), an exported node wrapper inheriting from \texttt{Node}:
+\begin{itemize}
+    \item \textbf{Inspector Properties:} Exposes \texttt{agent\_name} (matching the declarative ASL identity), \texttt{cycles\_per\_frame} (deliberation frequency per render frame), and \texttt{active} (play/pause toggle) directly in the Godot Inspector.
+    \item \textbf{Dynamic \texttt{ClassDB} Instantiation:} At runtime (\texttt{\_ready()}), the GDScript node verifies whether the compiled C++ class \texttt{BDIAgentNative} is registered in \texttt{ClassDB}, instantiates it as a child node, binds the Inspector parameters, and forwards the \texttt{environment\_action} signal.
+    \item \textbf{High-Level GDScript API:} Provides straightforward helper methods callable from gameplay scripts:
+    \begin{itemize}
+        \item \texttt{add\_belief(functor, args)}: asserts dynamic sensory percepts into the C++ belief base;
+        \item \texttt{remove\_belief(functor, args)}: retracts beliefs dynamically;
+        \item \texttt{check\_belief(functor, args) -> bool}: queries the C++ belief base directly from GDScript;
+        \item \texttt{post\_event(trigger\_type, functor, args)}: pushes exogenous events or goals into the agent's deliberative queue.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Step-by-Step In-Editor Integration Workflow}
 \label{subsec:plugin_steps}
 
-Deploying an autonomous agent into a Godot game scene proceeds through six structured steps, bridging high-level agent logic with the low-level rendering loop:
+Deploying an autonomous cognitive agent into a Godot game scene proceeds entirely within the editor through five visual steps:
 
-\paragraph{Step 1: Authoring the Declarative AgentSpeak Specification (\texttt{.asl})}
-The developer authors the cognitive personality of the agent within a standard \texttt{.asl} file (e.g., \texttt{my\_agent.asl}), specifying initial beliefs, goals, and reactive plans:
+\paragraph{Step 1: Authoring AgentSpeak Specifications in \texttt{res://asl/}}
+The developer creates and edits the agent's cognitive personality within a standard \texttt{.asl} file inside the project's \texttt{res://asl/} directory (e.g., \texttt{res://asl/cleaner\_robot.asl}), directly using Godot's built-in text editor:
 \begin{lstlisting}[language=C++]
 battery(100).
 location(charging_dock).
@@ -169,66 +243,60 @@ location(charging_dock).
     recharge.
 \end{lstlisting}
 
-\paragraph{Step 2: Ahead-of-Time Transpilation (\texttt{Transpiler.py})}
-The developer invokes the Python transpiler CLI, passing the target \texttt{.asl} source file and specifying the \texttt{--godot} target flag:
-\begin{lstlisting}[language=bash]
-python3 TRANSPILER/Transpiler.py --godot path/to/my_agent.asl
-\end{lstlisting}
-The transpiler parses the AgentSpeak source, normalizes context guards, and synthesizes three core C++ artifacts placed directly within the plugin's \texttt{generated/} directory:
+\paragraph{Step 2: One-Click In-Editor Transpilation and Compilation}
+Without leaving the engine interface, the developer clicks the \textbf{"Transpile ASL"} button on Godot's top toolbar. 
+The plugin automatically discovers \texttt{res://asl/cleaner\_robot.asl}, invokes the Python transpiler to generate native C++ plan classes in \texttt{generated/}, and invokes SCons to build the native GDExtension shared library in \texttt{bin/}. The compilation progress and diagnostic messages appear directly in the bottom Output panel.
+
+\paragraph{Step 3: Instantiating \texttt{BDIAgentNode} in the SceneTree}
+The developer opens the target character scene (e.g., \texttt{RobotCharacter.tscn}), clicks \textbf{Add Child Node}, and selects \texttt{BDIAgentNode} from the node catalog.
+
+\paragraph{Step 4: Configuring Agent Parameters in the Inspector}
+In the Godot Inspector dock, the developer configures the agent's properties:
 \begin{itemize}
-    \item \texttt{generated\_agent\_plans.cpp}: compiled C++ classes inheriting from \texttt{bdi::Plan};
-    \item \texttt{generated\_agent\_setup.hpp}: factory routines instantiating initial beliefs, rules, and plan templates;
-    \item \texttt{generated\_bdi\_register.hpp}: dispatcher function binding agent names to their setup routines.
+    \item \texttt{Agent Name}: set to \texttt{"cleaner\_robot"} (matching the transpiled specification);
+    \item \texttt{Cycles Per Frame}: set to \texttt{1} (or higher for intensive cognitive cycles);
+    \item \texttt{Active}: checked (\texttt{true}).
 \end{itemize}
 
-\paragraph{Step 3: Compiling the Native GDExtension Shared Library (\texttt{scons})}
-From the root directory of the plugin, the developer compiles the native shared library by invoking SCons:
-\begin{lstlisting}[language=bash]
-scons platform=linux target=template_debug
-\end{lstlisting}
-This compiles the core engine (\texttt{bdi\_core}), the generated plans, and the GDExtension node bridge, emitting the dynamic library \texttt{libbdi\_agent.linux.template\_debug.x86\_64.so} directly into the Godot project's \texttt{bin/} directory.
+\paragraph{Step 5: Bridging Durative Actions and Sensory Percepts in GDScript}
+The character's root script connects to the \texttt{environment\_action} signal emitted by \texttt{BDIAgentNode}. When the BDI plan executes an external action, GDScript coordinates the physical movement or animation and notifies the C++ engine upon completion:
+\begin{lstlisting}[language=Python, caption={Action execution and completion callback in GDScript}]
+extends CharacterBody2D
 
-\paragraph{Step 4: Configuring the GDExtension Manifest (\texttt{.gdextension})}
-The compiled shared library is exposed to Godot via a standard GDExtension manifest file (\texttt{bdi\_agent\_plugin.gdextension}):
-\begin{lstlisting}[language=bash, caption={GDExtension plugin manifest configuration}]
-[configuration]
-entry_symbol = "bdi_library_init"
-compatibility_minimum = "4.1"
+@onready var bdi_agent: BDIAgentNode = $BDIAgentNode
 
-[libraries]
-linux.debug.x86_64 = "res://bin/libbdi_agent.linux.template_debug.x86_64.so"
-linux.release.x86_64 = "res://bin/libbdi_agent.linux.template_release.x86_64.so"
-windows.debug.x86_64 = "res://bin/bdi_agent.windows.template_debug.x86_64.dll"
-\end{lstlisting}
-
-\paragraph{Step 5: Instantiating and Configuring \texttt{BDIAgentNative} in Godot}
-Upon launching the Godot editor, the engine discovers the native library. The developer attaches a \texttt{BDIAgentNative} node to the game character inside the SceneTree and configures its exported Inspector properties:
-\begin{itemize}
-    \item \texttt{Agent Name}: the unique identifier corresponding to the transpiled agent (e.g., \texttt{"my\_agent"});
-    \item \texttt{Cycles Per Frame}: number of BDI deliberation ticks per render tick (typically 1 for smooth execution);
-    \item \texttt{Active}: boolean toggle allowing the game engine to pause or resume deliberation.
-\end{itemize}
-
-\paragraph{Step 6: Bridging Sensory Perception and Durative Actions in GDScript}
-To connect intentional cognitive choices to spatial gameplay, the parent character script connects to the agent's \texttt{environment\_action} signal. When a plan step yields an external action, GDScript coordinates the physical movement or animation, notifying the BDI engine upon completion:
-\begin{lstlisting}[language=Python, caption={Perception and action bridge in GDScript}]
 func _ready():
-    $BDIAgentNative.environment_action.connect(_on_agent_action)
+    bdi_agent.environment_action.connect(_on_agent_action)
 
-func _on_agent_action(action_name: String, args: Array, handle: RefCounted):
+func _on_agent_action(action_name: String, args: Array, handle: Object):
     match action_name:
         "inspect_area":
             _navigate_to_target(func(): handle.call("complete"))
         "return_to_dock":
             _dock_at_station(func(): handle.call("complete"))
+        "recharge":
+            _recharge_battery(func(): handle.call("complete"))
 \end{lstlisting}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{images/GodotSceneTreeBridge.pdf}
-    \caption{UML architecture of the Godot SceneTree hierarchy and asynchronous GDExtension bridge.}
+    \caption{UML architecture of the Godot SceneTree hierarchy, the \texttt{EditorPlugin} bridge, and asynchronous GDExtension execution.}
     \label{fig:godot_scenetree_bridge}
 \end{figure}
+
+\subsection{Headless CLI Alternative (CI/CD and Automated Pipelines)}
+\label{subsec:headless_cli_godot}
+
+While the in-editor GUI workflow provides optimal ergonomics for game designers, the compilation pipeline can also be triggered headlessly from a terminal or continuous integration server:
+\begin{lstlisting}[language=bash]
+# 1. Headless transpilation targeting the Godot addon structure
+python3 TRANSPILER/Transpiler.py --godot res://asl/cleaner_robot.asl
+
+# 2. Native compilation via SCons
+scons -C addons/bdi_agent platform=linux target=template_debug
+\end{lstlisting}
+This dual-mode flexibility allows seamless transitions between rapid interactive design within the Godot GUI and automated headless regression testing across deployment pipelines.
 
 \section{Cleaning Robot Case Study}
 \label{sec:case_study}
@@ -373,4 +441,4 @@ The implemented 2D multi-agent cleaning simulation validates the practical viabi
     \item \textbf{Multi-Agent Coordination:} Independent agents negotiate shared spatial tasks and avoid duplicate effort through declarative communication and shared belief queries, confirming the expressiveness of the transpiled AgentSpeak plans in interactive simulations.
 \end{itemize}
 
-Having verified the complete developer workflow, plugin integration pipeline, and operational viability of native BDI agents inside the Godot Engine, the next chapter presents a comprehensive, quantitative empirical evaluation of the framework's execution performance, memory footprint, and scalability under extreme real-time workloads.
+Having verified the complete developer workflow, plugin integration pipeline, and operational viability of native BDI agents inside the Godot Engine, the next chapter presents a quantitative empirical evaluation of the framework's execution performance, memory footprint, and scalability under extreme real-time workloads.
