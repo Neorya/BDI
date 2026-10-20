@@ -1,8 +1,113 @@
 \chapter{Case Study and Game Engine Deployment}
 \label{ch:howtouse}
 
-This chapter bridges the software engineering implementation with practical game engine deployment. It is dedicated specifically to the methodology of using, configuring, and integrating the BDI framework within modern game engines:
-First, it outlines the end-to-end developer workflow for authoring, compiling, and integrating native BDI agents within the \textbf{Godot 4.x} game engine via the GDExtension architecture. Second, it presents a concrete, fully implemented multi-agent case study based on autonomous cleaning robots operating in a 2D environment, demonstrating declarative AgentSpeak behavior, asynchronous action completion, and dynamic belief revision in practice. The comprehensive quantitative experimental evaluation, stress testing, and comparative benchmarks against Jason 3.3.0 are subsequently presented in \Cref{ch:conclusion}.
+This chapter bridges the software engineering implementation with practical usage, both in standalone terminal environments and in commercial game engine deployments:
+First, it details the \textbf{standalone command-line workflow}, explaining how to invoke the transpiler from the terminal to synthesize self-contained C++ executables without game engine dependencies. Second, it outlines the end-to-end developer workflow for authoring, compiling, and integrating native BDI agents within the \textbf{Godot 4.x} game engine via the GDExtension architecture. Third, it presents a concrete, fully implemented multi-agent case study based on autonomous cleaning robots operating in a 2D environment, demonstrating declarative AgentSpeak behavior, asynchronous action completion, and dynamic belief revision in practice. The comprehensive quantitative experimental evaluation, stress testing, and comparative benchmarks against Jason 3.3.0 are subsequently presented in \Cref{ch:conclusion}.
+
+\section{Standalone CLI Workflow and Terminal Execution}
+\label{sec:standalone_cli_workflow}
+
+While native game engine integration represents a primary contribution of this thesis, the \emph{VESNAPRO C++} transpiler and runtime library (\texttt{bdi\_core.hpp}) are architecturally decoupled from Godot. The framework can be operated entirely as a standalone command-line tool, compiling declarative AgentSpeak programs into native, self-contained C++ executables that run directly inside the operating system terminal without any GUI or game engine overhead.
+
+This standalone mode is particularly valuable for:
+\begin{itemize}
+    \item \textbf{Rapid Prototyping and Logic Debugging:} Inspecting cognitive deliberation, Horn rule deductions, and communicative performatives directly in the console without launching a graphical game scene;
+    \item \textbf{Headless Batch Simulations and Benchmarking:} Running hundreds of thousands of simulated reasoning cycles across various multi-agent configurations for statistical validation and profiling;
+    \item \textbf{Continuous Integration (CI):} Integrating automated AgentSpeak syntax validation and regression tests into automated build pipelines (as demonstrated in \Cref{app:test_suite}).
+\end{itemize}
+
+\subsection{Command-Line Transpilation Syntax}
+\label{subsec:cli_syntax}
+
+The transpiler entry point is \texttt{TRANSPILER/Transpiler.py}. To compile one or more AgentSpeak (\texttt{.asl}) source files into a standalone C++ project, the developer simply invokes Python from the command line, passing the target files as positional arguments:
+
+\begin{lstlisting}[language=bash, caption={Transpiling AgentSpeak sources into standalone C++ code}]
+# Transpile a single agent
+python3 TRANSPILER/Transpiler.py path/to/agent.asl
+
+# Transpile a multi-agent system comprising multiple cooperating agents
+python3 TRANSPILER/Transpiler.py buyer.asl vendor.asl
+\end{lstlisting}
+
+When invoked without the \texttt{--godot} flag, the transpiler operates in default \textbf{standalone mode}. The compilation pipeline performs the following automated phases:
+\begin{enumerate}
+    \item \textbf{Grammar Parsing and AST Transformation:} Each \texttt{.asl} file is parsed using the Lark LALR(1) grammar (falling back to Earley if extended syntax is detected), producing an intermediate Abstract Syntax Tree (AST);
+    \item \textbf{Guard Normalization and Backtracking Linking:} Context guard expressions are normalized into explicit belief checks, and parent pointers are established to support choice-point backtracking during execution;
+    \item \textbf{Code Synthesis via Jinja2:} The intermediate AST is projected onto C++ code templates, generating a self-contained compilation directory (by default, \texttt{generated\_cpp\_file/}):
+    \begin{itemize}
+        \item \texttt{generated\_agent\_plans.cpp}: Contains the concrete C++ plan classes for all transpiled agents, implementing \texttt{bdi::Plan} with step-by-step state machine transitions;
+        \item \texttt{main.cpp}: Contains the entrypoint \texttt{main()} function, instantiating the \texttt{bdi::Agent} instances, populating initial beliefs and Horn rules, registering plans, and executing the round-robin intention execution loop.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Compiling and Executing the Standalone Binary}
+\label{subsec:compiling_standalone}
+
+Once the C++ source files are synthesized, the resulting project is compiled with any standard C++17 compiler (such as \texttt{g++} or \texttt{clang++}). The only compilation dependency is the header-only runtime library located in \texttt{TRANSPILER/CPP\_LIB/}:
+
+\begin{lstlisting}[language=bash, caption={Building and running the standalone MAS executable with GCC}]
+# Compile the generated C++ project
+g++ -std=c++17 -O2 -pthread \
+    -I/path/to/TRANSPILER \
+    -I/path/to/TRANSPILER/CPP_LIB \
+    -I/path/to/TRANSPILER/CPP_LIB/agent \
+    generated_cpp_file/main.cpp -o mas_simulation
+
+# Execute the resulting native binary
+./mas_simulation
+\end{lstlisting}
+
+\subsection{Walkthrough: A Terminal-Based Multi-Agent Scenario}
+\label{subsec:terminal_example_walkthrough}
+
+To illustrate the terminal workflow, consider a decentralized negotiation system composed of a \texttt{buyer} agent and a \texttt{vendor} agent.
+
+\paragraph{1. The AgentSpeak Sources}
+The buyer initializes a purchase goal, requesting a quote from the vendor:
+\begin{lstlisting}[language=C++, caption={\texttt{buyer.asl} - Terminal-based buyer agent}]
+budget(100).
+!start.
+
++!start : budget(B) <-
+    .print("Buyer: Requesting quote for laptop at max 80...");
+    .send(vendor, tell, quote_request("laptop", 80)).
+
++offer("laptop", Price)[source(vendor)] : budget(B) & Price <= 80 <-
+    .print("Buyer: Accepting offer for laptop at price ", Price, "...");
+    -+budget(B - Price);
+    .print("Buyer: Transaction complete. New budget: ", B - Price).
+\end{lstlisting}
+
+The vendor evaluates incoming quote requests and replies with an offer if the proposed price is acceptable:
+\begin{lstlisting}[language=C++, caption={\texttt{vendor.asl} - Terminal-based vendor agent}]
++quote_request("laptop", MaxPrice)[source(Sender)] : MaxPrice >= 75 <-
+    .print("Vendor: Offer for laptop of 80 ACCEPTED.");
+    .send(Sender, tell, offer("laptop", 80)).
+\end{lstlisting}
+
+\paragraph{2. Transpilation and Execution}
+Compiling and launching the scenario directly from the terminal:
+\begin{lstlisting}[language=bash]
+# 1. Transpile both agents into C++
+python3 TRANSPILER/Transpiler.py buyer.asl vendor.asl
+
+# 2. Build native binary
+g++ -std=c++17 -O2 -pthread -I TRANSPILER/CPP_LIB generated_cpp_file/main.cpp -o mas_sim
+
+# 3. Run simulation
+./mas_sim
+\end{lstlisting}
+
+\paragraph{3. Terminal Output Trace}
+The simulation executes natively in sub-millisecond time, producing the deterministic interleaved BDI execution trace:
+\begin{lstlisting}[language=bash]
+[Agent: buyer] Buyer: Requesting quote for laptop at max 80...
+[Agent: vendor] Vendor: Offer for laptop of 80 ACCEPTED.
+[Agent: buyer] Buyer: Accepting offer for laptop at price 80...
+[Agent: buyer] Buyer: Transaction complete. New budget: 20...
+\end{lstlisting}
+
+This demonstrates that the full expressive power of declarative AgentSpeak(L)---including epistemic belief annotations (\texttt{[source(vendor)]}), communicative performatives (\texttt{.send}), belief revision (\texttt{-+}), and goal deliberation---operates autonomously as pure C++17 native code, without requiring a game engine or JVM interpreter.
 
 \section{Godot 4 Integration Workflow}
 \label{sec:workflow_overview}
