@@ -146,7 +146,7 @@ Horn clauses are partitioned into three fundamental categories:
     \item \textbf{Goals (Negative Clauses / Queries):} Clauses containing exclusively negative literals, used to interrogate the state of the database (e.g., $\leftarrow G_1 \land \dots \land G_m$ or \texttt{?- A, B.}).
 \end{itemize}
 
-The primary advantage of restricting clauses to at most one positive literal lies in computational efficiency \autocite{vanemden1976semantics}. In general first-order logic, automated theorem proving is semi-decidable and prone to combinatorial explosion. With the Horn clause restriction, deductive inference is reduced to polynomial time, enabling efficient and deterministic goal-directed reasoning via SLD resolution \autocite{kowalski1974predicate,apt1982contributions}.
+The primary advantage of restricting clauses to at most one positive literal lies in computational efficiency \autocite{vanemden1976semantics}. In general first-order logic, automated theorem proving is semi-decidable and prone to unrestricted combinatorial explosion. While first-order Horn clause logic remains semi-decidable, restricting the syntax to definite clauses enables targeted, goal-directed backward chaining via SLD resolution, avoiding arbitrary resolution steps across disjunctions \autocite{kowalski1974predicate,apt1982contributions} (in the propositional case, satisfiability of Horn clauses is decidable in linear time).
 
 \subsection{Unification Algorithms}
 \label{sec:bg:agentspeak:foundations:procedural}
@@ -219,7 +219,7 @@ Suppose we unify $f(X, Y, X)$ with $f(Y, Z, a)$, which generates the equations $
     \item \textbf{Final Result:} Both \texttt{Find(X)} and \texttt{Find(Y)} now resolve directly to $a$, yielding the substitution $\{X \mapsto a, Y \mapsto a, Z \mapsto a\}$ without allocating or duplicating terms.
 \end{enumerate}
 
-Utilizing the Union-Find structure, this approach attains a near-linear complexity $\mathcal{O}(n \cdot \alpha(n))$, where $\alpha(n)$ is the inverse Ackermann function ($\alpha(n) \le 4$ for all practical input sizes), making it optimal for high-performance, real-time native BDI engines in C++.
+Utilizing the Union-Find structure, this approach attains a near-linear complexity $\mathcal{O}(n \cdot \alpha(n))$, where $\alpha(n)$ is the inverse Ackermann function ($\alpha(n) \le 4$ for all practical input sizes). Although linear $\mathcal{O}(n)$ algorithms exist in theoretical literature (e.g., Paterson and Wegman \autocite{paterson1978linear}), Tarjan's Disjoint-Set algorithm offers minimal constant factors and low memory overhead, making it exceptionally well-suited for high-performance, real-time native BDI engines in C++.
 
 \subsection{SLD Resolution}
 \label{sec:bg:agentspeak:foundations:sld}
@@ -233,7 +233,7 @@ The fundamental distinction between the two processes lies in their scope: while
 
 The principle of using resolution for automated theorem proving was introduced in 1965 by J. Alan Robinson \autocite{robinson1965resolution}. Robinson's general resolution principle operates over arbitrary clauses in Conjunctive Normal Form (CNF): given two complementary literals $A$ and $\neg B$ unifiable via MGU $\theta$, the rule eliminates both literals and merges the remaining disjuncts into a resolvent.
 
-While refutationally complete, general resolution produces severe combinatorial explosion because it attempts to resolve indiscriminately between any unifiable pair of clauses in the knowledge base. To transform theorem proving into a practical programming paradigm, Robert Kowalski formalized predicate logic as a programming language \autocite{kowalski1974predicate} and, together with Maarten van Emden, restricted the operational domain to \textbf{Definite Horn Clauses} \autocite{vanemden1976semantics}. This gave birth to \textbf{SLD Resolution} \autocite{apt1982contributions}, a goal-directed search algorithm that guarantees deterministic, linear, and efficient derivation.
+While refutationally complete, general resolution produces severe combinatorial explosion because it attempts to resolve indiscriminately between any unifiable pair of clauses in the knowledge base. To transform theorem proving into a practical programming paradigm, Robert Kowalski formalized predicate logic as a programming language \autocite{kowalski1974predicate} and, together with Maarten van Emden, restricted the operational domain to \textbf{Definite Horn Clauses} \autocite{vanemden1976semantics}. This gave birth to \textbf{SLD Resolution} \autocite{apt1982contributions}, a goal-directed search algorithm that structures refutation proofs as a linear sequence of goal reductions guided by backtracking.
 
 \subsubsection{The SLD Resolution Mechanism}
 \label{sec:bg:agentspeak:foundations:sld:mechanism}
@@ -306,7 +306,8 @@ Each component determines whether a plan is applicable and how it behaves upon a
     \begin{itemize}
         \item \textbf{Belief updates} ($+b$, $-b$): The addition ($+b$) or deletion ($-b$) of a belief literal posts a corresponding belief event into the Event Queue to be processed in the next reasoning cycle.
         \item \textbf{Achievement Goals} ($+!g$): A request for the agent to bring about goal state $g$. The goal event is enqueued, and the agent searches its Plan Library for applicable plans to satisfy it.
-        \item \textbf{Test Goals} ($+?g$): A query against the current Belief Base used to verify whether a given proposition holds. If the test fails, a failure event is posted rather than terminating execution.
+        \item \textbf{Test Goals} ($+?g$): A query against the current Belief Base used to verify whether a given proposition holds.
+        \item \textbf{Goal Failure / Deletion} ($-!g$): Generated upon failure of an active plan to achieve goal $g$, triggering contingency or recovery plans.
     \end{itemize}
     \item \textbf{Context (Logical Guard)}: A conjunction of literals serving as a logical precondition. A plan is \emph{applicable} only when (i) its trigger event unifies with the selected event in the Event Queue, and (ii) its context can be proved against the current Belief Base via SLD resolution. Upon success, any variable bindings established during context evaluation are propagated into the plan body.
 
@@ -315,6 +316,8 @@ Each component determines whether a plan is applicable and how it behaves upon a
         \item \textbf{Environmental Actions}: Physical or game world actions (e.g., \texttt{move\_to(X, Y)}).
         \item \textbf{Mental Updates}: Addition or removal of internal beliefs ($+b$, $-b$).
         \item \textbf{Sub-Goals}: Invocation of subordinate achievement goals ($!g$) to be resolved by further plans.
+        \item \textbf{Test Goals}: Verification of explicit belief conditions ($?g$).
+        \item \textbf{Internal Actions}: Invocation of built-in or custom reflective actions (e.g., \texttt{.send}, \texttt{.print}).
     \end{itemize}
 \end{enumerate}
 
@@ -565,7 +568,7 @@ The transpilation pipeline is grounded in classical principles of formal languag
     The AST is traversed to enforce logical consistency: validating functor arity uniformity, verifying arithmetic expression operators, and analyzing variable scopes (distinguishing variables bound in the trigger/context from uninstantiated variables introduced in sub-goals).
 
     \item \textbf{Template-Driven Code Generation}:
-    The code generation phase employs structured templating engines (\textbf{Jinja2}). The validated AST is transformed into intermediate representations and injected into predefined C++ templates, generating an independent C++ class for each plan (as detailed in Chapter~\ref{ch:architecture}, each plan class provides methods for context evaluation, environment interaction, and coroutine execution). The resulting code is modern \textbf{C++17}, fully optimizable by static system compilers (GCC, Clang, MSVC) with zero interpretation overhead.
+    The code generation phase employs structured templating engines (\textbf{Jinja2}). The validated AST is transformed into intermediate representations and injected into predefined C++ templates, generating an independent C++ class for each plan (as detailed in Chapter~\ref{ch:architecture}, each plan class provides methods for context evaluation, environment interaction, and discrete state-machine execution steps). The resulting code is modern \textbf{C++17}, fully optimizable by static system compilers (GCC, Clang, MSVC) with zero interpretation overhead.
 \end{enumerate}
 
 \section{Game Engine Architecture and Frame Budgeting}
@@ -599,7 +602,7 @@ In real-world game software engineering, CPU time allocation is dominated by gra
 \subsection{Architectural Implications for BDI Agents}
 This tight time budget imposes strict performance requirements on native BDI execution:
 \begin{itemize}
-    \item \textbf{Determinism and Zero GC Pauses}: Execution must be strictly deterministic, eliminating stochastic latency spikes caused by automated Garbage Collectors (such as Java or C\# runtimes), which routinely exceed the $16.66\,\text{ms}$ frame budget and induce visible frame drops.
+    \item \textbf{Determinism and Absence of GC Pauses}: Execution must be deterministic, avoiding stochastic latency spikes caused by automated tracing Garbage Collectors (such as standard JVM or CLR runtimes), which can periodically stall threads and risk exceeding real-time frame deadlines.
     \item \textbf{Non-Blocking Time-Sliced Deliberation}: Agent reasoning cannot run in blocking loops. If a physical action requires multiple frames to complete (e.g., path navigation), the intention must suspend its execution state and yield CPU control back to the frame loop, resuming only upon receiving an asynchronous action completion signal.
     \item \textbf{In-Engine Shared Address Space}: By compiling as native extensions (such as GDExtension for Godot or native C++ plugins for Unreal), agents reside within the exact same process memory space as the game engine. Sensory perceptions and action commands execute as direct C++ function calls with zero serialization overhead or network latency.
 \end{itemize}
@@ -651,8 +654,8 @@ Data-Oriented Design inverts OOP priorities: instead of designing software aroun
 \subsection{Industrial Relevance and Enterprise Scalability}
 The adoption of Data-Oriented Design has become a structural necessity across the interactive entertainment and high-performance simulation industries:
 \begin{itemize}
-    \item \textbf{Entity-Component-System (ECS) Architectures:} Major commercial game engines have fundamentally re-architected their core runtimes around data-oriented ECS frameworks, most notably Unity's \emph{Data-Oriented Technology Stack} (DOTS) and Unreal Engine's \emph{Mass Entity System}. In ECS, entities are reduced to lightweight integer identifiers, while data components are stored in contiguous memory tables (*archetype arrays*), enabling cache-dense parallel iteration.
-    \item \textbf{Elimination of Garbage Collection Latency:} Interactive simulations operating at 60 or 120 FPS cannot tolerate the stochastic latency spikes of tracing Garbage Collectors. Managed runtimes periodically halt program execution to scan object graphs and reclaim unreferenced heap memory (*Stop-the-World* phases). In contrast, native data-oriented architectures enforce deterministic lifetime management, eliminating runtime latency jitter.
-    \item \textbf{Economic and Infrastructure Efficiency:} In commercial applications simulating massive populations, such as urban mobility networks, defense training simulations, and multiplayer game worlds, scaling agent counts in managed runtimes rapidly leads to CPU starvation and memory exhaustion, requiring expensive distributed server infrastructure. By packing agent data densely into contiguous memory, DOD maximizes computational density, allowing thousands of concurrent cognitive agents to execute on a single physical host and dramatically slashing cloud infrastructure costs.
-    \item \textbf{Energy Efficiency in Embedded and Edge Systems:} In autonomous robotics, wearable systems, and mobile devices, memory bus traffic is the primary driver of dynamic power dissipation. By keeping data processing localized within CPU caches and minimizing off-chip DRAM transfers, data-oriented architectures significantly reduce electrical power consumption, enabling complex deliberative reasoning on battery-constrained edge hardware.
+    \item \textbf{Entity-Component-System (ECS) Architectures:} Major commercial game engines have introduced data-oriented ECS frameworks, most notably Unity's \emph{Data-Oriented Technology Stack} (DOTS) and Unreal Engine's \emph{Mass Entity System}. In ECS, entities are reduced to lightweight integer identifiers, while data components are stored in contiguous memory tables (\emph{archetype arrays}), enabling cache-dense parallel iteration.
+    \item \textbf{Avoidance of Garbage Collection Latency:} Interactive simulations operating at 60 or 120 FPS benefit from avoiding the latency spikes of tracing Garbage Collectors. Managed runtimes periodically halt program execution to scan object graphs and reclaim unreferenced heap memory (\emph{Stop-the-World} phases). In contrast, native data-oriented architectures enforce deterministic lifetime management via RAII, helping maintain predictable per-frame execution times.
+    \item \textbf{Memory Density and Cache Efficiency:} In applications simulating large agent populations, scaling agent counts in managed runtimes can lead to CPU cache starvation and high memory overhead due to object headers and scattered pointer layouts. By packing agent data densely into contiguous memory, DOD maximizes computational density and CPU cache efficiency.
+    \item \textbf{Energy Efficiency in Mobile Gaming and Standalone VR:} On battery-powered mobile platforms and standalone Virtual Reality headsets (e.g., Meta Quest), off-chip memory bus traffic is a primary driver of dynamic power dissipation and thermal throttling. By keeping cognitive deliberation localized within CPU caches and minimizing DRAM transfers, data-oriented architectures reduce redundant memory traffic and help sustain stable frame rates during extended simulation runs.
 \end{itemize}

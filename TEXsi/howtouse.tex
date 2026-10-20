@@ -2,7 +2,7 @@
 \label{ch:howtouse}
 
 This chapter bridges the software engineering implementation with practical usage, both in standalone terminal environments and in commercial game engine deployments:
-First, it details the \textbf{standalone command-line workflow}, explaining how to invoke the transpiler from the terminal to synthesize self-contained C++ executables without game engine dependencies. Second, it outlines the end-to-end developer workflow for authoring, compiling, and integrating native BDI agents within the \textbf{Godot 4.x} game engine via the GDExtension architecture. Third, it presents a concrete, fully implemented multi-agent case study based on autonomous cleaning robots operating in a 2D environment, demonstrating declarative AgentSpeak behavior, asynchronous action completion, and dynamic belief revision in practice. The quantitative experimental evaluation, stress testing, and comparative benchmarks against Jason 3.3.0 are subsequently presented in \Cref{ch:conclusion}.
+First, it details the \textbf{standalone command-line workflow}, explaining how to invoke the transpiler from the terminal to synthesize self-contained C++ executables without game engine dependencies. Second, it outlines the end-to-end developer workflow for authoring, compiling, and integrating native BDI agents within the \textbf{Godot 4.x} game engine via the GDExtension architecture. Third, it presents a concrete, fully implemented multi-agent case study based on autonomous cleaning robots operating in a 2D environment, demonstrating declarative AgentSpeak behavior, asynchronous action completion, and dynamic belief revision in practice. The quantitative experimental evaluation, stress testing, and comparative benchmarks against Jason 3.3.0 are subsequently presented in \Cref{ch:evaluation}.
 
 \section{Standalone CLI Workflow and Terminal Execution}
 \label{sec:standalone_cli_workflow}
@@ -48,9 +48,7 @@ Once the C++ source files are synthesized, the resulting project is compiled wit
 \begin{lstlisting}[language=bash, caption={Building and running the standalone MAS executable with GCC}]
 # Compile the generated C++ project
 g++ -std=c++17 -O2 -pthread \
-    -I/path/to/TRANSPILER \
-    -I/path/to/TRANSPILER/CPP_LIB \
-    -I/path/to/TRANSPILER/CPP_LIB/agent \
+    -I TRANSPILER/CPP_LIB \
     generated_cpp_file/main.cpp -o mas_simulation
 
 # Execute the resulting native binary
@@ -205,7 +203,7 @@ When the developer clicks the \textbf{"Transpile ASL"} button on the top toolbar
     \item \textbf{Autonomous File Discovery:} Scans the project directory \texttt{res://asl/} for all AgentSpeak source files (\texttt{*.asl}). If the folder is empty or absent, it provisions demo scripts (\texttt{cleaner\_robot.asl}, \texttt{smart\_robot.asl}) automatically.
     \item \textbf{In-Editor Python Transpilation:} Translates all project paths from Godot virtual URIs (\texttt{res://}) into host absolute paths and invokes \texttt{Transpiler.py --godot} via Godot's non-blocking \texttt{OS.execute()}. The output stream is captured in real time and directed to the Godot Editor Output Dock.
     \item \textbf{Automated SCons Native Recompilation:} Upon successful transpiler code generation in \texttt{generated/}, the plugin immediately locates the project's \texttt{SConstruct} and triggers SCons compilation (\texttt{scons -C ... platform=linux target=template\_debug}) via \texttt{OS.execute()}.
-    \item \textbf{Hot Reload Notification:} The newly compiled GDExtension dynamic library (\texttt{.so} or \texttt{.dll}) is updated in \texttt{res://bin/}, and the developer is notified via the editor console: \texttt{--- Transpilazione e compilazione C++ completate con successo! ---}.
+    \item \textbf{Hot Reload Notification:} The newly compiled GDExtension dynamic library (\texttt{.so} or \texttt{.dll}) is updated in \texttt{res://bin/}, and the developer is notified in the editor console: ``\emph{Transpilazione e compilazione C++ completate con successo!}'' (confirming successful C++ transpilation and GDExtension compilation).
 \end{enumerate}
 
 \paragraph{The \texttt{BDIAgentNode} SceneTree Wrapper:}

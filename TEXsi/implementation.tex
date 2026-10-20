@@ -18,7 +18,7 @@ The pipeline begins by parsing the input AgentSpeak specification through the fo
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{images/TranspilerPipeline.pdf}
-    \caption{Ahead-of-Time transpilation pipeline: translating declarative AgentSpeak sources to native C++20.}
+    \caption{Ahead-of-Time transpilation pipeline: translating declarative AgentSpeak sources to native C++17.}
     \label{fig:impl:transpiler_pipeline}
 \end{figure}
 
@@ -1005,7 +1005,7 @@ struct Term {
 
 The structure provides value semantics and first-order unification operations:
 \begin{itemize}
-    \item \textbf{Memory Footprint and Value Semantics:} The \texttt{Value} variant stores primitive types (\texttt{std::string}, \texttt{double}, and \texttt{std::vector<Term>}) directly in contiguous memory, avoiding heap indirection for ground scalar terms. Recursive structures such as head-tail list pairs (\texttt{ListCons}) and nested predicates (\texttt{Literal}) are wrapped inside \texttt{std::shared\_ptr} to enable recursive type nesting without unbounded struct growth.
+    \item \textbf{Memory Footprint and Value Semantics:} The \texttt{Value} variant stores primitive scalar values directly in-place without dynamic heap allocation, while compound term vectors (\texttt{std::vector<Term>}) manage contiguous memory buffers. Recursive structures such as head-tail list pairs (\texttt{ListCons}) and nested predicates (\texttt{Literal}) are wrapped inside \texttt{std::shared\_ptr} to enable recursive type nesting without unbounded struct growth.
     \item \textbf{Type Discrimination:} The \texttt{type} enumeration and companion query methods (\texttt{is\_variable()}, \texttt{is\_number()}, \texttt{is\_literal()}) provide branch-friendly type inspection without runtime type information (RTTI) overhead. Safe extractors (\texttt{as\_string()}, \texttt{as\_double()}) access the underlying active variant alternative with checked guarantees.
     \item \textbf{First-Order Syntactic Unification (\texttt{unify\_with}):} Determines whether two terms can be unified under an accumulating substitution context (\texttt{subst}). If either term is a variable, it registers or resolves bindings in the disjoint-set environment. For composite structures, it recursively unifies element vectors and sub-terms pairwise.
     \item \textbf{Ground Substitution Application (\texttt{apply\_subst}):} Recursively replaces every occurrence of bound logical variables with their dereferenced values retrieved from \texttt{subst}, producing a fully ground or partially instantiated term suitable for external environment action dispatch.
@@ -1335,7 +1335,7 @@ The operational semantics of the native agent is governed by the \texttt{reasoni
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.76\textwidth]{images/ReasoningCycleSequence.pdf}
-    \caption{The 10-phase execution sequence of the BDI reasoning cycle in \texttt{Agent::reasoning\_cycle()}.}
+    \caption{The execution sequence of the BDI reasoning cycle in \texttt{Agent::reasoningCycle()} across its core operational phases.}
     \label{fig:impl:reasoning_sequence}
 \end{figure}
 
