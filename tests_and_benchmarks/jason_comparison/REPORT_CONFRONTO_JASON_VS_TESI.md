@@ -16,11 +16,11 @@ Both test suites evaluate identical semantic structures:
 
 | Metric / Operation | Jason 3.3.0 (Java 21) | C++17 Transpiler (Ours) | C++ Speedup / Advantage |
 | :--- | :---: | :---: | :---: |
-| **Term Unification (`bdi::unify`)** | `0.8774 µs` | `0.0845 µs` | **10.4× faster** |
-| **BDI Reasoning Cycle (`reasoningCycle`)** | `15.8271 µs` | `1.3448 µs` | **11.8× faster** |
-| **Insertion of 10,000 Facts into BeliefBase** | `133.67 ms` | `4.57 ms` | **29.2× faster** |
-| **Deductive SLD Resolution (Horn Rules)** | `13.6823 µs` | `3.3400 µs` | **4.1× faster** |
-| **RAM per Single Active Agent** | `~85.0 KB` | `~3.45 KB` | **24.6× less memory** |
+| **Term Unification (`bdi::unify`)** | `0.4112 µs` | `0.0349 µs` | **11.8× faster** |
+| **BDI Reasoning Cycle (`reasoningCycle`)** | `6.2686 µs` | `1.2442 µs` | **5.0× faster** |
+| **Insertion of 10,000 Facts into BeliefBase** | `8.77 ms` | `4.57 ms` | **1.9× faster** |
+| **Deductive SLD Resolution (Horn Rules)** | `25.5216 µs` | `3.3400 µs` | **7.6× faster** |
+| **RAM per Single Active Agent** | `~87.7 KB` | `~3.45 KB` | **25.4× less memory** |
 | **Runtime Baseline (Initial Memory)** | `~150 - 300 MB` (JVM) | `0 MB` (Native) | **Zero baseline overhead** |
 
 ---
@@ -28,10 +28,10 @@ Both test suites evaluate identical semantic structures:
 ## 3. Analysis of Results for the Thesis
 
 1. **Reasoning Cycle:**
-   The C++ transpiler completes the reasoning cycle in just **1.345 microseconds**, running **11.8 times faster than Jason Java**. This allows the BDI engine to occupy a negligible fraction (< 0.01%) of a 60 or 120 FPS game frame budget.
+   The C++ transpiler completes the reasoning cycle in just **1.244 microseconds**, running **5.0 times faster than Jason Java**. This allows the BDI engine to occupy a negligible fraction (< 0.01%) of a 60 or 120 FPS game frame budget.
 
 2. **Knowledge Base Management (BeliefBase):**
-   Inserting 10,000 facts is **29.2 times faster in C++** thanks to contiguous-memory indexing (`std::multimap` and `std::variant`), avoiding the heap-scattered object allocations that burden the Java Garbage Collector.
+   Inserting 10,000 facts is **1.9 times faster in C++** thanks to contiguous-memory indexing (`std::multimap` and `std::variant`), avoiding the heap-scattered object allocations that burden the Java Garbage Collector.
 
 3. **Memory Footprint:**
    In Jason, each agent requires approximately **85 KB** of memory in addition to the heavy JVM baseline (150-300 MB). In C++, each active agent requires only **3.45 KB**, allowing simulations of **1,000 agents in just 3.4 MB of RAM**, making this architecture ideal for real-time game engines (Godot Engine).

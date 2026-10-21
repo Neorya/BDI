@@ -31,7 +31,9 @@ public class ParityBench {
         Agent ag = new Agent();
         new TransitionSystem(ag, new Circumstance(), new Settings(), new AgArch());
         ag.initAg();
-        if (aslPath != null) ag.parseAS(new File(aslPath));
+        if (aslPath != null) {
+            ag.loadInitialAS(aslPath);
+        }
         return ag;
     }
 
@@ -104,7 +106,7 @@ public class ParityBench {
         long t0 = System.nanoTime();
         while (!ag.believes(done, new Unifier())) {
             ts.reasoningCycle();
-            if (++c > 50_000_000) throw new IllegalStateException("workload did not terminate");
+            if (++c > 5_000_000) throw new IllegalStateException("workload did not terminate");
         }
         double ms = (System.nanoTime() - t0) / 1e6;
         lastCycles = c;
@@ -140,6 +142,7 @@ public class ParityBench {
     }
 
     public static void main(String[] args) throws Exception {
+        System.setProperty("jason.mindinspector.web", "false");
         parityAsl = args[0];
         cleanerAsl = args[1];
         java.util.logging.LogManager.getLogManager().reset();

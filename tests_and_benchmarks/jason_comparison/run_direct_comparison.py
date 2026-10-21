@@ -24,7 +24,7 @@ def compile_java_benchmark():
     BIN_DIR.mkdir(parents=True, exist_ok=True)
     src_file = JASON_DIR / "JasonMicroBenchmark.java"
     cp = f"{LIB_DIR}/jason.jar"
-    cmd = ["javac", "-d", str(BIN_DIR), "-cp", cp, str(src_file)]
+    cmd = ["java", "--module", "jdk.compiler/com.sun.tools.javac.Main", "-d", str(BIN_DIR), "-cp", cp, str(src_file)]
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
         print("[-] [ERROR] JasonMicroBenchmark compilation failed:\n", res.stderr)

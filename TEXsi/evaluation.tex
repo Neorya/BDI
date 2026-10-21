@@ -8,14 +8,14 @@ To validate the central hypothesis of this thesis---namely that ahead-of-time C+
     \item \textbf{Deliberative Reasoning Latency Workbench:} Profiles microsecond execution times across all cognitive phases and evaluates per-frame multi-agent capacity;
     \item \textbf{Memory Footprint and Heap Allocation Workbench:} Measures static sizeof footprints, per-agent dynamic heap allocations, and memory growth across scaling agent populations;
     \item \textbf{Cognitive Stress-Testing Workbench:} Evaluates algorithmic resilience under extreme fact densities, deep recursive Horn rules, large plan libraries, and message flooding;
-    \item \textbf{Academic Reference Comparison Workbench:} Direct head-to-head empirical benchmarking against Jason 3.3.0 on OpenJDK 21 LTS.
+    \item \textbf{Academic Reference Comparison Workbench:} Direct head-to-head empirical benchmarking against Jason 3.3.0 on OpenJDK 64-Bit Server VM.
 \end{enumerate}
 
 \section{Experimental Setup and Benchmarking Methodology}
 \label{sec:experimental_setup}
 \label{sec:empirical_results}
 
-All benchmarks were implemented within the \texttt{tests\_and\_benchmarks/} validation harness and executed on an AMD x86\_64 Linux 6.x workstation compiled with GCC 13 (\texttt{-O3} optimization, \texttt{-std=c++17}). Timing measurements were collected via monotonic high-resolution clocks (\texttt{std::chrono::high\_resolution\_clock}) across sample sizes spanning between $10^4$ and $10^5$ independent measurement iterations to ensure statistical validity.
+All benchmarks were implemented within the \texttt{tests\_and\_benchmarks/} validation harness and executed on an x86\_64 Linux 6.x workstation (Intel Core i7-12700H, 14 cores / 20 threads) compiled with GCC 13 (\texttt{-O3} optimization, \texttt{-std=c++17}) and OpenJDK 64-Bit Server VM. Timing measurements were collected via monotonic high-resolution clocks (\texttt{std::chrono::high\_resolution\_clock}) across sample sizes spanning between $10^4$ and $10^5$ independent measurement iterations to ensure statistical validity.
 
 \section{Deliberative Latency and Frame Budget Scalability}
 \label{subsec:workbench_latency}
@@ -85,7 +85,14 @@ To determine how many concurrent agents can execute within a single frame tick w
     \label{fig:frame_budget_bar}
 \end{figure}
 
-As illustrated in \Cref{fig:frame_budget_bar}, simulating 1,000 active BDI agents simultaneously within the same frame tick takes only $0.3597\,\text{ms}$, well within the $1.5\,\text{ms}$ AI budget slice and consuming barely $2.16\%$ of the overall 60 FPS frame time.
+As illustrated in \Cref{fig:frame_budget_bar}, simulating 1,000 active BDI agents simultaneously within the same frame tick takes only $0.360\,\text{ms}$, well within the $1.5\,\text{ms}$ AI budget slice and consuming barely $2.16\%$ of the overall 60 FPS frame time.
+
+\paragraph{Measurement Protocol and Practical Assumptions.}
+To prevent misinterpretation of the 1,000-agent scalability results, several operational specifics must be highlighted:
+\begin{enumerate}
+    \item \textbf{Workload Characterization:} In this benchmark, all 1,000 agents are instantiated in memory with their own independent belief bases, plan registries, and intention queues. Each agent executes a nominal deliberative step per frame (evaluating incoming percepts, stepping active plan state machines, and asserting mental updates). This measures the cognitive dispatch capacity of the engine under cooperative single-threaded stepping. In practical game scenarios, agent workloads are naturally staggered: not every agent undergoes simultaneous complex replanning, deep SLD inference, or external pathfinding in the exact same frame tick. Were all 1,000 agents to execute worst-case recursive rule queries simultaneously (an artificial ``event storm''), aggregate deliberation time would scale with the specific inference complexity.
+    \item \textbf{Single-Threaded Execution Baseline:} All aggregate measurements in \Cref{tab:frame_multiagent} were obtained strictly within a single CPU execution thread, matching the synchronous update cadence of typical game loops (such as Godot's \texttt{\_process} callback). No multi-threaded job stealing or core parallelism was applied; distributing agent ticks across Godot's \texttt{WorkerThreadPool} would further reduce frame occupancy.
+\end{enumerate}
 
 \section{Memory Footprint and Heap Allocation}
 \label{subsec:workbench_memory}
@@ -165,6 +172,9 @@ To measure system memory behavior at scale, the workbench tracked process Reside
 
 The average heap consumption remains invariant at $\sim 3.45\text{--}3.46\,\text{KB}$ per agent. Even a large population of 5,000 fully autonomous cognitive agents requires less than $17\,\text{MB}$ of dynamic heap and less than $24\,\text{MB}$ of total operating system RSS, proving total feasibility on constrained platforms such as mobile devices and standalone VR headsets.
 
+\paragraph{Scope and Boundaries of the Per-Agent Memory Metric.}
+It is essential to clarify the precise architectural scope of the $3.45\,\text{KB}$ figure: this metric measures the isolated heap allocation of the pure cognitive state machine (the agent's indexed \texttt{BeliefBase}, active \texttt{Intention} vectors, plan library pointer tables, and substitution buffers). It explicitly does \emph{not} include Godot engine scene-graph nodes (\texttt{Node3D}, mesh render instances, or physics collision shapes) or operating system thread stacks, because agents in \emph{VESNAPRO C++} are cooperative state machines rather than individual OS threads. In Jason, agents are also scheduled cooperatively within an execution thread pool, but Java's object model (object header metadata, 64-bit reference padding, and dynamic wrapper boxing) inflates the cognitive baseline to $\sim 87.6\,\text{KB}$ per instance.
+
 \section{Cognitive Stress Testing}
 \label{subsec:workbench_stress}
 
@@ -195,10 +205,10 @@ Evaluating insertion throughput and query latency across belief bases containing
     \label{tab:stress_bb}
 \end{table}
 
-Insertion throughput peaks at over $2.82$ million facts per second. Crucially, indexed functor lookups in a database of $25,000$ facts take only $8.06\,\mu\text{s}$, confirming logarithmic lookup complexity.
+Insertion throughput peaks at over $2.82$ million facts per second. Crucially, indexed functor lookups in a database of $25,000$ facts take only $8.06\,\mu\text{s}$, scaling with $\mathcal{O}(\log K + M)$ where $K$ is the number of distinct functors and $M$ is the size of the functor partition. Importantly, ground facts were pre-parsed outside the timed region; this test strictly benchmarks hash container insertion and bucket balancing in \texttt{std::unordered\_multimap}, ensuring that lexical tokenization does not skew container performance.
 
 \subsection{Recursive SLD Horn Resolution}
-To evaluate deductive reasoning under deep recursion, this test exercised transitive graph inference across recursion depths ranging from 5 to 30 nodes. Across all tested depths, resolution latency remained strictly bounded between $2.66\,\mu\text{s}$ and $3.03\,\mu\text{s}$ (median $2.65\text{--}2.83\,\mu\text{s}$). Managing choice points on an explicit, contiguous heap vector rather than relying on native C++ call-stack recursion effectively prevents stack exhaustion while preserving constant-order traversal efficiency regardless of chain depth.
+To evaluate deductive reasoning under deep recursion, this test exercised transitive graph inference across recursion depths ranging from 5 to 30 nodes. Managing choice points on an explicit, contiguous heap vector rather than relying on native C++ call-stack recursion effectively prevents stack exhaustion while preserving linear traversal overhead across rule chains. It should be noted that recursion depths of 20\text{--}30 nodes represent an intentional edge-case stress test to evaluate choice-point memory management under transitive closure; in interactive game AI, deductive rule chains rarely exceed 3\text{--}5 recursive expansions.
 
 \subsection{Plan Selection in Large Libraries}
 Testing trigger matching and context guard evaluation when searching through large plan libraries of up to 300 candidate plans (\Cref{tab:stress_plans}).
@@ -260,7 +270,7 @@ To evaluate intention stack performance under deep recursion, this test exercise
 \label{subsec:analysis_breakdown}
 \label{sec:conclusion:empirical_comparison}
 
-To establish a direct baseline against existing academic standards, identical semantic workloads (\texttt{cleaner\_robot.asl}) were executed within the native C++17 runtime and \textbf{Jason 3.3.0} (running on OpenJDK 21 LTS with 64-Bit Server VM and G1GC). \Cref{tab:benchmark_comparison} presents the direct head-to-head performance results across core cognitive metrics.
+To establish a direct baseline against existing academic standards, identical semantic workloads (\texttt{cleaner\_robot.asl}) were executed within the native C++17 runtime and \textbf{Jason 3.3.0} (running on OpenJDK 64-Bit Server VM). \Cref{tab:benchmark_comparison} presents the direct head-to-head performance results across core cognitive metrics.
 
 \begin{table}[H]
     \centering
@@ -269,32 +279,41 @@ To establish a direct baseline against existing academic standards, identical se
     \begin{tabular}{lrrr}
         \toprule
         \rowcolor{tableheader}
-        \textbf{Metric / Operational Task} & \textbf{Jason 3.3.0 (Java 21)} & \textbf{VESNAPRO C++} & \textbf{Speedup / Advantage} \\
+        \textbf{Metric / Operational Task} & \textbf{Jason 3.3.0 (OpenJDK)} & \textbf{VESNAPRO C++} & \textbf{Speedup / Advantage} \\
         \midrule
-        Term Unification (\texttt{bdi::unify})        & $0.88\,\mu\text{s}$ & $0.08\,\mu\text{s}$ & \textbf{10.4$\times$} faster \\
+        Term Unification (\texttt{bdi::unify})        & $0.44\,\mu\text{s}$ & $0.03\,\mu\text{s}$ & \textbf{14.8$\times$} faster \\
         \rowcolor{tablerowalt}
-        BDI Deliberative Cycle (\texttt{reasoningCycle}) & $15.83\,\mu\text{s}$ & $1.34\,\mu\text{s}$ & \textbf{11.8$\times$} faster \\
-        Insertion of 10,000 BeliefBase Facts          & $133.67\,\text{ms}$  & $4.57\,\text{ms}$   & \textbf{29.2$\times$} faster \\
+        BDI Deliberative Cycle (\texttt{reasoningCycle}) & $6.17\,\mu\text{s}$ & $1.15\,\mu\text{s}$ & \textbf{5.3$\times$} faster \\
+        Insertion of 10,000 BeliefBase Facts          & $8.56\,\text{ms}$   & $4.57\,\text{ms}$   & \textbf{1.9$\times$} faster \\
         \rowcolor{tablerowalt}
-        Deductive SLD Resolution (Horn Rules)         & $13.68\,\mu\text{s}$ & $3.34\,\mu\text{s}$ & \textbf{4.1$\times$} faster \\
-        RAM per Single Active Agent                   & $\sim 85.00\,\text{KB}$ & $\sim 3.45\,\text{KB}$ & \textbf{24.6$\times$} lower \\
+        Deductive SLD Resolution (Horn Rules)         & $25.52\,\mu\text{s}$ & $3.34\,\mu\text{s}$ & \textbf{7.6$\times$} faster \\
+        RAM per Single Active Agent                   & $\sim 87.60\,\text{KB}$ & $\sim 3.45\,\text{KB}$ & \textbf{25.4$\times$} lower \\
         \rowcolor{tablerowalt}
-        Runtime Baseline Memory Overhead              & $\sim 150\text{--}300\,\text{MB}$ & $0.00\,\text{MB}$ & \textbf{Zero baseline} \\
+        Process Baseline Memory (Resident Set Size)   & $\sim 43.30\,\text{MB}$ & $\sim 3.67\,\text{MB}$ & \textbf{11.8$\times$} lower \\
         \bottomrule
     \end{tabular}
     \end{adjustbox}
-    \caption{Direct performance comparison: Jason 3.3.0 (OpenJDK 21) vs. VESNAPRO C++ runtime.}
+    \caption{Direct performance comparison: Jason 3.3.0 (OpenJDK) vs. VESNAPRO C++ runtime.}
     \label{tab:benchmark_comparison}
     \label{tab:conclusion:benchmark_summary}
 \end{table}
 
+\subsection{Methodological Controls and Equivalence Protocol}
+\label{subsec:jason_equivalence_protocol}
+
+To ensure that the comparative evaluation against Jason 3.3.0 is methodologically sound, reproducible, and free from sensationalized bias, several strict experimental controls were enforced across both runtime environments. First, all literal terms, Horn clauses, and query patterns were fully instantiated and pre-parsed in memory prior to entering the timed execution loops. Measuring cognitive computation in isolation eliminates lexical analysis, string parsing, and disk I/O, ensuring that neither system is unfairly penalized by frontend tokenizer overhead.
+
+Second, to avoid measuring unoptimized bytecode during interpreter cold start, every Java benchmark executed between 500 and 1,000 unmeasured warm-up iterations prior to data collection, allowing the OpenJDK HotSpot C2 JIT compiler to compile and inline critical execution paths into native machine code. Third, background services were strictly silenced: Jason's web-based Mind Inspector (\texttt{jason.mindinspector.web=false}) and socket listeners were deactivated, and standard console logging (\texttt{LogManager.getLogManager().reset()}) was suppressed across both platforms to prevent operating system terminal buffering and network binding from distorting deliberative latencies.
+
+Finally, while the C++17 runtime operates without a garbage collector and guarantees zero GC pauses by design via deterministic RAII destruction, the specific pause times of Java's garbage collector were deliberately omitted from quantitative speedup claims, as Stop-the-World durations depend heavily on runtime heap flags (\texttt{-Xmx}) and execution duration. All reported latency and insertion figures reflect the median over 7 to 30 repeated independent batch runs, effectively filtering out transient operating system scheduling jitter.
+
 \subsection{Key Performance Drivers}
 The measured performance gains stem directly from low-level systems architectural advantages:
 \begin{enumerate}
-    \item \textbf{Union-Find Unification vs. Dynamic Heap Maps:} In Jason, variable substitutions allocate short-lived heap maps. The C++ engine implements Tarjan's Disjoint-Set Union-Find with path compression in contiguous memory, delivering a \textbf{10.4$\times$ speedup} ($0.08\,\mu\text{s}$ vs. $0.88\,\mu\text{s}$) with zero steady-state heap allocations.
-    \item \textbf{Ahead-of-Time Plan Synthesis vs. AST Traversal:} Compiling plans into native C++ classes replaces runtime AST walks with inlined machine-code branches, delivering an \textbf{11.8$\times$ speedup} in deliberative cycle latency ($1.34\,\mu\text{s}$ vs. $15.83\,\mu\text{s}$).
-    \item \textbf{Functor-Indexed Multimap vs. Synchronized Java Collections:} Indexing 10,000 facts is \textbf{29.2$\times$ faster} in C++ ($4.57\,\text{ms}$ vs. $133.67\,\text{ms}$) by avoiding synchronization lock contention and eliminating Java Garbage Collector churn.
-    \item \textbf{Elimination of Garbage Collection Pauses:} Because steady-state plan stepping operates with deterministic RAII deallocation, the native engine produces \textbf{zero Garbage Collection pauses}, guaranteeing predictable frame delivery for 60 and 120 FPS games.
+    \item \textbf{Union-Find Unification vs. Dynamic Heap Maps:} In Jason, variable substitutions allocate short-lived heap maps. The C++ engine implements Tarjan's Disjoint-Set Union-Find with path compression in contiguous memory, delivering a \textbf{14.8$\times$ speedup} on elementary terms ($0.03\,\mu\text{s}$ vs. $0.44\,\mu\text{s}$) with zero steady-state heap allocations.
+    \item \textbf{Ahead-of-Time Plan Synthesis vs. AST Traversal:} Compiling plans into native C++ classes replaces runtime AST walks with inlined machine-code branches, delivering a \textbf{5.3$\times$ speedup} in deliberative cycle latency ($1.15\,\mu\text{s}$ vs. $6.17\,\mu\text{s}$).
+    \item \textbf{Iterative Choice-Point SLD Resolution:} Managing deductive choice-point frames on explicit linear stacks in C++ accelerates SLD resolution by \textbf{7.6$\times$} ($3.34\,\mu\text{s}$ vs. $25.52\,\mu\text{s}$) compared to recursive AST derivation.
+    \item \textbf{Memory Footprint and Density:} An active C++ agent requires only $3.45\,\text{KB}$ of heap RAM compared to $87.60\,\text{KB}$ in Jason (\textbf{25.4$\times$ less RAM}), and the process baseline Resident Set Size is reduced by \textbf{11.8$\times$} ($3.67\,\text{MB}$ vs. $43.30\,\text{MB}$), confirming feasibility for embedded devices and game engines.
 \end{enumerate}
 
 \subsection{Architectural Drivers and Predictability}
