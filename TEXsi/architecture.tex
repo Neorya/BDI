@@ -42,13 +42,13 @@ Although this hybrid approach leveraged a proven First-Order Logic deduction eng
 
 \begin{itemize}
     \item \textbf{String Serialization and Parsing Overhead:}
-    At every tick of the reasoning cycle, querying applicable plans required translating C++ parameters into Prolog string queries, parsing them via \texttt{term\_to\_atom}, running SLD resolution, and unpacking the solution lists back into C++ vectors. This continuous marshaling introduced pervasive heap allocations, string copying, and AST construction during steady-state gameplay, causing deliberative latency spikes exceeding $5\text{--}10\,\text{ms}$ per agent, directly violating real-time frame budgets.
+    At every tick of the reasoning cycle, querying applicable plans required translating C++ parameters into Prolog string queries, parsing them via \texttt{term\_to\_atom}, running SLD resolution, and unpacking the solution lists back into C++ vectors. This continuous marshaling introduced pervasive heap allocations, string copying, and AST construction during steady-state gameplay, causing too much latency per agent, violating real-time frame budgets.
     
     \item \textbf{Multi-Agent Concurrency and Shared State Contention:}
     The embedded SWI-Prolog engine operates around a single global clause database. In a multi-agent environment with dozens or hundreds of concurrent NPCs, isolating individual agent knowledge required passing an explicit \texttt{AgentName} parameter to every fact. Crucially, modifying and querying dynamic predicates in SWI-Prolog requires internal engine locks. When scaling across worker threads, concurrent agents suffered severe lock contention within the Prolog foreign runtime, preventing scalable multi-threaded deliberation.
     
     \item \textbf{Engine Embedding and GDExtension Portability Friction:}
-    Integrating the SWI-Prolog C runtime (\texttt{libswipl.so} / \texttt{swipl.dll}) into Godot 4 via GDExtension introduced major deployment dependencies. The engine required dynamic linking against external Prolog shared libraries, complicating cross-compilation and creating potential conflicts between Godot's memory allocators, signal handlers, and Prolog's runtime stack management.
+    Integrating the SWI-Prolog C runtime (\texttt{libswipl.so}/\texttt{swipl.dll}) into Godot 4 via GDExtension introduced major deployment dependencies. The engine required dynamic linking against external Prolog shared libraries, complicating cross-compilation and creating potential conflicts between Godot's memory allocators, signal handlers, and Prolog's runtime stack management.
     
     \item \textbf{Non-Deterministic Memory Layout and Cache Thrashing:}
     SWI-Prolog relies on the Warren Abstract Machine (WAM), managing heap, local, and trail stacks with periodic internal garbage collection. This managed memory model prevents contiguous, data-oriented memory layouts, inducing cache misses and unpredictable execution pauses unsuitable for 60~FPS game loops.
@@ -65,26 +65,32 @@ Consequently, the architecture of \emph{VESNAPRO C++} was completely reconceptua
     \item \textbf{Autonomous, Header-First Native BDI Core:} The entire reasoning machinery was re-engineered in pure C++17 with zero external runtime dependencies. Epistemic memory is maintained in a functor-indexed associative container (\texttt{bdi::BeliefBase}), variable binding uses an iterative disjoint-set data structure (\texttt{bdi::UnionFind}) executing in near $\mathcal{O}(1)$ time, and SLD resolution is performed directly in-place without string allocations.
 \end{enumerate}
 
-\Cref{tab:arc:swi_vs_vesnapro} summarizes the architectural comparison between the initial exploratory SWI-Prolog prototype and the final native \emph{VESNAPRO C++} design.
+\Cref{tab:arc:swi_vs_vesnapro} summarizes the architectural comparison between the initial exploratory SWI-Prolog prototype and the final \emph{VESNAPRO C++} design.
 
-\begin{table}[htbp]
-    \centering
-    \begin{adjustbox}{max width=\linewidth,center}
-    \begin{tabular}{lll}
+\begin{table}[H]
+    \centering 
+    \renewcommand{\arraystretch}{1.2} 
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\textbf\bgroup}p{3.2cm}<{\egroup} X X}
         \toprule
-        \textbf{Architectural Dimension} & \textbf{Embedded SWI-Prolog Prototype} & \textbf{VESNAPRO C++ Native Architecture} \\
+        Architectural Dimension & \textbf{Embedded SWI-Prolog Prototype} & \textbf{VESNAPRO C++ Native Architecture} \\
         \midrule
-        \textbf{Compilation Strategy} & Runtime interpretation via embedded WAM & Ahead-Of-Time (AOT) source-to-source transpilation \\
-        \textbf{Front-End Parser} & ANTLR4 C++ visitor (\texttt{AslGrammar.g4}) & Lark LALR(1) deterministic grammar in Python \\
-        \textbf{Epistemic Storage} & Dynamic Prolog database (\texttt{assertz}/\texttt{retract}) & Functor-indexed associative container (\texttt{bdi::BeliefBase}) \\
-        \textbf{Unification Engine} & Foreign WAM queries via string marshaling & In-memory Disjoint-Set (\texttt{bdi::UnionFind}, $\mathcal{O}(\alpha(N))$) \\
-        \textbf{External Dependencies} & SWI-Prolog shared runtime (\texttt{libswipl}) & None (standalone, header-first C++17) \\
-        \textbf{Concurrency Model} & Global database locked across threads & Thread-isolated agent memory with mutex-guarded mailboxes\\
-        \textbf{Frame Budget Impact} & Millisecond latencies ($>5$\,ms), dynamic allocs & Microsecond-scale cycles ($0.36$\,ms for 1,000 agents) \\
-        \textbf{Godot 4 Integration} & Foreign ABI wrappers, linking conflicts & Native GDExtension shared library with zero wrappers \\
+        Compilation Strategy & Runtime interpretation via embedded WAM & Ahead-Of-Time (AOT) source-to-source transpilation \\
+        \midrule[0.2pt]
+        Front-End Parser     & ANTLR4 C++ visitor (\texttt{AslGrammar.g4}) & Lark LALR(1) deterministic grammar in Python \\
+        \midrule[0.2pt]
+        Epistemic Storage    & Dynamic Prolog database (\texttt{assertz}/\texttt{retract}) & Functor-indexed associative container (\texttt{bdi::BeliefBase}) \\
+        \midrule[0.2pt]
+        Unification Engine   & Foreign WAM queries via string marshaling & In-memory Disjoint-Set (\texttt{bdi::UnionFind}, $\mathcal{O}(\alpha(N))$) \\
+        \midrule[0.2pt]
+        External Dependencies& SWI-Prolog shared runtime (\texttt{libswipl}) & None (standalone, header-first C++17) \\
+        \midrule[0.2pt]
+        Concurrency Model    & Global database locked across threads & Thread-isolated agent memory with mutex-guarded mailboxes \\
+        \midrule[0.2pt]
+        Frame Budget Impact  & Millisecond latencies ($>5$\,ms), dynamic allocs & Microsecond-scale cycles ($0.36$\,ms for 1,000 agents) \\
+        \midrule[0.2pt]
+        Godot 4 Integration  & Foreign ABI wrappers, linking conflicts & Native GDExtension shared library with zero wrappers \\
         \bottomrule
-    \end{tabular}
-    \end{adjustbox}
+    \end{tabularx}
     \caption{Architectural comparison between the preliminary SWI-Prolog prototype and the final VESNAPRO C++ native engine.}
     \label{tab:arc:swi_vs_vesnapro}
 \end{table}
@@ -96,7 +102,7 @@ This section details the end-to-end transpilation pipeline responsible for conve
 
 Operating as an offline source-to-source compiler, the transpiler is implemented in Python and relies on a three-phase architecture to bridge the semantic gap between high-level BDI logic and high-performance native execution. All three phases are illustrated in Figure~\ref{fig:transpilation_flow}:
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{images/TranspilationArchitectureFlow.pdf}
     \caption{Component and Dataflow Architecture of the Ahead-Of-Time Transpilation Pipeline.}
@@ -184,7 +190,7 @@ Beyond the individual responsibilities of these abstractions, the overall runtim
     \item \textbf{Composition and Exclusive Ownership:} The top-level \texttt{bdi::Agent} exercises sole ownership over its \texttt{BeliefBase}, event queues, plan catalog, and active intentions through \texttt{std::unique\_ptr}, guaranteeing deterministic deallocation upon destruction.
 \end{itemize}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \begin{adjustbox}{max width=0.96\linewidth,center}
     \includegraphics[width=\linewidth]{images/bdi_engine_uml.pdf}
@@ -407,7 +413,8 @@ Standard implementations of \textbf{SLD Resolution} (\emph{Selective Linear Defi
 \paragraph{Iterative Resolution Engine with Explicit Choice Points:}
 To guarantee robust, bounded execution, \texttt{bdi::ResolutionEngine} implements SLD resolution as an \textbf{iterative state machine} utilizing an explicit stack of \texttt{ChoicePoint} records:
 \noindent
-\begin{minipage}{\linewidth}
+\begin{center}
+\begin{minipage}{0.75\linewidth}
 \begin{lstlisting}[language=C++, caption={Structure of a deductive choice point in \texttt{ResolutionEngine}.}, label={lst:choice_point}]
 struct ChoicePoint {
     size_t               next_clause_idx;
@@ -416,12 +423,13 @@ struct ChoicePoint {
 };
 \end{lstlisting}
 \end{minipage}
+\end{center}
 
 The operational execution of the iterative resolution engine proceeds as follows:
 \begin{enumerate}
     \item \textbf{Goal Selection:} The engine extracts the foremost sub-goal literal $G_1$ from the active goal list.
     \item \textbf{Clause Retrieval:} The engine queries the clause database using the predicate functor and arity of $G_1$.
-    \item \textbf{Standardization Apart:} To prevent variable name collisions between independent clause evaluations, the variables of the candidate rule are uniquely renamed (*standardized apart*) by offsetting their internal identifiers based on the derivation depth.
+    \item \textbf{Standardization Apart:} To prevent variable name collisions between independent clause evaluations, the variables of the candidate rule are uniquely renamed (standardized apart) by offsetting their internal identifiers based on the derivation depth.
     \item \textbf{Unification and Branching:} The engine attempts to unify $G_1$ with the clause's $\text{Head}$. 
     \begin{itemize}
         \item If unification succeeds and alternative candidate clauses remain for $G_1$, a choice-point record (\texttt{ChoicePoint}) capturing the alternative clause index, the current goal list, and a snapshot of the substitution state is pushed onto the choice stack.
@@ -497,7 +505,7 @@ Java-based platforms such as Jason construct complex, deeply nested object graph
     \item \textbf{Deterministic Frame Execution:} Dense, localized data structures enable the deliberative cycle to complete within predictable, sub-millisecond intervals, ensuring that cognitive processing easily satisfies the host engine's rigid $16.66\,\text{ms}$ (60 FPS) frame budget \autocite{gregory2018game}.
 \end{itemize}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.92\linewidth]{images/MemoryLayout.pdf}
     \caption{Architectural comparison between traditional OOP pointer-chasing object graphs (inducing L1/L2 cache misses) and \emph{VESNAPRO C++} contiguous, cache-aligned data-oriented layout maximizing CPU hardware prefetching.}

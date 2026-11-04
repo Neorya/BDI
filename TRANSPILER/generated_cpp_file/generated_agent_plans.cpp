@@ -76,7 +76,7 @@ public:
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Robot pronto per le pulizie"));
+                args.push_back(bdi::Term("Robot ready for cleaning"));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 1;
@@ -85,14 +85,14 @@ public:
             case 1: {
                 std::vector<bdi::Term> args;
                 if (!subgoal_posted) {
-                    ctx.post_event(bdi::Event("+!", "ispeziona", args));
+                    ctx.post_event(bdi::Event("+!", "inspect_rooms", args));
                     subgoal_posted = true;
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.has_active_goal("ispeziona")) {
+                if (ctx.has_active_goal("inspect_rooms")) {
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.has_failed_goal("ispeziona")) {
+                if (ctx.has_failed_goal("inspect_rooms")) {
                     subgoal_posted = false;
                     return bdi::ExecutionStatus::FAILED;
                 }
@@ -160,7 +160,7 @@ public:
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
-        return bdi::Literal("ispeziona", {
+        return bdi::Literal("inspect_rooms", {
         }, {
         }).unify_with(event.literal, subst);
     }
@@ -176,7 +176,7 @@ public:
         bdi::Substitution current_subst = subst;
         {
         {
-        bdi::Literal query_lit("batteria", {
+        bdi::Literal query_lit("battery", {
             bdi::Term("B", true),
         }, {
         });
@@ -208,9 +208,9 @@ public:
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Batteria sufficiente ("));
+                args.push_back(bdi::Term("Battery sufficient ("));
                 args.push_back(bdi::find_root(bdi::Term("B", true), subst));
-                args.push_back(bdi::Term("%). Inizio ispezione..."));
+                args.push_back(bdi::Term("%). Starting inspection..."));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 1;
@@ -219,14 +219,14 @@ public:
             case 1: {
                 std::vector<bdi::Term> args;
                 if (!subgoal_posted) {
-                    ctx.post_event(bdi::Event("+!", "pulisci_se_sporco", args));
+                    ctx.post_event(bdi::Event("+!", "clean_if_dirty", args));
                     subgoal_posted = true;
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.has_active_goal("pulisci_se_sporco")) {
+                if (ctx.has_active_goal("clean_if_dirty")) {
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.has_failed_goal("pulisci_se_sporco")) {
+                if (ctx.has_failed_goal("clean_if_dirty")) {
                     subgoal_posted = false;
                     return bdi::ExecutionStatus::FAILED;
                 }
@@ -294,7 +294,7 @@ public:
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
-        return bdi::Literal("ispeziona", {
+        return bdi::Literal("inspect_rooms", {
         }, {
         }).unify_with(event.literal, subst);
     }
@@ -310,7 +310,7 @@ public:
         bdi::Substitution current_subst = subst;
         {
         {
-        bdi::Literal query_lit("batteria", {
+        bdi::Literal query_lit("battery", {
             bdi::Term("B", true),
         }, {
         });
@@ -342,9 +342,9 @@ public:
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Batteria bassa ("));
+                args.push_back(bdi::Term("Battery low ("));
                 args.push_back(bdi::find_root(bdi::Term("B", true), subst));
-                args.push_back(bdi::Term("%). Vado a ricaricare."));
+                args.push_back(bdi::Term("%). Going to recharge."));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 1;
@@ -353,14 +353,14 @@ public:
             case 1: {
                 std::vector<bdi::Term> args;
                 if (!subgoal_posted) {
-                    ctx.post_event(bdi::Event("+!", "ricarica", args));
+                    ctx.post_event(bdi::Event("+!", "recharge", args));
                     subgoal_posted = true;
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.has_active_goal("ricarica")) {
+                if (ctx.has_active_goal("recharge")) {
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.has_failed_goal("ricarica")) {
+                if (ctx.has_failed_goal("recharge")) {
                     subgoal_posted = false;
                     return bdi::ExecutionStatus::FAILED;
                 }
@@ -428,7 +428,7 @@ public:
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
-        return bdi::Literal("pulisci_se_sporco", {
+        return bdi::Literal("clean_if_dirty", {
         }, {
         }).unify_with(event.literal, subst);
     }
@@ -443,7 +443,7 @@ public:
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
         {
-        bdi::Literal query_lit("sporco", {
+        bdi::Literal query_lit("dirty", {
             bdi::Term("S", true),
         }, {
         });
@@ -467,7 +467,7 @@ public:
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Trovato sporco in: "));
+                args.push_back(bdi::Term("Found dirt in: "));
                 args.push_back(bdi::find_root(bdi::Term("S", true), subst));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
@@ -478,7 +478,7 @@ public:
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::find_root(bdi::Term("S", true), subst));
                 if (!ctx.is_action_started()) {
-                    ctx.act_on_environment("muoviti", args);
+                    ctx.act_on_environment("move_to", args);
                     return bdi::ExecutionStatus::RUNNING;
                 }
                 if (ctx.is_action_completed()) {
@@ -490,9 +490,9 @@ public:
             }
             case 2: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("caricabatterie"));
+                args.push_back(bdi::Term("chargestation"));
                 
-                ctx.remove_belief("posizione", args);
+                ctx.remove_belief("position", args);
                 
                 current_step = 3;
                 return bdi::ExecutionStatus::RUNNING;
@@ -501,7 +501,7 @@ public:
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::find_root(bdi::Term("S", true), subst));
                 
-                ctx.add_belief("posizione", args);
+                ctx.add_belief("position", args);
                 
                 current_step = 4;
                 return bdi::ExecutionStatus::RUNNING;
@@ -510,7 +510,7 @@ public:
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::find_root(bdi::Term("S", true), subst));
                 if (!ctx.is_action_started()) {
-                    ctx.act_on_environment("pulisci", args);
+                    ctx.act_on_environment("clean_room", args);
                     return bdi::ExecutionStatus::RUNNING;
                 }
                 if (ctx.is_action_completed()) {
@@ -524,16 +524,16 @@ public:
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::find_root(bdi::Term("S", true), subst));
                 
-                ctx.remove_belief("sporco", args);
+                ctx.remove_belief("dirty", args);
                 
                 current_step = 6;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 6: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Stanza "));
+                args.push_back(bdi::Term("Room "));
                 args.push_back(bdi::find_root(bdi::Term("S", true), subst));
-                args.push_back(bdi::Term(" pulita!"));
+                args.push_back(bdi::Term(" cleaned!"));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 7;
@@ -542,14 +542,14 @@ public:
             case 7: {
                 std::vector<bdi::Term> args;
                 if (!subgoal_posted) {
-                    ctx.post_event(bdi::Event("+!", "ispeziona", args));
+                    ctx.post_event(bdi::Event("+!", "inspect_rooms", args));
                     subgoal_posted = true;
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.has_active_goal("ispeziona")) {
+                if (ctx.has_active_goal("inspect_rooms")) {
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.has_failed_goal("ispeziona")) {
+                if (ctx.has_failed_goal("inspect_rooms")) {
                     subgoal_posted = false;
                     return bdi::ExecutionStatus::FAILED;
                 }
@@ -617,7 +617,7 @@ public:
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
-        return bdi::Literal("pulisci_se_sporco", {
+        return bdi::Literal("clean_if_dirty", {
         }, {
         }).unify_with(event.literal, subst);
     }
@@ -637,7 +637,7 @@ public:
             bdi::Substitution& subst = local_subst;
             bdi::Substitution current_subst = local_subst;
             {
-        bdi::Literal query_lit("sporco", {
+        bdi::Literal query_lit("dirty", {
             bdi::Term("__anon_1", true),
         }, {
         });
@@ -668,7 +668,7 @@ public:
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Tutte le stanze sono pulite. Riposo."));
+                args.push_back(bdi::Term("All rooms are clean. Resting."));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 1;
@@ -676,9 +676,9 @@ public:
             }
             case 1: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("caricabatterie"));
+                args.push_back(bdi::Term("chargestation"));
                 if (!ctx.is_action_started()) {
-                    ctx.act_on_environment("muoviti", args);
+                    ctx.act_on_environment("move_to", args);
                     return bdi::ExecutionStatus::RUNNING;
                 }
                 if (ctx.is_action_completed()) {
@@ -690,27 +690,27 @@ public:
             }
             case 2: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("soggiorno"));
+                args.push_back(bdi::Term("living_room"));
                 
-                ctx.remove_belief("posizione", args);
+                ctx.remove_belief("position", args);
                 
                 current_step = 3;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 3: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("cucina"));
+                args.push_back(bdi::Term("kitchen"));
                 
-                ctx.remove_belief("posizione", args);
+                ctx.remove_belief("position", args);
                 
                 current_step = 4;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 4: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("caricabatterie"));
+                args.push_back(bdi::Term("chargestation"));
                 
-                ctx.add_belief("posizione", args);
+                ctx.add_belief("position", args);
                 
                 current_step = 5;
                 return bdi::ExecutionStatus::RUNNING;
@@ -775,7 +775,7 @@ public:
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
-        return bdi::Literal("ricarica", {
+        return bdi::Literal("recharge", {
         }, {
         }).unify_with(event.literal, subst);
     }
@@ -790,8 +790,8 @@ public:
     bool check_context(bdi::Substitution& subst, const bdi::BeliefBase& bb) override {
         bdi::Substitution current_subst = subst;
         {
-        bdi::Literal query_lit("posizione", {
-            bdi::Term("caricabatterie"),
+        bdi::Literal query_lit("position", {
+            bdi::Term("chargestation"),
         }, {
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
@@ -814,7 +814,7 @@ public:
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("In carica..."));
+                args.push_back(bdi::Term("Charging..."));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 1;
@@ -824,7 +824,7 @@ public:
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::find_root(bdi::Term("__anon_2", true), subst));
                 
-                ctx.remove_belief("batteria", args);
+                ctx.remove_belief("battery", args);
                 
                 current_step = 2;
                 return bdi::ExecutionStatus::RUNNING;
@@ -833,14 +833,14 @@ public:
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::Term(100.0));
                 
-                ctx.add_belief("batteria", args);
+                ctx.add_belief("battery", args);
                 
                 current_step = 3;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 3: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Ricarica completata."));
+                args.push_back(bdi::Term("Recharge complete."));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 4;
@@ -849,14 +849,14 @@ public:
             case 4: {
                 std::vector<bdi::Term> args;
                 if (!subgoal_posted) {
-                    ctx.post_event(bdi::Event("+!", "ispeziona", args));
+                    ctx.post_event(bdi::Event("+!", "inspect_rooms", args));
                     subgoal_posted = true;
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.has_active_goal("ispeziona")) {
+                if (ctx.has_active_goal("inspect_rooms")) {
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.has_failed_goal("ispeziona")) {
+                if (ctx.has_failed_goal("inspect_rooms")) {
                     subgoal_posted = false;
                     return bdi::ExecutionStatus::FAILED;
                 }
@@ -924,7 +924,7 @@ public:
      */
     bool match(const bdi::Event& event, bdi::Substitution& subst) override {
         if (event.trigger_type != "+!") return false;
-        return bdi::Literal("ricarica", {
+        return bdi::Literal("recharge", {
         }, {
         }).unify_with(event.literal, subst);
     }
@@ -944,8 +944,8 @@ public:
             bdi::Substitution& subst = local_subst;
             bdi::Substitution current_subst = local_subst;
             {
-        bdi::Literal query_lit("posizione", {
-            bdi::Term("caricabatterie"),
+        bdi::Literal query_lit("position", {
+            bdi::Term("chargestation"),
         }, {
         });
         for (auto& sol : bb.query(query_lit, current_subst)) {
@@ -975,9 +975,9 @@ public:
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("caricabatterie"));
+                args.push_back(bdi::Term("chargestation"));
                 if (!ctx.is_action_started()) {
-                    ctx.act_on_environment("muoviti", args);
+                    ctx.act_on_environment("move_to", args);
                     return bdi::ExecutionStatus::RUNNING;
                 }
                 if (ctx.is_action_completed()) {
@@ -991,16 +991,16 @@ public:
                 std::vector<bdi::Term> args;
                 args.push_back(bdi::find_root(bdi::Term("__anon_3", true), subst));
                 
-                ctx.remove_belief("posizione", args);
+                ctx.remove_belief("position", args);
                 
                 current_step = 2;
                 return bdi::ExecutionStatus::RUNNING;
             }
             case 2: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("caricabatterie"));
+                args.push_back(bdi::Term("chargestation"));
                 
-                ctx.add_belief("posizione", args);
+                ctx.add_belief("position", args);
                 
                 current_step = 3;
                 return bdi::ExecutionStatus::RUNNING;
@@ -1008,14 +1008,14 @@ public:
             case 3: {
                 std::vector<bdi::Term> args;
                 if (!subgoal_posted) {
-                    ctx.post_event(bdi::Event("+!", "ricarica", args));
+                    ctx.post_event(bdi::Event("+!", "recharge", args));
                     subgoal_posted = true;
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.has_active_goal("ricarica")) {
+                if (ctx.has_active_goal("recharge")) {
                     return bdi::ExecutionStatus::RUNNING;
                 }
-                if (ctx.has_failed_goal("ricarica")) {
+                if (ctx.has_failed_goal("recharge")) {
                     subgoal_posted = false;
                     return bdi::ExecutionStatus::FAILED;
                 }
@@ -1112,7 +1112,7 @@ public:
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Avvio dell'agente intelligente."));
+                args.push_back(bdi::Term("Starting intelligent agent."));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 1;
@@ -1235,7 +1235,7 @@ public:
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Vado a pulire la stanza: "));
+                args.push_back(bdi::Term("Going to clean room: "));
                 args.push_back(bdi::find_root(bdi::Term("R", true), subst));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
@@ -1367,7 +1367,7 @@ public:
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Attenzione! La batteria e' troppo bassa. Ritorno alla base di ricarica."));
+                args.push_back(bdi::Term("Warning! Battery is too low. Returning to recharge base."));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 1;
@@ -1462,7 +1462,7 @@ public:
         switch (current_step) {
             case 0: {
                 std::vector<bdi::Term> args;
-                args.push_back(bdi::Term("Nessuna azione richiesta. Mi metto in standby."));
+                args.push_back(bdi::Term("No action required. Going into standby."));
                 if (!bdi::execute_internal_action("print", args, subst, ctx))
                     return bdi::ExecutionStatus::FAILED;
                 current_step = 1;

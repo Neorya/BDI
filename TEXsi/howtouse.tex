@@ -13,7 +13,7 @@ This standalone mode is particularly valuable for:
 \begin{itemize}
     \item \textbf{Rapid Prototyping and Logic Debugging:} Inspecting cognitive deliberation, Horn rule deductions, and communicative performatives directly in the console without launching a graphical game scene;
     \item \textbf{Headless Batch Simulations and Benchmarking:} Running hundreds of thousands of simulated reasoning cycles across various multi-agent configurations for statistical validation and profiling;
-    \item \textbf{Continuous Integration (CI):} Integrating automated AgentSpeak syntax validation and regression tests into automated build pipelines (via \texttt{tests\_and\_benchmarks/run\_all\_tests.py}).
+    \item \textbf{Continuous Integration (CI):} Integrating automated AgentSpeak syntax validation and regression tests into automated build pipelines (\textt{\path{tests_and_benchmarks/run_all_tests.py}}).
 \end{itemize}
 
 \subsection{Command-Line Transpilation Syntax}
@@ -22,10 +22,8 @@ This standalone mode is particularly valuable for:
 The transpiler entry point is \texttt{TRANSPILER/Transpiler.py}. To compile one or more AgentSpeak (\texttt{.asl}) source files into a standalone C++ project, the developer simply invokes Python from the command line, passing the target files as positional arguments:
 
 \begin{lstlisting}[language=bash, caption={Transpiling AgentSpeak sources into standalone C++ code}]
-# Transpile a single agent
 python3 TRANSPILER/Transpiler.py path/to/agent.asl
 
-# Transpile a multi-agent system comprising multiple cooperating agents
 python3 TRANSPILER/Transpiler.py buyer.asl vendor.asl
 \end{lstlisting}
 
@@ -33,7 +31,7 @@ When invoked without the \texttt{--godot} flag, the transpiler operates in defau
 \begin{enumerate}
     \item \textbf{Grammar Parsing and AST Transformation:} Each \texttt{.asl} file is parsed using the Lark LALR(1) grammar (falling back to Earley if extended syntax is detected), producing an intermediate Abstract Syntax Tree (AST);
     \item \textbf{Guard Normalization and Backtracking Linking:} Context guard expressions are normalized into explicit belief checks, and parent pointers are established to support choice-point backtracking during execution;
-    \item \textbf{Code Synthesis via Jinja2:} The intermediate AST is projected onto C++ code templates, generating a self-contained compilation directory (by default, \texttt{generated\_cpp\_file/}):
+    \item \textbf{Code Synthesis via Jinja2:} The intermediate AST is projected onto C++ code templates, generating a self-contained compilation directory (by default, \texttt{\path{generated_cpp_file/}}):
     \begin{itemize}
         \item \texttt{generated\_agent\_plans.cpp}: Contains the concrete C++ plan classes for all transpiled agents, implementing \texttt{bdi::Plan} with step-by-step state machine transitions;
         \item \texttt{main.cpp}: Contains the entrypoint \texttt{main()} function, instantiating the \texttt{bdi::Agent} instances, populating initial beliefs and Horn rules, registering plans, and executing the round-robin intention execution loop.
@@ -63,7 +61,7 @@ To illustrate the terminal workflow, consider a decentralized negotiation system
 \paragraph{1. The AgentSpeak Sources}
 The buyer initializes a purchase goal, requesting a quote from the vendor using the FIPA performative \texttt{"achieve"}:
 \begin{lstlisting}[language=C++, caption={\texttt{buyer.asl} - Terminal-based buyer agent}]
-// Buyer Agent
+
 budget(100).
 wanted("laptop", 80).
 
@@ -80,7 +78,7 @@ wanted("laptop", 80).
 
 The vendor evaluates incoming quote requests via deductive Horn rules and replies with a deal confirmation if the proposed price meets its inventory constraints:
 \begin{lstlisting}[language=C++, caption={\texttt{vendor.asl} - Terminal-based vendor agent}]
-// Vendor Agent
+
 stock("laptop", 75).
 stock("phone", 500).
 
@@ -98,7 +96,7 @@ can_sell(Item, Price) :- stock(Item, MinPrice) & Price >= MinPrice .
 A critical design principle in AgentSpeak communicative semantics is the division of responsibility between the sender and the receiver regarding provenance metadata:
 \begin{itemize}
     \item \textbf{Sender Invocations Do Not Include \texttt{[source(...)]}:} The internal action signature is \texttt{.send(Receiver, Performative, Content)}. The sender does \emph{not} supply the epistemic source annotation within the message payload. Allowing the sender to self-declare arbitrary provenance would violate security guarantees and trust assumptions.
-    \item \textbf{Automatic Middleware Injection:} When the recipient receives the message in its mailbox queue, the BDI reasoning cycle engine automatically stamps the authenticated sender's identity onto the incoming event or belief literal (\texttt{ann.push\_back(Term(Literal("source", \{ Term(msg.sender) \})))}) as shown in \Cref{subsec:impl:agentspeaktodata}. Consequently, receiver plans may optionally match against \texttt{[source(Sender)]} in their trigger patterns to extract or enforce the identity of the interlocutor.
+    \item \textbf{Automatic Middleware Injection:} When the recipient receives the message in its mailbox queue, the BDI reasoning cycle engine automatically stamps the authenticated sender's identity onto the incoming event or belief literal (\texttt{\path{ann.push_back(Term(Literal("source", { Term(msg.sender)})))}}) as shown in \Cref{subsec:impl:agentspeaktodata}. Consequently, receiver plans may optionally match against \texttt{[source(Sender)]} in their trigger patterns to extract or enforce the identity of the interlocutor.
 \end{itemize}
 
 \paragraph{2. Transpilation and Execution}
@@ -129,7 +127,7 @@ Buyer: Accepting offer for laptop at price 80
 Buyer: Transaction complete. New budget: 20
 \end{lstlisting}
 
-This demonstrates that the full expressive power of declarative AgentSpeak(L)---including epistemic belief annotations (\texttt{[source(...)]}), communicative performatives (\texttt{.send}), Horn clause deduction (\texttt{can\_sell :- ...}), and belief revision (\texttt{-budget(B); +budget(...)})---operates autonomously as pure C++17 native code, without requiring a game engine or JVM interpreter.
+This demonstrates that the full expressive power of declarative AgentSpeak(L), including epistemic belief annotations (\texttt{[source(...)]}), communicative performatives (\texttt{.send}), Horn clause deduction (\texttt{can\_sell :- ...}), and belief revision (\texttt{-budget(B); +budget(...)}), operates autonomously as pure C++17 native code, without requiring a game engine or JVM interpreter.
 
 \section{Godot 4 Integration Workflow}
 \label{sec:workflow_overview}
@@ -186,15 +184,12 @@ extends EditorPlugin
 var btn: Button
 
 func _enter_tree():
-    # Instantiate and label the compilation button
     btn = Button.new()
     btn.text = "Transpile ASL"
     btn.pressed.connect(_on_transpile_pressed)
     
-    # Inject directly into the engine's top toolbar container
     add_control_to_container(CONTAINER_TOOLBAR, btn)
     
-    # Register the BDIAgentNode custom type in the Create Node catalog
     add_custom_type("BDIAgentNode", "Node", preload("bdi_agent_node.gd"), null)
 \end{lstlisting}
 
@@ -206,8 +201,7 @@ When the developer clicks the \textbf{"Transpile ASL"} button on the top toolbar
     \item \textbf{Hot Reload Notification:} The newly compiled GDExtension dynamic library (\texttt{.so} or \texttt{.dll}) is updated in \texttt{res://bin/}, and the developer is notified in the editor console: ``\emph{Transpilazione e compilazione C++ completate con successo!}'' (confirming successful C++ transpilation and GDExtension compilation).
 \end{enumerate}
 
-\paragraph{The \texttt{BDIAgentNode} SceneTree Wrapper:}
-To provide first-class integration with Godot's visual scene editor and GDScript, the addon introduces \texttt{BDIAgentNode} (\texttt{bdi\_agent\_node.gd}), an exported node wrapper inheriting from \texttt{Node}:
+\paragraph{The \texttt{BDIAgentNode} SceneTree Wrapper:} To provide first-class integration with Godot's visual scene editor and GDScript, the addon introduces \texttt{BDIAgentNode} (\texttt{bdi\_agent\_node.gd}), an exported node wrapper inheriting from \texttt{Node}:
 \begin{itemize}
     \item \textbf{Inspector Properties:} Exposes \texttt{agent\_name} (matching the declarative ASL identity), \texttt{cycles\_per\_frame} (deliberation frequency per render frame), and \texttt{active} (play/pause toggle) directly in the Godot Inspector.
     \item \textbf{Dynamic \texttt{ClassDB} Instantiation:} At runtime (\texttt{\_ready()}), the GDScript node verifies whether the compiled C++ class \texttt{BDIAgentNative} is registered in \texttt{ClassDB}, instantiates it as a child node, binds the Inspector parameters, and forwards the \texttt{environment\_action} signal.
@@ -288,10 +282,8 @@ func _on_agent_action(action_name: String, args: Array, handle: Object):
 
 While the in-editor GUI workflow provides optimal ergonomics for game designers, the compilation pipeline can also be triggered headlessly from a terminal or continuous integration server:
 \begin{lstlisting}[language=bash]
-# 1. Headless transpilation targeting the Godot addon structure
 python3 TRANSPILER/Transpiler.py --godot res://asl/cleaner_robot.asl
 
-# 2. Native compilation via SCons
 scons -C addons/bdi_agent platform=linux target=template_debug
 \end{lstlisting}
 This dual-mode flexibility allows seamless transitions between rapid interactive design within the Godot GUI and automated headless regression testing across deployment pipelines.

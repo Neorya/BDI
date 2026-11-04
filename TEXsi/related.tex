@@ -274,11 +274,21 @@ Unlike academic JVM-based BDI platforms relying on IPC bridges, \emph{VESNAPRO C
 
 The following comparative analysis synthesizes the key differentiators of the surveyed architectures against the proposed solution across six critical dimensions, summarized in \Cref{tab:rw:comparative_taxonomy}: logical expressiveness, term unification, decision complexity, runtime determinism, inter-process overhead, and compilation strategy.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
-    \begin{adjustbox}{max width=\linewidth,center}
-    \small
-    \begin{tabular}{lcccccc}
+    \scriptsize % Dimensione adatta per ospitare 7 colonne dense
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{3pt}
+
+    \begin{tabularx}{\linewidth}{
+        >{\raggedright\arraybackslash}p{2.3cm}
+        >{\centering\arraybackslash}X
+        >{\centering\arraybackslash}X
+        >{\centering\arraybackslash}X
+        >{\centering\arraybackslash}p{1.2cm}
+        >{\centering\arraybackslash}p{1.3cm}
+        >{\raggedright\arraybackslash}X
+    }
         \toprule
         \rowcolor{tableheader}
         \textbf{Architecture / Paradigm} & \textbf{Logical Reasoning} & \textbf{Unification} & \textbf{Decision Cost} & \textbf{GC Pauses} & \textbf{IPC Overhead} & \textbf{Compilation Model} \\
@@ -293,8 +303,7 @@ The following comparative analysis synthesizes the key differentiators of the su
         \rowcolor{tablerowalt}
         \textbf{VESNAPRO C++} & \textbf{First-Order (AgentSpeak)} & \textbf{Union-Find ($\mathcal{O}(n\alpha(n))$)} & \textbf{$\mathcal{O}(|P| \cdot n\alpha(n))$} & \textbf{Zero (RAII)} & \textbf{Zero (In-Engine)} & \textbf{Dedicated AOT (ASL $\to$ C++17)} \\
         \bottomrule
-    \end{tabular}
-    \end{adjustbox}
+    \end{tabularx}
     \caption{Comparative taxonomy of real-time game AI and cognitive agent architectures against \emph{VESNAPRO C++}.}
     \label{tab:rw:comparative_taxonomy}
 \end{table}

@@ -41,6 +41,7 @@ help:
 	@echo "  $(GREEN)make benchmark$(RESET)          : Run ALL benchmarks (Latency, Memory, and Complex Stress Tests)"
 	@echo "  $(GREEN)make benchmark-stress$(RESET)   : Run ONLY the complex Stress Test suite (Big Data, SLD Graphs, Flooding)"
 	@echo "  $(GREEN)make compare-jason$(RESET)      : Run direct 1:1 empirical comparison between Jason 3.3.0 (Java) and C++"
+	@echo "  $(GREEN)make benchmark-plots$(RESET)    : Run multi-agent scaling comparison (JASON vs VESNAPRO), export CSVs & plots"
 	@echo "  $(GREEN)make sync-check$(RESET)         : Verify consistency across all Transpiler and CPP_LIB copies"
 	@echo "  $(GREEN)make clean$(RESET)              : Clean temporary files, Python cache, and compiled binaries"
 	@echo ""
@@ -138,6 +139,13 @@ compare-jason:
 	@echo ""
 	@echo "$(BOLD)$(BLUE)>>> DIRECT EMPIRICAL COMPARISON: JASON 3.3.0 (JAVA) VS TRANSPILER C++17 <<<$(RESET)"
 	@$(PYTHON) $(TESTS_DIR)/jason_comparison/run_direct_comparison.py
+
+benchmark-plots:
+	@echo ""
+	@echo "$(BOLD)$(BLUE)>>> MULTI-AGENT COMPARATIVE BENCHMARK & PLOT GENERATOR (JASON VS VESNAPRO) <<<$(RESET)"
+	@$(PYTHON) $(TESTS_DIR)/run_comparative_benchmarks.py
+
+benchmark-compare: benchmark-plots
 
 # ------------------------------------------------------------------------------
 # TARGET 5: Consistency Check

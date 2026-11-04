@@ -49,28 +49,28 @@ int main() {
 
         // Initialize initial facts in the BeliefBase
         a->getBeliefBase().add(
-            "batteria",
+            "battery",
             { bdi::Term(100.0) },
             { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
         );
         a->getBeliefBase().add(
-            "posizione",
-            { bdi::Term("caricabatterie") },
+            "position",
+            { bdi::Term("chargestation") },
             { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
         );
         a->getBeliefBase().add(
-            "stanza",
-            { bdi::Term("cucina") },
+            "room",
+            { bdi::Term("kitchen") },
             { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
         );
         a->getBeliefBase().add(
-            "stanza",
-            { bdi::Term("soggiorno") },
+            "room",
+            { bdi::Term("living_room") },
             { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
         );
         a->getBeliefBase().add(
-            "sporco",
-            { bdi::Term("soggiorno") },
+            "dirty",
+            { bdi::Term("living_room") },
             { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
         );
 
@@ -95,12 +95,12 @@ int main() {
         );
         a->getBeliefBase().add(
             "dirt_detected",
-            { bdi::Term("cucina") },
+            { bdi::Term("kitchen") },
             { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
         );
         a->getBeliefBase().add(
             "dirt_detected",
-            { bdi::Term("salotto") },
+            { bdi::Term("living_room") },
             { bdi::Term(bdi::Literal("source", { bdi::Term("self") })) }
         );
 

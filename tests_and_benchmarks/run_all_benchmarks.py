@@ -204,6 +204,14 @@ def run_churn_scheduling_benchmark() -> bool:
     print(res_run.stdout)
     return res_run.returncode == 0
 
+def run_comparative_multiagent_benchmark() -> bool:
+    print("\n" + "=" * 70)
+    print(" [BENCHMARK 6/6] MULTI-AGENT JASON VS VESNAPRO CSV & PLOTS")
+    print("=" * 70)
+    script = REPO_ROOT / "tests_and_benchmarks" / "run_comparative_benchmarks.py"
+    res = subprocess.run([sys.executable, str(script)], text=True)
+    return res.returncode == 0
+
 def main():
     start_time = time.time()
     BUILD_TMP_DIR.mkdir(parents=True, exist_ok=True)
@@ -215,7 +223,7 @@ def main():
     ensure_generated_plans()
     
     has_specific_flag = any(flag in sys.argv for flag in [
-        "--basic-only", "--stress-only", "--unification-only", "--churn-only"
+        "--basic-only", "--stress-only", "--unification-only", "--churn-only", "--compare-only"
     ])
     run_all = not has_specific_flag or "--all" in sys.argv
 
@@ -223,12 +231,14 @@ def main():
     run_stress = "--stress-only" in sys.argv or run_all
     run_unify = "--unification-only" in sys.argv or run_all
     run_churn = "--churn-only" in sys.argv or run_all
+    run_compare = "--compare-only" in sys.argv or "--with-compare" in sys.argv
 
     b1 = True if not run_basic else run_latency_benchmark()
     b2 = True if not run_basic else run_memory_benchmark()
     b3 = True if not run_stress else run_stress_benchmark()
     b4 = True if not run_unify else run_unification_terms_benchmark()
     b5 = True if not run_churn else run_churn_scheduling_benchmark()
+    b6 = True if not run_compare else run_comparative_multiagent_benchmark()
 
     elapsed = time.time() - start_time
 
@@ -244,10 +254,12 @@ def main():
         print(f"  4. Symbolic Unification & List Churn:  {'COMPLETED' if b4 else 'FAILED'}")
     if run_churn:
         print(f"  5. Perception Churn & Frame Jitter:    {'COMPLETED' if b5 else 'FAILED'}")
+    if run_compare:
+        print(f"  6. Multi-Agent Jason vs VESNAPRO CSV:  {'COMPLETED' if b6 else 'FAILED'}")
     print(f"  Total Execution Time:                  {elapsed:.2f} seconds")
     print("=" * 70)
 
-    if b1 and b2 and b3 and b4 and b5:
+    if b1 and b2 and b3 and b4 and b5 and b6:
         print("\n>>> ALL EXECUTED BENCHMARKS COMPLETED SUCCESSFULLY! <<<\n")
         sys.exit(0)
     else:

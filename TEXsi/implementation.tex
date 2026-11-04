@@ -207,60 +207,49 @@ The transformation methods in \texttt{AgentSpeakToData} traverse parse tree node
     \item \textbf{Primitive Terms and Constants:} Extracts identifiers, strings, and numeric constants. Logical variables are tagged as \texttt{"variable"}; anonymous wildcards (\texttt{\_}) are dynamically replaced with synthesized identifiers (\texttt{\_\_anon\_k}) by incrementing \texttt{anon\_counter}. Bracketed sequences are mapped to homogeneous lists or recursive Prolog head-tail pairs (\texttt{[H1, H2 | T]}).
     \item \textbf{Directives, Epistemic Beliefs, and Rules:} Captures ecosystem directives (\texttt{"directive"}) containing raw inclusion code. Assembles predicate literals by binding functor identifiers, arguments, and bracketed source annotations (\texttt{[source(...)]}). For deductive Horn rules, \texttt{belief} preserves the rule's premise as a nested context guard dictionary (\texttt{head :- context.}).
     \item \textbf{Context Guards and Logic:} Transforms context guards into structured boolean formulas. Bare literals become epistemic queries (\texttt{belief\_check}), internal actions are preserved as queries, boolean operators (\texttt{\&}, \texttt{|}, \texttt{not}) are mapped to binary and unary nodes, and relational comparisons (\texttt{>=}, \texttt{<=}, \texttt{==}, \texttt{\textbackslash==}, \texttt{\textbackslash=}, \texttt{>}, \texttt{<}, \texttt{=}) or arithmetic operations (\texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}) retain their operand subtrees for C++ expression synthesis.
-    \item \textbf{Plans, Triggers, and Procedural Steps:} Encapsulates plan triggers (\texttt{+!}, \texttt{-!}, \texttt{+?}, \texttt{-?}, \texttt{-+}, \texttt{+}, \texttt{-}), captures optional plan labels (\texttt{@label}), and constructs sequential body steps: synchronous achievement goals (\texttt{!}), parallel asynchronous goals (\texttt{!!}), test goals (\texttt{?}), mental updates (\texttt{+b}, \texttt{-b}, \texttt{-+b}), in-body variable assignments (\texttt{X = expr}), dot-prefixed internal actions (\texttt{.print}), and external environmental effectors.
+    \item \textbf{Plans, Triggers and Procedural Steps:} Encapsulates plan triggers (\texttt{+!}, \texttt{-!}, \texttt{+?}, \texttt{-?}, \texttt{-+}, \texttt{+}, \texttt{-}), captures optional plan labels (\texttt{@label}), and constructs sequential body steps: synchronous achievement goals (\texttt{!}), parallel asynchronous goals (\texttt{!!}), test goals (\texttt{?}), mental updates (\texttt{+b}, \texttt{-b}, \texttt{-+b}), in-body variable assignments (\texttt{X = expr}), dot-prefixed internal actions (\texttt{.print}), and external environmental effectors.
 \end{enumerate}
 
 \Cref{tab:ast_node_schemas} provides the complete structural schema of the intermediate AST node dictionaries produced across these functional categories.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \begin{adjustbox}{max width=\linewidth, max totalheight=0.82\textheight, keepaspectratio, center}
     \footnotesize
     \begin{tabularx}{\linewidth}{l l >{\raggedright\arraybackslash}X}
         \toprule
-        \rowcolor{tableheader}
         \textbf{Syntactic Category} & \textbf{Node \texttt{"type"}} & \textbf{Dictionary Attributes and Schema} \\
         \midrule
         \textbf{Terms \& Constants} 
             & \texttt{"variable"}            & \texttt{\{"name": str\}} (wildcards $\to$ \texttt{"\_\_anon\_k"}) \\
-        \rowcolor{tablerowalt}
+        
             & \texttt{"string"}, \texttt{"number"} & \texttt{\{"value": str | float\}} \\
             & \texttt{"list"}                & \texttt{\{"elements": list[dict]\}} \\
-        \rowcolor{tablerowalt}
             & \texttt{"list\_head\_tail"}    & \texttt{\{"head": dict, "tail": dict\}} \\
         \midrule
         \textbf{Directives \& Beliefs}
             & \texttt{"directive"}           & \texttt{\{"raw": str\}} (e.g., \texttt{\{ include("...") \}}) \\
-        \rowcolor{tablerowalt}
             & \texttt{"literal"}             & \texttt{\{"functor": str, "args": list, "annotations": list\}} \\
             & \texttt{"belief"}              & \texttt{\{"functor", "args", "annotations", "context": dict | None\}} \\
         \midrule
         \textbf{Context Guards}
             & \texttt{"belief\_check"}       & \texttt{\{"literal": dict\}} (epistemic query on belief base) \\
-        \rowcolor{tablerowalt}
             & \texttt{"logical\_and"}, \texttt{"\_or"} & \texttt{\{"left": dict, "right": dict\}} \\
             & \texttt{"logical\_not"}        & \texttt{\{"expr": dict\}} (negation-as-failure) \\
-        \rowcolor{tablerowalt}
             & \texttt{"comparison"}         & \texttt{\{"left": dict, "op": str, "right": dict\}} \\
             & \texttt{"internal\_action"}   & \texttt{\{"functor": str, "args": list\}} (in-guard action query) \\
-        \rowcolor{tablerowalt}
             & \texttt{"arith\_add"} \dots    & \texttt{\{"left": dict, "right": dict\}} \\
         \midrule
         \textbf{Plans \& Steps}
             & \texttt{"plan\_label"}         & \texttt{\{"label": str\}} (\texttt{@name}) \\
-        \rowcolor{tablerowalt}
             & \texttt{"trigger"}             & \texttt{\{"trigger\_type": str, "literal": dict\}} \\
             & \texttt{"achievement\_goal"}   & \texttt{\{"functor": str, "args": list\}} (\texttt{!goal}) \\
-        \rowcolor{tablerowalt}
             & \texttt{"parallel\_goal"}      & \texttt{\{"functor": str, "args": list\}} (\texttt{!!goal}) \\
             & \texttt{"test\_goal"}          & \texttt{\{"functor": str, "args": list\}} (\texttt{?goal}) \\
-        \rowcolor{tablerowalt}
             & \texttt{"mental\_update"}      & \texttt{\{"op": str, "functor": str, "args": list, "annotations": list\}} (\texttt{+b}, \texttt{-b}, \texttt{-+b}) \\
             & \texttt{"assignment"}         & \texttt{\{"var": dict, "val": dict\}} (\texttt{X = expr}) \\
-        \rowcolor{tablerowalt}
             & \texttt{"internal\_action"}    & \texttt{\{"functor": str, "args": list\}} (\texttt{.action}) \\
             & \texttt{"external\_action"}    & \texttt{\{"functor": str, "args": list\}} \\
-        \rowcolor{tablerowalt}
             & \texttt{"plan"}                & \texttt{\{"trigger": dict, "context": dict, "body": list, "label": str | None\}} \\
         \bottomrule
     \end{tabularx}
@@ -464,7 +453,7 @@ def load_template(filename: str) -> str:
     with open(os.path.join(_DIR, "templates", filename), "r") as f:
         return f.read()
 
-cpp_plan_template_logic = load_template("Plan_template.j2")
+cpp_plan_template_logic  = load_template("Plan_template.j2")
 cpp_main_template        = load_template("Main_template.j2")
 gd_agent_template        = load_template("GDAgent_template.j2")
 gd_register_template     = load_template("GDRegister_template.j2")
@@ -949,7 +938,7 @@ Rather than executing a monolithic translation pass, \texttt{compile\_mas} organ
 
 The native runtime library (\texttt{bdi\_core}) implements an autonomous, header-first C++17 execution engine. It combines first-order logic term representations with value semantics, disjoint-set variable aliasing, an indexed belief base, an iterative SLD resolution engine, and a deterministic 10-step BDI reasoning loop. The structural organization and class relationships of the runtime architecture are depicted in \Cref{fig:impl:bdi_uml_classes}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.90\textwidth]{images/BDIClassDiagram.pdf}
     \caption{UML Class Diagram of the native C++ BDI Core Runtime (\texttt{CPP\_LIB/}).}
@@ -980,7 +969,6 @@ struct Term {
     Type  type;
     Value value;
 
-    // Constructors for variables, scalars, lists, and compounds
     Term();
     explicit Term(std::string var_name, bool is_var);
     explicit Term(std::string str);
@@ -988,14 +976,12 @@ struct Term {
     explicit Term(std::vector<Term> lst);
     explicit Term(Literal comp);
 
-    // Type discriminators and accessors
     bool is_variable() const;
     bool is_number()   const;
     bool is_literal()  const;
     const std::string& as_string() const;
     double             as_double() const;
 
-    // Unification and substitution operations
     bool unify_with(const Term& other, Substitution& subst) const;
     Term apply_subst(const Substitution& subst) const;
     std::string to_string() const;
@@ -1332,7 +1318,7 @@ public:
 
 The operational semantics of the native agent is governed by the \texttt{reasoningCycle()} method, which translates the formal Rao-Georgeff BDI transition system into a deterministic, non-blocking deliberation pass. Unlike traditional multi-threaded architectures that assign dedicated operating system threads to individual intentions, incurring prohibitive context-switching, cache invalidation, and thread synchronization overhead, the engine implements an event-driven, cooperative round-robin scheduler. The complete execution sequence is illustrated in \Cref{fig:impl:reasoning_sequence}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.76\textwidth]{images/ReasoningCycleSequence.pdf}
     \caption{The execution sequence of the BDI reasoning cycle in \texttt{Agent::reasoningCycle()} across its core operational phases.}
@@ -1435,10 +1421,8 @@ public:
 
     Intention(std::string name, std::unique_ptr<Plan> p, Substitution s, Agent* a, Event trig);
 
-    // Advances the intention state machine by executing exactly one instruction
     ExecutionStatus run_step();
 
-    // AgentContext facade implementation
     BeliefBase& getBeliefBase() override;
     void addBelief(const std::string& functor, const std::vector<Term>& args, std::vector<Term> annots = {}) override;
     void executeEnvironmentAction(const std::string& action_name, const std::vector<Term>& args) override;

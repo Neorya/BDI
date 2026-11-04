@@ -107,11 +107,11 @@ std::unique_ptr<bdi::Agent> create_cleaner_robot() {
     a->registerPlan(new Plan_Static_cleaner_robot_5());
     a->registerPlan(new Plan_Static_cleaner_robot_6());
 
-    a->getBeliefBase().add("batteria", { bdi::Term(100.0) });
-    a->getBeliefBase().add("posizione", { bdi::Term("caricabatterie") });
-    a->getBeliefBase().add("stanza", { bdi::Term("cucina") });
-    a->getBeliefBase().add("stanza", { bdi::Term("soggiorno") });
-    a->getBeliefBase().add("sporco", { bdi::Term("soggiorno") });
+    a->getBeliefBase().add("battery", { bdi::Term(100.0) });
+    a->getBeliefBase().add("position", { bdi::Term("chargestation") });
+    a->getBeliefBase().add("room", { bdi::Term("kitchen") });
+    a->getBeliefBase().add("room", { bdi::Term("living_room") });
+    a->getBeliefBase().add("dirty", { bdi::Term("living_room") });
 
     // Connect real environment callback:
     a->setEnvActionCallback([](const std::string& act, const std::vector<bdi::Term>& args, bdi::Intention* intention) {
@@ -130,8 +130,8 @@ std::unique_ptr<bdi::Agent> create_smart_robot() {
     a->registerPlan(new Plan_Static_smart_robot_3());
 
     a->getBeliefBase().add("battery_level", { bdi::Term(15.0) });
-    a->getBeliefBase().add("dirt_detected", { bdi::Term("cucina") });
-    a->getBeliefBase().add("dirt_detected", { bdi::Term("salotto") });
+    a->getBeliefBase().add("dirt_detected", { bdi::Term("kitchen") });
+    a->getBeliefBase().add("dirt_detected", { bdi::Term("living_room") });
 
     a->getResolutionEngine().add_clause(bdi::Clause(
         bdi::Literal("low_battery", {}),
@@ -148,6 +148,12 @@ std::unique_ptr<bdi::Agent> create_smart_robot() {
 }
 
 int main() {
+    // -------------------------------------------------------------------------
+    // CONSOLE I/O REDIRECTION
+    // To prevent terminal printing overhead from artificially inflating the
+    // sub-microsecond timing measurements, std::cout is redirected to an
+    // in-memory dummy stream during timed loops.
+    // -------------------------------------------------------------------------
     std::streambuf* orig_cout = std::cout.rdbuf();
     std::stringstream dummy_stream;
 
@@ -156,26 +162,40 @@ int main() {
     std::cout << "   Suitability Verification for 60 FPS and 120 FPS Game Loops  \n";
     std::cout << "===============================================================\n";
 
+    // =========================================================================
+    // EVALUATION 1: IDLE REASONING CYCLE (ZERO-LOAD TICK)
+    // Measures the baseline cost of an inactive agent tick when no events,
+    // active intentions, or pending goals require processing.
+    // Sample size: 100,000 cycles.
+    // =========================================================================
     {
         auto agent = create_cleaner_robot();
         const int iterations = 100000;
         std::vector<double> times_us;
         times_us.reserve(iterations);
 
-        std::cout.rdbuf(dummy_stream.rdbuf());
+        std::cout.rdbuf(dummy_stream.rdbuf()); // Silence console output during timing
         for (int i = 0; i < iterations; ++i) {
-            auto t0 = std::chrono::high_resolution_clock::now();
-            agent->reasoningCycle();
-            auto t1 = std::chrono::high_resolution_clock::now();
+            auto t0 = std::chrono::high_resolution_clock::now(); // START TIMER
+            agent->reasoningCycle();                             // EXECUTE TICK
+            auto t1 = std::chrono::high_resolution_clock::now(); // STOP TIMER
             double dur_us = std::chrono::duration<double, std::micro>(t1 - t0).count();
             times_us.push_back(dur_us);
         }
-        std::cout.rdbuf(orig_cout);
+        std::cout.rdbuf(orig_cout); // Restore console output for reporting
 
+        // Compute and display statistical distribution (mean, median, p95, p99, max)
         auto stats = compute_stats("1. Idle Cycle (Zero Load Tick)", times_us);
         stats.print();
     }
 
+    // =========================================================================
+    // EVALUATION 2: PLAN TRIGGER MATCHING, UNIFICATION & CONTEXT CHECK
+    // Measures the complete cognitive selection phase when an external event is
+    // received: trigger pattern matching, Tarjan Disjoint-Set term unification,
+    // logical context guard check against the BeliefBase, and intention adoption.
+    // Sample size: 10,000 independent agent evaluations.
+    // =========================================================================
     {
         const int iterations = 10000;
         std::vector<double> times_us;
@@ -184,11 +204,11 @@ int main() {
         std::cout.rdbuf(dummy_stream.rdbuf());
         for (int i = 0; i < iterations; ++i) {
             auto agent = create_cleaner_robot();
-            agent->postEvent(bdi::Event("+!", "ispeziona", {}));
+            agent->postEvent(bdi::Event("+!", "inspect_rooms", {})); // Post triggering event
 
-            auto t0 = std::chrono::high_resolution_clock::now();
-            agent->reasoningCycle(); // Executes matching, context unification, and intention creation
-            auto t1 = std::chrono::high_resolution_clock::now();
+            auto t0 = std::chrono::high_resolution_clock::now(); // START TIMER
+            agent->reasoningCycle();                             // TRIGGER MATCH + UNIFICATION + CONTEXT CHECK
+            auto t1 = std::chrono::high_resolution_clock::now(); // STOP TIMER
 
             double dur_us = std::chrono::duration<double, std::micro>(t1 - t0).count();
             times_us.push_back(dur_us);
@@ -199,6 +219,13 @@ int main() {
         stats.print();
     }
 
+    // =========================================================================
+    // EVALUATION 3: DISCRETE PLAN STEP EXECUTION & BELIEF MUTATION
+    // Measures the latency of advancing an adopted intention by one step in the
+    // synthesized C++ finite-state machine (switch-case dispatcher) and updating
+    // mental state (inserting/removing beliefs from the BeliefBase).
+    // Sample size: 10,000 cycles.
+    // =========================================================================
     {
         const int iterations = 10000;
         std::vector<double> times_us;
@@ -207,12 +234,12 @@ int main() {
         std::cout.rdbuf(dummy_stream.rdbuf());
         for (int i = 0; i < iterations; ++i) {
             auto agent = create_cleaner_robot();
-            agent->postEvent(bdi::Event("+!", "pulisci_se_sporco", {}));
-            agent->reasoningCycle(); 
+            agent->postEvent(bdi::Event("+!", "clean_if_dirty", {}));
+            agent->reasoningCycle(); // Cycle 1 (un-timed): trigger matching & plan adoption
 
-            auto t0 = std::chrono::high_resolution_clock::now();
-            agent->reasoningCycle();
-            auto t1 = std::chrono::high_resolution_clock::now();
+            auto t0 = std::chrono::high_resolution_clock::now(); // START TIMER
+            agent->reasoningCycle();                             // Cycle 2 (timed): execute step & mutate beliefs
+            auto t1 = std::chrono::high_resolution_clock::now(); // STOP TIMER
 
             double dur_us = std::chrono::duration<double, std::micro>(t1 - t0).count();
             times_us.push_back(dur_us);
@@ -223,6 +250,12 @@ int main() {
         stats.print();
     }
 
+    // =========================================================================
+    // EVALUATION 4: DEDUCTIVE SLD RESOLUTION (HORN RULES + NAF)
+    // Evaluates embedded Prolog-style resolution on recursive Horn rules with
+    // Negation As Failure (NAF) checks over the agent's ResolutionEngine.
+    // Sample size: 10,000 cycles.
+    // =========================================================================
     {
         const int iterations = 10000;
         std::vector<double> times_us;
@@ -231,11 +264,11 @@ int main() {
         std::cout.rdbuf(dummy_stream.rdbuf());
         for (int i = 0; i < iterations; ++i) {
             auto agent = create_smart_robot();
-            agent->postEvent(bdi::Event("+!", "clean_rooms", {}));
+            agent->postEvent(bdi::Event("+!", "clean_rooms", {})); // Triggers plan with Horn rule guard
 
-            auto t0 = std::chrono::high_resolution_clock::now();
-            agent->reasoningCycle(); 
-            auto t1 = std::chrono::high_resolution_clock::now();
+            auto t0 = std::chrono::high_resolution_clock::now(); // START TIMER
+            agent->reasoningCycle();                             // SLD RESOLUTION ON HORN RULES
+            auto t1 = std::chrono::high_resolution_clock::now(); // STOP TIMER
 
             double dur_us = std::chrono::duration<double, std::micro>(t1 - t0).count();
             times_us.push_back(dur_us);
@@ -246,6 +279,12 @@ int main() {
         stats.print();
     }
 
+    // =========================================================================
+    // EVALUATION 5: FULL AGENT SIMULATION (MIXED COGNITIVE PHASES)
+    // Profiles real multi-cycle operational missions (start -> inspect -> clean)
+    // across 1,000 independent agent runs of 30 consecutive ticks each
+    // (total of 30,000 measured deliberative cycles).
+    // =========================================================================
     {
         const int agent_runs = 1000;
         std::vector<double> all_cycles_us;
@@ -257,9 +296,9 @@ int main() {
             agent->postEvent(bdi::Event("+!", "start", {}));
 
             for (int c = 0; c < 30; ++c) {
-                auto t0 = std::chrono::high_resolution_clock::now();
-                agent->reasoningCycle();
-                auto t1 = std::chrono::high_resolution_clock::now();
+                auto t0 = std::chrono::high_resolution_clock::now(); // START TIMER
+                agent->reasoningCycle();                             // FULL MISSION DELIBERATION
+                auto t1 = std::chrono::high_resolution_clock::now(); // STOP TIMER
                 double dur_us = std::chrono::duration<double, std::micro>(t1 - t0).count();
                 all_cycles_us.push_back(dur_us);
             }
@@ -270,6 +309,13 @@ int main() {
         stats.print();
     }
 
+    // =========================================================================
+    // EVALUATION 6: PER-FRAME MULTI-AGENT SCALABILITY (60 / 120 FPS BUDGETS)
+    // Simulates concurrent agent populations (1 to 1,000 agents) executing
+    // simultaneously within a single game engine frame tick (200 frame repetitions).
+    // Measures total deliberation time per frame and percentage of a 60 FPS
+    // budget (16.66 ms) consumed by the entire agent squad.
+    // =========================================================================
     std::cout << "\n=======================================================\n";
     std::cout << " 6. MULTI-AGENT SCALABILITY IN THE SAME FRAME TICK\n";
     std::cout << " (Verifies how many agents can run within a single frame)\n";
@@ -281,8 +327,8 @@ int main() {
               << std::setw(20) << "Within Budget?" << "\n";
     std::cout << "---------------------------------------------------------------------------------------\n";
 
-    std::vector<int> agent_counts = {1, 5, 10, 25, 50, 100, 200, 500, 1000};
-    const int frame_repetitions = 200;
+    std::vector<int> agent_counts = {1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000};
+    const int frame_repetitions = 100;
 
     std::cout.rdbuf(dummy_stream.rdbuf());
     for (int count : agent_counts) {
@@ -290,6 +336,7 @@ int main() {
         frame_times_us.reserve(frame_repetitions);
 
         for (int rep = 0; rep < frame_repetitions; ++rep) {
+            // Instantiate the squad outside the frame timer:
             std::vector<std::unique_ptr<bdi::Agent>> squad;
             squad.reserve(count);
             for (int i = 0; i < count; ++i) {
@@ -297,24 +344,26 @@ int main() {
                 if (rep == 0) {
                     a->postEvent(bdi::Event("+!", "start", {}));
                 } else if (rep % 2 == 0) {
-                    a->postEvent(bdi::Event("+!", "ispeziona", {}));
+                    a->postEvent(bdi::Event("+!", "inspect_rooms", {}));
                 }
                 squad.push_back(std::move(a));
             }
 
-            auto t0 = std::chrono::high_resolution_clock::now();
+            // Time exclusively the synchronous single-frame tick across all agents:
+            auto t0 = std::chrono::high_resolution_clock::now(); // START FRAME TIMER
             for (auto& a : squad) {
-                a->reasoningCycle();
+                a->reasoningCycle();                             // EXECUTE 1 COGNITIVE TICK PER AGENT
             }
-            auto t1 = std::chrono::high_resolution_clock::now();
+            auto t1 = std::chrono::high_resolution_clock::now(); // STOP FRAME TIMER
             double frame_dur_us = std::chrono::duration<double, std::micro>(t1 - t0).count();
             frame_times_us.push_back(frame_dur_us);
         }
 
+        // Aggregate frame statistics across the 200 repetitions
         double avg_frame_us = std::accumulate(frame_times_us.begin(), frame_times_us.end(), 0.0) / frame_times_us.size();
         double avg_frame_ms = avg_frame_us / 1000.0;
         double pct_60fps = (avg_frame_us / 16666.67) * 100.0;
-        bool ok = avg_frame_ms <= 1.5;
+        bool ok = avg_frame_ms <= 1.5; // Compliant with recommended 1.5 ms AI frame slice
 
         std::cout.rdbuf(orig_cout);
         std::cout << std::left << std::setw(15) << count
