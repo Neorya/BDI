@@ -28,11 +28,12 @@ inline bool list_length(const std::vector<Term>& args, Substitution& subst) {
     // Validate argument list
     if (args.empty()) return false;
 
-    // Extract constituent elements from the list term
-    auto l = get_list_elements(args[0], subst);
+    // Extract constituent elements from the list term without copying
+    const auto* l = get_list_elements_ptr(args[0], subst);
+    size_t sz = l ? l->size() : 0;
 
     // Unify numeric size with the destination argument (args[1])
-    return unify_result(args, 1, Term::create_number(static_cast<double>(l.size())), subst);
+    return unify_result(args, 1, Term::create_number(static_cast<double>(sz)), subst);
 }
 
 /**
@@ -51,13 +52,13 @@ inline bool list_nth(const std::vector<Term>& args, Substitution& subst) {
 
     // Resolve index as a non-negative integer
     size_t idx = static_cast<size_t>(resolve_num(args[0], subst));
-    auto l = get_list_elements(args[1], subst);
+    const auto* l = get_list_elements_ptr(args[1], subst);
 
     // Check boundary condition
-    if (idx >= l.size()) return false;
+    if (!l || idx >= l->size()) return false;
 
     // Unify selected element with destination term (args[2])
-    return unify_result(args, 2, l[idx], subst);
+    return unify_result(args, 2, (*l)[idx], subst);
 }
 
 /**
@@ -96,13 +97,14 @@ inline bool list_member(const std::vector<Term>& args, Substitution& subst) {
     // Validate argument count
     if (args.size() < 2) return false;
 
-    // Resolve root element to find
-    Term elem = find_root(args[0], subst);
-    auto l = get_list_elements(args[1], subst);
+    // Resolve root element to find without copying the list
+    const Term* elem = find_root_ptr(&args[0], subst);
+    const auto* l = get_list_elements_ptr(args[1], subst);
+    if (!l) return false;
 
     // Perform linear search over list items
-    auto it = std::find(l.begin(), l.end(), elem);
-    return it != l.end();
+    auto it = std::find(l->begin(), l->end(), *elem);
+    return it != l->end();
 }
 
 /**
@@ -144,12 +146,15 @@ inline bool list_reverse(const std::vector<Term>& args, Substitution& subst) {
     // Validate argument count
     if (args.empty()) return false;
 
-    // Extract elements and reverse order in-place
-    auto l = get_list_elements(args[0], subst);
-    std::reverse(l.begin(), l.end());
+    // Extract elements and construct reversed vector in a single pass
+    const auto* l = get_list_elements_ptr(args[0], subst);
+    std::vector<Term> rev;
+    if (l) {
+        rev.assign(l->rbegin(), l->rend());
+    }
 
     // Unify with destination term (args[1])
-    return unify_result(args, 1, make_list_term(l), subst);
+    return unify_result(args, 1, Term::create_list(std::move(rev)), subst);
 }
 
 /**
@@ -165,9 +170,9 @@ inline bool list_empty(const std::vector<Term>& args, Substitution& subst) {
     // Validate argument count
     if (args.empty()) return false;
 
-    // Extract elements and check emptiness
-    auto l = get_list_elements(args[0], subst);
-    return l.empty();
+    // Check emptiness without copying
+    const auto* l = get_list_elements_ptr(args[0], subst);
+    return !l || l->empty();
 }
 
 /**

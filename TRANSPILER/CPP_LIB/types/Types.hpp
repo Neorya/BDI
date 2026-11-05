@@ -15,8 +15,8 @@
 #include "Term.hpp"
 #include "ListCons.hpp"
 #include "Literal.hpp"
-#include "UnionFind.hpp"
 #include "TermImpl.hpp"
+#include "UnionFind.hpp"
 #include "Unify.hpp"
 
 #endif // BDI_TYPES_HPP

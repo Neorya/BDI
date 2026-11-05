@@ -363,7 +363,15 @@ public:
                 {% if step.op == '+' %}
                 ctx.add_belief("{{ step.functor }}", args);
                 {% elif step.op == '-+' %}
-                ctx.remove_belief("{{ step.functor }}", args);
+                {
+                    // Jason semantics: -+b(t1,...,tn) == -b(_,...,_); +b(t1,...,tn)
+                    // (the old value is removed through a fully anonymous pattern, not through the new arguments).
+                    std::vector<bdi::Term> del_args;
+                    del_args.reserve(args.size());
+                    for (size_t di = 0; di < args.size(); ++di)
+                        del_args.push_back(bdi::Term("__anon_mu_" + std::to_string(di), true));
+                    ctx.remove_belief("{{ step.functor }}", del_args);
+                }
                 ctx.add_belief("{{ step.functor }}", args);
                 {% else %}
                 ctx.remove_belief("{{ step.functor }}", args);

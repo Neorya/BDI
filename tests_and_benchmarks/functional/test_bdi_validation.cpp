@@ -117,11 +117,11 @@ void run_functional_validation_cleaner_robot() {
     agent->registerPlan(new Plan_Static_cleaner_robot_5());
     agent->registerPlan(new Plan_Static_cleaner_robot_6());
 
-    agent->getBeliefBase().add("batteria", { bdi::Term(100.0) });
-    agent->getBeliefBase().add("posizione", { bdi::Term("caricabatterie") });
-    agent->getBeliefBase().add("stanza", { bdi::Term("cucina") });
-    agent->getBeliefBase().add("stanza", { bdi::Term("soggiorno") });
-    agent->getBeliefBase().add("sporco", { bdi::Term("soggiorno") });
+    agent->getBeliefBase().add("battery", { bdi::Term(100.0) });
+    agent->getBeliefBase().add("position", { bdi::Term("charger") });
+    agent->getBeliefBase().add("room", { bdi::Term("kitchen") });
+    agent->getBeliefBase().add("room", { bdi::Term("living_room") });
+    agent->getBeliefBase().add("dirty", { bdi::Term("living_room") });
 
     // Connect Godot environment mock
     GameEnvironmentMock env;
@@ -134,25 +134,25 @@ void run_functional_validation_cleaner_robot() {
         env.on_action_requested(act, args, intention);
     });
 
-    std::cout << "[Initial State]: sporco(soggiorno), posizione(caricabatterie), batteria(100)\n";
+    std::cout << "[Initial State]: dirty(living_room), position(charger), battery(100)\n";
     agent->postEvent(bdi::Event("+!", "start", {}));
 
     for (int tick = 1; tick <= 40; ++tick) {
         std::cout << "--- Tick " << tick << " ---" << std::endl;
         agent->reasoningCycle();
 
-        bool ancora_sporco = agent->getBeliefBase().contains(bdi::Literal("sporco", { bdi::Term("soggiorno") }));
+        bool ancora_sporco = agent->getBeliefBase().contains(bdi::Literal("dirty", { bdi::Term("living_room") }));
         if (!ancora_sporco && env.actions_completed_count >= 2) {
             std::cout << "-> Cleaning completed and environment actions executed (" << env.actions_completed_count << " actions)!\n";
             break;
         }
     }
 
-    bool sporco_rimosso = !agent->getBeliefBase().contains(bdi::Literal("sporco", { bdi::Term("soggiorno") }));
+    bool sporco_rimosso = !agent->getBeliefBase().contains(bdi::Literal("dirty", { bdi::Term("living_room") }));
     assert(sporco_rimosso && "ERROR: Dirt in living room should have been removed!");
     assert(env.actions_completed_count >= 2 && "ERROR: Move and clean actions should have been executed!");
     std::cout << "\n[VALIDATION RESULT]: SUCCESS! cleaner_robot interacted with the environment,\n";
-    std::cout << "executed 'muoviti', 'pulisci', updated position, and removed dirt beliefs.\n";
+    std::cout << "executed 'move', 'clean', updated position, and removed dirt beliefs.\n";
 }
 
 // ============================================================================
@@ -184,11 +184,11 @@ void run_rigorous_benchmark() {
         agent->registerPlan(new Plan_Static_cleaner_robot_5());
         agent->registerPlan(new Plan_Static_cleaner_robot_6());
 
-        agent->getBeliefBase().add("batteria", { bdi::Term(100.0) });
-        agent->getBeliefBase().add("posizione", { bdi::Term("caricabatterie") });
-        agent->getBeliefBase().add("stanza", { bdi::Term("cucina") });
-        agent->getBeliefBase().add("stanza", { bdi::Term("soggiorno") });
-        agent->getBeliefBase().add("sporco", { bdi::Term("soggiorno") });
+        agent->getBeliefBase().add("battery", { bdi::Term(100.0) });
+        agent->getBeliefBase().add("position", { bdi::Term("charger") });
+        agent->getBeliefBase().add("room", { bdi::Term("kitchen") });
+        agent->getBeliefBase().add("room", { bdi::Term("living_room") });
+        agent->getBeliefBase().add("dirty", { bdi::Term("living_room") });
 
         GameEnvironmentMock env;
         agent->setEnvActionCallback([&env](const std::string& act, const std::vector<bdi::Term>& args, bdi::Intention* intention) {

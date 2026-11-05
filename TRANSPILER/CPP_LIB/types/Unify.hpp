@@ -19,11 +19,11 @@ namespace bdi {
  */
 inline const Term* find_root_ptr(const Term* t, Substitution& uf) {
     while (t->is_variable()) {
-        if (!uf.has_var(t->get_name())) break;
-        int id = uf.get_id(t->get_name());
-        const auto& val = uf.get_bound_value(id);
+        int id = uf.find_id(t->get_name());
+        if (id < 0) break;
+        const Term* val = uf.get_bound_value_ptr(id);
         if (!val) break;
-        t = val.get();
+        t = val;
     }
     return t;
 }
@@ -58,7 +58,12 @@ inline bool unify_list_cons(const Term& pattern, const Term& other, Substitution
 
         // Construct tail as a regular list for recursive unification
         std::vector<Term> rest(lst.begin() + 1, lst.end());
-        return unify(pattern.list_tail(), Term(rest), uf);
+        const Term* tail_root = find_root_ptr(&pattern.list_tail(), uf);
+        if (tail_root->is_variable()) {
+            uf.bind(uf.get_or_create(tail_root->as_variable()), Term(std::move(rest)));
+            return true;
+        }
+        return unify(*tail_root, Term(std::move(rest)), uf);
     }
 
     if (other.is_list_cons()) {
@@ -79,10 +84,11 @@ inline bool unify(const Term& t1, const Term& t2, Substitution& uf) {
     const Term* r1 = find_root_ptr(&t1, uf);
     const Term* r2 = find_root_ptr(&t2, uf);
 
-    if (*r1 == *r2) return true;
+    if (r1 == r2) return true;
 
     // Both are variables: unify in DSU
     if (r1->is_variable() && r2->is_variable()) {
+        if (r1->as_variable() == r2->as_variable()) return true;
         uf.unite(uf.get_or_create(r1->as_variable()), uf.get_or_create(r2->as_variable()));
         return true;
     }
@@ -106,11 +112,27 @@ inline bool unify(const Term& t1, const Term& t2, Substitution& uf) {
         return unify_list_cons(pattern, other, uf);
     }
 
-    if (r1->is_compound() && r2->is_compound()) {
-        return r1->as_compound().unify_with(r2->as_compound(), uf);
-    }
+    if (r1->type != r2->type) return false;
 
-    return false;
+    switch (r1->type) {
+        case NUMBER:
+            return r1->as_double() == r2->as_double();
+        case STRING:
+            return r1->as_string() == r2->as_string();
+        case COMPOUND:
+            return r1->as_compound().unify_with(r2->as_compound(), uf);
+        case LIST: {
+            const auto& l1 = r1->as_list();
+            const auto& l2 = r2->as_list();
+            if (l1.size() != l2.size()) return false;
+            for (size_t i = 0; i < l1.size(); ++i) {
+                if (!unify(l1[i], l2[i], uf)) return false;
+            }
+            return true;
+        }
+        default:
+            return false;
+    }
 }
 
 /**
