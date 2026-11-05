@@ -5,25 +5,25 @@ digraph FsmArchitecture {
     nodesep=0.4;
     ranksep=0.6;
 
-    node [fontname="Helvetica", fontsize=9, shape=circle, style="filled", fillcolor="#f1f3f5", color="#343a40", penwidth=1.5];
-    edge [fontname="Helvetica", fontsize=8, color="#495057"];
+    node [fontname="Helvetica", fontsize=9, shape=Mrecord, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
+    edge [fontname="Helvetica", fontsize=8, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
-    // Entry point
-    Start [shape=point, width=0.25, fillcolor="#212529"];
+    // Entry point (UML Initial Pseudostate)
+    Start [shape=point, width=0.22, fillcolor="#000000", color="#000000"];
 
     // States
-    Patrol [label="Patrol\n(Default)", fillcolor="#e7f5ff", color="#1971c2"];
-    Investigate [label="Investigate", fillcolor="#fff9db", color="#f08c00"];
-    Combat [label="Combat\n(Attack)", fillcolor="#ffe3e3", color="#e03131", penwidth=2];
-    Flee [label="Flee\n(Cover)", fillcolor="#fff4e6", color="#d9480f"];
+    Patrol [label="{Patrol|entry / select_waypoint\ldo / follow_path\l}", fillcolor="#f8f9fa"];
+    Investigate [label="{Investigate|entry / look_around\ldo / move_to_noise\l}"];
+    Combat [label="{Combat|entry / raise_alert\ldo / engage_target\l}", penwidth=1.6];
+    Flee [label="{Flee|entry / seek_cover\ldo / retreat_to_base\l}"];
 
     // Transitions
     Start -> Patrol;
-    Patrol -> Investigate [label="noise_detected", color="#f08c00"];
-    Investigate -> Combat [label="target_acquired", color="#e03131", penwidth=1.5];
-    Investigate -> Patrol [label="area_clear", color="#1971c2"];
-    Combat -> Flee [label="health < 20%", color="#d9480f", penwidth=1.5];
-    Combat -> Patrol [label="target_eliminated", color="#1971c2"];
-    Flee -> Patrol [label="healed & safe", color="#1971c2"];
-    Patrol -> Combat [label="ambush_detected", color="#e03131"];
+    Patrol -> Investigate [label="noise_detected"];
+    Investigate -> Combat [label="target_acquired"];
+    Investigate -> Patrol [label="area_clear"];
+    Combat -> Flee [label="[health < 20%]"];
+    Combat -> Patrol [label="target_eliminated"];
+    Flee -> Patrol [label="[healed & safe]"];
+    Patrol -> Combat [label="ambush_detected"];
 }

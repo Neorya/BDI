@@ -5,30 +5,30 @@ digraph GoapArchitecture {
     nodesep=0.35;
     ranksep=0.5;
 
-    node [fontname="Helvetica", fontsize=9, shape=record, style="filled,rounded", color="#343a40"];
-    edge [fontname="Helvetica", fontsize=8, color="#495057"];
+    node [fontname="Helvetica", fontsize=9, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
+    edge [fontname="Helvetica", fontsize=8, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     // Current State
-    CurrentState [label="{Current World State|has_weapon: false\lhas_ammo: false\lenemy_alive: true\lat_cover: false\l}", fillcolor="#e7f5ff", color="#1971c2", penwidth=1.5];
+    CurrentState [label="{«state»\nCurrent World State|has_weapon = false\lhas_ammo = false\lenemy_alive = true\lat_cover = false\l}", fillcolor="#f8f9fa", penwidth=1.3];
 
     // Actions
     subgraph cluster_actions {
-        label = "Synthesized A* Action Plan (Backward Chaining)";
-        style = "filled,rounded";
+        label = "«package» Synthesized A* Action Plan (Backward Chaining)";
+        style = "filled";
         fillcolor = "#f8f9fa";
-        color = "#adb5bd";
+        color = "#212529";
 
-        ActWeapon [label="{Action 1: FindWeapon|Pre: (none)\lEff: has_weapon = true\l}", fillcolor="#ffffff", color="#1c7ed6"];
-        ActAmmo [label="{Action 2: CollectAmmo|Pre: has_weapon\lEff: has_ammo = true\l}", fillcolor="#ffffff", color="#1c7ed6"];
-        ActCover [label="{Action 3: MoveToCover|Pre: (none)\lEff: at_cover = true\l}", fillcolor="#ffffff", color="#1c7ed6"];
-        ActShoot [label="{Action 4: ShootEnemy|Pre: has_weapon &amp; has_ammo &amp; at_cover\lEff: enemy_alive = false\l}", fillcolor="#d3f9d8", color="#2f9e44", penwidth=1.5];
+        ActWeapon [label="{«action»\nAction 1: FindWeapon|Pre: (none)\lEff: has_weapon = true\l}"];
+        ActAmmo [label="{«action»\nAction 2: CollectAmmo|Pre: has_weapon\lEff: has_ammo = true\l}"];
+        ActCover [label="{«action»\nAction 3: MoveToCover|Pre: (none)\lEff: at_cover = true\l}"];
+        ActShoot [label="{«action»\nAction 4: ShootEnemy|Pre: has_weapon &amp; has_ammo &amp; at_cover\lEff: enemy_alive = false\l}", fillcolor="#e9ecef", penwidth=1.3];
 
-        ActWeapon -> ActAmmo -> ActCover -> ActShoot [label="executes", color="#2f9e44", penwidth=1.5];
+        ActWeapon -> ActAmmo -> ActCover -> ActShoot [label="executes"];
     }
 
     // Goal State
-    GoalState [label="{Goal State|enemy_alive = false\l}", fillcolor="#ffe3e3", color="#e03131", penwidth=1.5];
+    GoalState [label="{«goal»\nGoal State|enemy_alive = false\l}", fillcolor="#e9ecef", penwidth=1.3];
 
-    CurrentState -> ActWeapon [label="satisfies initial pre", color="#1971c2"];
-    ActShoot -> GoalState [label="satisfies goal", color="#e03131", penwidth=1.5];
+    CurrentState -> ActWeapon [label="satisfies initial pre"];
+    ActShoot -> GoalState [label="satisfies goal"];
 }

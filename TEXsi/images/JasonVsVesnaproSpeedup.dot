@@ -8,79 +8,79 @@ digraph JasonVsVesnaproSpeedup {
     node [shape=none, fontname="Helvetica"];
 
     Matrix [label=<
-        <table border="1" cellborder="0" cellspacing="4" cellpadding="8" bgcolor="#f8f9fa" color="#ced4da" style="rounded">
+        <table border="1" cellborder="0" cellspacing="4" cellpadding="8" bgcolor="#f8f9fa" color="#212529">
             <tr>
                 <td colspan="4" bgcolor="#212529" align="center">
-                    <font color="#ffffff" point-size="13"><b>Direct Head-to-Head Benchmark: Jason 3.3.0 (OpenJDK 21) vs. VESNAPRO C++</b></font><br/>
-                    <font color="#ced4da" point-size="9">Workload: cleaner_robot.asl | Hardware: x86_64 Linux | Transpiled C++17 (-O3) vs. Java 21 LTS (64-Bit Server VM, G1GC)</font>
+                    <font color="#ffffff" point-size="12"><b>Direct Head-to-Head Benchmark Summary: Jason 3.3.0 (Java 21) vs. VESNAPRO C++17</b></font><br/>
+                    <font color="#dee2e6" point-size="9">5-Workbench Multi-Agent Evaluation (N = 1 .. 5,000, 10 repetitions/point, 3,400 total runs) | C++17 (-O3) vs. OpenJDK 21 LTS</font>
                 </td>
             </tr>
             <tr>
-                <td bgcolor="#ffffff" style="rounded" border="1" color="#dee2e6" width="220" valign="top">
+                <td bgcolor="#ffffff" border="1" color="#adb5bd" width="220" valign="top">
                     <table border="0" cellborder="0" cellspacing="3" cellpadding="4" width="100%">
-                        <tr><td bgcolor="#343a40" align="center"><font color="#ffffff" point-size="10"><b>1. Term Unification</b></font></td></tr>
-                        <tr><td bgcolor="#ffe3e3" align="left">
-                            <font color="#c92a2a" point-size="9"><b>Jason 3.3.0: 0.8774 µs</b></font><br/>
-                            <font color="#495057" point-size="8">• Dynamic heap maps<br/>• High allocation churn</font>
+                        <tr><td bgcolor="#343a40" align="center"><font color="#ffffff" point-size="10"><b>1. Plan Step &amp; List Unify</b></font></td></tr>
+                        <tr><td bgcolor="#f8f9fa" align="left">
+                            <font color="#000000" point-size="9"><b>Jason 3.3.0: 0.026 – 5.01 ms</b></font><br/>
+                            <font color="#495057" point-size="8">• Dynamic heap map cloning<br/>• Linked-cell list wrappers</font>
                         </td></tr>
-                        <tr><td bgcolor="#d3f9d8" align="left">
-                            <font color="#2b8a3e" point-size="9"><b>VESNAPRO: 0.0845 µs</b></font><br/>
-                            <font color="#495057" point-size="8">• Disjoint-Set Union-Find<br/>• Path compression in contiguous RAM</font>
+                        <tr><td bgcolor="#ffffff" align="left">
+                            <font color="#000000" point-size="9"><b>VESNAPRO: 0.0005 – 1.01 ms</b></font><br/>
+                            <font color="#495057" point-size="8">• Contiguous Union-Find MGU<br/>• Zero-copy list move semantics</font>
                         </td></tr>
-                        <tr><td bgcolor="#b2f2bb" align="center">
-                            <font color="#234e2c" point-size="10"><b>10.4× FASTER</b></font><br/>
-                            <font color="#2b8a3e" point-size="8">Zero runtime heap allocation</font>
+                        <tr><td bgcolor="#e9ecef" align="center">
+                            <font color="#000000" point-size="10"><b>UP TO 54.5× FASTER</b></font><br/>
+                            <font color="#212529" point-size="8">WB1.3 (53.3×) &amp; WB4.2 (54.5×)</font>
                         </td></tr>
                     </table>
                 </td>
-                <td bgcolor="#ffffff" style="rounded" border="1" color="#dee2e6" width="220" valign="top">
+                <td bgcolor="#ffffff" border="1" color="#adb5bd" width="220" valign="top">
                     <table border="0" cellborder="0" cellspacing="3" cellpadding="4" width="100%">
-                        <tr><td bgcolor="#343a40" align="center"><font color="#ffffff" point-size="10"><b>2. Deliberative Cycle</b></font></td></tr>
-                        <tr><td bgcolor="#ffe3e3" align="left">
-                            <font color="#c92a2a" point-size="9"><b>Jason 3.3.0: 15.8271 µs</b></font><br/>
-                            <font color="#495057" point-size="8">• Dynamic AST interpreter<br/>• Polymorphic virtual calls</font>
+                        <tr><td bgcolor="#343a40" align="center"><font color="#ffffff" point-size="10"><b>2. Deep SLD &amp; Plan Scan</b></font></td></tr>
+                        <tr><td bgcolor="#f8f9fa" align="left">
+                            <font color="#000000" point-size="9"><b>Jason (N=5k): 155.5 / 77.5 ms</b></font><br/>
+                            <font color="#495057" point-size="8">• Dynamic AST interpretation<br/>• Recursive iterator objects</font>
                         </td></tr>
-                        <tr><td bgcolor="#d3f9d8" align="left">
-                            <font color="#2b8a3e" point-size="9"><b>VESNAPRO: 1.3448 µs</b></font><br/>
-                            <font color="#495057" point-size="8">• AOT compiled C++ classes<br/>• Direct machine branches</font>
+                        <tr><td bgcolor="#ffffff" align="left">
+                            <font color="#000000" point-size="9"><b>VESNAPRO (N=5k): 22.9 / 14.6 ms</b></font><br/>
+                            <font color="#495057" point-size="8">• AOT compiled C++17 classes<br/>• Iterative stack SLD solver</font>
                         </td></tr>
-                        <tr><td bgcolor="#b2f2bb" align="center">
-                            <font color="#234e2c" point-size="10"><b>11.8× FASTER</b></font><br/>
-                            <font color="#2b8a3e" point-size="8">Fits 16.6 ms frame budget</font>
+                        <tr><td bgcolor="#e9ecef" align="center">
+                            <font color="#000000" point-size="10"><b>6.8× – 61.3× FASTER</b></font><br/>
+                            <font color="#212529" point-size="8">WB3.2 Deep SLD &amp; WB3.3 50-Plan</font>
                         </td></tr>
                     </table>
                 </td>
-                <td bgcolor="#ffffff" style="rounded" border="1" color="#dee2e6" width="220" valign="top">
+                <td bgcolor="#ffffff" border="1" color="#adb5bd" width="220" valign="top">
                     <table border="0" cellborder="0" cellspacing="3" cellpadding="4" width="100%">
-                        <tr><td bgcolor="#343a40" align="center"><font color="#ffffff" point-size="10"><b>3. Fact Indexing (10k)</b></font></td></tr>
-                        <tr><td bgcolor="#ffe3e3" align="left">
-                            <font color="#c92a2a" point-size="9"><b>Jason 3.3.0: 133.67 ms</b></font><br/>
-                            <font color="#495057" point-size="8">• Java HashMap rehashing<br/>• Stop-the-world GC pressure</font>
+                        <tr><td bgcolor="#343a40" align="center"><font color="#ffffff" point-size="10"><b>3. Percept Churn &amp; Intentions</b></font></td></tr>
+                        <tr><td bgcolor="#f8f9fa" align="left">
+                            <font color="#000000" point-size="9"><b>Jason (N=5k): 355.5 / 43.4 ms</b></font><br/>
+                            <font color="#495057" point-size="8">• Heavy object allocation churn<br/>• Synchronized queue overhead</font>
                         </td></tr>
-                        <tr><td bgcolor="#d3f9d8" align="left">
-                            <font color="#2b8a3e" point-size="9"><b>VESNAPRO: 4.57 ms</b></font><br/>
-                            <font color="#495057" point-size="8">• Flat contiguous multimap<br/>• Small String Optimization (SSO)</font>
+                        <tr><td bgcolor="#ffffff" align="left">
+                            <font color="#000000" point-size="9"><b>VESNAPRO (N=5k): 57.7 / 3.5 ms</b></font><br/>
+                            <font color="#495057" point-size="8">• Flat multimap indexing<br/>• Zero-overhead Round-Robin</font>
                         </td></tr>
-                        <tr><td bgcolor="#b2f2bb" align="center">
-                            <font color="#234e2c" point-size="10"><b>29.2× FASTER</b></font><br/>
-                            <font color="#2b8a3e" point-size="8">&gt;98% L1 cache hit rate</font>
+                        <tr><td bgcolor="#e9ecef" align="center">
+                            <font color="#000000" point-size="10"><b>12.3× – 125.4× FASTER</b></font><br/>
+                            <font color="#212529" point-size="8">WB5.1 Churn &amp; WB5.2 Round-Robin</font>
                         </td></tr>
                     </table>
                 </td>
-                <td bgcolor="#ffffff" style="rounded" border="1" color="#dee2e6" width="220" valign="top">
+                <td bgcolor="#ffffff" border="1" color="#adb5bd" width="220" valign="top">
                     <table border="0" cellborder="0" cellspacing="3" cellpadding="4" width="100%">
-                        <tr><td bgcolor="#343a40" align="center"><font color="#ffffff" point-size="10"><b>4. Memory &amp; Jitter</b></font></td></tr>
-                        <tr><td bgcolor="#ffe3e3" align="left">
-                            <font color="#c92a2a" point-size="9"><b>Jason: 85.0 KB / Agent</b></font><br/>
-                            <font color="#495057" point-size="8">• VM Base: 150–300 MB<br/>• GC Pauses: 5–50 ms jitter</font>
+                        <tr><td bgcolor="#343a40" align="center"><font color="#ffffff" point-size="10"><b>4. Memory Footprint (WB2)</b></font></td></tr>
+                        <tr><td bgcolor="#f8f9fa" align="left">
+                            <font color="#000000" point-size="9"><b>Jason: 83.98 KB / Agent</b></font><br/>
+                            <font color="#495057" point-size="8">• N=5,000 Swarm: 410.08 MB<br/>• GC Pauses: non-deterministic</font>
                         </td></tr>
-                        <tr><td bgcolor="#d3f9d8" align="left">
-                            <font color="#2b8a3e" point-size="9"><b>VESNAPRO: 3.45 KB / Agent</b></font><br/>
-                            <font color="#495057" point-size="8">• VM Base: 0.0 MB (in-process)<br/>• RAII synchronous deallocation</font>
+                        <tr><td bgcolor="#ffffff" align="left">
+                            <font color="#000000" point-size="9"><b>VESNAPRO: 3.45 KB / Agent</b></font><br/>
+                            <font color="#495057" point-size="8">• N=5,000 Swarm: 16.87 MB<br/>• RAII deterministic lifecycle</font>
                         </td></tr>
-                        <tr><td bgcolor="#b2f2bb" align="center">
-                            <font color="#234e2c" point-size="10"><b>24.6× LOWER RAM</b></font><br/>
-                            <font color="#2b8a3e" point-size="8">0.0 ms GC jitter (deterministic)</font>
+                        <tr><td bgcolor="#e9ecef" align="center">
+                            <font color="#000000" point-size="10"><b>24.3× LOWER RAM</b></font><br/>
+                            <font color="#212529" point-size="8">0.0 ms GC jitter (deterministic)</font>
                         </td></tr>
                     </table>
                 </td>

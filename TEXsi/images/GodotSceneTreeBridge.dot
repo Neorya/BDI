@@ -2,53 +2,53 @@ digraph GodotSceneTreeBridge {
     rankdir=TB;
     fontname="Helvetica";
     fontsize=11;
-    node [shape=box, fontname="Helvetica", fontsize=9, style="filled,rounded", fillcolor="#ffffff", color="#343a40"];
-    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+    node [shape=record, fontname="Helvetica", fontsize=9, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
+    edge [fontname="Helvetica", fontsize=9, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_scenetree {
-        label = "Godot 4 Engine SceneTree (Host Node Hierarchy)";
-        style = "filled,rounded";
-        fillcolor = "#f1f3f5";
-        color = "#adb5bd";
+        label = "«package» Godot 4 Engine SceneTree (Host Node Hierarchy)";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
 
-        MainScene [label="godot::Node2D (Scene Root)\n- world_grid : TileMap\n- nav_server : NavigationServer2D", fillcolor="#e9ecef"];
-        CharacterBody [label="godot::CharacterBody2D (NPC Body)\n- velocity : Vector2\n+ move_and_slide() : bool\n+ _on_agent_action(name, args, handle)", fillcolor="#d0ebff", color="#1971c2"];
-        SpriteNode [label="godot::Sprite2D (Visual Mesh)\n+ texture : Texture2D", fillcolor="#e9ecef"];
-        CollisionNode [label="godot::CollisionShape2D (Collider)\n+ shape : CircleShape2D", fillcolor="#e9ecef"];
+        MainScene [label="{«node»\ngodot::Node2D (Scene Root)|- world_grid : TileMap\l- nav_server : NavigationServer2D\l}", fillcolor="#e9ecef"];
+        CharacterBody [label="{«node»\ngodot::CharacterBody2D (NPC Body)|- velocity : Vector2\l|+ move_and_slide() : bool\l+ _on_agent_action(name, args, handle)\l}"];
+        SpriteNode [label="{«node»\ngodot::Sprite2D (Visual Mesh)|+ texture : Texture2D\l}", fillcolor="#e9ecef"];
+        CollisionNode [label="{«node»\ngodot::CollisionShape2D (Collider)|+ shape : CircleShape2D\l}", fillcolor="#e9ecef"];
 
-        MainScene -> CharacterBody [label="parent-child"];
-        CharacterBody -> SpriteNode [label="child"];
-        CharacterBody -> CollisionNode [label="child"];
+        MainScene -> CharacterBody [label="parent-child", arrowhead="diamond"];
+        CharacterBody -> SpriteNode [label="child", arrowhead="diamond"];
+        CharacterBody -> CollisionNode [label="child", arrowhead="diamond"];
     }
 
     subgraph cluster_gdextension {
-        label = "GDExtension Native ABI Layer";
-        style = "filled,rounded";
-        fillcolor = "#fff9db";
-        color = "#f08c00";
+        label = "«package» GDExtension Native ABI Layer";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
 
-        BDIAgentNative [label="godot::BDIAgentNative (Node)\n- agent : bdi::Agent*\n- agent_name : String\n- cycles_per_frame : int\n- active : bool\n+ _ready() / _process(delta)\n+ add_belief(name, args)\n+ post_event(trig, name, args)\n[signal] environment_action(name, args, handle)", fillcolor="#ffffff", color="#f08c00"];
+        BDIAgentNative [label="{«class»\ngodot::BDIAgentNative : Node|- agent : bdi::Agent*\l- agent_name : String\l- cycles_per_frame : int\l- active : bool\l|+ _ready() / _process(delta)\l+ add_belief(name, args)\l+ post_event(trig, name, args)\l«signal» + environment_action(name, args, handle)\l}"];
 
-        BDIActionHandle [label="godot::BDIActionHandle (RefCounted)\n- intention : bdi::Intention*\n- agent_node : BDIAgentNative*\n- resolved : bool\n+ complete() : void\n+ fail() : void", fillcolor="#ffffff", color="#f08c00"];
+        BDIActionHandle [label="{«class»\ngodot::BDIActionHandle : RefCounted|- intention : bdi::Intention*\l- agent_node : BDIAgentNative*\l- resolved : bool\l|+ complete() : void\l+ fail() : void\l}"];
     }
 
     subgraph cluster_bdicore {
-        label = "VESNAPRO C++ Deliberation Core";
-        style = "filled,rounded";
-        fillcolor = "#e6fcf5";
-        color = "#0ca678";
+        label = "«package» VESNAPRO C++ Deliberation Core";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
 
-        BDIAgent [label="bdi::Agent (Deliberation Engine)\n- belief_base : BeliefBase\n- plan_library : vector<unique_ptr<Plan>>\n- intentions : vector<unique_ptr<Intention>>\n+ reasoningCycle() : void\n+ postEvent(e : Event) : void", fillcolor="#ffffff", color="#0ca678"];
+        BDIAgent [label="{«class»\nbdi::Agent|- belief_base : BeliefBase\l- plan_library : vector\<unique_ptr\<Plan\>\>\l- intentions : vector\<unique_ptr\<Intention\>\>\l|+ reasoningCycle() : void\l+ postEvent(e : Event) : void\l}"];
 
-        BDIIntention [label="bdi::Intention (implements AgentContext)\n- plan : unique_ptr<Plan>\n- subst : Substitution\n- action_started : bool\n+ step() : ExecutionStatus\n+ complete_action() : void", fillcolor="#ffffff", color="#0ca678"];
+        BDIIntention [label="{«class»\nbdi::Intention : AgentContext|- plan : unique_ptr\<Plan\>\l- subst : Substitution\l- action_started : bool\l|+ step() : ExecutionStatus\l+ complete_action() : void\l}"];
 
-        BDIAgent -> BDIIntention [label="schedules intention pool"];
+        BDIAgent -> BDIIntention [label="schedules *", arrowhead="diamond"];
     }
 
-    CharacterBody -> BDIAgentNative [label="hosts as child node", arrowhead=diamond];
-    BDIAgentNative -> BDIAgent [label="instantiates & ticks", arrowhead=diamond, color="#1971c2"];
-    BDIAgentNative -> CharacterBody [label="emits environment_action", color="#e03131", penwidth=1.3];
-    BDIAgentNative -> BDIActionHandle [label="creates handle", style=dashed];
-    CharacterBody -> BDIActionHandle [label="invokes handle.complete()", color="#0ca678", style=dashed];
-    BDIActionHandle -> BDIIntention [label="unblocks intention step", color="#0ca678", penwidth=1.3];
+    CharacterBody -> BDIAgentNative [label="hosts child node", arrowhead="diamond"];
+    BDIAgentNative -> BDIAgent [label="instantiates & ticks", arrowhead="diamond"];
+    BDIAgentNative -> CharacterBody [label="emits environment_action", style=dashed];
+    BDIAgentNative -> BDIActionHandle [label="«create»", style=dashed];
+    CharacterBody -> BDIActionHandle [label="invokes complete()", style=dashed];
+    BDIActionHandle -> BDIIntention [label="unblocks step()"];
 }

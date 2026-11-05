@@ -2,40 +2,40 @@ digraph ParallelJobPipeline {
     rankdir=TB;
     fontname="Helvetica";
     fontsize=11;
-    node [shape=box, fontname="Helvetica", fontsize=9, style="filled,rounded", fillcolor="#ffffff", color="#343a40"];
-    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+    node [shape=record, fontname="Helvetica", fontsize=9, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
+    edge [fontname="Helvetica", fontsize=9, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
-    Start [label="Frame Deliberation Phase (t)\nTask-Parallel Graph Dispatch", shape=oval, fillcolor="#dee2e6", color="#495057", style=filled];
+    Start [label="«initial»\nFrame Deliberation Phase (t)\nTask-Parallel Graph Dispatch", shape=oval, fillcolor="#e9ecef", style="filled"];
 
     subgraph cluster_workers {
-        label = "Phase 1: Worker Thread Pool Deliberation (Task Graph Partition)";
-        style = "filled,rounded";
-        fillcolor = "#e7f5ff";
-        color = "#1971c2";
+        label = "«package» Phase 1: Worker Thread Pool Deliberation (Task Graph Partition)";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
 
-        Job1 [label="Worker Job 1\nAgent Partition [0 .. N/4]\nPerception Ingestion", fillcolor="#d0ebff", color="#1971c2"];
-        Job2 [label="Worker Job 2\nAgent Partition [N/4 .. N/2]\nPerception Ingestion", fillcolor="#d0ebff", color="#1971c2"];
-        Job3 [label="Worker Job 3\nAgent Partition [N/2 .. 3N/4]\nPerception Ingestion", fillcolor="#d0ebff", color="#1971c2"];
-        Job4 [label="Worker Job 4\nAgent Partition [3N/4 .. N]\nPerception Ingestion", fillcolor="#d0ebff", color="#1971c2"];
+        Job1 [label="{«job»\nWorker Job 1|Agent Partition [0 .. N/4]\lPerception Ingestion\l}"];
+        Job2 [label="{«job»\nWorker Job 2|Agent Partition [N/4 .. N/2]\lPerception Ingestion\l}"];
+        Job3 [label="{«job»\nWorker Job 3|Agent Partition [N/2 .. 3N/4]\lPerception Ingestion\l}"];
+        Job4 [label="{«job»\nWorker Job 4|Agent Partition [3N/4 .. N]\lPerception Ingestion\l}"];
     }
 
-    SyncBarrier1 [label="«barrier» Synchronization Barrier 1\nLock-Free Event Ingestion & Shared Queue Draining", shape=box, fillcolor="#ffe3e3", color="#e03131", style="filled,bold", width=8.0];
+    SyncBarrier1 [label="«synchronization barrier»\nSynchronization Barrier 1: Lock-Free Event Ingestion & Shared Queue Draining", shape=box, fillcolor="#e9ecef", style="filled,bold", width=8.0, penwidth=1.5];
 
     subgraph cluster_resolution {
-        label = "Phase 2: Concurrent Deliberation & SLD Resolution";
-        style = "filled,rounded";
-        fillcolor = "#e6fcf5";
-        color = "#0ca678";
+        label = "«package» Phase 2: Concurrent Deliberation & SLD Resolution";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
 
-        ResJob1 [label="Job 1: Trigger Matching &\nSLD Context Resolution", fillcolor="#b2f2bb", color="#0ca678"];
-        ResJob2 [label="Job 2: Trigger Matching &\nSLD Context Resolution", fillcolor="#b2f2bb", color="#0ca678"];
-        ResJob3 [label="Job 3: Trigger Matching &\nSLD Context Resolution", fillcolor="#b2f2bb", color="#0ca678"];
-        ResJob4 [label="Job 4: Trigger Matching &\nSLD Context Resolution", fillcolor="#b2f2bb", color="#0ca678"];
+        ResJob1 [label="{«job»\nJob 1|Trigger Matching &amp;\lSLD Context Resolution\l}"];
+        ResJob2 [label="{«job»\nJob 2|Trigger Matching &amp;\lSLD Context Resolution\l}"];
+        ResJob3 [label="{«job»\nJob 3|Trigger Matching &amp;\lSLD Context Resolution\l}"];
+        ResJob4 [label="{«job»\nJob 4|Trigger Matching &amp;\lSLD Context Resolution\l}"];
     }
 
-    SyncBarrier2 [label="«barrier» Synchronization Barrier 2\nDouble-Buffered Belief Base Commit & Godot Main Thread Signal Dispatch", shape=box, fillcolor="#ffe3e3", color="#e03131", style="filled,bold", width=8.0];
+    SyncBarrier2 [label="«synchronization barrier»\nSynchronization Barrier 2: Double-Buffered Belief Base Commit & Godot Main Thread Signal Dispatch", shape=box, fillcolor="#e9ecef", style="filled,bold", width=8.0, penwidth=1.5];
 
-    End [label="Deliberation Frame Tick Complete\nEngine Processes Physics & Render Pass", shape=oval, fillcolor="#dee2e6", color="#495057", style=filled];
+    End [label="«final»\nDeliberation Frame Tick Complete\nEngine Processes Physics & Render Pass", shape=oval, fillcolor="#e9ecef", style="filled"];
 
     Start -> Job1;
     Start -> Job2;

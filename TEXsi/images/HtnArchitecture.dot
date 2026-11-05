@@ -5,31 +5,31 @@ digraph HtnArchitecture {
     nodesep=0.3;
     ranksep=0.45;
 
-    node [fontname="Helvetica", fontsize=9, shape=record, style="filled,rounded", color="#343a40"];
-    edge [fontname="Helvetica", fontsize=8, color="#495057"];
+    node [fontname="Helvetica", fontsize=9, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
+    edge [fontname="Helvetica", fontsize=8, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     // Compound Tasks
-    RootTask [label="{Root Compound Task|NeutralizeThreat}", fillcolor="#d0ebff", color="#1971c2", penwidth=1.5];
+    RootTask [label="{«compound task»\nNeutralizeThreat}", fillcolor="#e9ecef", penwidth=1.3];
 
     // Methods
     subgraph cluster_methods {
-        label = "Domain Decomposition Methods (Conditional)";
-        style = "filled,rounded";
+        label = "«package» Domain Decomposition Methods (Conditional)";
+        style = "filled";
         fillcolor = "#f8f9fa";
-        color = "#ced4da";
+        color = "#212529";
 
-        MethodAssault [label="{Method 1: DirectAssault|Context: Ammo &gt; 50% &amp; Dist &lt; 15m\l}", fillcolor="#fff9db", color="#f08c00"];
-        MethodSnipe [label="{Method 2: RangedAmbush|Context: HasSniper &amp; Dist &gt; 30m\l}", fillcolor="#fff9db", color="#f08c00"];
+        MethodAssault [label="{«method»\nMethod 1: DirectAssault|Precondition: Ammo &gt; 50% &amp; Dist &lt; 15m\l}"];
+        MethodSnipe [label="{«method»\nMethod 2: RangedAmbush|Precondition: HasSniper &amp; Dist &gt; 30m\l}"];
     }
 
     // Subtasks
-    TaskFlank [label="{Subtask (Compound)|FlankPosition}", fillcolor="#e7f5ff", color="#1971c2"];
-    TaskAim [label="{Primitive Task|AimAtTarget\l[executes in game]\l}", fillcolor="#d3f9d8", color="#2f9e44"];
-    TaskFire [label="{Primitive Task|FireWeapon\l[executes in game]\l}", fillcolor="#d3f9d8", color="#2f9e44", penwidth=1.5];
+    TaskFlank [label="{«compound task»\nFlankPosition}", fillcolor="#f8f9fa"];
+    TaskAim [label="{«primitive task»\nAimAtTarget|[executes in game]\l}"];
+    TaskFire [label="{«primitive task»\nFireWeapon|[executes in game]\l}"];
 
     // Primitive leaf tasks
-    TaskCover [label="{Primitive Task|TakeHighGround\l[executes in game]\l}", fillcolor="#d3f9d8", color="#2f9e44"];
-    TaskSnipeFire [label="{Primitive Task|SnipeTarget\l[executes in game]\l}", fillcolor="#d3f9d8", color="#2f9e44"];
+    TaskCover [label="{«primitive task»\nTakeHighGround|[executes in game]\l}"];
+    TaskSnipeFire [label="{«primitive task»\nSnipeTarget|[executes in game]\l}"];
 
     RootTask -> MethodAssault [label="decomposes"];
     RootTask -> MethodSnipe [label="decomposes (alt)"];

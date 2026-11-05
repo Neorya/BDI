@@ -3,53 +3,55 @@ digraph BDIConceptualArchitecture {
     compound=true;
     fontname="Helvetica";
     fontsize=11;
-    node [shape=record, fontname="Helvetica", fontsize=10, style="filled,rounded", fillcolor="#ffffff", color="#343a40"];
-    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+    node [shape=record, fontname="Helvetica", fontsize=10, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
+    edge [fontname="Helvetica", fontsize=9, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_env {
         label = "«subsystem» External Virtual Environment (Godot Engine / Physics World)";
-        style = "filled,rounded";
-        fillcolor = "#f1f3f5";
-        color = "#adb5bd";
-        
-        WorldState [label="{World State & Simulation Entities|+ Physics Bodies / TileMaps\l+ Dynamic Scene Objects\l+ Inter-Agent Spatial Events\l}", fillcolor="#e9ecef"];
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+        penwidth = 1.0;
+
+        WorldState [label="{«component»\nWorld State & Simulation Entities|+ Physics Bodies / TileMaps\l+ Dynamic Scene Objects\l+ Inter-Agent Spatial Events\l}", fillcolor="#ffffff"];
     }
 
     subgraph cluster_agent {
         label = "«subsystem» BDI Deliberative Agent Architecture";
-        style = "filled,rounded";
+        style = "filled";
         fillcolor = "#f8f9fa";
-        color = "#495057";
+        color = "#212529";
+        penwidth = 1.0;
 
         subgraph cluster_mental {
-            label = "BDI Mental State Attitudes";
+            label = "«package» BDI Mental State Attitudes";
             style = "filled,dashed";
             fillcolor = "#ffffff";
-            color = "#868e96";
+            color = "#495057";
 
-            Beliefs [label="{Belief Base (B)|+ Ground Predicates & Facts\l+ Epistemic Annotations [source]\l+ Indexed Fact Multi-Map\l}", fillcolor="#e7f5ff", color="#1971c2"];
-            Desires [label="{Desires & Goals (D)|+ Motivational Objectives\l+ Target Conjectures (+!g, +?g)\l+ Event Selection Queue\l}", fillcolor="#fff9db", color="#f08c00"];
-            Intentions [label="{Intention Pool (I)|+ Committed Operational Plans\l+ Execution Call-Stack Frames\l+ Active Variable Substitutions (MGU)\l}", fillcolor="#e6fcf5", color="#0ca678"];
+            Beliefs [label="{«datastore»\nBelief Base (B)|+ Ground Predicates & Facts\l+ Epistemic Annotations [source]\l+ Indexed Fact Multi-Map\l}"];
+            Desires [label="{«datastore»\nDesires & Goals (D)|+ Motivational Objectives\l+ Target Conjectures (+!g, +?g)\l+ Event Selection Queue\l}"];
+            Intentions [label="{«datastore»\nIntention Pool (I)|+ Committed Operational Plans\l+ Execution Call-Stack Frames\l+ Active Variable Substitutions (MGU)\l}"];
         }
 
-        Sensors [label="{Sensory Perception Interface|+ Input Sensor Sampling\l+ Signal-to-Percept Translation\l+ Belief Revision Function (BRF)\l}", fillcolor="#e9ecef", shape=box];
-        
-        Deliberation [label="{Deliberative Reasoning Engine|+ Event Selection Function (S_E)\l+ Relevant Plan Retrieval (T_r)\l+ Context Verification via SLD (T_c)\l+ Option Selection Function (S_O)\l+ Intention Scheduler (S_I)\l}", fillcolor="#d0ebff", color="#1c7ed6", shape=record];
-        
-        PlanLibrary [label="{Plan Library (P)|+ Trigger Schemas\l+ Context Logical Guards\l+ Procedural Plan Bodies\l}", fillcolor="#fff3bf", color="#f59f00", shape=record];
+        Sensors [label="{«interface»\nSensory Perception Interface|+ Input Sensor Sampling\l+ Signal-to-Percept Translation\l+ Belief Revision Function (BRF)\l}", fillcolor="#f8f9fa"];
 
-        Actuators [label="{Actuator & Action Dispatcher|+ Asynchronous Action Dispatch\l+ External Environment Commands\l+ BDIActionHandle Callback Hook\l}", fillcolor="#e9ecef", shape=box];
+        Deliberation [label="{«component»\nDeliberative Reasoning Engine|+ Event Selection Function (S_E)\l+ Relevant Plan Retrieval (T_r)\l+ Context Verification via SLD (T_c)\l+ Option Selection Function (S_O)\l+ Intention Scheduler (S_I)\l}"];
+
+        PlanLibrary [label="{«datastore»\nPlan Library (P)|+ Trigger Schemas\l+ Context Logical Guards\l+ Procedural Plan Bodies\l}"];
+
+        Actuators [label="{«interface»\nActuator & Action Dispatcher|+ Asynchronous Action Dispatch\l+ External Environment Commands\l+ BDIActionHandle Callback Hook\l}", fillcolor="#f8f9fa"];
     }
 
-    WorldState -> Sensors [label="Sensory Stimuli & Signals", color="#1971c2", penwidth=1.3];
-    Sensors -> Beliefs [label="Belief Revision (+b / -b)", color="#1971c2"];
-    Sensors -> Desires [label="External Goal Events (+!g)", color="#f08c00"];
+    WorldState -> Sensors [label="Sensory Stimuli & Signals"];
+    Sensors -> Beliefs [label="Belief Revision (+b / -b)"];
+    Sensors -> Desires [label="External Goal Events (+!g)"];
 
-    Beliefs -> Deliberation [label="Context Query & SLD", style=dashed, color="#1971c2"];
-    Desires -> Deliberation [label="Trigger Matching", color="#f08c00"];
-    PlanLibrary -> Deliberation [label="Relevant Plans (T_r)", color="#f59f00"];
-    
-    Deliberation -> Intentions [label="Instantiate & Push Frame", color="#0ca678", penwidth=1.3];
-    Intentions -> Actuators [label="Execute Step Instruction", color="#0ca678", penwidth=1.3];
-    Actuators -> WorldState [label="Actuation & State Mutation", color="#e03131", penwidth=1.3];
+    Beliefs -> Deliberation [label="Context Query & SLD", style=dashed];
+    Desires -> Deliberation [label="Trigger Matching"];
+    PlanLibrary -> Deliberation [label="Relevant Plans (T_r)"];
+
+    Deliberation -> Intentions [label="Instantiate & Push Frame"];
+    Intentions -> Actuators [label="Execute Step Instruction"];
+    Actuators -> WorldState [label="Actuation & State Mutation"];
 }
