@@ -2,37 +2,37 @@ digraph TranspilerTheoryPipeline {
     rankdir=LR;
     fontname="Helvetica";
     fontsize=11;
-    node [shape=box, fontname="Helvetica", fontsize=9, style="filled,rounded", fillcolor="#f8f9fa", color="#343a40"];
-    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+    node [shape=record, fontname="Helvetica", fontsize=9, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
+    edge [fontname="Helvetica", fontsize=9, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_source {
-        label = "Input Declarative Source";
-        style = "filled,rounded";
-        fillcolor = "#e7f5ff";
-        color = "#1971c2";
-        ASL [label="AgentSpeak Source\n(*.asl)\nBeliefs, Goals, Plans", shape=note, fillcolor="#d0ebff", color="#1971c2"];
+        label = "«package» Input Declarative Source";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+        ASL [label="{«artifact»\nAgentSpeak Source (*.asl)|Beliefs, Goals, Plans\l}"];
     }
 
     subgraph cluster_stages {
-        label = "Ahead-Of-Time (AOT) Transpilation Pipeline Stages";
-        style = "filled,rounded";
+        label = "«subsystem» Ahead-Of-Time (AOT) Transpilation Pipeline Stages";
+        style = "filled";
         fillcolor = "#f8f9fa";
-        color = "#495057";
+        color = "#212529";
 
-        Lexer [label="1. Lexical Analysis\n(DFA Tokenizer)\nDiscards Whitespace", fillcolor="#fff3bf", color="#f08c00"];
-        Parser [label="2. Syntactic Analysis\n(LALR(1) Earley Parser)\nCFG Production Rules", fillcolor="#fff3bf", color="#f08c00"];
-        AST [label="3. AST Construction\n(Concrete to Abstract Tree)\nTerm & Literal Hierarchy", fillcolor="#fff3bf", color="#f08c00"];
-        Semantic [label="4. Semantic Analysis\nScope & Type Checking\nContext Normalization", fillcolor="#fff3bf", color="#f08c00"];
-        Codegen [label="5. Template Code Generator\n(Jinja2 Engine)\nC++ Class Synthesizer", fillcolor="#fff3bf", color="#f08c00"];
+        Lexer    [label="{«stage 1»\nLexical Analysis|DFA Tokenizer\lDiscards Whitespace\l}"];
+        Parser   [label="{«stage 2»\nSyntactic Analysis|LALR(1) / Earley Parser\lCFG Production Rules\l}"];
+        AST      [label="{«stage 3»\nAST Construction|Concrete to Abstract Tree\lTerm &amp; Literal Hierarchy\l}"];
+        Semantic [label="{«stage 4»\nSemantic Analysis|Scope &amp; Type Checking\lContext Normalization\l}"];
+        Codegen  [label="{«stage 5»\nTemplate Code Generator|Jinja2 Engine\lC++17 Class Synthesizer\l}"];
     }
 
     subgraph cluster_target {
-        label = "Target Native Output";
-        style = "filled,rounded";
-        fillcolor = "#e6fcf5";
-        color = "#0ca678";
-        PlansCpp [label="generated_agent_plans.cpp\n(Static C++ Plan Classes)", shape=note, fillcolor="#d3f9d8", color="#2f9e44"];
-        MainCpp  [label="main.cpp / bindings.cpp\n(Agent Initialization)", shape=note, fillcolor="#d3f9d8", color="#2f9e44"];
+        label = "«package» Target Native Output";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+        PlansCpp [label="{«artifact»\ngenerated_agent_plans.cpp|Static C++17 Plan Classes\l}"];
+        MainCpp  [label="{«artifact»\nmain.cpp / bindings.cpp|Agent Initialization\l}"];
     }
 
     ASL -> Lexer [label="Character Stream"];

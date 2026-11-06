@@ -5,44 +5,44 @@ digraph UtilityAiArchitecture {
     nodesep=0.35;
     ranksep=0.5;
 
-    node [fontname="Helvetica", fontsize=9, shape=record, style="filled,rounded", color="#343a40"];
-    edge [fontname="Helvetica", fontsize=8, color="#495057"];
+    node [fontname="Helvetica", fontsize=9, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
+    edge [fontname="Helvetica", fontsize=8, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     // Inputs
     subgraph cluster_inputs {
-        label = "Environmental Inputs";
-        style = "filled,rounded";
+        label = "«package» Environmental Inputs";
+        style = "filled";
         fillcolor = "#f8f9fa";
-        color = "#adb5bd";
+        color = "#212529";
 
-        InHealth [label="{Health Ratio|0.22 (Low)}", fillcolor="#ffe3e3", color="#e03131"];
-        InDist [label="{Enemy Distance|4.2m (Close)}", fillcolor="#e7f5ff", color="#1971c2"];
-        InAmmo [label="{Ammo Ratio|0.80 (High)}", fillcolor="#d3f9d8", color="#2f9e44"];
+        InHealth [label="{«input»\nHealth Ratio|0.22 (Low)}"];
+        InDist   [label="{«input»\nEnemy Distance|4.2m (Close)}"];
+        InAmmo   [label="{«input»\nAmmo Ratio|0.80 (High)}"];
     }
 
     // Evaluator Curves
     subgraph cluster_evaluators {
-        label = "Utility Evaluators & Response Curves";
-        style = "filled,rounded";
-        fillcolor = "#ffffff";
-        color = "#adb5bd";
+        label = "«package» Utility Evaluators & Response Curves";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
 
-        EvalAttack [label="{Attack Evaluator|Linear Response Curve\lu = f(Dist, Ammo)\l}", fillcolor="#fff9db", color="#f08c00"];
-        EvalHeal [label="{Heal Evaluator|Inverse Sigmoid Curve\lu = f(1 - Health)\l}", fillcolor="#fff9db", color="#f08c00"];
-        EvalFlee [label="{Flee Evaluator|Exponential Curve\lu = f(Dist, 1 - Health)\l}", fillcolor="#fff9db", color="#f08c00"];
+        EvalAttack [label="{«evaluator»\nAttack Evaluator|Linear Response Curve\lu = f(Dist, Ammo)\l}"];
+        EvalHeal   [label="{«evaluator»\nHeal Evaluator|Inverse Sigmoid Curve\lu = f(1 - Health)\l}"];
+        EvalFlee   [label="{«evaluator»\nFlee Evaluator|Exponential Curve\lu = f(Dist, 1 - Health)\l}"];
     }
 
     // Action Selection
     subgraph cluster_selection {
-        label = "Action Arbitration";
-        style = "filled,rounded";
+        label = "«package» Action Arbitration";
+        style = "filled";
         fillcolor = "#f8f9fa";
-        color = "#adb5bd";
+        color = "#212529";
 
-        Scores [label="{Normalized Scores|Attack: 0.45\lHeal: 0.91 (Winner)\lFlee: 0.68\l}", fillcolor="#ffffff", color="#adb5bd"];
-        ActionWin [label="{Selected Action (Argmax)|ApplyMedkit (u = 0.91)}", fillcolor="#b2f2bb", color="#0ca678", penwidth=2];
+        Scores    [label="{«aggregator»\nNormalized Scores|Attack: 0.45\lHeal: 0.91 (Winner)\lFlee: 0.68\l}"];
+        ActionWin [label="{«selected action»\nArgmax Selection|ApplyMedkit (u = 0.91)}", fillcolor="#e9ecef", penwidth=1.5];
 
-        Scores -> ActionWin [label="highest score", color="#0ca678", penwidth=1.5];
+        Scores -> ActionWin [label="highest score", penwidth=1.3];
     }
 
     InDist -> EvalAttack;
@@ -52,6 +52,6 @@ digraph UtilityAiArchitecture {
     InDist -> EvalFlee;
 
     EvalAttack -> Scores [label="0.45"];
-    EvalHeal -> Scores [label="0.91", color="#0ca678", penwidth=1.5];
+    EvalHeal -> Scores [label="0.91", penwidth=1.3];
     EvalFlee -> Scores [label="0.68"];
 }

@@ -2,44 +2,44 @@ digraph TranspilationArchitectureFlow {
     rankdir=LR;
     fontname="Helvetica";
     fontsize=11;
-    node [shape=box, fontname="Helvetica", fontsize=9, style="filled,rounded", fillcolor="#f8f9fa", color="#343a40"];
-    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+    node [shape=record, fontname="Helvetica", fontsize=9, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
+    edge [fontname="Helvetica", fontsize=9, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_input {
-        label = "Input Specification";
-        style = "filled,rounded";
-        fillcolor = "#e7f5ff";
-        color = "#1971c2";
-        ASL [label="AgentSpeak Source\n(*.asl)\nDeclarative Plans & Rules", shape=note, fillcolor="#d0ebff", color="#1971c2"];
+        label = "«package» Input Specification";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+        ASL [label="{«artifact»\nAgentSpeak Source (*.asl)|Declarative Plans &amp; Rules\l}", fillcolor="#ffffff"];
     }
 
     subgraph cluster_transpiler {
-        label = "VESNAPRO Python AOT Compiler Pipeline";
-        style = "filled,rounded";
+        label = "«subsystem» VESNAPRO Python AOT Compiler Pipeline";
+        style = "filled";
         fillcolor = "#f8f9fa";
-        color = "#495057";
-        
-        GrammarPy [label="Grammar.py\n(Lark LALR(1) Engine)\nGrammar.lark Specification", fillcolor="#fff3bf", color="#f08c00"];
-        ASTData   [label="AgentSpeakToData.py\n(AST Data Normalizer)\nTyped Node Representations", fillcolor="#fff3bf", color="#f08c00"];
-        TranspilerPy [label="Transpiler.py\n(Semantic Analysis & IR)\nContext Query Decomposition", fillcolor="#fff3bf", color="#f08c00"];
-        TemplatePy [label="Cpp_template.py\n(Jinja2 Code Generator)\nPlan Class Synthesis", fillcolor="#fff3bf", color="#f08c00"];
+        color = "#212529";
+
+        GrammarPy    [label="{«component»\nGrammar.py|Lark LALR(1) Engine\lGrammar.lark Specification\l}"];
+        ASTData      [label="{«component»\nAgentSpeakToData.py|AST Data Normalizer\lTyped Node Representations\l}"];
+        TranspilerPy [label="{«component»\nTranspiler.py|Semantic Analysis &amp; IR\lContext Query Decomposition\l}"];
+        TemplatePy   [label="{«component»\nCpp_template.py|Jinja2 Code Generator\lPlan Class Synthesis\l}"];
     }
 
     subgraph cluster_output {
-        label = "Generated Native C++20 Artifacts";
-        style = "filled,rounded";
-        fillcolor = "#e6fcf5";
-        color = "#0ca678";
-        GenPlans [label="generated_agent_plans.cpp\n(Static Plan Specializations)", shape=note, fillcolor="#d3f9d8", color="#2f9e44"];
-        GenMain  [label="main.cpp / register_types.cpp\n(Agent Initialization & Hooks)", shape=note, fillcolor="#d3f9d8", color="#2f9e44"];
+        label = "«package» Generated Native C++17 Artifacts";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+        GenPlans [label="{«artifact»\ngenerated_agent_plans.cpp|Static Plan Specializations\l}"];
+        GenMain  [label="{«artifact»\nmain.cpp / register_types.cpp|Agent Initialization &amp; Hooks\l}"];
     }
 
     subgraph cluster_runtime {
-        label = "Runtime Execution Framework";
-        style = "filled,rounded";
-        fillcolor = "#ffe3e3";
-        color = "#e03131";
-        BDICore [label="CPP_LIB/bdi_core.hpp\n(bdi::Agent, bdi::Plan,\nbdi::BeliefBase, bdi::UnionFind)", shape=box3d, fillcolor="#ffc9c9", color="#e03131"];
+        label = "«package» Runtime Execution Framework";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+        BDICore [label="{«library»\nCPP_LIB/bdi_core.hpp|bdi::Agent, bdi::Plan,\lbdi::BeliefBase, bdi::UnionFind\l}", fillcolor="#e9ecef"];
     }
 
     ASL -> GrammarPy [label="Parse Raw Text"];
@@ -48,6 +48,6 @@ digraph TranspilationArchitectureFlow {
     TranspilerPy -> TemplatePy [label="Validated IR Dicts"];
     TemplatePy -> GenPlans [label="Render Plan Classes"];
     TemplatePy -> GenMain [label="Render Agent Setup"];
-    GenPlans -> BDICore [label="Implements bdi::Plan", arrowhead=empty, style=dashed];
-    GenMain -> BDICore [label="Instantiates bdi::Agent", arrowhead=vee];
+    GenPlans -> BDICore [label="«realize» bdi::Plan", arrowhead=empty, style=dashed];
+    GenMain -> BDICore [label="«instantiate» bdi::Agent", arrowhead=vee];
 }
