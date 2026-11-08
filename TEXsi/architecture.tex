@@ -70,9 +70,10 @@ Consequently, the architecture of \emph{VESNAPRO C++} was completely reconceptua
 \begin{table}[H]
     \centering 
     \renewcommand{\arraystretch}{1.2} 
-    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\textbf\bgroup}p{3.2cm}<{\egroup} X X}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} X X}
         \toprule
-        Architectural Dimension & \textbf{Embedded SWI-Prolog Prototype} & \textbf{VESNAPRO C++ Native Architecture} \\
+        \rowcolor{tableheader}
+        Dimension & SWI-Prolog Prototype & VESNAPRO C++ Native \\
         \midrule
         Compilation Strategy & Runtime interpretation via embedded WAM & Ahead-Of-Time (AOT) source-to-source transpilation \\
         \midrule[0.2pt]
@@ -91,7 +92,7 @@ Consequently, the architecture of \emph{VESNAPRO C++} was completely reconceptua
         Godot 4 Integration  & Foreign ABI wrappers, linking conflicts & Native GDExtension shared library with zero wrappers \\
         \bottomrule
     \end{tabularx}
-    \caption{Architectural comparison between the preliminary SWI-Prolog prototype and the final VESNAPRO C++ native engine.}
+    \caption{SWI-Prolog prototype vs.\ \emph{VESNAPRO C++} native architecture.}
     \label{tab:arc:swi_vs_vesnapro}
 \end{table}
 
@@ -508,7 +509,7 @@ Java-based platforms such as Jason construct complex, deeply nested object graph
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.92\linewidth]{images/MemoryLayout.pdf}
-    \caption{Architectural comparison between traditional OOP pointer-chasing object graphs (inducing L1/L2 cache misses) and \emph{VESNAPRO C++} contiguous, cache-aligned data-oriented layout maximizing CPU hardware prefetching.}
+    \caption{Managed OOP pointer graphs vs.\ \emph{VESNAPRO C++} contiguous memory layout.}
     \label{fig:arc:memory_layout}
 \end{figure}
 

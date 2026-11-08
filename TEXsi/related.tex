@@ -20,7 +20,7 @@ Finite State Machines \autocite{millington2019game}, alongside their hierarchica
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\linewidth]{images/FsmArchitecture.pdf}
-    \caption{Illustrative Finite State Machine (FSM) architecture: discrete behavioral states, sensory transition triggers, and state graph topology.}
+    \caption{Finite State Machine (FSM) architecture.}
     \label{fig:rw:fsm}
 \end{figure}
 
@@ -36,7 +36,7 @@ Behavior Trees \autocite{colledanchise2018behavior} have become the de facto ind
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\linewidth]{images/BehaviorTreeArchitecture.pdf}
-    \caption{Illustrative Behavior Tree (BT) architecture: hierarchical execution of Composite control nodes (Fallback, Sequence), Leaf execution nodes (Conditions, Actions), and shared Blackboard storage.}
+    \caption{Behavior Tree (BT) hierarchical architecture.}
     \label{fig:rw:bt}
 \end{figure}
 
@@ -74,7 +74,7 @@ Introduced by Jeff Orkin in the landmark title \emph{F.E.A.R.} \autocite{orkin20
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.92\linewidth]{images/GoapArchitecture.pdf}
-    \caption{Illustrative Goal-Oriented Action Planning (GOAP) architecture: backward A* search connecting current world state to target goal via precondition and effect action chaining.}
+    \caption{Goal-Oriented Action Planning (GOAP) architecture.}
     \label{fig:rw:goap}
 \end{figure}
 
@@ -92,7 +92,7 @@ Hierarchical Task Networks (HTN) represent the modern evolution of automated pla
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\linewidth]{images/HtnArchitecture.pdf}
-    \caption{Illustrative Hierarchical Task Network (HTN) architecture: top-down decomposition of compound strategic tasks into concrete primitive leaf actions via conditional methods.}
+    \caption{Hierarchical Task Network (HTN) decomposition architecture.}
     \label{fig:rw:htn}
 \end{figure}
 
@@ -110,7 +110,7 @@ Utility-based decision systems (\emph{Utility AI}) \autocite{millington2019game}
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.92\linewidth]{images/UtilityAiArchitecture.pdf}
-    \caption{Illustrative Utility-Based AI architecture: evaluating continuous response curves across environmental inputs, scoring candidate behaviors, and selecting the highest-utility action via argmax arbitration.}
+    \caption{Utility-Based AI scoring and arbitration pipeline.}
     \label{fig:rw:utility}
 \end{figure}
 
@@ -227,7 +227,7 @@ A structural contrast between the conventional decoupled architecture (reliant o
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{images/BdiGameEngineBridgeBottleneck.pdf}
-    \caption{Structural contrast between decoupled BDI integrations (literature baseline: separate OS processes, JSON/XML serialization, network sockets, and JVM GC jitter) and \emph{VESNAPRO C++} (unified in-engine address space via GDExtension, zero serialization, and deterministic RAII).}
+    \caption{Decoupled IPC BDI integration vs.\ unified in-engine \emph{VESNAPRO C++}.}
     \label{fig:rw:bridge_bottleneck}
 \end{figure}
 
@@ -291,20 +291,20 @@ The following comparative analysis synthesizes the key differentiators of the su
     }
         \toprule
         \rowcolor{tableheader}
-        \textbf{Architecture / Paradigm} & \textbf{Logical Reasoning} & \textbf{Unification} & \textbf{Decision Cost} & \textbf{GC Pauses} & \textbf{IPC Overhead} & \textbf{Compilation Model} \\
+        Paradigm & Logic & Unification & Decision Cost & GC & IPC & Compilation \\
         \midrule
-        \textbf{FSM / HFSM} & Propositional (States) & None & $\mathcal{O}(1)$ & None & Zero & Handcrafted Native \\
+        FSM / HFSM & Propositional (States) & None & $\mathcal{O}(1)$ & None & Zero & Handcrafted Native \\
         \rowcolor{tablerowalt}
-        \textbf{Behavior Trees (BT)} & Propositional (Blackboard) & None & $\mathcal{O}(\text{depth})$ & None & Zero & Visual / Native AST \\
-        \textbf{GOAP / HTN} & Propositional (Actions) & None & $\mathcal{O}(b^d) / \mathcal{O}(m)$ & None & Zero & Native Heuristic Search \\
+        Behavior Trees (BT) & Propositional (Blackboard) & None & $\mathcal{O}(\text{depth})$ & None & Zero & Visual / Native AST \\
+        GOAP / HTN & Propositional (Actions) & None & $\mathcal{O}(b^d) / \mathcal{O}(m)$ & None & Zero & Native Heuristic Search \\
         \rowcolor{tablerowalt}
-        \textbf{Jason (JVM Bridge)} & First-Order (AgentSpeak) & Syntactic ($\mathcal{O}(n^2)$) & $\mathcal{O}(|P| \cdot \text{Cost}(U))$ & Frequent (JVM) & High (TCP/EIS) & JVM Bytecode / Interpreter \\
-        \textbf{LightBDI (C++)} & First-Order (Dynamic) & Runtime ($\mathcal{O}(n)$) & $\mathcal{O}(|P| \cdot \text{Cost}(U))$ & None & Zero & Imperative C++ Boilerplate \\
+        Jason (JVM Bridge) & First-Order (AgentSpeak) & Syntactic ($\mathcal{O}(n^2)$) & $\mathcal{O}(|P| \cdot \text{Cost}(U))$ & Frequent (JVM) & High (TCP/EIS) & JVM Bytecode / Interpreter \\
+        LightBDI (C++) & First-Order (Dynamic) & Runtime ($\mathcal{O}(n)$) & $\mathcal{O}(|P| \cdot \text{Cost}(U))$ & None & Zero & Imperative C++ Boilerplate \\
         \rowcolor{tablerowalt}
-        \textbf{VESNAPRO C++} & \textbf{First-Order (AgentSpeak)} & \textbf{Union-Find ($\mathcal{O}(n\alpha(n))$)} & \textbf{$\mathcal{O}(|P| \cdot n\alpha(n))$} & \textbf{Zero (RAII)} & \textbf{Zero (In-Engine)} & \textbf{Dedicated AOT (ASL $\to$ C++17)} \\
+        VESNAPRO C++ & First-Order (AgentSpeak) & Union-Find ($\mathcal{O}(n\alpha(n))$) & $\mathcal{O}(|P| \cdot n\alpha(n))$ & Zero (RAII) & Zero (In-Engine) & Dedicated AOT (ASL $\to$ C++17) \\
         \bottomrule
     \end{tabularx}
-    \caption{Comparative taxonomy of real-time game AI and cognitive agent architectures against \emph{VESNAPRO C++}.}
+    \caption{Taxonomy of game AI and BDI architectures vs.\ \emph{VESNAPRO C++}.}
     \label{tab:rw:comparative_taxonomy}
 \end{table}
 

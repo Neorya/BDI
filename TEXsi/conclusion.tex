@@ -1,65 +1,70 @@
 \chapter{Conclusions and Future Work}
 \label{ch:conclusion}
 
-This chapter synthesizes the primary contributions of this thesis, provides formal answers to the three central Research Questions based on the empirical findings established in \Cref{ch:evaluation}, examines architectural trade-offs and operational limitations, and outlines promising future research directions for cognitive multi-agent game architectures.
+This chapter synthesizes the primary contributions of this thesis, provides formal quantitative answers to the three central Research Questions based on the empirical findings established across all five benchmarking workbenches in \Cref{ch:evaluation}, critically examines architectural trade-offs and operational limitations, and outlines future research directions for cognitive multi-agent game architectures.
 
 \section{Addressing the Research Questions}
 \label{sec:conclusion:answering_rqs}
 
-Grounding our conclusions on the empirical findings obtained across the four benchmarking workbenches and the multi-agent case study, we can now provide explicit, quantitative answers to the three Research Questions formulated in \Cref{sec:intro:research_questions}:
+Grounding our conclusions on the 3,400-run comparative evaluation across Workbenches \texttt{WB1}--\texttt{WB5} ($N \in [1, 5000]$ concurrent agents) and the Godot 4 multi-agent case study, we can now provide explicit, quantitative answers to the three Research Questions formulated in \Cref{sec:intro:research_questions}:
 
 \paragraph{RQ1: Declarative AOT Transpilation and Semantic Fidelity.}
 \emph{Can the core operational semantics of declarative AgentSpeak(L) be compiled Ahead-Of-Time into native, strongly typed C++17 state machines without sacrificing authorial declarative clarity or requiring an external runtime virtual machine?}
 
-\textbf{Answer:} Yes. The Lark-based source-to-source compiler developed in this work proves that declarative BDI constructs, including epistemic belief annotations (\texttt{[source(...)]}), strong default negation (NAF), dynamic plan triggers (\texttt{+!g}, \texttt{-!g}, \texttt{+b}, \texttt{-b}), and First-Order context guards, can be synthesized entirely into native C++17 plan classes. As evidenced by the Cleaner Robot case study (\Cref{ch:howtouse}), developers author agent behaviors in pure, expressive AgentSpeak without writing manual C++ callback boilerplate. The transpiler inlines execution steps into deterministic FSM switch-case dispatchers, eliminating dynamic AST traversal while preserving semantic parity with the core Jason specification. All cognitive processing executes entirely in compiled native machine code without any JVM or foreign interpreter dependency.
+\textbf{Answer:} Yes. The Lark-based source-to-source transpiler developed in this work demonstrates that declarative BDI constructs---including epistemic belief annotations (\texttt{[source(...)]}), strong default negation (Negation-as-Failure), recursive Horn clause rules, dynamic plan triggers (\texttt{+!g}, \texttt{-!g}, \texttt{+?g}, \texttt{+b}, \texttt{-b}), first-order context guards, and recursive \texttt{[Head|Tail]} list manipulations---can be synthesized entirely into native C++17 plan classes. As validated by our 100\% pass rate across all unit tests, functional validation suites, and 8 multi-agent end-to-end scenarios, as well as the Cleaner Robot and Smart Robot case study (\Cref{ch:howtouse}), developers author agent behaviors in pure, idiomatic AgentSpeak without writing manual C++ callback boilerplate. The transpiler compiles procedural plan bodies into deterministic \texttt{switch(current\_step)} state machines, eliminating runtime AST traversal while preserving semantic parity with the core Jason specification (\texttt{WB5.3}). All cognitive processing executes directly in compiled native machine code without any JVM or external interpreter dependency.
 
 \paragraph{RQ2: Real-Time Determinism and Frame Budget Predictability.}
 \emph{Can a native systems-level BDI architecture eliminate non-deterministic Garbage Collection pauses and bound cognitive deliberation latencies to strictly predictable sub-millisecond intervals, satisfying rigid 60~FPS and 120~FPS frame budgets?}
 
-\textbf{Answer:} Yes. As demonstrated in \Cref{ch:evaluation} (\Cref{tab:frame_multiagent,tab:benchmark_comparison}), the single-agent reasoning cycle requires $1.15\text{--}1.34\,\mu\text{s}$ (a \textbf{5.3$\times$ speedup} over Jason's $6.17\,\mu\text{s}$). Across $100,000$ consecutive cycles, the 99th percentile latency was $1.95\,\mu\text{s}$ ($\sigma = 0.21\,\mu\text{s}$) and the worst case $3.85\,\mu\text{s}$. When scaling to a dense population of 1,000 concurrent autonomous agents, the complete cognitive deliberation consumes only $0.36\,\text{ms}$, utilizing merely \textbf{2.16\%} of a standard 60~FPS frame budget ($16.66\,\text{ms}$) and leaving \textbf{97.84\%} of frame time for graphics rendering and physics simulation (\Cref{tab:frame_multiagent}). Moreover, since the runtime has no garbage collector, Stop-the-World GC stalls are absent by design (Jason's own GC pauses were not measured here).
+\textbf{Answer:} Yes. As demonstrated in \Cref{ch:evaluation} (\Cref{tab:percentile_stats,tab:frame_multiagent,tab:benchmark_comparison}), a single-agent deliberative cycle involving trigger matching, unification, and context verification requires a mean of just $\mathbf{0.76\,\mu\text{s}}$ ($\text{p99} = 1.06\,\mu\text{s}$), while an idle tick takes $50\,\text{ns}$ ($0.05\,\mu\text{s}$) and a plan step with belief mutation takes $0.10\,\mu\text{s}$. In the multi-agent mixed simulation benchmark (\texttt{WB1.5}), \emph{VESNAPRO C++17} ticks \textbf{1,000 concurrent agents in $\mathbf{0.988\,\text{ms}}$} ($\text{p95} = 1.087\,\text{ms}$), remaining strictly inside the conservative $1.50\,\text{ms}$ AI subsystem budget slice ($5.93\%$ of a 60~FPS frame) and doubling the real-time AI budget capacity of Jason 3.3.0 ($1.799\,\text{ms}$ at $N=1,000$). When scaled further to \textbf{5,000 concurrent agents}, \emph{VESNAPRO C++17} completes the full mixed frame tick in $\mathbf{5.111\,\text{ms}}$ ($\text{p95} = 5.474\,\text{ms}$, $30.67\%$ of the $16.67\,\text{ms}$ 60~FPS window), satisfying both the 60~FPS ($16.67\,\text{ms}$) and 120~FPS ($8.33\,\text{ms}$) real-time budgets. Moreover, because the C++17 runtime manages object lifetimes deterministically via RAII without a garbage collector, Stop-the-World GC stalls are eliminated by design.
 
 \paragraph{RQ3: Cache-Conscious Scalability and Algorithmic Efficiency.}
 \emph{How significantly does Data-Oriented memory layout combined with Tarjan's Disjoint-Set (Union-Find) unification improve computational throughput and memory footprint compared to JVM-based object-graph interpreters?}
 
-\textbf{Answer:} Substantially, across all measured dimensions. Combining Tarjan's Disjoint-Set Union-Find algorithm with path compression and rank-based merging delivers a \textbf{14.8$\times$ speedup} in elementary term unification ($0.03\,\mu\text{s}$ vs. $0.44\,\mu\text{s}$), operating entirely within contiguous stack and vector memory with zero heap allocation during steady-state pattern matching. Furthermore, functor-indexed belief storage enables inserting 10,000 beliefs in $4.57\,\text{ms}$, achieving a \textbf{1.9$\times$ speedup} over Jason's $8.56\,\text{ms}$ while deductive SLD resolution achieves a \textbf{7.6$\times$ speedup} ($3.34\,\mu\text{s}$ vs. $25.52\,\mu\text{s}$) via explicit choice-point stacks. In terms of memory consumption, an active native agent requires only $\approx 3.45\,\text{KB}$ of heap RAM compared to $\approx 87.6\,\text{KB}$ in Jason (\Cref{tab:benchmark_comparison}), representing a \textbf{25.4$\times$ reduction} in per-agent memory footprint, alongside an \textbf{11.8$\times$ reduction} in process baseline Resident Set Size ($3.67\,\text{MB}$ vs. $43.30\,\text{MB}$).
+\textbf{Answer:} Substantially across every evaluated dimension (\Cref{tab:benchmark_comparison,fig:eval:global_speedup}):
+\begin{itemize}
+    \item \textbf{Unification and List Deconstruction (\texttt{WB4}):} Implementing Tarjan's Disjoint-Set Union-Find with two-pass iterative path compression over a single contiguous \texttt{std::vector<Node>} (shrinking \texttt{sizeof(Substitution)} to $24\,\text{Bytes}$ with zero \texttt{std::unordered\_map} allocations) and pairing it with zero-copy list inspection (\texttt{get\_list\_elements\_ptr}) and rvalue tail moves (\texttt{bind(int, Term\&\&)}) yields a \textbf{3.3$\times$--13.1$\times$ speedup} on deeply nested compound term unification (\texttt{WB4.1}) and a \textbf{1.6$\times$--54.5$\times$ speedup} on recursive \texttt{[Head|Tail]} list deconstruction (\texttt{WB4.2}). Normalized to one nested compound unification per agent per frame tick, 5,000 agents execute in just $\mathbf{2.045\,\text{ms}}$ ($12.27\%$ of the 60~FPS budget).
+    \item \textbf{Deductive Inference and Plan Selection (\texttt{WB3}):} Iterative choice-point SLD resolution over 10-node recursive Horn graphs (\texttt{WB3.2}) achieves a \textbf{6.8$\times$--61.3$\times$ speedup} ($22.94\,\text{ms}$ vs.\ $155.46\,\text{ms}$ at $N=5,000$, and $5.12\,\text{ms}$ vs.\ $37.14\,\text{ms}$ at $N=1,000$), while 50-plan worst-case library scanning (\texttt{WB3.3}) achieves a \textbf{5.3$\times$--30.1$\times$ speedup}, keeping all 5,000 agents inside the 60~FPS budget ($14.57\,\text{ms}$ vs.\ $77.51\,\text{ms}$).
+    \item \textbf{Perception Churn and Multi-Intention Scheduling (\texttt{WB5}):} High-frequency sensory belief revision (\texttt{WB5.1}) runs \textbf{6.1$\times$--39.1$\times$ faster} ($57.71\,\text{ms}$ vs.\ $355.45\,\text{ms}$ at $N=5,000$), and round-robin interleaving of 4 concurrent intentions per agent (\texttt{WB5.2}) runs \textbf{12.3$\times$--125.4$\times$ faster} ($3.53\,\text{ms}$ vs.\ $43.37\,\text{ms}$ at $N=5,000$).
+    \item \textbf{Swarm Memory Footprint (\texttt{WB2}):} An idle \emph{VESNAPRO C++17} agent requires only $\mathbf{3.45\,\text{KB}}$ of heap memory ($4.75\,\text{KB}$ under active multi-cycle deliberation) compared to $83.98\,\text{KB}$ ($90.33\,\text{KB}$ active) in Jason 3.3.0. Across $N=5,000$ agents, total swarm heap consumption drops from $410.08\,\text{MB}$ to $\mathbf{16.87\,\text{MB}}$ (\textbf{24.3$\times$ lower RAM}) while swarm instantiation time drops from $159.08\,\text{ms}$ to $\mathbf{10.97\,\text{ms}}$ (\textbf{14.5$\times$ faster}).
+\end{itemize}
 
 \section{Summary of Contributions}
 \label{sec:conclusion:contributions}
 
-The primary contributions accomplished in this work are summarized as follows:
+The primary engineering and scientific contributions accomplished in this thesis are summarized as follows:
 \begin{enumerate}
-    \item \textbf{AgentSpeak to Native C++ Transpiler:} We developed a modular compilation pipeline using Lark that translates declarative AgentSpeak (\texttt{.asl}) scripts into clean, strongly typed C++ classes based on deterministic LALR(1) grammar analysis \autocite{aho2006compilers}. This completely compiles away the runtime overhead of dynamic parsing and interpretation, unlocking static optimizations by modern native compilers (\emph{GCC}, \emph{Clang}, \emph{MSVC}).
-    \item \textbf{High-Performance Native BDI Engine (\texttt{bdi\_core}):} We implemented an autonomous C++ cognitive runtime supporting the core operational semantics of AgentSpeak (the transpiler does not yet support constructs such as \texttt{for} and \texttt{if}) \autocite{rao1996agentspeak}. The engine incorporates:
+    \item \textbf{Ahead-of-Time AgentSpeak-to-C++17 Transpiler:} We designed and implemented a modular compilation pipeline in Python using Lark's LALR(1) parser and Jinja2 templates that translates declarative AgentSpeak (\texttt{.asl}) specifications into strongly typed C++17 plan classes \autocite{aho2006compilers}. This completely eliminates runtime parsing and AST interpretation overhead, unlocking aggressive inlining and branch optimization by native C++ compilers (\emph{GCC}, \emph{Clang}, \emph{MSVC}).
+    \item \textbf{Cache-Conscious Native BDI Core (\texttt{bdi\_core}):} We engineered an autonomous, header-first C++17 cognitive runtime supporting the operational semantics of AgentSpeak(L) \autocite{rao1996agentspeak}, integrating:
     \begin{itemize}
-        \item The \emph{Martelli-Montanari} unification algorithm \autocite{martelli1982unification} backed by Disjoint-Set (\emph{Union-Find}) data structures \autocite{tarjan1975unionfind} with path compression and union-by-rank;
-        \item An embedded \emph{SLD resolution} engine for Horn clause inference \autocite{kowalski1974predicate,vanemden1976semantics};
-        \item An indexed \emph{Belief Base} with fast predicate filtering;
+        \item First-order syntactic unification \autocite{martelli1982unification} backed by a contiguous, hash-free Disjoint-Set (\emph{Union-Find}) substitution structure \autocite{tarjan1975unionfind} with two-pass iterative path compression, union-by-rank, and rvalue move bindings;
+        \item Zero-copy list inspection and move-based \texttt{[Head|Tail]} deconstruction across standard library internal actions;
+        \item An iterative, stack-safe \emph{SLD resolution} solver with explicit contiguous choice-point stacks and Negation-as-Failure (NAF) \autocite{kowalski1974predicate,vanemden1976semantics};
+        \item A functor-indexed \emph{Belief Base} (\texttt{std::multimap}) with epistemic provenance annotations (\texttt{[source(...)]});
         \item A cooperative, round-robin \emph{intention execution scheduler}.
     \end{itemize}
-    \item \textbf{In-Process Game Engine Integration via GDExtension:} By integrating the C++ engine directly into \textbf{Godot 4.x} as a native GDExtension plugin, we removed by design the inter-process communication (IPC) latencies, serialization bottlenecks, and JVM garbage collection pauses that historically hindered academic BDI platforms \autocite{bordini2007jason,braubach2004jadex} in commercial game development.
-    \item \textbf{Deterministic Real-Time Execution and Benchmark Validation:} Empirical benchmarking demonstrated that the native C++ engine outperforms the Jason platform across the measured dimensions, achieving a \textbf{5.3$\times$ speedup} in deliberative reasoning cycles ($1.15\,\mu\text{s}$ vs. $6.17\,\mu\text{s}$), a \textbf{7.6$\times$ speedup} in deductive Horn resolution, and a \textbf{25.4$\times$ reduction} in per-agent memory consumption, without any JVM or garbage collector in the runtime.
+    \item \textbf{In-Process Game Engine Integration via Godot 4 GDExtension:} By embedding \texttt{bdi\_core} directly into \textbf{Godot 4.x} as a native GDExtension library paired with an asynchronous \texttt{BDIActionHandle} bridge and an integrated editor toolbar plugin, we eliminated the inter-process communication (IPC) socket serialization latencies and JVM garbage collection pauses that historically hindered academic BDI platforms \autocite{bordini2007jason,braubach2004jadex} in interactive game development.
+    \item \textbf{Five-Workbench Multi-Agent Comparative Benchmark Suite:} We constructed a reproducible, automated 17-test benchmarking suite (\texttt{run\_comparative\_benchmarks.py}) comparing \emph{VESNAPRO C++17} and \emph{Jason 3.3.0} across $N \in [1, 5000]$ concurrent agents (3,400 total runs), establishing quantitative real-time performance baselines across reasoning latency, memory scaling, cognitive stress, compound unification, and perception churn.
 \end{enumerate}
 
 \section{Critical Analysis and Limitations}
 \label{sec:conclusion:limitations}
 
-While the proposed framework successfully achieves its core objectives, several engineering trade-offs and operational limitations warrant in-depth technical discussion:
+While the proposed framework successfully achieves its core design goals, several architectural trade-offs and operational boundaries merit technical discussion:
 
 \subsection{Durative Actions and Scheduling Overhead}
 \label{subsec:conclusion:durative_overhead}
 
 In declarative AgentSpeak(L), action execution is formalized as an instantaneous atomic state reduction ($\langle ag, \mathcal{I} \rangle \longrightarrow \langle ag', \mathcal{I}' \rangle$). In interactive game engines, however, physical behaviors are inherently durative, spanning dozens or hundreds of frames (e.g., character navigation along pathfinding waypoints, playing multi-stage skeletal animations, or awaiting physics collision triggers).
 
-In the current implementation of \emph{VESNAPRO C++}, when a plan step triggers an external action via \texttt{ctx.execute\_action()}, the intention's status transitions to \texttt{ExecutionStatus::SUSPENDED}, registering an asynchronous \texttt{BDIActionHandle} with the Godot engine. During each frame tick, the agent's round-robin scheduler iterates through the active intention pool (\texttt{intentions}):
+In the current implementation of \emph{VESNAPRO C++}, when a plan step triggers an external action via \texttt{ctx.executeEnvironmentAction()}, the intention records \texttt{action\_started = true} and registers an asynchronous \texttt{BDIActionHandle} with the Godot engine. During each frame tick, the agent's round-robin scheduler steps the active intention pool (\texttt{intentions}):
 \noindent
 \begin{minipage}{\linewidth}
 \begin{lstlisting}[language=C++, caption={Suspension check inside round-robin intention loop.}]
 if (intentions[idx]->status == ExecutionStatus::SUSPENDED) {
-
     if (intentions[idx]->is_action_completed()) {
         intentions[idx]->status = ExecutionStatus::RUNNING;
     } else {
-
         idx = (idx + 1) % intentions.size();
         return;
     }
@@ -67,35 +72,31 @@ if (intentions[idx]->status == ExecutionStatus::SUSPENDED) {
 \end{lstlisting}
 \end{minipage}
 
-Although non-runnable intentions are skipped without re-evaluating plan logic, polling the completion flags of suspended intentions still introduces minor cache pollution and CPU pipeline overhead when hundreds of agents wait for long-running animations. A dedicated, event-driven reactive wake-up architecture, where suspended intentions are evicted from the active scheduling vector and re-enqueued exclusively upon signal notification, would eliminate busy-polling entirely.
+Although non-runnable intentions are skipped in $\mathcal{O}(1)$ time without re-evaluating plan logic (taking only $0.7\,\mu\text{s}$ per 4 intentions as shown in \texttt{WB5.2}), polling the completion flags of suspended intentions still touches intention memory each frame when thousands of agents await long-running animations. Transitioning to a pure event-driven wait queue, where suspended intentions are moved out of the active vector and re-enqueued exclusively when \texttt{BDIActionHandle::complete()} fires, would eliminate suspension polling completely.
 
-\subsection{Push vs. Pull Perception in Real-Time 3D Worlds}
+\subsection{Push vs.\ Pull Perception in Real-Time 3D Worlds}
 \label{subsec:conclusion:perception_tradeoffs}
 
-Classical BDI theory \autocite{rao1995bdi,wooldridge2009introduction} assumes an autonomous, cyclic \textbf{SENSE} phase where the agent actively scans and queries its environment before deliberating. In \emph{VESNAPRO C++}, this active polling model is replaced by a reactive, push-based perception architecture driven by Godot's physics collision signals and spatial trigger areas (\texttt{Area3D}, \texttt{RayCast3D}).
+Classical BDI theory \autocite{rao1995bdi,wooldridge2009introduction} assumes an autonomous, cyclic \textbf{SENSE} phase where the agent actively scans its environment before deliberating. In \emph{VESNAPRO C++}, this active polling model is replaced by a reactive, push-based perception architecture driven by Godot's physics collision signals and spatial trigger areas (\texttt{Area2D}/\texttt{Area3D}, \texttt{RayCast2D}/\texttt{RayCast3D}).
 
-While computationally optimal for dense game environments, incurring zero cognitive overhead during frames where the physical scene remains unchanged, this model introduces specific trade-offs. On one hand, perception latency emerges from asynchronous event buffering: physical events (such as \texttt{body\_entered}) are enqueued into the agent's thread-safe \texttt{event\_queue}, meaning that in fast-paced gameplay with high event frequency, an agent perceives state transitions at discrete deliberative ticks rather than continuous physics timesteps. On the other hand, push-based spatial triggers cannot easily capture continuous, passive perception modalities such as dynamic line-of-sight across moving obstacles or distance-attenuated acoustic propagation. For these sensory channels, hybrid architectures combining spatial partitioning structures (such as bounding volume hierarchy octrees) with on-demand raycasting queries remain essential.
+While computationally optimal for dense game environments---incurring zero cognitive overhead during frames where the physical scene remains unchanged---this model introduces two design considerations. First, physical events (such as \texttt{body\_entered}) are buffered into the agent's \texttt{event\_queue}, meaning that under extreme perceptual churn (\texttt{WB5.1}), agents react at discrete deliberative ticks rather than continuous physics sub-steps. Second, push-based spatial triggers must be complemented by spatial partitioning structures (such as BVH trees or octrees) and on-demand raycasts when modeling continuous passive modalities like dynamic line-of-sight occlusion.
 
 \subsection{Intention Commitment, Goal Reconsideration, and Failure Recovery}
 \label{subsec:conclusion:commitment_recovery}
 
-A central theoretical theme in rational agent architectures is the problem of \textbf{intention reconsideration} \autocite{bratman1987intention,kinny1991commitment}. According to Michael Bratman's foundational philosophy of practical reasoning, intentions exhibit characteristic \emph{inertia}: an agent must be committed to its adopted intentions to prevent erratic vacillation, yet flexible enough to drop goals that become impossible or irrelevant.
+A foundational theme in rational agent architectures is the problem of \textbf{intention reconsideration} \autocite{bratman1987intention,kinny1991commitment}. According to Bratman's philosophy of practical reasoning, intentions exhibit characteristic \emph{inertia}: an agent must remain committed to its adopted plans to avoid erratic oscillation, yet flexible enough to drop goals that become unachievable or redundant.
 
-Kinny and Georgeff \autocite{kinny1991commitment} formally classified commitment strategies along a spectrum between bold and cautious agents. At one extreme, \emph{bold agents} commit firmly to their active plans, never reconsidering preconditions until the intention either succeeds or fails completely; in stable or benign environments, this maximizes utility by minimizing deliberative overhead. At the other extreme, \emph{cautious agents} re-evaluate the context preconditions and validity of all active intentions on every reasoning cycle; in highly volatile worlds, cautious agents prevent executing futile actions, but incur substantial computational costs that can easily degrade real-time frame rates.
-
-\emph{VESNAPRO C++} adopts a pragmatic bold / blind commitment strategy: once a plan context guard evaluates to true and the plan is adopted into an \texttt{Intention}, the engine does not re-evaluate the context guard on subsequent operational steps. It executes until the plan completes or an action fails, posting a failure event (\texttt{-!goal}). Developers author explicit failure recovery plans (\texttt{-!goal : context <- recovery\_body.}) to gracefully drop or redirect abandoned desires. Implementing automated, declarative goal drop semantics (such as Jason's \texttt{.drop\_desire} or condition-triggered plan aborts) represents an important direction for further cognitive enhancement.
+Kinny and Georgeff \autocite{kinny1991commitment} classified commitment strategies along a spectrum between \emph{bold agents} (which execute adopted plans to completion or failure without re-evaluating context preconditions on intermediate steps) and \emph{cautious agents} (which re-verify context preconditions on every reasoning cycle). \emph{VESNAPRO C++} adopts a bold commitment strategy: once a plan's context guard succeeds and the plan is cloned into an \texttt{Intention}, the engine advances its state machine steps without re-running the context query on each step, maximizing per-frame throughput. If an environmental action fails or a guard step is violated, the engine posts a contingency failure event (\texttt{-!goal}), activating declarative recovery plans (\texttt{-!goal : ctx <- recovery\_body.}). Expanding the runtime with declarative goal-drop internal actions (such as \texttt{.drop\_desire} and \texttt{.drop\_intention}) represents a natural extension.
 
 \section{Future Research Directions}
 \label{sec:conclusion:future_work}
 
-The architectural foundations established in this thesis open several compelling avenues for future exploration:
+The architectural foundations established in this thesis open several compelling directions for future research and engineering:
 
 \subsection{Native C++20 Coroutines for Intention Execution}
 \label{subsec:conclusion:cpp20_coroutines}
 
-The transpiler currently synthesizes declarative plans into discrete finite-state machine classes where each execution step is managed by an explicit integer state variable (\texttt{current\_step}) and a switch-case dispatcher. While deterministic and portable across all C++17 compilers, this design requires manual state tracking and heap-based allocation of plan frames.
-
-Migrating to native \textbf{C++20 stackless coroutines} (\texttt{co\_await}, \texttt{co\_yield}, \texttt{co\_return}) offers a superior, zero-overhead execution paradigm. Under C++20, each synthesized plan can be structured as a standard C++ function whose activation frame is managed directly by the compiler:
+The transpiler currently synthesizes declarative plans into discrete finite-state machine classes where each execution step is managed by an explicit integer counter (\texttt{current\_step}) and a \texttt{switch-case} dispatcher. Migrating code generation to native \textbf{C++20 stackless coroutines} (\texttt{co\_await}, \texttt{co\_yield}, \texttt{co\_return}) offers a natural evolution in which each synthesized plan is emitted as a standard coroutine whose activation frame is managed directly by the C++20 compiler:
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -115,7 +116,6 @@ struct PlanCoroutine {
 };
 
 PlanCoroutine plan_clean_patrol(bdi::AgentContext& ctx, bdi::Substitution& subst) {
-
     ctx.print("Starting autonomous patrol route");
     co_await std::suspend_always{};
 
@@ -127,17 +127,17 @@ PlanCoroutine plan_clean_patrol(bdi::AgentContext& ctx, bdi::Substitution& subst
 \end{lstlisting}
 \end{minipage}
 
-This coroutine architecture provides three main advantages:
+This coroutine model provides three key benefits:
 \begin{enumerate}
-    \item \textbf{Elimination of Boilerplate FSM Code:} Local variables, loops, and conditional branches in AgentSpeak can be compiled directly into standard C++ control-flow constructs without synthesizing explicit state transitions.
-    \item \textbf{True Event-Driven Resumption:} The \texttt{ActionAwaiter} can register the coroutine's \texttt{std::coroutine\_handle<>} directly with Godot's asynchronous action callback. When the gameplay action completes, the engine resumes the coroutine directly in $\mathcal{O}(1)$ time, completely eliminating round-robin suspension polling.
-    \item \textbf{Arena Allocation of Coroutine Frames:} By overriding \texttt{operator new} in \texttt{promise\_type}, coroutine frames can be allocated within thread-local memory pools, preserving strict zero-allocation steady-state guarantees.
+    \item \textbf{Direct Control-Flow Synthesis:} Structured loops (\texttt{while}, \texttt{for}) and nested conditionals (\texttt{if/else}) in AgentSpeak can be emitted directly as native C++ control flow across suspension points without flattening state transitions.
+    \item \textbf{$\mathcal{O}(1)$ Event-Driven Resumption:} The \texttt{ActionAwaiter} can register the coroutine's \texttt{std::coroutine\_handle<>} directly with Godot's \texttt{BDIActionHandle}, resuming the suspended intention immediately upon signal emission without round-robin polling.
+    \item \textbf{Custom Arena Allocation:} Overriding \texttt{operator new} inside \texttt{promise\_type} allows coroutine frames to be allocated inside pre-reserved thread-local bump arenas.
 \end{enumerate}
 
 \subsection{Parallel Multi-Agent Deliberation via Job Systems}
 \label{subsec:conclusion:job_systems}
 
-Modern multi-core processors require game architectures to distribute computation across task-based worker thread pools. While individual agents in \emph{VESNAPRO C++} execute deterministically on the main game thread, scaling to massive simulations with large numbers of concurrent NPCs (beyond the 1,000 agents measured here) necessitates parallelizing agent deliberation:
+All multi-agent benchmarks in \Cref{ch:evaluation} were executed strictly on a single CPU thread to establish a conservative per-core baseline, already supporting $1,000$ agents in $0.988\,\text{ms}$ and $5,000$ agents in $5.111\,\text{ms}$ (\texttt{WB1.5}). Scaling to massive simulations with $10,000\text{--}50,000$ concurrent NPCs or under simultaneous SLD/perception storms (\texttt{WB3.2}, \texttt{WB5.1}) can be achieved by distributing agent ticks across Godot's \texttt{WorkerThreadPool}:
 
 \begin{figure}[H]
     \centering
@@ -146,36 +146,25 @@ Modern multi-core processors require game architectures to distribute computatio
     \label{fig:parallel_job_pipeline}
 \end{figure}
 
-As illustrated in Figure~\ref{fig:parallel_job_pipeline}, the deliberative reasoning cycle can be decomposed into a data-parallel task graph:
+As illustrated in \Cref{fig:parallel_job_pipeline}, the deliberative reasoning cycle decomposes naturally into a two-stage data-parallel task graph:
 \begin{enumerate}
-    \item \textbf{Parallel Perception Ingestion:} Agent mailboxes and perceptual event queues are drained concurrently across worker threads using lock-free ring buffers.
-    \item \textbf{Read-Only Deductive Inference:} Plan trigger matching, context precondition verification, and SLD resolution represent pure functional queries over an immutable snapshot of each agent's \texttt{BeliefBase}. Because context checks do not mutate state, hundreds of agent queries can execute simultaneously across all available hardware threads without mutex contention.
-    \item \textbf{Double-Buffered State Commit:} State mutations (belief additions/deletions, intention creations) are recorded in thread-local scratch buffers and committed to the primary belief base during a brief, synchronized barrier phase before dispatching outward actions to the host engine.
+    \item \textbf{Partitioned Perception \& Deliberation:} Because each agent encapsulates an isolated \texttt{BeliefBase}, \texttt{ResolutionEngine}, and \texttt{Intention} pool, the population $\{1 \dots N\}$ can be partitioned into disjoint slices executed in parallel across worker threads with zero lock contention during trigger matching and SLD resolution.
+    \item \textbf{Synchronized Barrier for Inter-Agent Mailboxes and SceneTree Signals:} Outgoing FIPA-ACL messages and Godot SceneTree action dispatches are buffered in thread-local queues and flushed at a lightweight synchronization barrier at the end of the AI frame slice.
 \end{enumerate}
 
-\subsection{Distributed Multi-Agent Protocols and Networked FIPA-ACL}
+\subsection{Distributed Multi-Agent Protocols and Cross-Engine Portability}
 \label{subsec:conclusion:distributed_fipa}
-
-The current messaging infrastructure coordinates agents within a shared memory space via in-process mutex queues. A natural evolution is expanding this communication layer to support \textbf{networked multiplayer simulations} across distributed game servers and clients.
-
-By pairing the \texttt{bdi::Message} structure with a compact binary serialization protocol (e.g., Protocol Buffers or FlatBuffers), FIPA-ACL communicative acts can be transmitted across UDP/ENet sockets via Godot's High-Level Multiplayer API. This would enable complex multi-agent coordination protocols, such as:
-\begin{itemize}
-    \item \textbf{Distributed Contract Net Protocol (CNP):} Auctioning spatial logistics and defensive tasks across networked squad agents without centralized server bottlenecks;
-    \item \textbf{Hierarchical Multi-Agent Systems:} Offloading high-level strategic reasoning (e.g., faction command decisions) to dedicated server threads while running tactical micro-behaviors natively on client machines.
-\end{itemize}
-
-\subsection{Cross-Engine Portability}
 \label{subsec:conclusion:cross_engine}
 
-A defining engineering achievement of \emph{VESNAPRO C++} is the complete decoupling of the cognitive core (\texttt{bdi\_core}) from the host game engine. Because \texttt{bdi\_core} depends strictly on the standard C++17 library with zero third-party framework bindings, the runtime can be ported directly to other industry-standard engines:
+Finally, because \texttt{bdi\_core} is written in standard-compliant, dependency-free C++17, the framework can be extended along two deployment axes:
 \begin{itemize}
-    \item \textbf{Unreal Engine 5 (UE5):} The framework can be packaged as an Unreal C++ Engine Plugin. Native agent classes integrate with Unreal's \texttt{GameplayTasks} system, exposing BDI signals to Blueprints via \texttt{UFUNCTION} and \texttt{UPROPERTY} macros. Furthermore, for large-scale crowds, \texttt{bdi\_core} can be bound directly to Unreal's \textbf{MassEntity} Data-Oriented ECS framework, pairing ECS cache locality with First-Order BDI deliberation.
-    \item \textbf{Unity (C\# / P/Invoke):} The engine can be compiled as a dynamic native library (\texttt{libbdi\_core.so} / \texttt{bdi\_core.dll}). A thin C-ABI wrapper layer exposes lifecycle and event hooks to Unity's C\# runtime via \texttt{[DllImport]}, completely bypassing mono GC overhead during reasoning ticks.
+    \item \textbf{Networked FIPA-ACL over Binary Transport:} Pairing \texttt{bdi::Message} with compact binary serialization (such as FlatBuffers) over Godot's ENet multiplayer API enables distributed multi-agent coordination protocols (e.g., Contract Net Protocol auctions and hierarchical squad command) across networked servers and clients.
+    \item \textbf{Unreal Engine 5 and Unity Integration:} The standalone \texttt{CPP\_LIB/} runtime can be bound directly to \textbf{Unreal Engine 5}'s \emph{MassEntity} Data-Oriented ECS framework as a native C++ plugin, or compiled into a shared C-ABI dynamic library (\texttt{libbdi\_core.so} / \texttt{bdi\_core.dll}) for \textbf{Unity} via P/Invoke (\texttt{[DllImport]}), bringing zero-GC declarative BDI reasoning to any commercial game engine.
 \end{itemize}
 
 \section{Concluding Remarks}
 \label{sec:conclusion:closing}
 
-In conclusion, this thesis demonstrates that the rich cognitive reasoning capabilities of the Belief-Desire-Intention paradigm \autocite{bratman1987intention,rao1995bdi} can be successfully reconciled with the demanding real-time performance requirements of modern interactive entertainment.
+In conclusion, this thesis demonstrates that the expressive cognitive reasoning capabilities of the Belief-Desire-Intention paradigm \autocite{bratman1987intention,rao1995bdi} can be fully reconciled with the strict real-time frame budgets of modern interactive video games.
 
-By replacing runtime AST interpretation with ahead-of-time C++ transpilation, adopting data-oriented memory structures, and harmonizing deliberative cycles with host frame loops, \emph{VESNAPRO C++} bridges the historical divide between declarative multi-agent research and commercial game development. The resulting architecture guarantees microsecond reasoning latency, deterministic memory reclamation, and scalable multi-agent coordination, providing game developers and artificial intelligence researchers with a state-of-the-art foundation for creating truly believable, autonomous, and adaptive Non-Player Characters in next-generation virtual worlds.
+By replacing runtime AST interpretation with ahead-of-time C++17 transpilation, designing a contiguous, hash-free Disjoint-Set unification and iterative SLD resolution engine, and embedding cognitive execution directly inside Godot 4 via GDExtension, \emph{VESNAPRO C++} bridges the long-standing divide between declarative multi-agent systems research and commercial game development. The resulting architecture delivers sub-microsecond single-agent deliberation, scales up to 5,000 concurrent agents within a single real-time frame tick at $24.3\times$ lower memory cost than Java-based interpreters, and provides game developers and AI researchers with a rigorous, high-performance foundation for building autonomous, rational Non-Player Characters in next-generation virtual worlds.

@@ -218,21 +218,21 @@ The transformation methods in \texttt{AgentSpeakToData} traverse parse tree node
     \footnotesize
     \begin{tabularx}{\linewidth}{l l >{\raggedright\arraybackslash}X}
         \toprule
-        \textbf{Syntactic Category} & \textbf{Node \texttt{"type"}} & \textbf{Dictionary Attributes and Schema} \\
+        Syntactic Category & Node \texttt{"type"} & Dictionary Attributes and Schema \\
         \midrule
-        \textbf{Terms \& Constants} 
+        Terms \& Constants 
             & \texttt{"variable"}            & \texttt{\{"name": str\}} (wildcards $\to$ \texttt{"\_\_anon\_k"}) \\
         
             & \texttt{"string"}, \texttt{"number"} & \texttt{\{"value": str | float\}} \\
             & \texttt{"list"}                & \texttt{\{"elements": list[dict]\}} \\
             & \texttt{"list\_head\_tail"}    & \texttt{\{"head": dict, "tail": dict\}} \\
         \midrule
-        \textbf{Directives \& Beliefs}
+        Directives \& Beliefs
             & \texttt{"directive"}           & \texttt{\{"raw": str\}} (e.g., \texttt{\{ include("...") \}}) \\
             & \texttt{"literal"}             & \texttt{\{"functor": str, "args": list, "annotations": list\}} \\
             & \texttt{"belief"}              & \texttt{\{"functor", "args", "annotations", "context": dict | None\}} \\
         \midrule
-        \textbf{Context Guards}
+        Context Guards
             & \texttt{"belief\_check"}       & \texttt{\{"literal": dict\}} (epistemic query on belief base) \\
             & \texttt{"logical\_and"}, \texttt{"\_or"} & \texttt{\{"left": dict, "right": dict\}} \\
             & \texttt{"logical\_not"}        & \texttt{\{"expr": dict\}} (negation-as-failure) \\
@@ -240,7 +240,7 @@ The transformation methods in \texttt{AgentSpeakToData} traverse parse tree node
             & \texttt{"internal\_action"}   & \texttt{\{"functor": str, "args": list\}} (in-guard action query) \\
             & \texttt{"arith\_add"} \dots    & \texttt{\{"left": dict, "right": dict\}} \\
         \midrule
-        \textbf{Plans \& Steps}
+        Plans \& Steps
             & \texttt{"plan\_label"}         & \texttt{\{"label": str\}} (\texttt{@name}) \\
             & \texttt{"trigger"}             & \texttt{\{"trigger\_type": str, "literal": dict\}} \\
             & \texttt{"achievement\_goal"}   & \texttt{\{"functor": str, "args": list\}} (\texttt{!goal}) \\
@@ -1046,7 +1046,7 @@ In classical logic interpreters, substitutions are commonly implemented as assoc
 
 \subsubsection{\texttt{bdi::UnionFind} Disjoint-Set Data Structure}
 
-The \texttt{UnionFind} class maintains an indexed array of nodes and an associative map from variable identifiers to contiguous integer indices:
+The \texttt{UnionFind} class maintains a single flat, cache-aligned contiguous vector of variable nodes without any auxiliary hash-table bucket allocations:
 
 \noindent
 \begin{lstlisting}[language=C++, caption={\texttt{bdi::UnionFind} class declaration}]
@@ -1056,19 +1056,22 @@ private:
     struct Node {
         std::string           name;
         int                   parent;
+        int                   rank;
         std::shared_ptr<Term> bound_value;
         Node(std::string n, int p);
     };
 
-    std::vector<Node>                    nodes;
-    std::unordered_map<std::string, int> name_to_id;
+    std::vector<Node> nodes_;
 
 public:
+    int find_id(const std::string& name) const;
     int get_or_create(const std::string& name);
     int find_set(int i);
     void unite(int i, int j);
     void bind(int i, const Term& val);
+    void bind(int i, Term&& val);
     const std::shared_ptr<Term>& get_bound_value(int i);
+    const Term* get_bound_value_ptr(int i);
     bool has_var(const std::string& name) const;
     int get_id(const std::string& name) const;
     std::vector<std::pair<std::string, Term>> get_bindings();
@@ -1086,13 +1089,13 @@ The core operations of the disjoint-set substitution engine are implemented in \
 \begin{lstlisting}[language=C++, caption={Path compression and set union implementation in \texttt{UnionFind}}]
 int find_set(int i) {
     int root = i;
-    while (root != nodes[root].parent) {
-        root = nodes[root].parent;
+    while (root != nodes_[root].parent) {
+        root = nodes_[root].parent;
     }
     int curr = i;
     while (curr != root) {
-        int next = nodes[curr].parent;
-        nodes[curr].parent = root;
+        int next = nodes_[curr].parent;
+        nodes_[curr].parent = root;
         curr = next;
     }
     return root;
@@ -1102,10 +1105,15 @@ void unite(int i, int j) {
     int root_i = find_set(i);
     int root_j = find_set(j);
     if (root_i != root_j) {
-        if (nodes[root_i].bound_value && !nodes[root_j].bound_value) {
-            nodes[root_j].parent = root_i;
+        if (nodes_[root_i].bound_value && !nodes_[root_j].bound_value) {
+            nodes_[root_j].parent = root_i;
+        } else if (!nodes_[root_i].bound_value && nodes_[root_j].bound_value) {
+            nodes_[root_i].parent = root_j;
+        } else if (nodes_[root_i].rank < nodes_[root_j].rank) {
+            nodes_[root_i].parent = root_j;
         } else {
-            nodes[root_i].parent = root_j;
+            nodes_[root_j].parent = root_i;
+            if (nodes_[root_i].rank == nodes_[root_j].rank) nodes_[root_i].rank++;
         }
     }
 }
@@ -1113,16 +1121,16 @@ void unite(int i, int j) {
 
 The substitution engine operates according to four key principles:
 \begin{itemize}
-    \item \textbf{Contiguous Indexing via \texttt{name\_to\_id}:} Variable names are registered into an internal string-to-integer hash map \texttt{name\_to\_id}. Once mapped, subsequent variable operations bypass string hashing entirely, addressing nodes directly via integer indices inside the contiguous \texttt{nodes} vector.
+    \item \textbf{Zero-Hash Contiguous Indexing via \texttt{nodes\_}:} Because BDI plans and Horn clauses typically contain a bounded number of logical variables ($2\text{--}12$ variables per scope), storing variable nodes in a single contiguous \texttt{std::vector<Node>} with Small String Optimization (SSO) and resolving identifiers via a cache-resident linear scan (\texttt{find\_id}) completely eliminates the heap bucket allocations, pointer chasing, and rehashing overhead of \texttt{std::unordered\_map} whenever a \texttt{Substitution} is copied or branched at SLD choice points.
     \item \textbf{Iterative Two-Pass Path Compression:} The \texttt{find\_set} routine traces parent pointers to determine the canonical representative of the equivalence class. Crucially, it employs an iterative two-pass flattening algorithm: the first loop finds the root, while the second updates every visited node's parent pointer directly to that root. This eliminates call stack overhead and ensures that subsequent lookups run in amortized time $\mathcal{O}(\alpha(N))$, where $\alpha$ is the inverse Ackermann function (effectively constant for all practical inputs).
-    \item \textbf{Value Propagation in \texttt{unite}:} When unifying two variables via \texttt{unite}, the routine merges their respective sets. If one equivalence class already carries a concrete bound term (\texttt{bound\_value}) while the other is unbound, the binding is automatically preserved and transferred to the common root.
-    \item \textbf{Direct Alias \texttt{using Substitution = UnionFind}:} By aliasing \texttt{Substitution} directly to \texttt{UnionFind}, the engine eliminates the need for intermediate dictionary conversions during unification passes, yielding a lightweight, highly cache-efficient substitution environment.
+    \item \textbf{Union-by-Rank and Value Propagation in \texttt{unite}:} When unifying two variables via \texttt{unite}, the routine merges their respective sets by rank while preserving any concrete bound term (\texttt{bound\_value}) at the canonical root. Furthermore, \texttt{get\_bound\_value\_ptr} returns a raw non-owning \texttt{const Term*} pointer without atomic reference-count increments, and the rvalue overload \texttt{bind(int, Term\&\&)} moves freshly constructed list tails directly into the root node without deep vector copies.
+    \item \textbf{Direct Alias \texttt{using Substitution = UnionFind}:} By aliasing \texttt{Substitution} directly to \texttt{UnionFind}, the engine eliminates the need for intermediate dictionary conversions during unification passes, yielding a lightweight, $24\text{-byte}$ cache-efficient substitution environment.
 \end{itemize}
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{images/UnionFindArchitecture.pdf}
-    \caption{Class architecture and two-pass iterative path compression mechanism of \texttt{bdi::UnionFind}.}
+    \caption{Architecture and path compression of \texttt{bdi::UnionFind}.}
     \label{fig:union_find_compression}
 \end{figure}
 
@@ -1321,7 +1329,7 @@ The operational semantics of the native agent is governed by the \texttt{reasoni
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.76\textwidth]{images/ReasoningCycleSequence.pdf}
-    \caption{The execution sequence of the BDI reasoning cycle in \texttt{Agent::reasoningCycle()} across its core operational phases.}
+    \caption{Execution sequence of \texttt{Agent::reasoningCycle()}.}
     \label{fig:impl:reasoning_sequence}
 \end{figure}
 
