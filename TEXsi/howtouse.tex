@@ -251,7 +251,7 @@ In the Godot Inspector dock, the developer configures the agent's properties:
 \end{itemize}
 
 \paragraph{Step 5: Bridging Durative Actions and Sensory Percepts in GDScript}
-The character's root script connects to the \texttt{environment\_action} signal emitted by \texttt{BDIAgentNode}. When the BDI plan executes an external action, GDScript coordinates the physical movement or animation and notifies the C++ engine upon completion:
+The character's root script connects to the \texttt{environment\_action} signal emitted by \texttt{BDIAgentNode}. When the BDI plan executes an external action, GDScript coordinates the physical movement or animation and notifies the C++ engine upon completion (the overall SceneTree hierarchy and \texttt{GDExtension} bridge are shown in \Cref{fig:godot_scenetree_bridge}):
 \begin{lstlisting}[language=Python, caption={Action execution and completion callback in GDScript}]
 extends CharacterBody2D
 
@@ -412,7 +412,7 @@ func _on_cleaner_agent_action(action_name: String, args: Array, handle: RefCount
 \end{lstlisting}
 \end{minipage}
 
-This decouples symbolic deliberation from spatial rendering. The agent intention remains non-blocking: while the robot is physically traveling toward the kitchen over several seconds, other intentions or concurrent agents continue executing without CPU stalls.
+This decouples symbolic deliberation from spatial rendering. The agent intention remains non-blocking: while the robot is physically traveling toward the kitchen over several seconds, other intentions or concurrent agents continue executing without CPU stalls, as illustrated in \Cref{fig:case_study_map}.
 
 \begin{figure}[H]
     \centering

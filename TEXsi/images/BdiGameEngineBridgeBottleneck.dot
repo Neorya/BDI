@@ -1,12 +1,12 @@
 digraph BdiGameEngineBridgeBottleneck {
-    rankdir=LR;
+    rankdir=TB;
     fontname="Helvetica";
-    fontsize=11;
+    fontsize=15;
     nodesep=0.35;
     ranksep=0.45;
 
-    node [fontname="Helvetica", fontsize=9, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
-    edge [fontname="Helvetica", fontsize=8, color="#212529", fontcolor="#000000", arrowhead="vee"];
+    node [fontname="Helvetica", fontsize=13, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.3];
+    edge [fontname="Helvetica", fontsize=12, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_traditional {
         label = "«subsystem» Conventional Decoupled Architecture (Academic Literature Baseline)";
@@ -15,65 +15,34 @@ digraph BdiGameEngineBridgeBottleneck {
         color = "#212529";
         penwidth = 1.2;
 
-        subgraph cluster_game_proc {
-            label = "«process» Process 1: Game Engine (C++ / C#)";
-            style = "filled";
-            fillcolor = "#ffffff";
-            color = "#495057";
+        EngineLoop [label="{«process 1» Game Engine (C++ / C#)|• 60 FPS Tick (16.6 ms budget)\l• Physics, SceneTree &amp; Rendering\l• IPC Socket Client / Percept Harvester\l}"];
 
-            EngineLoop [label="{«component»\nGame Engine Main Loop|• 60 FPS Tick (16.6 ms budget)\l• Physics & Spatial Audio\l• SceneTree & Graphics Rendering\l}"];
-            EngineBridge [label="{«interface»\nIPC Bridge / Socket Client|• Percept Harvester\l• Action Dispatcher\l}", fillcolor="#f8f9fa"];
-            EngineLoop -> EngineBridge [label="frame event"];
-        }
+        SocketChannel [label="{«boundary» IPC Socket / Middleware (TCP, WebSockets, EIS)|• JSON / XML String Serialization &amp; Parsing\l• OS Kernel Context Switches (2.0 – 15.0 ms / tick)\l}", fillcolor="#e9ecef", penwidth=1.4];
 
-        subgraph cluster_ipc {
-            label = "«boundary» IPC Boundary (Network Sockets / Middleware)";
-            style = "filled,dashed";
-            fillcolor = "#e9ecef";
-            color = "#212529";
+        JasonRuntime [label="{«process 2» Deliberative MAS on JVM (Jason 3.3.0 / Jadex)|• Multi-threaded Agent Loops &amp; AST Interpretation\l• Stop-The-World GC Pauses (5 – 50 ms)\l}"];
 
-            SocketChannel [label="{«channel»\nTCP / UDP / WebSockets / EIS|• JSON / XML String Serialization\l• OS Kernel Context Switches\l• Latency: 2.0 – 15.0 ms / tick\l}", fillcolor="#ffffff", penwidth=1.4];
-        }
-
-        subgraph cluster_jvm_proc {
-            label = "«process» Process 2: Deliberative MAS (Java Virtual Machine)";
-            style = "filled";
-            fillcolor = "#ffffff";
-            color = "#495057";
-
-            JvmBridge [label="{«interface»\nMAS Environment Interface|• JSON / XML Parser\l• CArtAgO Artifact Dispatcher\l}", fillcolor="#f8f9fa"];
-            JasonRuntime [label="{«component»\nJason 3.3.0 / Jadex Runtime|• Multi-threaded Agent Loops\l• Dynamic AST Interpretation\l• Stop-The-World GC Pauses (5–50 ms)\l}"];
-            JvmBridge -> JasonRuntime;
-        }
-
-        EngineBridge -> SocketChannel [label="JSON Percepts", style=dashed];
-        SocketChannel -> JvmBridge [label="parse payload", style=dashed];
-        JasonRuntime -> JvmBridge [label="action selected"];
-        JvmBridge -> SocketChannel [label="JSON Action", style=dashed];
-        SocketChannel -> EngineBridge [label="dispatch command", style=dashed];
+        EngineLoop -> SocketChannel [label=" JSON Percepts", style=dashed];
+        SocketChannel -> JasonRuntime [label=" parse &amp; deliberate", style=dashed];
+        JasonRuntime -> SocketChannel [label=" JSON Action", style=dashed];
+        SocketChannel -> EngineLoop [label=" dispatch command", style=dashed];
     }
 
     subgraph cluster_vesnapro {
-        label = "«subsystem» VESNAPRO C++ Architecture (Unified In-Engine Cognitive Execution)";
+        label = "«subsystem» VESNAPRO C++ Architecture (Unified In-Engine Execution)";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
         penwidth = 1.2;
 
-        subgraph cluster_unified_proc {
-            label = "«process» Single Address Space: Native Game Process (Godot 4.x / Unreal Engine)";
-            style = "filled";
-            fillcolor = "#ffffff";
-            color = "#495057";
+        V_Engine [label="{«in-process» Game Main Loop (Godot 4.x)|• Frame Tick (_process / delta)\l• Physics &amp; SceneTree Management\l}"];
+        V_GDExt [label="{«interface» GDExtension C++ ABI|• Direct C++ Virtual Method Calls\l• Zero Serialization Overhead\l}", fillcolor="#e9ecef"];
+        V_Core [label="{«component» bdi_core Native Engine|• AOT Transpiled C++17 State Machines\l• Union-Find Unification &amp; RAII (0 ms GC)\l}", penwidth=1.4];
 
-            V_Engine [label="{«component»\nGame Main Loop (60 FPS)|• Frame Tick (_process / delta)\l• Physics & Spatial Queries\l• SceneTree Node Management\l}"];
-            V_GDExt [label="{«interface»\nGDExtension C++ ABI Boundary|• Direct C++ Virtual Method Calls\l• In-Place Struct Parameter Passing\l• Zero Serialization Overhead\l}", fillcolor="#f8f9fa"];
-            V_Core [label="{«component»\nbdi_core Native Cognitive Engine|• AOT Transpiled C++17 State Machines\l• Union-Find Term Unification\l• Deterministic RAII Memory (0 ms GC)\l}", penwidth=1.4];
-
-            V_Engine -> V_GDExt [label="frame tick (sub-ms)"];
-            V_GDExt -> V_Core [label="step_cycle()"];
-            V_Core -> V_GDExt [label="execute_action()"];
-            V_GDExt -> V_Engine [label="in-engine callback"];
-        }
+        V_Engine -> V_GDExt [label=" frame tick (sub-ms)"];
+        V_GDExt -> V_Core [label=" step_cycle()"];
+        V_Core -> V_GDExt [label=" execute_action()"];
+        V_GDExt -> V_Engine [label=" in-engine callback"];
     }
+
+    JasonRuntime -> V_Engine [style=invis];
 }

@@ -1,9 +1,11 @@
 digraph TranspilationArchitectureFlow {
-    rankdir=LR;
+    rankdir=TB;
     fontname="Helvetica";
-    fontsize=11;
-    node [shape=record, fontname="Helvetica", fontsize=9, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
-    edge [fontname="Helvetica", fontsize=9, color="#212529", fontcolor="#000000", arrowhead="vee"];
+    fontsize=13;
+    nodesep=0.35;
+    ranksep=0.45;
+    node [shape=record, fontname="Helvetica", fontsize=11, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
+    edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_input {
         label = "«package» Input Specification";
@@ -19,10 +21,10 @@ digraph TranspilationArchitectureFlow {
         fillcolor = "#f8f9fa";
         color = "#212529";
 
-        GrammarPy    [label="{«component»\nGrammar.py|Lark LALR(1) Engine\lGrammar.lark Specification\l}"];
-        ASTData      [label="{«component»\nAgentSpeakToData.py|AST Data Normalizer\lTyped Node Representations\l}"];
-        TranspilerPy [label="{«component»\nTranspiler.py|Semantic Analysis &amp; IR\lContext Query Decomposition\l}"];
-        TemplatePy   [label="{«component»\nCpp_template.py|Jinja2 Code Generator\lPlan Class Synthesis\l}"];
+        GrammarPy    [label="{«component»\nGrammar.py|Lark LALR(1) Engine &amp; Grammar.lark\l}"];
+        ASTData      [label="{«component»\nAgentSpeakToData.py|AST Data Normalizer &amp; Typed Nodes\l}"];
+        TranspilerPy [label="{«component»\nTranspiler.py|Semantic Analysis &amp; Context IR\l}"];
+        TemplatePy   [label="{«component»\nCpp_template.py|Jinja2 C++17 Plan Class Generator\l}"];
     }
 
     subgraph cluster_output {
@@ -39,15 +41,15 @@ digraph TranspilationArchitectureFlow {
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
-        BDICore [label="{«library»\nCPP_LIB/bdi_core.hpp|bdi::Agent, bdi::Plan,\lbdi::BeliefBase, bdi::UnionFind\l}", fillcolor="#e9ecef"];
+        BDICore [label="{«library»\nCPP_LIB/bdi_core.hpp|bdi::Agent, bdi::Plan, bdi::BeliefBase, bdi::UnionFind\l}", fillcolor="#e9ecef"];
     }
 
-    ASL -> GrammarPy [label="Parse Raw Text"];
-    GrammarPy -> ASTData [label="Concrete Parse Tree"];
-    ASTData -> TranspilerPy [label="Structured AST"];
-    TranspilerPy -> TemplatePy [label="Validated IR Dicts"];
-    TemplatePy -> GenPlans [label="Render Plan Classes"];
-    TemplatePy -> GenMain [label="Render Agent Setup"];
-    GenPlans -> BDICore [label="«realize» bdi::Plan", arrowhead=empty, style=dashed];
-    GenMain -> BDICore [label="«instantiate» bdi::Agent", arrowhead=vee];
+    ASL -> GrammarPy [label=" Parse Raw Text"];
+    GrammarPy -> ASTData [label=" Concrete Parse Tree"];
+    ASTData -> TranspilerPy [label=" Structured AST"];
+    TranspilerPy -> TemplatePy [label=" Validated IR Dicts"];
+    TemplatePy -> GenPlans [label=" Render Plan Classes"];
+    TemplatePy -> GenMain [label=" Render Agent Setup"];
+    GenPlans -> BDICore [label=" «realize» bdi::Plan", arrowhead=empty, style=dashed];
+    GenMain -> BDICore [label=" «instantiate» bdi::Agent", arrowhead=vee];
 }

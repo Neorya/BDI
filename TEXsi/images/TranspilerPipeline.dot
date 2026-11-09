@@ -1,15 +1,18 @@
 digraph TranspilerPipeline {
-    rankdir=LR;
+    rankdir=TB;
     fontname="Helvetica";
-    node [shape=record, fontname="Helvetica", fontsize=10, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
-    edge [fontname="Helvetica", fontsize=9, color="#212529", fontcolor="#000000", arrowhead="vee"];
+    fontsize=13;
+    nodesep=0.35;
+    ranksep=0.45;
+    node [shape=record, fontname="Helvetica", fontsize=11, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
+    edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_input {
         label = "«package» User Source Code";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
-        ASL [label="{«artifact»\nAgentSpeak Source|(*.asl)\l}"];
+        ASL [label="{«artifact»\nAgentSpeak Source (*.asl)|Declarative Beliefs, Rules &amp; Plans\l}"];
     }
 
     subgraph cluster_transpiler {
@@ -37,14 +40,14 @@ digraph TranspilerPipeline {
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
-        BDICore [label="{«library»\nbdi_core.hpp|Agent, Plan, BeliefBase,\lIntention, Term, Unify\l}", fillcolor="#e9ecef"];
+        BDICore [label="{«library»\nbdi_core.hpp|Agent, Plan, BeliefBase, Intention, Term, Unify\l}", fillcolor="#e9ecef"];
     }
 
-    ASL -> Grammar [label="Tokenize & Parse"];
-    Grammar -> AST [label="Parse Tree -> AST"];
-    AST -> Template [label="Intermediate Dicts"];
-    Template -> GenPlans [label="Render Plans"];
-    Template -> GenMain [label="Render Setup"];
-    GenPlans -> BDICore [label="«realize»\nbdi::Plan", arrowhead=empty, style=dashed];
-    GenMain -> BDICore [label="«instantiate»\nbdi::Agent"];
+    ASL -> Grammar [label=" Tokenize &amp; Parse"];
+    Grammar -> AST [label=" Parse Tree to AST"];
+    AST -> Template [label=" Intermediate Dicts"];
+    Template -> GenPlans [label=" Render Plans"];
+    Template -> GenMain [label=" Render Setup"];
+    GenPlans -> BDICore [label=" «realize» bdi::Plan", arrowhead=empty, style=dashed];
+    GenMain -> BDICore [label=" «instantiate» bdi::Agent"];
 }

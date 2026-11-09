@@ -1,49 +1,76 @@
 \chapter{Empirical Evaluation and Benchmarking}
 \label{ch:evaluation}
 
-This chapter presents the quantitative empirical evaluation of the \emph{VESNAPRO C++} framework, systematically assessing its deliberative reasoning latency, static and dynamic memory footprint, algorithmic stress resilience, unification efficiency, and multi-agent frame-budget scalability under interactive real-time conditions.
+This chapter presents the empirical evaluation of the \emph{VESNAPRO C++} framework. We systematically measure its reasoning execution time (latency), memory usage, stress resistance under heavy workloads, unification speed, and scalability with many agents in real-time scenarios.
 
-To validate the central hypothesis of this thesis namely that ahead-of-time C++17 transpilation and cache-conscious data-oriented cognitive data structures resolve the latency and memory bottlenecks historically associated with declarative BDI agent interpreters we designed a dual-tier experimental campaign spanning five specialized evaluation workbenches (\textbf{WB1}--\textbf{WB5}):
+The main hypothesis of this thesis is that compiling declarative AgentSpeak programs into C++17 code and using cache-friendly data structures can solve the performance and memory limitations of traditional BDI interpreters. To test this hypothesis, we designed five evaluation workbenches (\textbf{WB1}--\textbf{WB5}):
 \begin{enumerate}
-    \item \textbf{Workbench 1 -- Deliberative Reasoning Latency \& Frame Budget (\texttt{WB1}):} Profiles single-agent microsecond latencies across all five cognitive phases and evaluates multi-agent frame-tick scalability from $N=1$ to $N=5,000$ concurrent agents against the 60~FPS ($16.67\,\text{ms}$), 120~FPS ($8.33\,\text{ms}$), and AI Subsystem Slice ($1.50\,\text{ms}$) budgets;
-    \item \textbf{Workbench 2 -- Memory Footprint \& Swarm Heap Scaling (\texttt{WB2}):} Measures static \texttt{sizeof} footprints of core C++17 primitives, per-agent dynamic heap allocations, zero-leak RAII deallocation, and total memory consumption across idle and actively deliberating agent swarms;
-    \item \textbf{Workbench 3 -- Cognitive Stress \& Algorithmic Resilience (\texttt{WB3}):} Evaluates engine scalability under extreme epistemic densities (up to $25,000$ ground facts), deep recursive SLD Horn graphs, worst-case 50-to-300 plan library scans, high-throughput FIPA/KQML message flooding, and 10-to-40 level intention stack nesting;
-    \item \textbf{Workbench 4 -- First-Order Term Unification \& List Deconstruction (\texttt{WB4}):} Benchmarks the Tarjan Disjoint-Set (\texttt{bdi::UnionFind}) substitution engine on deeply nested compound terms and recursive \texttt{[Head|Tail]} list deconstruction/append workloads;
-    \item \textbf{Workbench 5 -- Perception Churn, Multi-Intention Interleaving \& End-to-End Parity (\texttt{WB5}):} Evaluates high-frequency sensory belief revision churn, multi-intention round-robin scheduling overhead, and full end-to-end recursive AgentSpeak loop parity against \textbf{Jason 3.3.0} on OpenJDK 21.
+    \item \textbf{Workbench 1 -- Reasoning Latency and Frame Budget (\texttt{WB1}):} Measures the execution time of each reasoning phase for a single agent, and tests how the system scales from $N=1$ to $N=5,000$ concurrent agents within real-time game budgets: 60~FPS ($16.67\,\text{ms}$), 120~FPS ($8.33\,\text{ms}$), and a dedicated AI slice ($1.50\,\text{ms}$);
+    \item \textbf{Workbench 2 -- Memory Footprint and Swarm Scaling (\texttt{WB2}):} Measures the size of C++17 data structures, heap memory used by each agent, deterministic deallocation with RAII, and total memory usage for idle and active agent swarms;
+    \item \textbf{Workbench 3 -- Cognitive Stress Testing (\texttt{WB3}):} Evaluates engine performance under heavy workloads, such as large belief bases (up to $25,000$ facts), deep recursive logic rules, large plan libraries (up to 300 plans), high-throughput message exchange, and deep intention stacks;
+    \item \textbf{Workbench 4 -- Term Unification and List Operations (\texttt{WB4}):} Tests the unification engine on complex nested terms and recursive list operations like \texttt{[Head|Tail]} deconstruction and appending;
+    \item \textbf{Workbench 5 -- Sensory Updates, Multiple Intentions, and Complete Missions (\texttt{WB5}):} Evaluates frequent belief updates, round-robin scheduling of multiple intentions, and a complete AgentSpeak mission compared directly with \textbf{Jason 3.3.0} on OpenJDK 21.
 \end{enumerate}
 
 \section{Experimental Setup and Benchmarking Methodology}
 \label{sec:experimental_setup}
 \label{sec:empirical_results}
 
-All benchmarks were implemented within the \texttt{tests\_and\_benchmarks/} validation suite and executed on an x86\_64 Linux 6.x workstation (Intel Core i7-12700H, 14 cores / 20 threads) compiled with GCC (\texttt{-O3 -DNDEBUG -std=c++17}) and contrasted directly against \textbf{Jason 3.3.0} running on the OpenJDK 21 LTS 64-Bit Server VM (HotSpot C2 JIT, G1GC).
+All benchmarks were implemented in the \texttt{tests\_and\_benchmarks/} directory and executed on an x86\_64 Linux machine (Intel Core i7-12700H, 14 cores / 20 threads). The C++ code was compiled using GCC with optimizations enabled (\texttt{-O3 -DNDEBUG -std=c++17}). We compare our engine directly with \textbf{Jason 3.3.0} running on OpenJDK 21 LTS (64-Bit Server VM, HotSpot C2 JIT, G1GC).
 
-The evaluation campaign comprises two complementary protocols:
+Our evaluation methodology includes two main parts:
 \begin{itemize}
-    \item \textbf{Single-Agent Micro-Benchmarking Harness:} Collects high-precision latency distributions (\texttt{Mean}, \texttt{StdDev}, \texttt{p50}, \texttt{p90}, \texttt{p99}, and \texttt{Max}) across $10^4$ to $10^5$ iterations per cognitive primitive using \texttt{std::chrono::high\_resolution\_clock}, alongside exact byte-level heap tracking via overridden global \texttt{operator new} and \texttt{operator delete} hooks.
-    \item \textbf{Comparative Multi-Agent Scaling Suite (\texttt{run\_comparative\_benchmarks.py}):} Executes 17 head-to-head sub-benchmarks across \texttt{WB1}--\texttt{WB5} for both \emph{VESNAPRO C++17} (\texttt{multi\_agent\_bench.cpp}) and \emph{Jason 3.3.0} (\texttt{MultiAgentBench.java}) over a 10-step logarithmic-linear agent population progression:
+    \item \textbf{Single-Agent Micro-Benchmarks:} We measure the execution time of individual cognitive operations over $10^4$ to $10^5$ iterations using \texttt{std::chrono::high\_resolution\_clock}. We collect statistical metrics such as mean, standard deviation, and percentiles (\texttt{p50}, \texttt{p90}, \texttt{p99}, and \texttt{Max}). We also track heap memory allocations at the byte level using custom global \texttt{operator new} and \texttt{operator delete} hooks.
+    \item \textbf{Multi-Agent Comparative Scaling Suite (\texttt{run\_comparative\_benchmarks.py}):} We run 17 head-to-head tests across \texttt{WB1}--\texttt{WB5} for both \emph{VESNAPRO C++17} (\texttt{multi\_agent\_bench.cpp}) and \emph{Jason 3.3.0} (\texttt{MultiAgentBench.java}). We test populations across 10 steps:
     \begin{equation}
         N \in \{1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000\}
     \end{equation}
-    Each $(Engine, Workbench, N)$ configuration is repeated over $R = 10$ independent runs (preceded by 5 unmeasured JIT/cache warm-up iterations), yielding $17 \times 10 \times 2 \times 10 = 3,400$ total benchmark measurements exported to \texttt{benchmark\_raw\_runs.csv} and aggregated into \texttt{benchmark\_summary\_stats.csv}.
+    Each test configuration is repeated over $R = 10$ independent runs (preceded by 5 warm-up iterations). This produces $17 \times 10 \times 2 \times 10 = 3,400$ total measurements, which are stored in \texttt{benchmark\_raw\_runs.csv} and summarized in \texttt{benchmark\_summary\_stats.csv}.
 \end{itemize}
 
 \subsection{Methodological Controls and Equivalence Protocol}
 \label{subsec:jason_equivalence_protocol}
 
-To guarantee that the head-to-head comparison between \emph{VESNAPRO C++17} and \emph{Jason 3.3.0} is methodologically rigorous, reproducible, and free from confounding artifacts, strict experimental controls were enforced across both runtimes. First, both harnesses execute semantically identical AgentSpeak (\texttt{.asl}) rules, plans, and initial beliefs. All literal triggers, Horn clauses, and query templates are instantiated prior to entering the timed regions, isolating pure cognitive deliberation from frontend lexical parsing or disk I/O. Second, every Java benchmark executes unmeasured warm-up passes before timing begins so that HotSpot's C2 compiler compiles and inlines hot bytecode paths into native machine instructions; prior to each timed repetition, \texttt{System.gc()} is invoked outside the measurement window to minimize cross-test heap pollution.
+Comparing a compiled C++17 engine with a Java interpreter like \textbf{Jason 3.3.0} requires careful experimental design. Out of the box, Jason is designed to run as a complete multi-threaded application with a graphical debugger, logging services, and text parsers. If we tested Jason in its default configuration, these extra features would make it much slower, and the comparison would not be fair.
 
-Furthermore, Jason's web-based Mind Inspector (\texttt{jason.mindinspector.web=false}) and console logging (\texttt{LogManager.getLogManager().reset()}) are disabled so that neither engine is penalized by terminal buffering or socket polling. Finally, to mirror the synchronous update tick of commercial game loops (such as Godot's \texttt{\_process(delta)} callback), all $N$ agents in a given run are stepped sequentially within a single thread during each measured frame tick, directly measuring raw per-core cognitive throughput.
+To measure only the pure cognitive performance of Jason and compare it 1-to-1 with \emph{VESNAPRO C++17}, we implemented a dedicated Java benchmark program (\texttt{MultiAgentBench.java}) paired directly with our C++ benchmark (\texttt{multi\_agent\_bench.cpp}). Specifically, we took six important precautions to isolate Jason's core engine:
+\begin{enumerate}
+    \item \textbf{Direct Core Engine Execution (No Threading Overhead):} In its default mode, Jason creates separate operating system threads and thread pools for agents, which causes synchronization delays. Instead, we instantiated Jason's internal reasoning classes (\texttt{Agent}, \texttt{TransitionSystem}, and \texttt{Circumstance}) directly inside a single thread. In our tests, a simple \texttt{for} loop calls \texttt{agent.getTS().reasoningCycle()} on all $N$ agents sequentially, matching the exact \texttt{agent.step()} loop in C++ and simulating a game engine frame tick (such as Godot's \texttt{\_process(delta)}).
+    \item \textbf{Pre-Parsing and In-Memory Cloning of AgentSpeak Code:} Because Jason is an interpreter, it normally reads \texttt{.asl} files from disk and parses the text when creating agents. In our benchmark (\texttt{initTemplates()}), all plans, Horn rules, and initial beliefs are parsed only once at startup using \texttt{ASSyntax.parsePlan()} and \texttt{ASSyntax.parseLiteral()} before any timer starts. During the tests, new agents simply clone these pre-parsed objects in memory (\texttt{p.clone()} and \texttt{b.copy()}). This ensures that we measure only reasoning speed, without penalizing Jason for disk I/O or text parsing.
+    \item \textbf{Instant Environment Mock (\texttt{FastEnvAgArch}):} When an agent performs an external action (like \texttt{move\_to} or \texttt{clean\_room}), we use a custom lightweight adapter (\texttt{FastEnvAgArch}, extending \texttt{AgArch}) that immediately marks the action as completed (\texttt{action.setResult(true)}) in the same function call, matching C++'s \texttt{GameEnvironmentMock}. This removes any environment waiting time or inter-process communication delay.
+    \item \textbf{Direct Subsystem Isolation:} When testing specific internal components—such as the Belief Base in \texttt{WB3.1} or the Unification engine in \texttt{WB4}—we do not force Jason to run a full reasoning cycle. Instead, we call its internal classes directly (\texttt{DefaultBeliefBase.add()}, \texttt{getCandidateBeliefs()}, and \texttt{Unifier.unifies()}), matching the direct calls to \texttt{bdi::BeliefBase} and \texttt{bdi::unify} in C++.
+    \item \textbf{Disabling Web Inspector, Logging, and Console I/O:} We disabled Jason's web-based Mind Inspector (\texttt{jason.mindinspector.web=false}) and Java's \texttt{LogManager}. In addition, during timed runs, we redirect \texttt{System.out} to an empty stream (\texttt{NULL\_OUT}, matching \texttt{ScopedSilenceCout} in C++) so that \texttt{.print()} actions inside plans do not slow down execution with terminal output.
+    \item \textbf{JIT Warm-Up and Pre-Test Garbage Collection:} Before starting the 10 measured runs, the Java benchmark runs unmeasured warm-up iterations. This gives the OpenJDK 21 HotSpot C2 JIT compiler time to optimize the Java bytecode into native machine instructions. We also call \texttt{System.gc()} before each test run to clean up memory left over from previous tests.
+\end{enumerate}
+
+\paragraph{Why Without These Precautions Jason Would Be Penalized Even More:}
+It is important to note that all six precautions above actively help Jason and present it in its best possible light. Without these controls, Jason would suffer from several additional bottlenecks in a real video game scenario:
+\begin{itemize}
+    \item \textbf{Runtime Parsing and Startup Cost:} Without in-memory template cloning, Jason would have to read and parse \texttt{.asl} text files from disk for every agent, making swarm creation orders of magnitude slower.
+    \item \textbf{Thread Synchronization and Context Switching:} Running thousands of Jason agents on separate OS threads or thread pools would introduce heavy CPU context-switching and mutex lock contention when synchronizing with the game engine's main thread.
+    \item \textbf{IPC and Network Serialization Overhead:} Because commercial game engines (Godot, Unity, Unreal) run in native C++ or C\# while Jason runs on the JVM, connecting them in a real game typically requires network sockets (TCP/UDP or WebSockets) and JSON/XML text serialization for every percept and action. In our benchmark, \emph{VESNAPRO C++} already runs natively in C++ (ready for direct in-memory integration via Godot's GDExtension), whereas we gave Jason a zero-cost in-memory mock (\texttt{FastEnvAgArch}) that ignores the socket communication delay it would face in a real game.
+    \item \textbf{Logging and Inspector Overhead:} Leaving Jason's default logging and Mind Inspector active would add continuous string formatting and socket polling overhead to every reasoning cycle.
+\end{itemize}
+Therefore, the speedups (up to $125.4\times$) and memory reductions ($24.3\times$) measured in this chapter represent a \textbf{conservative lower bound}: in a complete, real-world game engine integration, the performance gap in favor of \emph{VESNAPRO C++17} would be even larger.
 
 \section{Workbench 1: Deliberative Latency and Frame Budget Scalability}
 \label{subsec:workbench_latency}
 \label{subsec:percentiles}
 
-In interactive video games, cognitive processing must comply with strict per-frame execution budgets. While total frame duration is bounded at $\le 16.67\,\text{ms}$ for 60~FPS and $\le 8.33\,\text{ms}$ for 120~FPS, production game engines typically allocate a narrow slice of $1.0\text{--}1.5\,\text{ms}$ per frame to the artificial intelligence subsystem, preserving the remaining frame time for rendering, physics collision steps, animation skinning, and audio mixing.
+In real-time video games, the entire game loop must finish within a fixed time budget. For example, 60~FPS allows at most $16.67\,\text{ms}$ per frame, and 120~FPS allows at most $8.33\,\text{ms}$. In typical game engines, the AI system is allocated only a small fraction of this time, usually between $1.0$ and $1.5\,\text{ms}$ per frame. The remaining time is reserved for graphics rendering, physics simulation, character animations, and audio processing.
+
+To evaluate how fast our engine executes each step of the BDI cycle, \texttt{WB1} is divided into five micro-experiments:
+\begin{enumerate}
+    \item \textbf{\texttt{WB1.1} Idle Tick (Zero Load):} Each agent (\texttt{cleaner\_robot}) is initialized with an empty event queue and no active intentions. We measure the time required to run one reasoning cycle (\texttt{step()}) when the agent has no work to do.
+    \item \textbf{\texttt{WB1.2} Plan Trigger + Unify + Context Check:} Each agent receives a new achievement goal (\texttt{+!inspect\_rooms}). We measure the time needed to extract the event, match the plan trigger, unify variables, and verify the context condition (\texttt{battery(B) \& B > 30}) against the Belief Base.
+    \item \textbf{\texttt{WB1.3} Plan Step + Belief Mutation:} Each agent already has an active intention (\texttt{+!clean\_if\_dirty}). We measure the time to execute one step of the plan body, which performs an environment action and updates the Belief Base (\texttt{-position(chargestation)} and \texttt{+position(S)}).
+    \item \textbf{\texttt{WB1.4} Deductive SLD + NAF Guard:} Each agent (\texttt{smart\_robot}) processes a goal (\texttt{+!clean\_rooms}) whose context condition (\texttt{needs\_cleaning(R)}) requires backward-chaining SLD resolution over Horn rules and a Negation-as-Failure check (\texttt{not low\_battery}).
+    \item \textbf{\texttt{WB1.5} Mixed Simulation Frame Tick:} Simulates a realistic game frame across $N$ agents (half \texttt{cleaner\_robot} and half \texttt{smart\_robot}), where $20\%$ process new events, $30\%$ advance active multi-step plans, and $50\%$ perform idle checks.
+\end{enumerate}
 
 \subsection{Single-Agent Cognitive Phase Micro-Latencies}
 
-Before scaling across multi-agent populations, \texttt{WB1} profiles the statistical latency distribution of a single \emph{VESNAPRO C++} agent across five distinct operational phases over $10,000$ to $100,000$ iterations. \Cref{tab:percentile_stats} reports the measured mean, 99th percentile (\texttt{p99}), peak outlier, and percentage consumption of a conservative $1.50\,\text{ms}$ AI frame slice.
+Before testing multiple agents, \texttt{WB1} measures how long each of these five phases takes for a single \emph{VESNAPRO C++} agent over $10,000$ to $100,000$ iterations. \Cref{tab:percentile_stats} reports the mean time, 99th percentile (\texttt{p99}), maximum peak time, and the percentage of a $1.50\,\text{ms}$ AI frame budget used by each phase.
 
 \begin{table}[H]
     \centering
@@ -64,16 +91,16 @@ Before scaling across multi-agent populations, \texttt{WB1} profiles the statist
         \bottomrule
     \end{tabular}
     \end{adjustbox}
-    \caption{Single-agent latency across \texttt{WB1} phases ($1.50\,\text{ms}$ AI budget).}
+    \caption{Single-agent latency across \texttt{WB1.1}--\texttt{WB1.5} phases ($1.50\,\text{ms}$ AI budget).}
     \label{tab:percentile_stats}
 \end{table}
 
-As shown in \Cref{tab:percentile_stats}, an idle reasoning tick (\texttt{WB1.1}) requires only $50\,\text{ns}$ ($0.05\,\mu\text{s}$), enabling thousands of dormant NPCs to poll their event queues with negligible overhead. A full deliberative cycle involving event extraction, trigger unification, and context verification (\texttt{WB1.2}) averages $0.76\,\mu\text{s}$ ($\text{p99} = 1.06\,\mu\text{s}$), while executing a compiled state-machine step with belief base mutation (\texttt{WB1.3}) takes $0.10\,\mu\text{s}$. Even deductive backward chaining over recursive Horn clauses with Negation-as-Failure (\texttt{WB1.4}) completes in $2.50\,\mu\text{s}$ ($\text{p99} = 2.83\,\mu\text{s}$), consuming only $0.167\%$ of the $1.50\,\text{ms}$ AI budget slice.
+As shown in \Cref{tab:percentile_stats}, an idle reasoning tick (\texttt{WB1.1}) takes only $50\,\text{ns}$ ($0.05\,\mu\text{s}$). This allows thousands of inactive NPCs to check their event queues with almost zero overhead. A full reasoning step involving event extraction, plan triggering, and context verification (\texttt{WB1.2}) averages $0.76\,\mu\text{s}$ ($\text{p99} = 1.06\,\mu\text{s}$). Executing one step of a plan and updating beliefs (\texttt{WB1.3}) takes $0.10\,\mu\text{s}$. Even deductive logic reasoning with recursive rules and Negation-as-Failure (\texttt{WB1.4}) takes only $2.50\,\mu\text{s}$ ($\text{p99} = 2.83\,\mu\text{s}$), which uses only $0.167\%$ of the $1.50\,\text{ms}$ AI budget.
 
 \subsection{Multi-Agent Frame Budget Scalability (\texttt{WB1.1}--\texttt{WB1.5})}
 \label{sec:real_time_validation}
 
-To determine how many concurrent BDI agents can execute within a single frame tick without inducing frame drops, \texttt{WB1} scaled the active agent population across $N \in [1, 5000]$ for both \emph{VESNAPRO C++17} and \emph{Jason 3.3.0}. \Cref{tab:frame_multiagent} details the head-to-head results on the realistic mixed simulation workload (\texttt{WB1.5}, where $20\%$ of agents process new sensory triggers, $30\%$ advance active multi-step intentions, and $50\%$ perform idle perception checks each frame), while \Cref{tab:eval:wb1_phases_comparison} summarizes the four isolated cognitive phases (\texttt{WB1.1}--\texttt{WB1.4}).
+To evaluate how many agents can run concurrently without causing frame drops, we tested populations from $N = 1$ to $N = 5,000$ agents in both \emph{VESNAPRO C++17} and \emph{Jason 3.3.0}. \Cref{tab:frame_multiagent} and \Cref{fig:eval:wb1_frame_budget} show the results for a realistic mixed simulation workload (\texttt{WB1.5}), where $20\%$ of agents process new events, $30\%$ advance active plans, and $50\%$ are idle each frame. \Cref{tab:eval:wb1_phases_comparison} and \Cref{fig:eval:wb1_phases} summarize the results for the individual phases (\texttt{WB1.1}--\texttt{WB1.4}).
 
 \begin{table}[H]
     \centering
@@ -108,12 +135,13 @@ To determine how many concurrent BDI agents can execute within a single frame ti
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\linewidth]{images/wb1_frame_budget_scaling.pdf}
+    \includegraphics[width=\linewidth]{images/wb1_frame_budget_scaling.pdf}
     \caption{Real-time frame budget scaling (\texttt{WB1.5}) from $N=1$ to $5,000$ agents.}
     \label{fig:eval:wb1_frame_budget}
 \end{figure}
 
-As illustrated in \Cref{fig:eval:wb1_frame_budget} and \Cref{tab:eval:frame_budget_matrix}, \emph{VESNAPRO C++17} sustains 1,000 concurrent agents within $0.988\,\text{ms}$ ($\text{p95} = 1.087\,\text{ms}$), remaining strictly inside the conservative $1.50\,\text{ms}$ AI subsystem slice ($5.93\%$ of the 60~FPS frame), whereas Jason 3.3.0 exceeds the $1.50\,\text{ms}$ AI slice at $N=1,000$ ($1.799\,\text{ms}$, $\text{p95} = 1.995\,\text{ms}$), doubling the real-time AI budget capacity of the game loop ($1,000$ vs.\ $500$ agents). Even at $N = 5,000$ concurrent agents, \emph{VESNAPRO C++17} completes the entire swarm tick in $5.111\,\text{ms}$ ($\text{p95} = 5.474\,\text{ms}$), comfortably satisfying both the 60~FPS ($16.67\,\text{ms}$) and 120~FPS ($8.33\,\text{ms}$) frame budgets, whereas Jason's 95th percentile ($9.152\,\text{ms}$) breaches the 120~FPS threshold.
+As shown in \Cref{fig:eval:wb1_frame_budget} and \Cref{tab:eval:frame_budget_matrix}, \emph{VESNAPRO C++17} can update 1,000 concurrent agents in $0.988\,\text{ms}$ ($\text{p95} = 1.087\,\text{ms}$). This is well within the strict $1.50\,\text{ms}$ AI frame slice ($5.93\%$ of a 60~FPS frame). In comparison, Jason 3.3.0 takes $1.799\,\text{ms}$ ($\text{p95} = 1.995\,\text{ms}$) for 1,000 agents, exceeding the $1.50\,\text{ms}$ limit. This means VESNAPRO supports twice as many agents as Jason within the AI budget (1,000 agents versus 500 agents).
+Even with 5,000 concurrent agents, \emph{VESNAPRO C++17} finishes the entire swarm tick in $5.111\,\text{ms}$ ($\text{p95} = 5.474\,\text{ms}$). This satisfies both the 60~FPS ($16.67\,\text{ms}$) and 120~FPS ($8.33\,\text{ms}$) budgets. Meanwhile, Jason's 95th percentile at 5,000 agents is $9.152\,\text{ms}$, which exceeds the 120~FPS threshold.
 
 \begin{table}[H]
     \centering
@@ -164,16 +192,16 @@ As illustrated in \Cref{fig:eval:wb1_frame_budget} and \Cref{tab:eval:frame_budg
     \label{fig:eval:wb1_phases}
 \end{figure}
 
-Examining the isolated phase curves in \Cref{fig:eval:wb1_phases} and \Cref{tab:eval:wb1_phases_comparison} reveals that \texttt{WB1.3} (Plan Step + Belief Mutation) achieves a 53.3$\times$ speedup at $N=1$ and a sustained 5.0$\times$--7.9$\times$ speedup across $N \in [100, 5000]$ ($1.007\,\text{ms}$ vs.\ $5.013\,\text{ms}$ at $N=5,000$), because transpiled C++17 plans execute body instructions via direct \texttt{switch(current\_step)} machine jumps without walking interpreted AST nodes. Furthermore, in \texttt{WB1.2}, Jason exhibits severe latency variance at $N=1,000$ ($\sigma = 2.90\,\text{ms}$, $\text{p95} = 9.13\,\text{ms}$) and $N=2,500$ ($\sigma = 6.17\,\text{ms}$, $\text{p95} = 21.06\,\text{ms}$) due to garbage-collector allocation pressure, whereas \emph{VESNAPRO C++17} maintains tight, deterministic bounds ($\sigma = 0.18\,\text{ms}$, $\text{p95} = 5.68\,\text{ms}$ at $N=2,500$).
+The individual phase curves in \Cref{fig:eval:wb1_phases} and \Cref{tab:eval:wb1_phases_comparison} show that \texttt{WB1.3} (plan execution and belief updates) achieves a 53.3$\times$ speedup at $N=1$, and maintains a 5.0$\times$ to 7.9$\times$ speedup for larger populations ($1.007\,\text{ms}$ vs.\ $5.013\,\text{ms}$ at $N=5,000$). This happens because transpiled C++ plans execute their body steps using direct \texttt{switch} statements, without traversing an interpreted syntax tree. In addition, in \texttt{WB1.2}, Jason shows large latency variations at $N=1,000$ ($\sigma = 2.90\,\text{ms}$) and $N=2,500$ ($\sigma = 6.17\,\text{ms}$) due to Java Garbage Collection pauses. In contrast, \emph{VESNAPRO C++17} maintains stable, predictable times ($\sigma = 0.18\,\text{ms}$ at $N=2,500$).
 
 \section{Workbench 2: Memory Footprint and Swarm Heap Scaling}
 \label{subsec:workbench_memory}
 
-In production game engines, memory layout and per-agent heap overhead directly govern CPU cache locality and hardware viability on memory-constrained targets. \texttt{WB2} evaluates both the static stack sizes of core runtime structures and the dynamic heap scaling of multi-agent swarms.
+In video game engines, memory layout and heap overhead directly affect CPU cache performance and viability on memory-limited platforms. \texttt{WB2} evaluates both the static memory size of core runtime data structures and the dynamic heap memory used by agent swarms.
 
 \subsection{Static Stack Footprint of C++17 Runtime Primitives}
 
-Using \texttt{sizeof()} on 64-bit x86\_64 Linux, \Cref{tab:stack_sizeof} reports the exact byte footprint of every core \texttt{bdi\_core} structure after eliminating the auxiliary \texttt{std::unordered\_map} from \texttt{bdi::UnionFind}.
+Using \texttt{sizeof()} on 64-bit x86\_64 Linux, \Cref{tab:stack_sizeof} shows the byte footprint of every core \texttt{bdi\_core} structure after removing the auxiliary hash map from \texttt{bdi::UnionFind}.
 
 \begin{table}[H]
     \centering
@@ -202,27 +230,32 @@ Using \texttt{sizeof()} on 64-bit x86\_64 Linux, \Cref{tab:stack_sizeof} reports
         \bottomrule
     \end{tabular}
     \end{adjustbox}
-    \caption{Static footprint (\texttt{sizeof}) of core C++17 BDI structures.}
+    \caption{Static footprint (\texttt{sizeof}) of core C++17 BDI structures (\texttt{WB2}).}
     \label{tab:stack_sizeof}
 \end{table}
 
-Removing the redundant hash map from \texttt{bdi::UnionFind} reduced the static footprint of \texttt{bdi::Substitution} from $80\,\text{Bytes}$ to just $24\,\text{Bytes}$ (a single \texttt{std::vector<Node>} header) and shrank \texttt{bdi::Intention} from $264\,\text{Bytes}$ to $208\,\text{Bytes}$, allowing an entire substitution header and term descriptor to fit within a single $64\text{-byte}$ L1 cache line.
+Removing the redundant hash map from \texttt{bdi::UnionFind} reduced the size of \texttt{bdi::Substitution} from 80 bytes to only 24 bytes (a single \texttt{std::vector} header). It also reduced \texttt{bdi::Intention} from 264 bytes to 208 bytes. This allows an entire substitution header and term descriptor to fit within a single 64-byte CPU L1 cache line.
 
 \subsection{Single-Agent Heap Allocation and Zero-Leak Verification}
 
-Dynamic heap allocations tracked via global \texttt{new}/\texttt{delete} hooks confirm minimal per-agent allocation and deterministic cleanup:
+Dynamic heap allocations were measured using global \texttt{new} and \texttt{delete} hooks, confirming low memory usage per agent and clean resource cleanup:
 \begin{itemize}
-    \item \textbf{Empty Agent (Baseline Runtime):} allocates only $1,752\,\text{Bytes}$ ($1.71\,\text{KB}$) of initial heap storage;
-    \item \textbf{Cleaner Robot (7 Plans, 5 Initial Beliefs):} consumes $3,744\,\text{Bytes}$ ($3.66\,\text{KB}$) of heap memory;
-    \item \textbf{Smart Robot (4 Plans, 3 Beliefs, Horn Rules + NAF):} consumes $3,304\,\text{Bytes}$ ($3.23\,\text{KB}$) of heap memory;
-    \item \textbf{Peak Dynamic Mission Footprint:} across a complete 20-cycle autonomous mission (perception, navigation, cleaning, recharging), peak heap allocation reaches $6,635\,\text{Bytes}$ ($6.48\,\text{KB}$), with transient operational allocations bounded under $2.9\,\text{KB}$;
-    \item \textbf{Strict Zero Memory Leaks:} upon agent destruction, tracked heap usage returns to exactly $0\,\text{Bytes}$, confirming deterministic RAII reclamation.
+    \item \textbf{Empty Agent (Baseline Runtime):} allocates only $1,752\,\text{bytes}$ ($1.71\,\text{KB}$) of initial heap memory;
+    \item \textbf{Cleaner Robot (7 plans, 5 initial beliefs):} uses $3,744\,\text{bytes}$ ($3.66\,\text{KB}$) of heap memory;
+    \item \textbf{Smart Robot (4 plans, 3 beliefs, logic rules with NAF):} uses $3,304\,\text{bytes}$ ($3.23\,\text{KB}$) of heap memory;
+    \item \textbf{Peak Dynamic Mission Footprint:} during a full 20-cycle autonomous mission (sensing, moving, cleaning, recharging), peak heap memory reached $6,635\,\text{bytes}$ ($6.48\,\text{KB}$);
+    \item \textbf{Strict Zero Memory Leaks:} when an agent is destroyed, tracked heap memory returns to exactly $0\,\text{bytes}$, proving that RAII cleanly releases all resources.
 \end{itemize}
 
 \subsection{Multi-Agent Swarm Memory Scalability (\texttt{WB2.1} \& \texttt{WB2.2})}
 \label{sec:memory_scaling_section}
 
-\texttt{WB2} compares the heap memory consumption and instantiation/deliberation time of \emph{VESNAPRO C++17} against \emph{Jason 3.3.0} across populations from $N=1$ to $N=5,000$ in two regimes: \texttt{WB2.1} (Idle Swarm Instantiation), where $N$ agents are populated with 10 initial beliefs and 5 compiled plans, and \texttt{WB2.2} (Active Swarm Deliberation), where all $N$ agents simultaneously adopt goals, allocate intentions, and mutate beliefs over 5 consecutive reasoning cycles. \Cref{tab:memory_scaling} reports both regimes across the scaling progression.
+\texttt{WB2} compares the heap memory usage and initialization time of \emph{VESNAPRO C++17} and \emph{Jason 3.3.0} for populations from $N=1$ to $N=5,000$ across two micro-experiments:
+\begin{enumerate}
+    \item \textbf{\texttt{WB2.1} Idle Swarm Instantiation:} We create $N$ agents (half \texttt{cleaner\_robot} and half \texttt{smart\_robot}, loaded with initial beliefs, Horn rules, and compiled plans) without running any reasoning cycles. We measure total creation time and the heap memory used by the idle swarm.
+    \item \textbf{\texttt{WB2.2} Active Swarm Deliberation:} All $N$ agents receive the \texttt{+!start} goal and execute 5 consecutive reasoning cycles—adopting subgoals, allocating intention stacks, and updating beliefs—while we measure total execution time and peak heap memory consumption.
+\end{enumerate}
+\Cref{tab:memory_scaling} and \Cref{fig:eval:wb2_memory} show the results for both tests.
 
 \begin{table}[H]
     \centering
@@ -261,22 +294,23 @@ Dynamic heap allocations tracked via global \texttt{new}/\texttt{delete} hooks c
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{images/wb2_memory_scaling.pdf}
-    \caption{Swarm heap memory scaling (\texttt{WB2.1} and \texttt{WB2.2}).}
+    \caption{Swarm heap memory scaling (\texttt{WB2.1} Idle and \texttt{WB2.2} Active).}
     \label{fig:eval:wb2_memory}
 \end{figure}
 
-As demonstrated in \Cref{tab:memory_scaling} and \Cref{fig:eval:wb2_memory}, \emph{VESNAPRO C++17} stabilizes at $3.45\,\text{KB}$ per idle agent (\texttt{WB2.1}) and $4.75\,\text{KB}$ per actively deliberating agent (\texttt{WB2.2}), whereas Jason requires $83.98\,\text{KB}$ and $90.33\,\text{KB}$ per agent respectively. For a population of $N = 5,000$ concurrent agents, \emph{VESNAPRO} consumes only $16.87\,\text{MB}$ idle ($23.20\,\text{MB}$ active, with total process VmRSS of $23.95\,\text{MB}$) and instantiates the entire 5,000-agent swarm in $10.97\,\text{ms}$, whereas Jason consumes $410.08\,\text{MB}$ idle ($441.07\,\text{MB}$ active) and requires $159.08\,\text{ms}$ for instantiation---a 24.3$\times$ reduction in heap memory and a 14.5$\times$ speedup in swarm initialization.
+As shown in \Cref{tab:memory_scaling} and \Cref{fig:eval:wb2_memory}, \emph{VESNAPRO C++17} stabilizes at $3.45\,\text{KB}$ per idle agent (\texttt{WB2.1}) and $4.75\,\text{KB}$ per actively running agent (\texttt{WB2.2}). In comparison, Jason requires $83.98\,\text{KB}$ and $90.33\,\text{KB}$ per agent respectively.
+For a swarm of 5,000 concurrent agents, \emph{VESNAPRO} consumes only $16.87\,\text{MB}$ of heap memory when idle ($23.20\,\text{MB}$ when active, with total process VmRSS of $23.95\,\text{MB}$) and creates all 5,000 agents in $10.97\,\text{ms}$. In contrast, Jason consumes $410.08\,\text{MB}$ idle ($441.07\,\text{MB}$ active) and requires $159.08\,\text{ms}$ for initialization. This represents a 24.3$\times$ reduction in heap memory usage and a 14.5$\times$ faster swarm startup.
 
 \section{Workbench 3: Cognitive Stress Testing}
 \label{subsec:workbench_stress}
 
-To verify that algorithmic complexity does not degrade non-linearly under extreme cognitive load, \texttt{WB3} subjects both engines to five intensive stress scenarios:
+To confirm that performance remains stable under heavy cognitive workloads, \texttt{WB3} tests both engines across five stress micro-experiments:
 \begin{enumerate}
-    \item \textbf{\texttt{WB3.1} High-Density BeliefBase Update \& Indexed Lookup:} Evaluates insertion throughput and functor-indexed queries up to $25,000$ ground facts in single-agent stress tests (\Cref{tab:stress_bb}), and multi-agent scaling where each of the $N$ agents dynamically inserts 20 facts and executes 5 compound pattern queries per tick;
-    \item \textbf{\texttt{WB3.2} Deep Recursive SLD Graph Resolution:} Executes transitive path reachability (\texttt{reach(X, Y) :- edge(X, Z) \& reach(Z, Y)}) over a 10-node directed chain per agent;
-    \item \textbf{\texttt{WB3.3} Worst-Case Plan Library Scan:} Forces each agent to scan a library of 50 to 300 candidate plans where only the final plan's guard (\texttt{mode(49)}) succeeds (\Cref{tab:stress_plans});
-    \item \textbf{\texttt{WB3.4} Multi-Agent FIPA/KQML Message Flooding:} Measures inter-agent mailbox ingestion and belief assertion under floods of up to $100,000$ messages (\Cref{tab:stress_messages}) and across $N \in [1, 5000]$ agents;
-    \item \textbf{\texttt{WB3.5} Deep Intention Stack Nesting:} Evaluates 10-to-40 level recursive subgoal call stacks (\texttt{+!level(D) <- !level(D+1)}) per agent.
+    \item \textbf{\texttt{WB3.1} High-Density BeliefBase Updates and Lookups:} First, in a single-agent test, we insert up to $25,000$ ground facts and measure indexed lookup time (\Cref{tab:stress_bb}). Second, in the multi-agent test, each of the $N$ agents (pre-loaded with 50 baseline facts) dynamically inserts 20 new \texttt{entity\_k(ID, active)} facts and executes 5 pattern queries per frame;
+    \item \textbf{\texttt{WB3.2} Deep Recursive SLD Graph Resolution:} Each agent stores a 10-node directed chain (\texttt{edge(0,1)} $\dots$ \texttt{edge(9,10)}) and a recursive rule (\texttt{reach(X, Y) :- edge(X, Z) \& reach(Z, Y)}). We measure the time required for all $N$ agents to prove \texttt{reach(0, 10)} through 10 levels of recursive SLD backtracking;
+    \item \textbf{\texttt{WB3.3} Worst-Case Plan Library Scanning:} Each agent has a library of 50 to 300 candidate plans (\texttt{+!solve\_task(0)} $\dots$ \texttt{+!solve\_task(49)}). We post a goal that matches only the very last plan, forcing the engine to test and reject all previous plans first (\Cref{tab:stress_plans});
+    \item \textbf{\texttt{WB3.4} Message Flooding:} Each agent receives a flood of incoming \texttt{tell} messages in its mailbox, extracts them, and asserts the new beliefs into its Belief Base, tested both with bursts up to $100,000$ messages (\Cref{tab:stress_messages}) and across $N \in [1, 5000]$ agents;
+    \item \textbf{\texttt{WB3.5} Deep Intention Stacks:} Each agent executes a chain of recursive subgoal calls from 10 to 40 levels deep (\texttt{+!dive(D) <- !dive(D+1)}), pushing nested activation frames onto its intention stack before unwinding them to completion.
 \end{enumerate}
 
 \begin{table}[H]
@@ -286,7 +320,7 @@ To verify that algorithmic complexity does not degrade non-linearly under extrem
     \begin{tabular}{rrrr}
         \toprule
         \rowcolor{tableheader}
-        Facts & Insert (ms) & Throughput (M/s) & Lookup ($\mu$s) \\
+        Facts (\texttt{WB3.1}) & Insert (ms) & Throughput (M/s) & Lookup ($\mu$s) \\
         \midrule
         100    & $0.07$  & $1.41$ & $0.14$ \\
         \rowcolor{tablerowalt}
@@ -297,7 +331,7 @@ To verify that algorithmic complexity does not degrade non-linearly under extrem
         \bottomrule
     \end{tabular}
     \end{adjustbox}
-    \caption{BeliefBase insertion throughput and indexed lookup latency.}
+    \caption{BeliefBase insertion throughput and indexed lookup latency (\texttt{WB3.1}).}
     \label{tab:stress_bb}
 \end{table}
 
@@ -308,7 +342,7 @@ To verify that algorithmic complexity does not degrade non-linearly under extrem
     \begin{tabular}{rrrr}
         \toprule
         \rowcolor{tableheader}
-        Plans & Mean ($\mu$s) & Peak ($\mu$s) & 60~FPS \% \\
+        Plans (\texttt{WB3.3}) & Mean ($\mu$s) & Peak ($\mu$s) & 60~FPS \% \\
         \midrule
         10 plans  & $0.75$  & $15.72$ & $0.005\,\%$ \\
         \rowcolor{tablerowalt}
@@ -319,7 +353,7 @@ To verify that algorithmic complexity does not degrade non-linearly under extrem
         \bottomrule
     \end{tabular}
     \end{adjustbox}
-    \caption{Worst-case plan selection latency up to 300 plans.}
+    \caption{Worst-case plan selection latency up to 300 plans (\texttt{WB3.3}).}
     \label{tab:stress_plans}
 \end{table}
 
@@ -330,7 +364,7 @@ To verify that algorithmic complexity does not degrade non-linearly under extrem
     \begin{tabular}{rrrr}
         \toprule
         \rowcolor{tableheader}
-        Messages & Time (ms) & Throughput (M/s) & Latency ($\mu$s) \\
+        Messages (\texttt{WB3.4}) & Time (ms) & Throughput (M/s) & Latency ($\mu$s) \\
         \midrule
         10,000  & $0.96$  & $10.42$ & $0.10$ \\
         \rowcolor{tablerowalt}
@@ -339,11 +373,11 @@ To verify that algorithmic complexity does not degrade non-linearly under extrem
         \bottomrule
     \end{tabular}
     \end{adjustbox}
-    \caption{FIPA/KQML message dispatch throughput across 10 agents.}
+    \caption{FIPA/KQML message dispatch throughput across 10 agents (\texttt{WB3.4}).}
     \label{tab:stress_messages}
 \end{table}
 
-\Cref{tab:eval:wb3_multiagent} and \Cref{fig:eval:wb3_stress} present the multi-agent scaling comparison across all five \texttt{WB3} stress tests from $N=1$ to $N=5,000$ agents.
+\Cref{tab:eval:wb3_multiagent} and \Cref{fig:eval:wb3_stress} present the comparative scaling results across all five \texttt{WB3} stress tests from $N=1$ to $N=5,000$ agents.
 
 \begin{table}[H]
     \centering
@@ -375,19 +409,26 @@ To verify that algorithmic complexity does not degrade non-linearly under extrem
     \label{fig:eval:wb3_stress}
 \end{figure}
 
-Three key empirical findings emerge from \Cref{tab:eval:wb3_multiagent} and \Cref{fig:eval:wb3_stress}:
+Three main empirical conclusions emerge from \Cref{tab:eval:wb3_multiagent} and \Cref{fig:eval:wb3_stress}:
 \begin{enumerate}
-    \item Iterative SLD Dominance (\texttt{WB3.2}): On deep recursive Horn graph resolution, \emph{VESNAPRO C++17} achieves up to a 61.3$\times$ speedup at $N=1$ ($8.6\,\mu\text{s}$ vs.\ $526.2\,\mu\text{s}$) and maintains a 6.8$\times$--10.0$\times$ speedup across $N \in [100, 5000]$. Up to $N=1,000$ concurrent agents can execute 10-step transitive graph deduction within $5.12\,\text{ms}$ (well inside both 120~FPS and 60~FPS budgets), whereas Jason requires $37.14\,\text{ms}$ (more than $2.2\times$ the entire 60~FPS budget).
-    \item Compiled Plan Library Scanning (\texttt{WB3.3}): Even when every single agent must evaluate 49 failing plan guards before matching the 50th candidate plan, \emph{VESNAPRO} sustains all 5,000 agents within the 60~FPS frame budget ($14.57\,\text{ms} \le 16.67\,\text{ms}$), outperforming Jason ($77.51\,\text{ms}$) by 5.3$\times$.
-    \item Contiguous Choice-Point and Intention Stacks (\texttt{WB3.5}): Replacing linked activation frames and hash-table substitutions with contiguous vector stacks yields a 3.7$\times$ speedup at $N=5,000$ ($52.31\,\text{ms}$ vs.\ $194.08\,\text{ms}$) and keeps $N=1,000$ agents performing 10-level recursive subgoal expansion within $10.72\,\text{ms}$ ($64.3\%$ of the 60~FPS budget).
+    \item \textbf{Faster Logic Deduction (\texttt{WB3.2}):} On deep recursive Horn rules, \emph{VESNAPRO C++17} achieves a 61.3$\times$ speedup at $N=1$ ($8.6\,\mu\text{s}$ vs.\ $526.2\,\mu\text{s}$), and stays 6.8$\times$ to 10.0$\times$ faster across $N \in [100, 5000]$. Up to 1,000 agents can run a 10-node recursive path query in $5.12\,\text{ms}$ (well within both the 120~FPS and 60~FPS budgets), while Jason requires $37.14\,\text{ms}$ (more than 2.2 times the full 60~FPS frame budget).
+    \item \textbf{Efficient Plan Selection (\texttt{WB3.3}):} Even when every agent has to test 49 failing plans before finding the 50th candidate plan, \emph{VESNAPRO} completes all 5,000 agents in $14.57\,\text{ms}$ (within the 60~FPS frame budget of $16.67\,\text{ms}$). This is 5.3$\times$ faster than Jason ($77.51\,\text{ms}$).
+    \item \textbf{Vector-Based Intention Stacks (\texttt{WB3.5}):} Using contiguous vectors instead of linked nodes and hash tables for intention stacks provides a 3.7$\times$ speedup at $N=5,000$ ($52.31\,\text{ms}$ vs.\ $194.08\,\text{ms}$). It also allows 1,000 agents with 10-level deep subgoals to finish in only $10.72\,\text{ms}$ ($64.3\%$ of the 60~FPS budget).
 \end{enumerate}
 
-\section{Workbenches 4 \& 5: Unification, List Deconstruction, Perception Churn, and End-to-End Parity}
+\section{Workbenches 4 \& 5: Unification, List Operations, Sensory Churn, and Full Parity}
 \label{subsec:workbench_jason}
 \label{subsec:analysis_breakdown}
 \label{sec:conclusion:empirical_comparison}
 
-Workbenches 4 and 5 isolate the core symbolic manipulation engines (\texttt{WB4.1} nested compound unification and \texttt{WB4.2} recursive \texttt{[Head|Tail]} list operations) and the full runtime dynamics under high-frequency sensory updates (\texttt{WB5.1} perception churn, \texttt{WB5.2} multi-intention round-robin interleaving, and \texttt{WB5.3} end-to-end recursive AgentSpeak loop execution).
+Workbenches 4 and 5 evaluate low-level symbolic manipulation (\texttt{WB4}, reported in \Cref{tab:eval:wb4_scaling}) and complete runtime execution under frequent updates (\texttt{WB5}, reported in \Cref{tab:eval:wb5_scaling} and \Cref{fig:eval:wb4_wb5_unify_churn}). Specifically, they consist of five micro-experiments:
+\begin{enumerate}
+    \item \textbf{\texttt{WB4.1} Nested Compound Term Unification:} Each agent performs 20 consecutive unifications of a 3-level nested term \texttt{packet(header(id\_k, seq), payload(pos(x, y), status(ok, [1, 2, 3])))} against a variable pattern \texttt{packet(header(ID, Seq), payload(pos(X, Y), status(S, [H|T])))} and resolves all bound variables.
+    \item \textbf{\texttt{WB4.2} Recursive \texttt{[Head|Tail]} List Deconstruction:} Each agent executes 4 list operations per burst on an 8-element list: two \texttt{[Head|Tail]} pattern unifications, one list length calculation, and one list append operation.
+    \item \textbf{\texttt{WB5.1} High-Frequency Perception Churn:} Over 5 consecutive reasoning cycles, every agent removes and re-adds 5 dynamic sensory beliefs (\texttt{gps}, \texttt{lidar}, \texttt{battery}, \texttt{target}, and \texttt{threat}) with updated values and triggers the matching reactive plans.
+    \item \textbf{\texttt{WB5.2} Multi-Intention Round-Robin Interleaving:} Each agent adopts 4 concurrent multi-step goals (\texttt{+!task(0)} $\dots$ \texttt{+!task(3)}, each consisting of 5 sequential body steps) and advances all 4 intentions in round-robin order during a single frame tick.
+    \item \textbf{\texttt{WB5.3} End-to-End Recursive ASL Parity Loop:} Each agent executes a complete 10-iteration recursive counting loop (\texttt{+!loop(N) : counter(C) \& C < N <- -+counter(C+1); !loop(N)}), combining context queries, arithmetic evaluation, belief retraction/addition, and recursive subgoal posting until reaching \texttt{counter(10)} and asserting \texttt{+done}.
+\end{enumerate}
 
 \begin{table}[H]
     \centering
@@ -423,15 +464,15 @@ Workbenches 4 and 5 isolate the core symbolic manipulation engines (\texttt{WB4.
     \label{tab:eval:wb4_scaling}
 \end{table}
 
-\paragraph{Burst-Stress Methodology and Normalized Single-Tick Frame Budget in \texttt{WB4}:}
-To achieve high timer resolution at small agent counts ($N=1\text{--}10$), \texttt{WB4.1} and \texttt{WB4.2} are formulated as intensive burst micro-benchmarks:
+\paragraph{Burst Testing and Single-Tick Frame Budget in \texttt{WB4}:}
+To obtain accurate execution times with small agent counts ($N=1\text{--}10$), \texttt{WB4.1} and \texttt{WB4.2} execute multiple operations per agent:
 \begin{itemize}
-    \item In \texttt{WB4.1} (\texttt{wb4\_compound\_unify}), every agent executes 20 consecutive deep compound unifications (\texttt{UNIFIES\_PER\_AGENT = 20}) of nested 3-level terms \texttt{packet(header(id\_k, seq), payload(pos(x, y), status(ok, [1, 2, 3])))} against the pattern \texttt{packet(header(ID, Seq), payload(pos(X, Y), status(S, [H|T])))} followed by variable dereferencing. Thus, at $N=5,000$ agents, the measured $40.90\,\text{ms}$ (vs.\ Jason's $138.00\,\text{ms}$, 3.4$\times$ faster) corresponds to $100,000$ deep compound unifications ($\approx 0.409\,\mu\text{s}$ per nested unification). When normalized to a single compound unification per agent per frame tick ($5,000$ unifications/frame), \emph{VESNAPRO C++17} requires only:
+    \item In \texttt{WB4.1} (\texttt{wb4\_compound\_unify}), each agent performs 20 consecutive deep compound unifications (\texttt{UNIFIES\_PER\_AGENT = 20}) of nested 3-level terms \texttt{packet(header(id\_k, seq), payload(pos(x, y), status(ok, [1, 2, 3])))} against the pattern \texttt{packet(header(ID, Seq), payload(pos(X, Y), status(S, [H|T])))} and resolves variables. For $N=5,000$ agents, the measured $40.90\,\text{ms}$ (vs.\ Jason's $138.00\,\text{ms}$, 3.4$\times$ faster) corresponds to $100,000$ total unifications ($\approx 0.409\,\mu\text{s}$ per unification). Normalized to a single compound unification per agent per frame tick ($5,000$ unifications/frame), \emph{VESNAPRO C++17} requires:
     \begin{equation}
         T_{\text{single-tick}}(\texttt{WB4.1}, N=5000) = \frac{40.90\,\text{ms}}{20} = 2.045\,\text{ms} \quad (12.27\% \text{ of 60~FPS budget})
     \end{equation}
-    which comfortably satisfies both the 60~FPS ($16.67\,\text{ms}$) and 120~FPS ($8.33\,\text{ms}$) real-time budgets even for 5,000 simultaneous agents.
-    \item In \texttt{WB4.2} (\texttt{wb4\_list\_deconstruct}), each agent executes 4 list operations per burst (two 8-element \texttt{[Head|Tail]} pattern unifications, one \texttt{bdi::stdlib::length}, and one \texttt{bdi::stdlib::append}). By eliminating redundant pre-unification tree equality scans (\texttt{*r1 == *r2}) on compound/list terms in \texttt{bdi::unify}, introducing zero-copy pointer inspection (\texttt{get\_list\_elements\_ptr}) in \texttt{StdlibHelper.hpp}, and moving newly constructed tail vectors directly into \texttt{UnionFind::bind(int, Term\&\&)}, \emph{VESNAPRO C++17} achieves a 54.5$\times$ speedup at $N=1$ and completes the entire $20,000$-operation burst across $N=5,000$ agents in $10.16\,\text{ms}$ ($60.96\%$ of the 60~FPS frame budget, or just $2.54\,\text{ms}$ for one list operation per agent across 5,000 agents), while Jason breaches the 60~FPS threshold ($16.80\,\text{ms}$).
+    which easily satisfies both the 60~FPS ($16.67\,\text{ms}$) and 120~FPS ($8.33\,\text{ms}$) budgets for 5,000 agents.
+    \item In \texttt{WB4.2} (\texttt{wb4\_list\_deconstruct}), each agent executes 4 list operations per burst (two 8-element \texttt{[Head|Tail]} pattern unifications, one list length calculation, and one list append). By removing redundant equality checks before unification on compound terms, using direct pointer inspection for list elements, and moving newly created tail vectors directly into substitutions, \emph{VESNAPRO C++17} achieves a 54.5$\times$ speedup at $N=1$. It finishes the entire 20,000-operation burst across $N=5,000$ agents in $10.16\,\text{ms}$ ($60.96\%$ of the 60~FPS budget, or $2.54\,\text{ms}$ for one list operation per agent). In contrast, Jason exceeds the 60~FPS limit ($16.80\,\text{ms}$).
 \end{itemize}
 
 \begin{table}[H]
@@ -450,27 +491,27 @@ To achieve high timer resolution at small agent counts ($N=1\text{--}10$), \text
         \bottomrule
     \end{tabular}
     \end{adjustbox}
-    \caption{Workbench 5 scaling (\texttt{WB5.1}--\texttt{WB5.3}).}
+    \caption{Workbench 5 scaling (\texttt{WB5.1} Percept Churn, \texttt{WB5.2} Multi-Intention, and \texttt{WB5.3} ASL Parity Loop).}
     \label{tab:eval:wb5_scaling}
 \end{table}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{images/wb4_wb5_unify_churn_scaling.pdf}
-    \caption{Multi-agent scaling across Workbenches 4 and 5 (\texttt{WB4.1}--\texttt{WB5.3}).}
+    \caption{Multi-agent scaling across Workbenches 4 and 5 (\texttt{WB4.1}--\texttt{WB4.2} and \texttt{WB5.1}--\texttt{WB5.3}).}
     \label{fig:eval:wb4_wb5_unify_churn}
 \end{figure}
 
-As shown in \Cref{tab:eval:wb5_scaling} and \Cref{fig:eval:wb4_wb5_unify_churn}, \texttt{WB5} highlights the runtime advantages of native C++17 state-machine scheduling:
+As shown in \Cref{tab:eval:wb5_scaling} and \Cref{fig:eval:wb4_wb5_unify_churn}, \texttt{WB5} demonstrates clear benefits of native C++ execution:
 \begin{itemize}
-    \item High-Frequency Perception Churn (\texttt{WB5.1}): When every agent retracts and re-asserts 5 dynamic sensory beliefs (\texttt{gps}, \texttt{lidar}, \texttt{battery}, \texttt{target}, \texttt{threat}) and triggers reactive plans over 5 consecutive cycles, \emph{VESNAPRO C++17} is 6.1$\times$--39.1$\times$ faster than Jason, sustaining $N=1,000$ churning agents in $10.81\,\text{ms}$ ($2.16\,\text{ms}$ per cycle) compared to Jason's $72.53\,\text{ms}$.
-    \item Multi-Intention Round-Robin Interleaving (\texttt{WB5.2}): Stepping 4 concurrent multi-step intentions per agent yields our highest sustained throughput advantage: a 125.4$\times$ speedup at $N=1$ ($0.7\,\mu\text{s}$ vs.\ $90.3\,\mu\text{s}$) and a 12.3$\times$--23.3$\times$ speedup at scale, completing $20,000$ intention steps across $N=5,000$ agents in just $3.53\,\text{ms}$ ($21.16\%$ of the 60~FPS budget) vs.\ Jason's $43.37\,\text{ms}$.
-    \item End-to-End Recursive ASL Loop Workload (\texttt{WB5.3}): Executing a complete 10-iteration recursive \texttt{cleaner\_robot} patrol-and-clean mission per agent (\texttt{+!loop(N)} with guard evaluation, belief retraction/addition, and recursive subgoal posting) runs 1.8$\times$--33.8$\times$ faster in \emph{VESNAPRO C++17}, supporting 500 agents running 10 full mission iterations within $14.72\,\text{ms}$ ($\approx 1.47\,\text{ms}$ per mission step).
+    \item \textbf{High-Frequency Perception Churn (\texttt{WB5.1}):} When each agent removes and re-adds 5 sensory beliefs (\texttt{gps}, \texttt{lidar}, \texttt{battery}, \texttt{target}, \texttt{threat}) and triggers reactive plans over 5 cycles, \emph{VESNAPRO C++17} is 6.1$\times$ to 39.1$\times$ faster than Jason. It handles $N=1,000$ agents in $10.81\,\text{ms}$ ($2.16\,\text{ms}$ per cycle), compared to Jason's $72.53\,\text{ms}$.
+    \item \textbf{Multi-Intention Round-Robin Scheduling (\texttt{WB5.2}):} Stepping 4 concurrent intentions per agent produces our largest speedup: 125.4$\times$ faster at $N=1$ ($0.7\,\mu\text{s}$ vs.\ $90.3\,\mu\text{s}$) and 12.3$\times$ to 23.3$\times$ faster at scale. \emph{VESNAPRO} completes 20,000 intention steps across $N=5,000$ agents in just $3.53\,\text{ms}$ ($21.16\%$ of the 60~FPS budget), whereas Jason takes $43.37\,\text{ms}$.
+    \item \textbf{End-to-End Mission Workload (\texttt{WB5.3}):} Running a full 10-iteration patrol and cleaning mission per agent (\texttt{cleaner\_robot}) is 1.8$\times$ to 33.8$\times$ faster in \emph{VESNAPRO C++17}. It supports 500 agents running 10 full mission steps within $14.72\,\text{ms}$ ($\approx 1.47\,\text{ms}$ per mission step).
 \end{itemize}
 
 \subsection{Consolidated Head-to-Head Summary}
 
-\Cref{tab:benchmark_comparison}, \Cref{tab:eval:jason_vs_vesnapro_matrix}, and \Cref{fig:eval:global_speedup} synthesize the overarching performance and memory advantages of \emph{VESNAPRO C++17} against \emph{Jason 3.3.0} across all five evaluation workbenches.
+\Cref{tab:benchmark_comparison}, \Cref{tab:eval:jason_vs_vesnapro_matrix}, and \Cref{fig:eval:global_speedup} summarize the performance and memory advantages of \emph{VESNAPRO C++17} over \emph{Jason 3.3.0} across all five evaluation workbenches.
 
 \begin{table}[H]
     \centering
@@ -499,7 +540,7 @@ As shown in \Cref{tab:eval:wb5_scaling} and \Cref{fig:eval:wb4_wb5_unify_churn},
         \bottomrule
     \end{tabular}
     \end{adjustbox}
-    \caption{Head-to-head performance summary (\texttt{WB1}--\texttt{WB5}): \emph{Jason 3.3.0} vs.\ \emph{VESNAPRO}.}
+    \caption{Head-to-head performance summary (\texttt{WB1.1}--\texttt{WB5.3}): \emph{Jason 3.3.0} vs.\ \emph{VESNAPRO}.}
     \label{tab:benchmark_comparison}
     \label{tab:conclusion:benchmark_summary}
 \end{table}
@@ -511,34 +552,34 @@ As shown in \Cref{tab:eval:wb5_scaling} and \Cref{fig:eval:wb4_wb5_unify_churn},
     \begin{tabular}{llll}
         \toprule
         \rowcolor{tableheader}
-        Dimension & Jason 3.3.0 (Java 21) & VESNAPRO (\texttt{bdi\_core}) & Impact \\
+        Dimension (Tests) & Jason 3.3.0 (Java 21) & VESNAPRO (\texttt{bdi\_core}) & Impact \\
         \midrule
-        1. Variable Unification & Dynamic heap hash maps & Contiguous \texttt{std::vector<Node>} Union-Find & 3.3$\times$--13.1$\times$ compound, 54.5$\times$ list \\
+        1. Unification (\texttt{WB4.1}, \texttt{WB4.2}) & Dynamic heap hash maps & Contiguous \texttt{std::vector<Node>} Union-Find & 3.3$\times$--13.1$\times$ compound, 54.5$\times$ list \\
         \rowcolor{tablerowalt}
-        2. Plan \& SLD Execution & Dynamic AST interpreter \& iterators & AOT C++17 classes \& iterative stack SLD & 6.8$\times$--61.3$\times$ SLD, 5.3$\times$ 50-plan scan \\
-        3. Percept \& Intention Loop & Boxed literals \& synchronized queues & Flat \texttt{std::multimap} \& zero-copy Round-Robin & 6.1$\times$--39.1$\times$ churn, 125.4$\times$ intentions \\
+        2. Plan \& SLD (\texttt{WB3.2}, \texttt{WB3.3}) & Dynamic AST interpreter \& iterators & AOT C++17 classes \& iterative stack SLD & 6.8$\times$--61.3$\times$ SLD, 5.3$\times$ 50-plan scan \\
+        3. Percept \& Intentions (\texttt{WB5.1}, \texttt{WB5.2}) & Boxed literals \& synchronized queues & Flat \texttt{std::multimap} \& zero-copy Round-Robin & 6.1$\times$--39.1$\times$ churn, 125.4$\times$ intentions \\
         \rowcolor{tablerowalt}
-        4. Memory \& Lifecycle & $83.98\,\text{KB/ag}$ + Stop-the-World GC & $3.45\,\text{KB/ag}$ + deterministic RAII ($0\,\text{ms}$ GC) & 24.3$\times$ lower RAM, $14.5\times$ faster init \\
+        4. Memory \& Init (\texttt{WB2.1}, \texttt{WB2.2}) & $83.98\,\text{KB/ag}$ + Stop-the-World GC & $3.45\,\text{KB/ag}$ + deterministic RAII ($0\,\text{ms}$ GC) & 24.3$\times$ lower RAM, $14.5\times$ faster init \\
         \bottomrule
     \end{tabular}
     \end{adjustbox}
-    \caption{Architectural mechanisms and empirical gains: \emph{Jason 3.3.0} vs.\ \emph{VESNAPRO}.}
+    \caption{Architectural mechanisms and empirical gains (\texttt{WB1}--\texttt{WB5}): \emph{Jason 3.3.0} vs.\ \emph{VESNAPRO}.}
     \label{tab:eval:jason_vs_vesnapro_matrix}
 \end{table}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\linewidth]{images/global_speedup_by_workbench.pdf}
-    \caption{C++17 speedup factor across benchmarks ($N = 1,000$ agents).}
+    \includegraphics[width=\linewidth]{images/global_speedup_by_workbench.pdf}
+    \caption{C++17 speedup factor across benchmarks (\texttt{WB1.1}--\texttt{WB5.3}, $N = 1,000$ agents).}
     \label{fig:eval:global_speedup}
 \end{figure}
 
 \subsection{Key Architectural Performance Drivers}
 
-The empirical gains measured across \texttt{WB1}--\texttt{WB5} trace directly to four systems-level design choices:
+The performance gains observed across \texttt{WB1}--\texttt{WB5} are directly related to four main design choices:
 \begin{enumerate}
-    \item Contiguous Disjoint-Set Union-Find without Hash-Map Overhead: Eliminating \texttt{std::unordered\_map} from \texttt{bdi::UnionFind} in favor of a flat \texttt{std::vector<Node>} with Small String Optimization (SSO) and two-pass iterative path compression reduces \texttt{sizeof(Substitution)} to $24\,\text{Bytes}$ and avoids hash bucket cloning during SLD choice-point branching, driving 3.3$\times$--13.1$\times$ speedups on nested compound unification (\texttt{WB4.1}) and 6.8$\times$--61.3$\times$ speedups on deep SLD deduction (\texttt{WB3.2}).
-    \item Zero-Copy List Inspection and Move-Based Tail Binding: Removing redundant pre-unification tree equality checks (\texttt{*r1 == *r2}) on compound/list terms and introducing \texttt{get\_list\_elements\_ptr} plus rvalue move binding \texttt{UnionFind::bind(int, Term\&\&)} avoids temporary vector reallocations during \texttt{[Head|Tail]} deconstruction, delivering up to 54.5$\times$ faster list manipulation (\texttt{WB4.2}).
-    \item Ahead-of-Time Plan Synthesis vs.\ Dynamic AST Interpretation: Compiling AgentSpeak plans into native C++17 classes with inlined \texttt{switch(current\_step)} state machines eliminates dynamic AST traversal and polymorphic iterator allocation, yielding a 12.3$\times$--125.4$\times$ speedup on multi-intention round-robin stepping (\texttt{WB5.2}) and a 5.3$\times$--30.1$\times$ speedup on 50-plan library scans (\texttt{WB3.3}).
-    \item Deterministic RAII Memory Density: Packing cognitive state into contiguous buffers reduces per-agent heap consumption by 24.3$\times$ ($3.45\,\text{KB}$ vs.\ $83.98\,\text{KB}$ in \texttt{WB2.1}, or $16.87\,\text{MB}$ vs.\ $410.08\,\text{MB}$ for $5,000$ agents) while guaranteeing $0.0\,\text{ms}$ of Garbage Collection pause jitter by design.
+    \item \textbf{Contiguous Disjoint-Set Union-Find without Hash Maps:} Replacing \texttt{std::unordered\_map} in \texttt{bdi::UnionFind} with a flat \texttt{std::vector<Node>} and two-pass path compression reduces the size of \texttt{bdi::Substitution} to 24 bytes. It also avoids copying hash buckets during logic resolution branches. This leads to a 3.3$\times$ to 13.1$\times$ speedup on compound term unification (\texttt{WB4.1}) and a 6.8$\times$ to 61.3$\times$ speedup on recursive logic deduction (\texttt{WB3.2}).
+    \item \textbf{Zero-Copy List Inspection and Move Binding:} Eliminating redundant tree equality checks on compound and list terms, using direct pointer access for list elements, and moving newly constructed tail vectors directly into substitutions prevents temporary vector allocations during list deconstruction. This provides up to a 54.5$\times$ speedup in list processing (\texttt{WB4.2}).
+    \item \textbf{Ahead-of-Time Plan Compilation:} Compiling AgentSpeak plans into native C++17 classes with inlined \texttt{switch} state machines eliminates abstract syntax tree interpretation and dynamic iterator allocations. This yields a 12.3$\times$ to 125.4$\times$ speedup on multi-intention stepping (\texttt{WB5.2}) and a 5.3$\times$ to 30.1$\times$ speedup on 50-plan library searches (\texttt{WB3.3}).
+    \item \textbf{Predictable Memory Layout with RAII:} Storing agent data in compact memory structures reduces per-agent heap usage by 24.3$\times$ ($3.45\,\text{KB}$ vs.\ $83.98\,\text{KB}$ in \texttt{WB2.1}, or $16.87\,\text{MB}$ vs.\ $410.08\,\text{MB}$ for 5,000 agents). Furthermore, automatic RAII cleanup completely avoids the unpredictable pauses caused by Java Garbage Collection.
 \end{enumerate}

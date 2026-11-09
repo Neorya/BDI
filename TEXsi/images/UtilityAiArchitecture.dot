@@ -1,14 +1,13 @@
 digraph UtilityAiArchitecture {
-    rankdir=LR;
+    rankdir=TB;
     fontname="Helvetica";
-    fontsize=11;
+    fontsize=13;
     nodesep=0.35;
-    ranksep=0.5;
+    ranksep=0.45;
 
-    node [fontname="Helvetica", fontsize=9, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
-    edge [fontname="Helvetica", fontsize=8, color="#212529", fontcolor="#000000", arrowhead="vee"];
+    node [fontname="Helvetica", fontsize=11, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
+    edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
-    // Inputs
     subgraph cluster_inputs {
         label = "«package» Environmental Inputs";
         style = "filled";
@@ -20,29 +19,27 @@ digraph UtilityAiArchitecture {
         InAmmo   [label="{«input»\nAmmo Ratio|0.80 (High)}"];
     }
 
-    // Evaluator Curves
     subgraph cluster_evaluators {
         label = "«package» Utility Evaluators & Response Curves";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
 
-        EvalAttack [label="{«evaluator»\nAttack Evaluator|Linear Response Curve\lu = f(Dist, Ammo)\l}"];
-        EvalHeal   [label="{«evaluator»\nHeal Evaluator|Inverse Sigmoid Curve\lu = f(1 - Health)\l}"];
-        EvalFlee   [label="{«evaluator»\nFlee Evaluator|Exponential Curve\lu = f(Dist, 1 - Health)\l}"];
+        EvalAttack [label="{«evaluator»\nAttack Evaluator|Linear Curve: u = f(Dist, Ammo)\l}"];
+        EvalHeal   [label="{«evaluator»\nHeal Evaluator|Inverse Sigmoid: u = f(1 - Health)\l}"];
+        EvalFlee   [label="{«evaluator»\nFlee Evaluator|Exponential: u = f(Dist, 1 - Health)\l}"];
     }
 
-    // Action Selection
     subgraph cluster_selection {
         label = "«package» Action Arbitration";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
 
-        Scores    [label="{«aggregator»\nNormalized Scores|Attack: 0.45\lHeal: 0.91 (Winner)\lFlee: 0.68\l}"];
+        Scores    [label="{«aggregator»\nNormalized Scores|Attack: 0.45  |  Heal: 0.91 (Winner)  |  Flee: 0.68\l}"];
         ActionWin [label="{«selected action»\nArgmax Selection|ApplyMedkit (u = 0.91)}", fillcolor="#e9ecef", penwidth=1.5];
 
-        Scores -> ActionWin [label="highest score", penwidth=1.3];
+        Scores -> ActionWin [label=" highest score", penwidth=1.3];
     }
 
     InDist -> EvalAttack;
@@ -51,7 +48,7 @@ digraph UtilityAiArchitecture {
     InHealth -> EvalFlee;
     InDist -> EvalFlee;
 
-    EvalAttack -> Scores [label="0.45"];
-    EvalHeal -> Scores [label="0.91", penwidth=1.3];
-    EvalFlee -> Scores [label="0.68"];
+    EvalAttack -> Scores [label=" 0.45"];
+    EvalHeal -> Scores [label=" 0.91", penwidth=1.3];
+    EvalFlee -> Scores [label=" 0.68"];
 }

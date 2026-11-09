@@ -1,9 +1,11 @@
 digraph TranspilerTheoryPipeline {
-    rankdir=LR;
+    rankdir=TB;
     fontname="Helvetica";
-    fontsize=11;
-    node [shape=record, fontname="Helvetica", fontsize=9, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
-    edge [fontname="Helvetica", fontsize=9, color="#212529", fontcolor="#000000", arrowhead="vee"];
+    fontsize=13;
+    nodesep=0.35;
+    ranksep=0.42;
+    node [shape=record, fontname="Helvetica", fontsize=11, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
+    edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_source {
         label = "«package» Input Declarative Source";
@@ -19,11 +21,11 @@ digraph TranspilerTheoryPipeline {
         fillcolor = "#f8f9fa";
         color = "#212529";
 
-        Lexer    [label="{«stage 1»\nLexical Analysis|DFA Tokenizer\lDiscards Whitespace\l}"];
-        Parser   [label="{«stage 2»\nSyntactic Analysis|LALR(1) / Earley Parser\lCFG Production Rules\l}"];
-        AST      [label="{«stage 3»\nAST Construction|Concrete to Abstract Tree\lTerm &amp; Literal Hierarchy\l}"];
-        Semantic [label="{«stage 4»\nSemantic Analysis|Scope &amp; Type Checking\lContext Normalization\l}"];
-        Codegen  [label="{«stage 5»\nTemplate Code Generator|Jinja2 Engine\lC++17 Class Synthesizer\l}"];
+        Lexer    [label="{«stage 1» Lexical Analysis|DFA Tokenizer &amp; Whitespace Filtering\l}"];
+        Parser   [label="{«stage 2» Syntactic Analysis|LALR(1) Parser &amp; CFG Production Rules\l}"];
+        AST      [label="{«stage 3» AST Construction|Concrete to Abstract Term &amp; Literal Tree\l}"];
+        Semantic [label="{«stage 4» Semantic Analysis|Scope Checking &amp; Context Normalization\l}"];
+        Codegen  [label="{«stage 5» Template Code Generator|Jinja2 Engine &amp; C++17 Class Synthesizer\l}"];
     }
 
     subgraph cluster_target {
@@ -35,11 +37,11 @@ digraph TranspilerTheoryPipeline {
         MainCpp  [label="{«artifact»\nmain.cpp / bindings.cpp|Agent Initialization\l}"];
     }
 
-    ASL -> Lexer [label="Character Stream"];
-    Lexer -> Parser [label="Token Stream"];
-    Parser -> AST [label="Derivation Tree"];
-    AST -> Semantic [label="Abstract Tree"];
-    Semantic -> Codegen [label="Decorated IR"];
-    Codegen -> PlansCpp [label="Emit C++ Plan Bodies"];
-    Codegen -> MainCpp [label="Emit Engine Bindings"];
+    ASL -> Lexer [label=" Character Stream"];
+    Lexer -> Parser [label=" Token Stream"];
+    Parser -> AST [label=" Derivation Tree"];
+    AST -> Semantic [label=" Abstract Tree"];
+    Semantic -> Codegen [label=" Decorated IR"];
+    Codegen -> PlansCpp [label=" Emit C++ Plan Bodies"];
+    Codegen -> MainCpp [label=" Emit Engine Bindings"];
 }

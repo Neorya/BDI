@@ -1,8 +1,11 @@
 digraph MemoryLayout {
-    rankdir=LR;
+    rankdir=TB;
     fontname="Helvetica";
-    node [shape=record, fontname="Helvetica", fontsize=9, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.1];
-    edge [fontname="Helvetica", fontsize=8, color="#212529", fontcolor="#000000", arrowhead="vee"];
+    fontsize=13;
+    nodesep=0.35;
+    ranksep=0.45;
+    node [shape=record, fontname="Helvetica", fontsize=11, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
+    edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_oop {
         label = "«memory layout» Traditional OOP (Java / Sparse Heap - Cache Thrashing)";
@@ -12,8 +15,8 @@ digraph MemoryLayout {
         NodeA [label="{Agent Object A | ptr_beliefs | ptr_plans | ptr_intentions}"];
         NodeB [label="{Heap Node B | Literal('pos') | args [10, 20]}"];
         NodeC [label="{Heap Node C | Plan vptr | context_tree}"];
-        NodeA -> NodeB [label="L1/L2 cache miss", style=dashed];
-        NodeA -> NodeC [label="L1/L2 cache miss", style=dashed];
+        NodeA -> NodeB [label=" L1/L2 cache miss", style=dashed];
+        NodeA -> NodeC [label=" L1/L2 cache miss", style=dashed];
     }
 
     subgraph cluster_dod {
@@ -23,4 +26,7 @@ digraph MemoryLayout {
         color = "#212529";
         ContigTable [label="{<f0> Node 0 | <f1> Node 1 | <f2> Node 2 | <f3> Node 3 | <f4> Node 4 | <f5> ...} | {64-byte Hardware Cache Line | Contiguous std::vector\<Node\> | Hardware Prefetcher Active}", fillcolor="#e9ecef"];
     }
+
+    NodeB -> ContigTable [style=invis];
+    NodeC -> ContigTable [style=invis];
 }

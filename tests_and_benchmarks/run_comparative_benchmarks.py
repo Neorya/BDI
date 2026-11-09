@@ -443,7 +443,7 @@ class SvgChartBuilder:
                 gy = map_y(val)
                 out.append(f'<line x1="{px0:.1f}" y1="{gy:.1f}" x2="{px0 + pw:.1f}" y2="{gy:.1f}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>')
                 lbl = f"{val:g}" if val >= 0.01 else f"10^{exp}"
-                out.append(f'<text x="{px0 - 8:.1f}" y="{gy + 4:.1f}" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">{lbl}</text>')
+                out.append(f'<text x="{px0 - 8:.1f}" y="{gy + 4:.1f}" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#334155">{lbl}</text>')
         else:
             steps = 5
             for s in range(steps + 1):
@@ -451,28 +451,26 @@ class SvgChartBuilder:
                 gy = map_y(val)
                 out.append(f'<line x1="{px0:.1f}" y1="{gy:.1f}" x2="{px0 + pw:.1f}" y2="{gy:.1f}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>')
                 lbl = f"{val:.1f}" if y_max < 50 else f"{val:.0f}"
-                out.append(f'<text x="{px0 - 8:.1f}" y="{gy + 4:.1f}" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">{lbl}</text>')
+                out.append(f'<text x="{px0 - 8:.1f}" y="{gy + 4:.1f}" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#334155">{lbl}</text>')
 
         # X grid & ticks
         if log_x:
-            shown_x = [x for x in x_vals if x in (1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000)]
+            shown_x = [x for x in x_vals if x in (1, 10, 50, 100, 500, 1000, 5000)]
         else:
-            shown_x = [x for x in x_vals if x in (1, 500, 1000, 2500, 5000)]
+            shown_x = [x for x in x_vals if x in (1, 1000, 2500, 5000)]
         for xv in shown_x:
             gx = map_x(xv)
             out.append(f'<line x1="{gx:.1f}" y1="{py0:.1f}" x2="{gx:.1f}" y2="{py0 + ph:.1f}" stroke="#EDF2F7" stroke-width="1"/>')
             out.append(f'<line x1="{gx:.1f}" y1="{py0 + ph:.1f}" x2="{gx:.1f}" y2="{py0 + ph + 4:.1f}" stroke="#475569" stroke-width="1"/>')
-            if log_x and pw < 380 and xv in (25, 250):
-                continue
-            out.append(f'<text x="{gx:.1f}" y="{py0 + ph + 16:.1f}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#334155">{xv}</text>')
+            out.append(f'<text x="{gx:.1f}" y="{py0 + ph + 17:.1f}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#334155">{xv}</text>')
 
         # Threshold lines
         if thresholds:
             for t_val, t_label, t_col in thresholds:
                 if y_min <= t_val <= y_max:
                     ty = map_y(t_val)
-                    out.append(f'<line x1="{px0:.1f}" y1="{ty:.1f}" x2="{px0 + pw:.1f}" y2="{ty:.1f}" stroke="{t_col}" stroke-width="1.6" stroke-dasharray="6,4"/>')
-                    out.append(f'<text x="{px0 + 6:.1f}" y="{ty - 4:.1f}" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.5" fill="{t_col}">{cls._escape(t_label)}</text>')
+                    out.append(f'<line x1="{px0:.1f}" y1="{ty:.1f}" x2="{px0 + pw:.1f}" y2="{ty:.1f}" stroke="{t_col}" stroke-width="1.8" stroke-dasharray="6,4"/>')
+                    out.append(f'<text x="{px0 + 6:.1f}" y="{ty - 5:.1f}" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="{t_col}">{cls._escape(t_label)}</text>')
 
         # Shaded error bands (+/- 1 std)
         def draw_series(xs, ys, errs, color, is_dashed=False):
@@ -492,19 +490,19 @@ class SvgChartBuilder:
 
             path_d = "M " + " L ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
             dash = 'stroke-dasharray="5,3"' if is_dashed else ""
-            out.append(f'<path d="{path_d}" fill="none" stroke="{color}" stroke-width="2.4" {dash}/>')
+            out.append(f'<path d="{path_d}" fill="none" stroke="{color}" stroke-width="2.6" {dash}/>')
             for px, py in pts:
-                out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.6" fill="{color}" stroke="#FFFFFF" stroke-width="1"/>')
+                out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.0" fill="{color}" stroke="#FFFFFF" stroke-width="1.2"/>')
 
         draw_series(x_vals, y_jason, err_jason, cls.COLOR_JASON, is_dashed=False)
         draw_series(x_vals, y_vesna, err_vesna, cls.COLOR_VESNA, is_dashed=False)
 
         # Titles & Axis labels
-        out.append(f'<text x="{px0 + pw / 2:.1f}" y="{y0 + 22:.1f}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#0F172A">{cls._escape(title)}</text>')
-        out.append(f'<text x="{px0 + pw / 2:.1f}" y="{y0 + h - 10:.1f}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#1E293B">Number of Concurrent BDI Agents (N)</text>')
+        out.append(f'<text x="{px0 + pw / 2:.1f}" y="{y0 + 22:.1f}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#0F172A">{cls._escape(title)}</text>')
+        out.append(f'<text x="{px0 + pw / 2:.1f}" y="{y0 + h - 8:.1f}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#1E293B">Number of Concurrent BDI Agents (N)</text>')
         yc = py0 + ph / 2
-        xc = x0 + 18
-        out.append(f'<text x="{xc:.1f}" y="{yc:.1f}" text-anchor="middle" transform="rotate(-90 {xc:.1f} {yc:.1f})" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#1E293B">{cls._escape(y_label)}</text>')
+        xc = x0 + 16
+        out.append(f'<text x="{xc:.1f}" y="{yc:.1f}" text-anchor="middle" transform="rotate(-90 {xc:.1f} {yc:.1f})" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#1E293B">{cls._escape(y_label)}</text>')
 
         return "\n".join(out)
 
@@ -512,13 +510,13 @@ class SvgChartBuilder:
     def render_legend(cls, x: float, y: float) -> str:
         return f"""
         <g transform="translate({x:.1f}, {y:.1f})">
-          <rect x="0" y="0" width="380" height="28" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
-          <line x1="14" y1="14" x2="40" y2="14" stroke="{cls.COLOR_VESNA}" stroke-width="2.6"/>
-          <circle cx="27" cy="14" r="3.8" fill="{cls.COLOR_VESNA}" stroke="#FFF" stroke-width="1"/>
-          <text x="48" y="18" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" fill="#0F172A">VESNAPRO (C++17)</text>
-          <line x1="195" y1="14" x2="221" y2="14" stroke="{cls.COLOR_JASON}" stroke-width="2.6"/>
-          <circle cx="208" cy="14" r="3.8" fill="{cls.COLOR_JASON}" stroke="#FFF" stroke-width="1"/>
-          <text x="229" y="18" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" fill="#0F172A">Jason 3.3.0 (Java 21)</text>
+          <rect x="0" y="0" width="420" height="30" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+          <line x1="14" y1="15" x2="42" y2="15" stroke="{cls.COLOR_VESNA}" stroke-width="2.8"/>
+          <circle cx="28" cy="15" r="4.2" fill="{cls.COLOR_VESNA}" stroke="#FFF" stroke-width="1"/>
+          <text x="50" y="20" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#0F172A">VESNAPRO (C++17)</text>
+          <line x1="215" y1="15" x2="243" y2="15" stroke="{cls.COLOR_JASON}" stroke-width="2.8"/>
+          <circle cx="229" cy="15" r="4.2" fill="{cls.COLOR_JASON}" stroke="#FFF" stroke-width="1"/>
+          <text x="251" y="20" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#0F172A">Jason 3.3.0 (Java 21)</text>
         </g>
         """
 
@@ -558,8 +556,8 @@ def generate_all_charts(summary_rows: List[Dict], plots_dir: Path) -> List[Path]
         svg = [
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
             f'<rect width="{w}" height="{h}" fill="#FFFFFF"/>',
-            f'<text x="{w/2}" y="26" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#0F172A">WB1.5: Frame Time vs. Real-Time Budgets</text>',
-            SvgChartBuilder.render_legend(w / 2 - 190, 36),
+            f'<text x="{w/2}" y="26" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0F172A">WB1.5: Frame Time vs. Real-Time Budgets</text>',
+            SvgChartBuilder.render_legend(w / 2 - 210, 36),
             SvgChartBuilder.render_subplot_panel(
                 10, 72, 475, 375,
                 "Log-Log Scale (1 to 5,000 Agents)",
@@ -594,8 +592,8 @@ def generate_all_charts(summary_rows: List[Dict], plots_dir: Path) -> List[Path]
         svg = [
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
             f'<rect width="{w}" height="{h}" fill="#FFFFFF"/>',
-            f'<text x="{w/2}" y="26" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#0F172A">WB1: Scaling Across Deliberative Phases</text>',
-            SvgChartBuilder.render_legend(w / 2 - 190, 36),
+            f'<text x="{w/2}" y="26" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0F172A">WB1: Scaling Across Deliberative Phases</text>',
+            SvgChartBuilder.render_legend(w / 2 - 210, 36),
         ]
         coords = [(10, 72), (495, 72), (10, 415), (495, 415)]
         for (tname, title), (cx, cy) in zip(wb1_phases, coords):
@@ -628,8 +626,8 @@ def generate_all_charts(summary_rows: List[Dict], plots_dir: Path) -> List[Path]
         svg = [
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
             f'<rect width="{w}" height="{h}" fill="#FFFFFF"/>',
-            f'<text x="{w/2}" y="26" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#0F172A">WB2: Swarm Dynamic Heap Scaling (1 to 5,000 Agents)</text>',
-            SvgChartBuilder.render_legend(w / 2 - 190, 36),
+            f'<text x="{w/2}" y="26" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0F172A">WB2: Swarm Dynamic Heap Scaling (1 to 5,000 Agents)</text>',
+            SvgChartBuilder.render_legend(w / 2 - 210, 36),
             SvgChartBuilder.render_subplot_panel(
                 10, 72, 475, 375,
                 "2.1 Idle Swarm Heap (Log-Log MB)",
@@ -662,8 +660,8 @@ def generate_all_charts(summary_rows: List[Dict], plots_dir: Path) -> List[Path]
         svg = [
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
             f'<rect width="{w}" height="{h}" fill="#FFFFFF"/>',
-            f'<text x="{w/2}" y="26" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#0F172A">WB3: Cognitive Stress-Testing Scalability</text>',
-            SvgChartBuilder.render_legend(w / 2 - 190, 36),
+            f'<text x="{w/2}" y="26" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0F172A">WB3: Cognitive Stress-Testing Scalability</text>',
+            SvgChartBuilder.render_legend(w / 2 - 210, 36),
         ]
         coords = [(10, 72), (495, 72), (10, 415), (495, 415)]
         for (tname, title), (cx, cy) in zip(wb3_tests, coords):
@@ -696,8 +694,8 @@ def generate_all_charts(summary_rows: List[Dict], plots_dir: Path) -> List[Path]
         svg = [
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
             f'<rect width="{w}" height="{h}" fill="#FFFFFF"/>',
-            f'<text x="{w/2}" y="26" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#0F172A">WB4 &amp; WB5: Unification, Lists &amp; Perception Churn</text>',
-            SvgChartBuilder.render_legend(w / 2 - 190, 36),
+            f'<text x="{w/2}" y="26" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0F172A">WB4 &amp; WB5: Unification, Lists &amp; Perception Churn</text>',
+            SvgChartBuilder.render_legend(w / 2 - 210, 36),
         ]
         coords = [(10, 72), (495, 72), (10, 415), (495, 415)]
         for (tname, title), (cx, cy) in zip(wb45_tests, coords):
@@ -734,8 +732,8 @@ def generate_all_charts(summary_rows: List[Dict], plots_dir: Path) -> List[Path]
 
     if bars:
         w = 920
-        row_h = 30
-        pad_t, pad_b, pad_l, pad_r = 68, 45, 325, 85
+        row_h = 34
+        pad_t, pad_b, pad_l, pad_r = 72, 48, 345, 95
         h = pad_t + pad_b + len(bars) * row_h
         pw = w - pad_l - pad_r
         max_sp = max(max(b[1] for b in bars) * 1.12, 10.0)
@@ -743,23 +741,23 @@ def generate_all_charts(summary_rows: List[Dict], plots_dir: Path) -> List[Path]
         svg = [
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
             f'<rect width="{w}" height="{h}" fill="#FFFFFF"/>',
-            f'<text x="{w/2}" y="28" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#0F172A">VESNAPRO C++17 Speedup vs. Jason 3.3.0 (N = {target_n} Agents)</text>',
-            f'<text x="{w/2}" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" fill="#475569">Execution Speedup (x faster) &amp; Heap Memory Reduction (x lower)</text>',
+            f'<text x="{w/2}" y="28" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0F172A">VESNAPRO C++17 Speedup vs. Jason 3.3.0 (N = {target_n} Agents)</text>',
+            f'<text x="{w/2}" y="50" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#475569">Execution Speedup (x faster) &amp; Heap Memory Reduction (x lower)</text>',
             f'<rect x="{pad_l}" y="{pad_t}" width="{pw}" height="{len(bars)*row_h}" fill="#FAFAFC" stroke="#CBD5E1" stroke-width="1"/>',
         ]
         for s in range(6):
             val = (max_sp / 5) * s
             gx = pad_l + (val / max_sp) * pw
             svg.append(f'<line x1="{gx:.1f}" y1="{pad_t}" x2="{gx:.1f}" y2="{pad_t + len(bars)*row_h}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>')
-            svg.append(f'<text x="{gx:.1f}" y="{pad_t + len(bars)*row_h + 18}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">{val:.0f}x</text>')
+            svg.append(f'<text x="{gx:.1f}" y="{pad_t + len(bars)*row_h + 20}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#334155">{val:.0f}x</text>')
 
         for idx, (lbl, val, col) in enumerate(bars):
             by = pad_t + idx * row_h + 5
             bh = row_h - 10
             bw = max(2.0, (val / max_sp) * pw)
-            svg.append(f'<text x="{pad_l - 10}" y="{by + bh - 4}" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#1E293B">{SvgChartBuilder._escape(lbl)}</text>')
+            svg.append(f'<text x="{pad_l - 10}" y="{by + bh - 5}" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#1E293B">{SvgChartBuilder._escape(lbl)}</text>')
             svg.append(f'<rect x="{pad_l}" y="{by}" width="{bw:.1f}" height="{bh}" rx="3" fill="{col}"/>')
-            svg.append(f'<text x="{pad_l + bw + 6:.1f}" y="{by + bh - 4}" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#0F172A">{val:.1f}x</text>')
+            svg.append(f'<text x="{pad_l + bw + 6:.1f}" y="{by + bh - 5}" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">{val:.1f}x</text>')
 
         svg.append("</svg>")
         out_base = plots_dir / "global_speedup_by_workbench"
