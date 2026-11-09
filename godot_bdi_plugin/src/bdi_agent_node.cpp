@@ -1,6 +1,8 @@
 #include "bdi_agent_node.hpp"
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
+#include <chrono>
+#include <cctype>
 
 #include "../generated/generated_bdi_register.hpp"
 
@@ -194,6 +196,15 @@ void BDIAgentNative::_bind_methods() {
     ClassDB::bind_method(D_METHOD("remove_belief", "functor", "args"), &BDIAgentNative::remove_belief);
     ClassDB::bind_method(D_METHOD("check_belief", "functor", "args"), &BDIAgentNative::check_belief);
     ClassDB::bind_method(D_METHOD("post_event", "trigger_type", "functor", "args"), &BDIAgentNative::post_event);
+    ClassDB::bind_method(D_METHOD("send_fipa_message", "receiver", "performative", "functor", "args"), &BDIAgentNative::send_fipa_message);
+
+    // Register live debugging and telemetry introspection methods
+    ClassDB::bind_method(D_METHOD("get_beliefs_list"), &BDIAgentNative::get_beliefs_list);
+    ClassDB::bind_method(D_METHOD("get_events_list"), &BDIAgentNative::get_events_list);
+    ClassDB::bind_method(D_METHOD("get_intentions_list"), &BDIAgentNative::get_intentions_list);
+    ClassDB::bind_method(D_METHOD("get_last_cycle_usec"), &BDIAgentNative::get_last_cycle_usec);
+    ClassDB::bind_method(D_METHOD("get_total_cycles"), &BDIAgentNative::get_total_cycles);
+    ClassDB::bind_method(D_METHOD("step_cycle"), &BDIAgentNative::step_cycle);
 
     // Expose properties visible in the Godot Inspector
     ADD_PROPERTY(PropertyInfo(Variant::STRING, "agent_name"), "set_agent_name", "get_agent_name");
@@ -238,8 +249,25 @@ void BDIAgentNative::_ready() {
     std::string name_std = agent_name.utf8().get_data();
     agent = new bdi::Agent(name_std);
 
-    // Configure plans and beliefs from the transpiler-generated file
-    if (!setup_agent_by_name(name_std, agent, this)) {
+    // Configure plans and beliefs from the transpiler-generated file.
+    // Supports numbered swarm instances (e.g. "miner_1" -> fallback template "miner").
+    bool configured = setup_agent_by_name(name_std, agent, this);
+    if (!configured) {
+        size_t pos = name_std.find_last_of('_');
+        if (pos != std::string::npos && pos + 1 < name_std.size()) {
+            bool all_digits = true;
+            for (size_t k = pos + 1; k < name_std.size(); ++k) {
+                if (!std::isdigit(static_cast<unsigned char>(name_std[k]))) {
+                    all_digits = false;
+                    break;
+                }
+            }
+            if (all_digits) {
+                configured = setup_agent_by_name(name_std.substr(0, pos), agent, this);
+            }
+        }
+    }
+    if (!configured) {
         UtilityFunctions::printerr("[BDI Plugin] Unable to find generated configuration for agent: ", agent_name);
     }
 
@@ -264,10 +292,14 @@ void BDIAgentNative::_process(double delta) {
     }
     if (!active || !agent) return;
 
+    auto t0 = std::chrono::high_resolution_clock::now();
     // Execute agent reasoning cycles for each frame
     for (int i = 0; i < cycles_per_frame; ++i) {
         agent->reasoningCycle();
+        total_cycles++;
     }
+    auto t1 = std::chrono::high_resolution_clock::now();
+    last_cycle_usec = std::chrono::duration<double, std::micro>(t1 - t0).count();
 }
 
 /**
@@ -403,6 +435,65 @@ void BDIAgentNative::post_event(const String& trigger_type, const String& functo
     
     // Create and insert new event into the agent's Event Queue for next cycle processing
     agent->postEvent(bdi::Event(tr_std, func_std, terms));
+}
+
+void BDIAgentNative::send_fipa_message(const String& receiver, const String& performative, const String& functor, const Array& args) {
+    if (!agent) return;
+    std::string rec_std = receiver.utf8().get_data();
+    std::string perf_std = performative.utf8().get_data();
+    std::string func_std = functor.utf8().get_data();
+    std::vector<bdi::Term> terms;
+    for (int i = 0; i < args.size(); ++i) {
+        terms.push_back(variant_to_bdi_term(args[i]));
+    }
+    bdi::Term content = bdi::Term(bdi::Literal(func_std, terms));
+    if (rec_std == "*" || rec_std == "broadcast") {
+        bdi::Message msg{ agent->getName(), "", perf_std, content };
+        bdi::Agent::broadcastMessage(msg);
+    } else {
+        bdi::Agent* target = bdi::Agent::get_agent(rec_std);
+        if (target) {
+            bdi::Message msg{ agent->getName(), rec_std, perf_std, content };
+            target->postMessage(msg);
+        }
+    }
+}
+
+Array BDIAgentNative::get_beliefs_list() const {
+    Array arr;
+    if (!agent) return arr;
+    for (const auto& s : agent->getBeliefStrings()) {
+        arr.push_back(String(s.c_str()));
+    }
+    return arr;
+}
+
+Array BDIAgentNative::get_events_list() const {
+    Array arr;
+    if (!agent) return arr;
+    for (const auto& s : agent->getEventQueueStrings()) {
+        arr.push_back(String(s.c_str()));
+    }
+    return arr;
+}
+
+Array BDIAgentNative::get_intentions_list() const {
+    Array arr;
+    if (!agent) return arr;
+    for (const auto& s : agent->getIntentionStrings()) {
+        arr.push_back(String(s.c_str()));
+    }
+    return arr;
+}
+
+double BDIAgentNative::step_cycle() {
+    if (!agent) return 0.0;
+    auto t0 = std::chrono::high_resolution_clock::now();
+    agent->reasoningCycle();
+    total_cycles++;
+    auto t1 = std::chrono::high_resolution_clock::now();
+    last_cycle_usec = std::chrono::duration<double, std::micro>(t1 - t0).count();
+    return last_cycle_usec;
 }
 
 /**

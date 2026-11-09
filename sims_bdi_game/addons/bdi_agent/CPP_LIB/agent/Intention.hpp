@@ -241,6 +241,30 @@ public:
      * @return True if there is at least one failed goal with the given functor.
     */
     bool has_failed_goal(const std::string& functor) const override;
+
+    /**
+     * @brief Returns a formatted debug summary of this intention, including trigger, MGU variable bindings, and state.
+     * @return Formatted debug string.
+     */
+    std::string to_debug_string() {
+        std::string s = triggering_event.trigger_type + triggering_event.literal.to_string();
+        auto binds = subst.get_bindings();
+        if (!binds.empty()) {
+            s += " | MGU{";
+            for (size_t i = 0; i < binds.size(); ++i) {
+                s += binds[i].first + "=" + binds[i].second.to_string() + (i + 1 == binds.size() ? "" : ", ");
+            }
+            s += "}";
+        }
+        if (action_started && !action_completed) {
+            s += " [WAITING_HANDLE]";
+        } else if (wake_up_time > 0) {
+            s += " [SUSPENDED_TIMER]";
+        } else {
+            s += " [RUNNING]";
+        }
+        return s;
+    }
 };
 
 } 

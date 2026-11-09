@@ -471,6 +471,38 @@ public:
         });
         intentions.erase(it, intentions.end());
     }
+
+    /**
+     * @brief Returns all active beliefs in the BeliefBase as strings for live debugging.
+     */
+    std::vector<std::string> getBeliefStrings() const {
+        return belief_base.get_all_facts_strings();
+    }
+
+    /**
+     * @brief Returns all pending events in the Event Queue as strings for live debugging.
+     */
+    std::vector<std::string> getEventQueueStrings() const {
+        std::lock_guard<std::mutex> lock(event_queue_mutex);
+        std::vector<std::string> out;
+        out.reserve(event_queue.size());
+        for (const auto& e : event_queue) {
+            out.push_back(e.trigger_type + e.literal.to_string());
+        }
+        return out;
+    }
+
+    /**
+     * @brief Returns all active intentions and their Union-Find bindings as strings for live debugging.
+     */
+    std::vector<std::string> getIntentionStrings() {
+        std::vector<std::string> out;
+        out.reserve(intentions.size());
+        for (const auto& inten : intentions) {
+            if (inten) out.push_back(inten->to_debug_string());
+        }
+        return out;
+    }
 };
 
 inline void Intention::post_event(const Event& e) { owner->postEvent(e); }
@@ -507,19 +539,7 @@ inline bool Intention::has_failed_goal(const std::string& functor) const {
     return false; 
 }
 
-/** 
- * @brief This function is used for interact with the environment from 
- * the agent 
- * @param action The action to execute 
- * @param args The arguments of the action 
-*/
 inline void Intention::act_on_environment(const std::string& action, const std::vector<Term>& args) {
-    // call the callback function for environment actions
-    // The callback is a function pointer that is set by the user
-    // it handles the actual interaction with the environment
-    // If that exists we execute it and set the action as not completed
-    // and set the action status as started but not failed or completed
-    // Otherwise we print a message and set the action as completed
     if (owner && owner->env_action_callback) {
         action_started = true;
         action_completed = false;
@@ -536,19 +556,35 @@ inline void Intention::act_on_environment(const std::string& action, const std::
     }
 }
 
+/**
+ * @brief Executes the AgentSpeak internal action: .send(Receiver, Performative, Content)
+ * 
+ * Implements direct asynchronous point-to-point communication between agents following
+ * the FIPA-ACL protocol. Queries the global agent directory for the target recipient
+ * and pushes the constructed Message into the target agent's mailbox queue.
+ * 
+ * @param ctx The calling agent context identifying the sender.
+ * @param args Vector of terms: [Receiver, Performative, Content].
+ * @param subst The current variable substitution environment.
+ * @return true if the arguments are valid and message is dispatched; false otherwise.
+ */
 inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    // Validate argument boundary constraints (requires Receiver, Performative, Content)
     if (args.size() < 3) return false;
 
-    std::string receiver = find_root(args[0], subst).as_string();
+    // Resolve root values for recipient name, performative, and payload content
+    std::string receiver     = find_root(args[0], subst).as_string();
     std::string performative = find_root(args[1], subst).as_string();
-    Term content = find_root(args[2], subst);
+    Term content             = find_root(args[2], subst);
 
+    // Diagnostic logging of the outgoing communicative act
     {
         std::lock_guard<std::mutex> lock(global_io_mutex);
-        std::cout << "[SEND] Da: " << ctx.get_agent_name() << " A: " << receiver 
-                  << " Perf: " << performative << " Contenuto: " << content.to_string() << std::endl;
+        std::cout << "[SEND] From: " << ctx.get_agent_name() << " To: " << receiver 
+                  << " Perf: " << performative << " Content: " << content.to_string() << std::endl;
     }
 
+    // Query directory to locate recipient agent instance and dispatch message
     Agent* target = Agent::get_agent(receiver);
     if (target) {
         Message msg{ ctx.get_agent_name(), receiver, performative, content };
@@ -557,24 +593,39 @@ inline bool action_send(AgentContext& ctx, const std::vector<Term>& args, Substi
     return true;
 }
 
+/**
+ * @brief Executes the AgentSpeak internal action: .broadcast(Performative, Content)
+ * 
+ * Implements broadcast communication to all currently registered active agents
+ * in the system directory, delivering the message to every peer's mailbox queue.
+ * 
+ * @param ctx The calling agent context identifying the sender.
+ * @param args Vector of terms: [Performative, Content].
+ * @param subst The current variable substitution environment.
+ * @return true if the arguments are valid and broadcast is dispatched; false otherwise.
+ */
 inline bool action_broadcast(AgentContext& ctx, const std::vector<Term>& args, Substitution& subst) {
+    // Validate argument boundary constraints (requires Performative and Content)
     if (args.size() < 2) return false;
 
+    // Resolve root values for performative and payload content
     std::string performative = find_root(args[0], subst).as_string();
-    Term content = find_root(args[1], subst);
+    Term content             = find_root(args[1], subst);
 
+    // Diagnostic logging of broadcast dispatch
     {
         std::lock_guard<std::mutex> lock(global_io_mutex);
-        std::cout << "[BROADCAST] Da: " << ctx.get_agent_name() << " Perf: " << performative 
-                  << " Contenuto: " << content.to_string() << std::endl;
+        std::cout << "[BROADCAST] From: " << ctx.get_agent_name() << " Perf: " << performative 
+                  << " Content: " << content.to_string() << std::endl;
     }
 
+    // Broadcast message across all registered agents in the global directory
     Message msg{ ctx.get_agent_name(), "", performative, content };
     Agent::broadcastMessage(msg);
 
     return true;
 }
 
-} 
+}
 
-#endif
+#endif // BDI_AGENT_HPP

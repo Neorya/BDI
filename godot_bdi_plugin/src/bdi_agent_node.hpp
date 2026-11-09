@@ -88,6 +88,8 @@ private:
     String agent_name = "cleaner_robot"; ///< Unique name of the agent associated with the generated .asl files.
     int cycles_per_frame = 1;            ///< Number of BDI steps executed at each game loop tick (_process).
     bool active = true;                  ///< Activation state of the agent's reasoning.
+    double last_cycle_usec = 0.0;        ///< Execution time in microseconds of the most recent reasoning cycle pass.
+    int64_t total_cycles = 0;            ///< Total number of reasoning cycles executed by this native agent.
 
     bdi::Agent* agent = nullptr;         ///< Pointer to the underlying C++ BDI agent instance.
 
@@ -184,6 +186,41 @@ public:
      * @param args List of associated arguments.
      */
     void post_event(const String& trigger_type, const String& functor, const Array& args);
+
+    /**
+     * @brief Sends a FIPA-ACL message directly to another C++ BDI agent in the global directory.
+     */
+    void send_fipa_message(const String& receiver, const String& performative, const String& functor, const Array& args);
+
+    /**
+     * @brief Returns all current beliefs in the C++ BeliefBase as a Godot Array of Strings.
+     */
+    Array get_beliefs_list() const;
+
+    /**
+     * @brief Returns all pending events in the C++ Event Queue as a Godot Array of Strings.
+     */
+    Array get_events_list() const;
+
+    /**
+     * @brief Returns all active intentions (including Union-Find MGU bindings) as a Godot Array of Strings.
+     */
+    Array get_intentions_list() const;
+
+    /**
+     * @brief Returns the duration in microseconds of the last reasoning cycle pass.
+     */
+    double get_last_cycle_usec() const { return last_cycle_usec; }
+
+    /**
+     * @brief Returns the total number of reasoning cycles executed since _ready().
+     */
+    int64_t get_total_cycles() const { return total_cycles; }
+
+    /**
+     * @brief Executes a single manual reasoning cycle (for step-by-step debugging) and returns elapsed microseconds.
+     */
+    double step_cycle();
 
     /**
      * @brief Internally manages the emission of BDI external actions towards GDScript.

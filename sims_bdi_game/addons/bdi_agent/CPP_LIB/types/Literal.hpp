@@ -1,6 +1,7 @@
 /**
  * @file Literal.hpp
  * @brief Complex predicate/logical functor structure.
+ * This class is composed 
  */
 
 #ifndef BDI_LITERAL_HPP

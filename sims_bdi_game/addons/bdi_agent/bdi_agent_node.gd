@@ -85,3 +85,52 @@ func check_belief(functor: String, args: Array) -> bool:
 func post_event(trigger_type: String, functor: String, args: Array):
 	if _cpp_node and _cpp_node.has_method("post_event"):
 		_cpp_node.call("post_event", trigger_type, functor, args)
+
+
+# Invia un messaggio FIPA-ACL direttamente a un altro agente C++ (o "*" per broadcast)
+func send_fipa_message(receiver: String, performative: String, functor: String, args: Array):
+	if _cpp_node and _cpp_node.has_method("send_fipa_message"):
+		_cpp_node.call("send_fipa_message", receiver, performative, functor, args)
+
+
+# Restituisce la lista di tutte le credenze attualmente nella BeliefBase C++
+func get_beliefs_list() -> Array:
+	if _cpp_node and _cpp_node.has_method("get_beliefs_list"):
+		return _cpp_node.call("get_beliefs_list")
+	return []
+
+
+# Restituisce la lista degli eventi in coda nella EventQueue C++
+func get_events_list() -> Array:
+	if _cpp_node and _cpp_node.has_method("get_events_list"):
+		return _cpp_node.call("get_events_list")
+	return []
+
+
+# Restituisce la lista delle intenzioni attive (inclusi i legami MGU Union-Find) nel motore C++
+func get_intentions_list() -> Array:
+	if _cpp_node and _cpp_node.has_method("get_intentions_list"):
+		return _cpp_node.call("get_intentions_list")
+	return []
+
+
+# Restituisce il tempo in microsecondi dell'ultimo ciclo di ragionamento C++
+func get_last_cycle_usec() -> float:
+	if _cpp_node and _cpp_node.has_method("get_last_cycle_usec"):
+		return float(_cpp_node.call("get_last_cycle_usec"))
+	return 0.0
+
+
+# Restituisce il numero totale di cicli eseguiti dal motore C++
+func get_total_cycles() -> int:
+	if _cpp_node and _cpp_node.has_method("get_total_cycles"):
+		return int(_cpp_node.call("get_total_cycles"))
+	return 0
+
+
+# Esegue un singolo ciclo manuale di ragionamento C++ (utile per Step-by-Step Debugging)
+func step_cycle() -> float:
+	if _cpp_node and _cpp_node.has_method("step_cycle"):
+		return float(_cpp_node.call("step_cycle"))
+	return 0.0
+

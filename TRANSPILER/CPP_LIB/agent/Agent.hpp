@@ -471,6 +471,38 @@ public:
         });
         intentions.erase(it, intentions.end());
     }
+
+    /**
+     * @brief Returns all active beliefs in the BeliefBase as strings for live debugging.
+     */
+    std::vector<std::string> getBeliefStrings() const {
+        return belief_base.get_all_facts_strings();
+    }
+
+    /**
+     * @brief Returns all pending events in the Event Queue as strings for live debugging.
+     */
+    std::vector<std::string> getEventQueueStrings() const {
+        std::lock_guard<std::mutex> lock(event_queue_mutex);
+        std::vector<std::string> out;
+        out.reserve(event_queue.size());
+        for (const auto& e : event_queue) {
+            out.push_back(e.trigger_type + e.literal.to_string());
+        }
+        return out;
+    }
+
+    /**
+     * @brief Returns all active intentions and their Union-Find bindings as strings for live debugging.
+     */
+    std::vector<std::string> getIntentionStrings() {
+        std::vector<std::string> out;
+        out.reserve(intentions.size());
+        for (const auto& inten : intentions) {
+            if (inten) out.push_back(inten->to_debug_string());
+        }
+        return out;
+    }
 };
 
 inline void Intention::post_event(const Event& e) { owner->postEvent(e); }

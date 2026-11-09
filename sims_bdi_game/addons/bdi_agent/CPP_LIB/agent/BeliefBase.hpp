@@ -140,6 +140,19 @@ public:
             else ++it;
         }
     }
+
+    /**
+     * @brief Returns all currently stored facts as formatted strings for debugging/inspection.
+     * @return Vector of formatted fact strings.
+     */
+    std::vector<std::string> get_all_facts_strings() const {
+        std::vector<std::string> out;
+        out.reserve(facts.size());
+        for (const auto& kv : facts) {
+            out.push_back(kv.second.to_string());
+        }
+        return out;
+    }
 };
 
 } 
