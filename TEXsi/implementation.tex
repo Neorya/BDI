@@ -15,7 +15,7 @@ The ahead-of-time transpiler toolchain is implemented in Python 3. Following the
 
 The pipeline begins by parsing the input AgentSpeak specification through the formal EBNF grammar (\texttt{Grammar.lark}) loaded by \texttt{Grammar.py} using Lark's deterministic LALR(1) parser. The resulting parse tree is subsequently processed by \texttt{AgentSpeakToData.py}, which constructs a structured Abstract Syntax Tree (AST) representing terms, literals, context guards, and plan steps. Next, \texttt{Transpiler.py} normalizes context guards into explicit belief queries, decorates nodes with parent references for substitution backtracking, and injects epistemic annotations. These intermediate structures are then rendered into specialized C++ plan classes and execution harnesses via modular Jinja2 templates in \texttt{Cpp\_template.py}. Finally, the compilation pipeline orchestrator coordinates the entire Multi-Agent System (MAS), outputting native source and header files ready for direct compilation or GDExtension integration.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{images/TranspilerPipeline.pdf}
     \caption{Ahead-of-Time transpilation pipeline: translating declarative AgentSpeak sources to native C++17.}
@@ -1129,7 +1129,7 @@ The substitution engine operates according to four key principles:
 
 The internal node layout and two-pass path compression mechanism of \texttt{bdi::UnionFind} are illustrated in \Cref{fig:union_find_compression}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{images/UnionFindArchitecture.pdf}
     \caption{Architecture and path compression of \texttt{bdi::UnionFind}.}

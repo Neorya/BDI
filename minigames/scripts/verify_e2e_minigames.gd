@@ -27,8 +27,8 @@ func _test_mg1() -> void:
 	var scene := load("res://scenes/minigame1_gold_miners.tscn") as PackedScene
 	var inst := scene.instantiate()
 	root.add_child(inst)
-	if inst.leader_agent == null:
-		inst._ready()
+	# attendi un frame per l'esecuzione di _ready
+	await process_frame
 	for act in ["gold_north", "gold_east", "gold_south", "full_bag_m1", "low_bat_m1", "free_bag_m1"]:
 		inst._on_action_button(act)
 		for _i in range(4):
@@ -40,8 +40,7 @@ func _test_mg2() -> void:
 	var scene := load("res://scenes/minigame2_warehouse.tscn") as PackedScene
 	var inst := scene.instantiate()
 	root.add_child(inst)
-	if inst.dispatcher == null:
-		inst._ready()
+	await process_frame
 	for act in ["order_101", "sabotage_alpha", "toggle_corridor", "order_202", "drain_alpha", "reset_all"]:
 		inst._on_action_button(act)
 		for _i in range(4):
@@ -54,8 +53,7 @@ func _test_mg3() -> void:
 	var scene := load("res://scenes/minigame3_domestic_butler.tscn") as PackedScene
 	var inst := scene.instantiate()
 	root.add_child(inst)
-	if inst.butler == null:
-		inst._ready()
+	await process_frame
 	for act in ["ask_beer", "empty_fridge", "ask_empty_combo", "exceed_health", "ask_health_combo", "reset_home"]:
 		inst._on_action_button(act)
 		for _i in range(4):
@@ -67,8 +65,7 @@ func _test_mg4() -> void:
 	var scene := load("res://scenes/minigame4_swarm_arena.tscn") as PackedScene
 	var inst := scene.instantiate()
 	root.add_child(inst)
-	if inst.hud == null:
-		inst._ready()
+	await process_frame
 	for act in ["wave_hazard", "wave_anomaly", "wave_calm", "drain_node0", "restore_node0", "scale_swarm"]:
 		inst._on_action_button(act)
 		for _i in range(3):

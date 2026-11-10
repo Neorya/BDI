@@ -36,6 +36,25 @@ var agent_batteries: Dictionary = {}
 var agent_bubbles: Dictionary = {}
 var fipa_packets: Array[Dictionary] = []
 
+var game_scale: float = 1.0
+var game_offset: Vector2 = Vector2.ZERO
+
+func _update_layout_transform() -> void:
+	if not hud:
+		return
+	var avail: Rect2 = hud.get_available_game_rect()
+	var design_w := 815.0
+	var design_h := 595.0
+	var sx := avail.size.x / design_w
+	var sy := avail.size.y / design_h
+	game_scale = clampf(minf(sx, sy), 0.3, 3.0)
+	var scaled_w := design_w * game_scale
+	var scaled_h := design_h * game_scale
+	game_offset = Vector2(
+		avail.position.x + (avail.size.x - scaled_w) * 0.5,
+		avail.position.y + (avail.size.y - scaled_h) * 0.5 - 46.0 * game_scale
+	)
+
 func _ready():
 	hud = BDIDebuggerHUD.new()
 	add_child(hud)
@@ -47,6 +66,9 @@ func _ready():
 	hud.auto_mode_toggled.connect(func(en): auto_bdi = en)
 	hud.manual_step_requested.connect(_step_all_agents_once)
 	hud.action_button_pressed.connect(_on_action_button)
+	hud.layout_changed.connect(func(_r): _update_layout_transform(); queue_redraw())
+	get_viewport().size_changed.connect(func(): _update_layout_transform(); queue_redraw())
+	_update_layout_transform()
 
 	_init_agents()
 	_setup_buttons()
@@ -329,7 +351,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		_on_back_to_menu()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var click_pos: Vector2 = event.position
+		var click_pos: Vector2 = (event.position - game_offset) / game_scale
 		for ag in [dispatcher, robot_alpha, robot_beta]:
 			var pos: Vector2 = agent_positions.get(ag.agent_id, Vector2.ZERO)
 			if click_pos.distance_to(pos) <= 34.0:
@@ -348,6 +370,8 @@ func _unhandled_input(event):
 			return
 
 func _draw():
+	_update_layout_transform()
+	draw_set_transform(game_offset, 0.0, Vector2(game_scale, game_scale))
 	var font = ThemeDB.fallback_font
 	draw_rect(Rect2(0, 46, 810, 600), Color(0.08, 0.1, 0.14), true)
 
