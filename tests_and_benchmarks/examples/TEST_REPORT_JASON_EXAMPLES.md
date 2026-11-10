@@ -1,6 +1,6 @@
 # Collaudo Completo del Transpiler sugli Esempi Ufficiali di Jason
 
-**Data di Esecuzione:** 2026-10-20 13:26:24
+**Data di Esecuzione:** 2026-11-10 19:08:54
 
 ## 1. Sintesi Esecutiva
 

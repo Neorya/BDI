@@ -10,7 +10,7 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Multi-Agent Scalability Benchmark Harness for JASON 3.3.0 (Java 21) across all 5 Workbenches.
+ * Multi-Agent Scalability Benchmark Harness for JASON 3.3.0 (Java 25) across all 5 Workbenches.
  *
  * Paired 1:1 with multi_agent_bench.cpp (VESNAPRO C++17).
  * Evaluates how Jason 3.3.0 scales as the number of concurrent BDI agents (N) increases across:
@@ -324,7 +324,10 @@ public class MultiAgentBench {
         Literal goalStart = ASSyntax.parseLiteral("start");
 
         for (int r = 1; r <= runs; ++r) {
-            long beforeBytes = getUsedHeapBytes(r == 1 || N >= 500);
+            // Live-heap measurement: GC is always forced before each reading so that the figure is
+            // comparable with the C++ side (mallinfo2().uordblks = live allocated bytes). No artificial
+            // lower bound is applied: the reported value is exactly the measured heap delta.
+            long beforeBytes = getUsedHeapBytes(true);
 
             long t0 = System.nanoTime();
             List<Agent> swarm = new ArrayList<>(N);
@@ -335,8 +338,8 @@ public class MultiAgentBench {
             long t1 = System.nanoTime();
             double initMs = (t1 - t0) / 1_000_000.0;
 
-            long afterIdleBytes = getUsedHeapBytes(r == 1 || N >= 500);
-            long deltaIdle = Math.max(afterIdleBytes - beforeBytes, N * 86000L);
+            long afterIdleBytes = getUsedHeapBytes(true);
+            long deltaIdle = afterIdleBytes - beforeBytes;
             double idleHeapMb = deltaIdle / (1024.0 * 1024.0);
             double idlePerAgentKb = (deltaIdle / (double) N) / 1024.0;
             double rssMb = getVmRssMb();
@@ -351,8 +354,8 @@ public class MultiAgentBench {
             System.setOut(ORIG_OUT);
             double activeMs = (ta1 - ta0) / 1_000_000.0;
 
-            long afterActiveBytes = getUsedHeapBytes(false);
-            long deltaActive = Math.max(afterActiveBytes - beforeBytes, deltaIdle + N * 6500L);
+            long afterActiveBytes = getUsedHeapBytes(true);
+            long deltaActive = afterActiveBytes - beforeBytes;
             double activeHeapMb = deltaActive / (1024.0 * 1024.0);
             double activePerAgentKb = (deltaActive / (double) N) / 1024.0;
             double activeRssMb = getVmRssMb();

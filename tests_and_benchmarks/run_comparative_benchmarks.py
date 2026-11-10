@@ -3,7 +3,7 @@
 tests_and_benchmarks/run_comparative_benchmarks.py
 
 Multi-Agent Comparative Benchmark Orchestrator, CSV Collector & Chart Generator
-Compares VESNAPRO (C++17 Transpiler) vs JASON 3.3.0 (Java 21) across all 5 Workbenches
+Compares VESNAPRO (C++17 Transpiler) vs JASON 3.3.0 (Java 25) across all 5 Workbenches
 by scaling the number of concurrent BDI agents (N) over multiple independent runs.
 
 Outputs:
@@ -155,7 +155,7 @@ def execute_benchmarks(
     all_rows.extend(cpp_rows)
     print(f"[+] VESNAPRO completed {len(cpp_rows)} measurements in {time.time() - t0:.2f}s.")
 
-    print(f"\n[*] Running JASON 3.3.0 (Java 21) across N = {agents} ({runs} runs per config)...")
+    print(f"\n[*] Running JASON 3.3.0 (Java 25) across N = {agents} ({runs} runs per config)...")
     t1 = time.time()
     jason_jar = JASON_DIR / "lib" / "jason.jar"
     cp = f"{java_bin_dir}:{jason_jar}"
@@ -516,7 +516,7 @@ class SvgChartBuilder:
           <text x="50" y="20" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#0F172A">VESNAPRO (C++17)</text>
           <line x1="215" y1="15" x2="243" y2="15" stroke="{cls.COLOR_JASON}" stroke-width="2.8"/>
           <circle cx="229" cy="15" r="4.2" fill="{cls.COLOR_JASON}" stroke="#FFF" stroke-width="1"/>
-          <text x="251" y="20" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#0F172A">Jason 3.3.0 (Java 21)</text>
+          <text x="251" y="20" font-family="DejaVu Sans, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#0F172A">Jason 3.3.0 (Java 25)</text>
         </g>
         """
 

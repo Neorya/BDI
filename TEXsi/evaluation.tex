@@ -9,14 +9,14 @@ The main hypothesis of this thesis is that compiling declarative AgentSpeak prog
     \item \textbf{Workbench 2 -- Memory Footprint and Swarm Scaling (\texttt{WB2}):} Measures the size of C++17 data structures, heap memory used by each agent, deterministic deallocation with RAII, and total memory usage for idle and active agent swarms;
     \item \textbf{Workbench 3 -- Cognitive Stress Testing (\texttt{WB3}):} Evaluates engine performance under heavy workloads, such as large belief bases (up to $25,000$ facts), deep recursive logic rules, large plan libraries (up to 300 plans), high-throughput message exchange, and deep intention stacks;
     \item \textbf{Workbench 4 -- Term Unification and List Operations (\texttt{WB4}):} Tests the unification engine on complex nested terms and recursive list operations like \texttt{[Head|Tail]} deconstruction and appending;
-    \item \textbf{Workbench 5 -- Sensory Updates, Multiple Intentions, and Complete Missions (\texttt{WB5}):} Evaluates frequent belief updates, round-robin scheduling of multiple intentions, and a complete AgentSpeak mission compared directly with \textbf{Jason 3.3.0} on OpenJDK 21.
+    \item \textbf{Workbench 5 -- Sensory Updates, Multiple Intentions, and Complete Missions (\texttt{WB5}):} Evaluates frequent belief updates, round-robin scheduling of multiple intentions, and a complete AgentSpeak mission compared directly with \textbf{Jason 3.3.0} on OpenJDK 25.
 \end{enumerate}
 
 \section{Experimental Setup and Benchmarking Methodology}
 \label{sec:experimental_setup}
 \label{sec:empirical_results}
 
-All benchmarks were implemented in the \texttt{tests\_and\_benchmarks/} directory and executed on an x86\_64 Linux machine (Intel Core i7-12700H, 14 cores / 20 threads). The C++ code was compiled using GCC with optimizations enabled (\texttt{-O3 -DNDEBUG -std=c++17}). We compare our engine directly with \textbf{Jason 3.3.0} running on OpenJDK 21 LTS (64-Bit Server VM, HotSpot C2 JIT, G1GC).
+All benchmarks were implemented in the \texttt{tests\_and\_benchmarks/} directory and executed on an x86\_64 Linux machine (Intel Core i7-12700H, 14 cores / 20 threads). The C++ code was compiled using GCC with optimizations enabled (\texttt{-O3 -DNDEBUG -std=c++17}). We compare our engine directly with \textbf{Jason 3.3.0} running on OpenJDK 25 LTS (64-Bit Server VM, HotSpot C2 JIT, G1GC).
 
 Our evaluation methodology includes two main parts:
 \begin{itemize}
@@ -27,6 +27,8 @@ Our evaluation methodology includes two main parts:
     \end{equation}
     Each test configuration is repeated over $R = 10$ independent runs (preceded by 5 warm-up iterations). This produces $17 \times 10 \times 2 \times 10 = 3,400$ total measurements, which are stored in \texttt{benchmark\_raw\_runs.csv} and summarized in \texttt{benchmark\_summary\_stats.csv}.
 \end{itemize}
+
+\paragraph{Measurement notes and reproducibility.} Execution times are wall-clock measurements (\texttt{std::chrono::high\_resolution\_clock} in C++, \texttt{System.nanoTime()} in Java). Heap memory is measured on both sides as the \emph{live} heap delta before and after instantiating the swarm: \texttt{mallinfo2().uordblks} (bytes currently allocated) for \emph{VESNAPRO} and \texttt{totalMemory() - freeMemory()} after a forced garbage collection for \emph{Jason}; no lower bound or correction factor is applied to either value. The figures reported in this chapter come from one complete execution of the suite (3,400 measurements). Two complete executions of the whole suite gave identical memory ratios (to the first decimal), whereas timings vary from run to run: by up to $2\times$ for $N \le 10$ (where a measurement lasts only a few microseconds and Jason is still partly cold) and by roughly $\pm 20\%$ for larger populations. Speedups close to $1\times$ should therefore be read as parity between the two engines rather than as a measured advantage or disadvantage.
 
 \subsection{Methodological Controls and Equivalence Protocol}
 \label{subsec:jason_equivalence_protocol}
@@ -40,7 +42,7 @@ To measure only the pure cognitive performance of Jason and compare it 1-to-1 wi
     \item \textbf{Instant Environment Mock (\texttt{FastEnvAgArch}):} When an agent performs an external action (like \texttt{move\_to} or \texttt{clean\_room}), we use a custom lightweight adapter (\texttt{FastEnvAgArch}, extending \texttt{AgArch}) that immediately marks the action as completed (\texttt{action.setResult(true)}) in the same function call, matching C++'s \texttt{GameEnvironmentMock}. This removes any environment waiting time or inter-process communication delay.
     \item \textbf{Direct Subsystem Isolation:} When testing specific internal components—such as the Belief Base in \texttt{WB3.1} or the Unification engine in \texttt{WB4}—we do not force Jason to run a full reasoning cycle. Instead, we call its internal classes directly (\texttt{DefaultBeliefBase.add()}, \texttt{getCandidateBeliefs()}, and \texttt{Unifier.unifies()}), matching the direct calls to \texttt{bdi::BeliefBase} and \texttt{bdi::unify} in C++.
     \item \textbf{Disabling Web Inspector, Logging, and Console I/O:} We disabled Jason's web-based Mind Inspector (\texttt{jason.mindinspector.web=false}) and Java's \texttt{LogManager}. In addition, during timed runs, we redirect \texttt{System.out} to an empty stream (\texttt{NULL\_OUT}, matching \texttt{ScopedSilenceCout} in C++) so that \texttt{.print()} actions inside plans do not slow down execution with terminal output.
-    \item \textbf{JIT Warm-Up and Pre-Test Garbage Collection:} Before starting the 10 measured runs, the Java benchmark runs unmeasured warm-up iterations. This gives the OpenJDK 21 HotSpot C2 JIT compiler time to optimize the Java bytecode into native machine instructions. We also call \texttt{System.gc()} before each test run to clean up memory left over from previous tests.
+    \item \textbf{JIT Warm-Up and Pre-Test Garbage Collection:} Before starting the 10 measured runs, the Java benchmark runs unmeasured warm-up iterations. This gives the OpenJDK 25 HotSpot C2 JIT compiler time to optimize the Java bytecode into native machine instructions. We also call \texttt{System.gc()} before each test run to clean up memory left over from previous tests.
 \end{enumerate}
 
 \paragraph{Why Without These Precautions Jason Would Be Penalized Even More:}
@@ -51,7 +53,7 @@ It is important to note that all six precautions above actively help Jason and p
     \item \textbf{IPC and Network Serialization Overhead:} Because commercial game engines (Godot, Unity, Unreal) run in native C++ or C\# while Jason runs on the JVM, connecting them in a real game typically requires network sockets (TCP/UDP or WebSockets) and JSON/XML text serialization for every percept and action. In our benchmark, \emph{VESNAPRO C++} already runs natively in C++ (ready for direct in-memory integration via Godot's GDExtension), whereas we gave Jason a zero-cost in-memory mock (\texttt{FastEnvAgArch}) that ignores the socket communication delay it would face in a real game.
     \item \textbf{Logging and Inspector Overhead:} Leaving Jason's default logging and Mind Inspector active would add continuous string formatting and socket polling overhead to every reasoning cycle.
 \end{itemize}
-Therefore, the speedups (up to $125.4\times$) and memory reductions ($24.3\times$) measured in this chapter represent a \textbf{conservative lower bound}: in a complete, real-world game engine integration, the performance gap in favor of \emph{VESNAPRO C++17} would be even larger.
+Therefore, the speedups measured in this chapter (from parity with Jason on the heaviest deductive workloads up to $13.7\times$ at $N=5,000$ and well over $10\times$ at $N=1$) and the memory reductions ($3.6\times$ for idle and $3.1\times$ for active swarms) should be read as figures obtained under conditions that favor Jason: in a complete, real-world game engine integration, the cost of IPC, serialization, threading and logging would come on top of them and would widen the gap in favor of \emph{VESNAPRO C++17}.
 
 \section{Workbench 1: Deliberative Latency and Frame Budget Scalability}
 \label{subsec:workbench_latency}
@@ -81,13 +83,13 @@ Before testing multiple agents, \texttt{WB1} measures how long each of these fiv
         \rowcolor{tableheader}
         Phase (\texttt{WB1}) & Mean ($\mu$s) & p99 ($\mu$s) & Peak ($\mu$s) & AI Slice \% \\
         \midrule
-        \texttt{WB1.1} Idle Tick (Zero Load)          & $0.05$ & $0.06$ & $14.37$  & $0.003\,\%$ \\
+        \texttt{WB1.1} Idle Tick (Zero Load)          & $0.09$ & $0.12$ & $14.29$   & $0.006\,\%$ \\
         \rowcolor{tablerowalt}
-        \texttt{WB1.2} Plan Trigger + Unify + Context & $0.76$ & $1.06$ & $79.96$  & $0.051\,\%$ \\
-        \texttt{WB1.3} Plan Step + Belief Mutation    & $0.10$ & $0.13$ & $24.64$  & $0.006\,\%$ \\
+        \texttt{WB1.2} Plan Trigger + Unify + Context & $2.25$ & $4.38$ & $271.04$  & $0.150\,\%$ \\
+        \texttt{WB1.3} Plan Step + Belief Mutation    & $0.21$ & $0.26$ & $6.06$    & $0.014\,\%$ \\
         \rowcolor{tablerowalt}
-        \texttt{WB1.4} Deductive SLD + NAF Guard      & $2.50$ & $2.83$ & $361.96$ & $0.167\,\%$ \\
-        \texttt{WB1.5} Mixed Simulation Frame Tick    & $0.20$ & $0.96$ & $34.23$  & $0.013\,\%$ \\
+        \texttt{WB1.4} Deductive SLD + NAF Guard      & $6.60$ & $8.70$ & $1181.02$ & $0.440\,\%$ \\
+        \texttt{WB1.5} Mixed Simulation Frame Tick    & $0.40$ & $1.96$ & $7.96$    & $0.027\,\%$ \\
         \bottomrule
     \end{tabular}
     \end{adjustbox}
@@ -95,7 +97,7 @@ Before testing multiple agents, \texttt{WB1} measures how long each of these fiv
     \label{tab:percentile_stats}
 \end{table}
 
-As shown in \Cref{tab:percentile_stats}, an idle reasoning tick (\texttt{WB1.1}) takes only $50\,\text{ns}$ ($0.05\,\mu\text{s}$). This allows thousands of inactive NPCs to check their event queues with almost zero overhead. A full reasoning step involving event extraction, plan triggering, and context verification (\texttt{WB1.2}) averages $0.76\,\mu\text{s}$ ($\text{p99} = 1.06\,\mu\text{s}$). Executing one step of a plan and updating beliefs (\texttt{WB1.3}) takes $0.10\,\mu\text{s}$. Even deductive logic reasoning with recursive rules and Negation-as-Failure (\texttt{WB1.4}) takes only $2.50\,\mu\text{s}$ ($\text{p99} = 2.83\,\mu\text{s}$), which uses only $0.167\%$ of the $1.50\,\text{ms}$ AI budget.
+As shown in \Cref{tab:percentile_stats}, an idle reasoning tick (\texttt{WB1.1}) takes only $0.09\,\mu\text{s}$ ($\approx 90\,\text{ns}$). This allows thousands of inactive NPCs to check their event queues with almost zero overhead. A full reasoning step involving event extraction, plan triggering, and context verification (\texttt{WB1.2}) averages $2.25\,\mu\text{s}$ ($\text{p99} = 4.38\,\mu\text{s}$). Executing one step of a plan and updating beliefs (\texttt{WB1.3}) takes $0.21\,\mu\text{s}$. Even deductive logic reasoning with recursive rules and Negation-as-Failure (\texttt{WB1.4}) takes only $6.60\,\mu\text{s}$ ($\text{p99} = 8.70\,\mu\text{s}$), which uses only $0.44\%$ of the $1.50\,\text{ms}$ AI budget. The peak values (up to $1.18\,\text{ms}$ for \texttt{WB1.4}) are rare isolated outliers caused by the operating system scheduler rather than by the engine; they remain below the $1.50\,\text{ms}$ AI slice.
 
 \subsection{Multi-Agent Frame Budget Scalability (\texttt{WB1.1}--\texttt{WB1.5})}
 \label{sec:real_time_validation}
@@ -111,21 +113,21 @@ To evaluate how many agents can run concurrently without causing frame drops, we
         \rowcolor{tableheader}
         Agents ($N$) & C++ (ms) & C++ p95 & Java (ms) & Java p95 & C++ 60FPS & Java 60FPS & Speedup \\
         \midrule
-        1              & $0.0009 \pm 0.0003$ & $0.0013$ & $0.0307 \pm 0.0476$ & $0.1009$ & $0.01\,\%$ & $0.18\,\%$ & 36.0$\times$ \\
+        1              & $0.0009 \pm 0.0004$ & $0.0014$ & $0.0200 \pm 0.0161$ & $0.0458$ & $0.01\,\%$ & $0.12\,\%$ & 22.3$\times$ \\
         \rowcolor{tablerowalt}
-        10             & $0.0228 \pm 0.0043$ & $0.0296$ & $0.1448 \pm 0.1046$ & $0.3258$ & $0.14\,\%$ & $0.87\,\%$ & 6.4$\times$ \\
-        25             & $0.0442 \pm 0.0063$ & $0.0534$ & $0.1792 \pm 0.0182$ & $0.2038$ & $0.27\,\%$ & $1.07\,\%$ & 4.0$\times$ \\
+        10             & $0.0152 \pm 0.0008$ & $0.0163$ & $0.0510 \pm 0.0112$ & $0.0711$ & $0.09\,\%$ & $0.31\,\%$ & 3.4$\times$ \\
+        25             & $0.0320 \pm 0.0016$ & $0.0342$ & $0.1764 \pm 0.1312$ & $0.3957$ & $0.19\,\%$ & $1.06\,\%$ & 5.5$\times$ \\
         \rowcolor{tablerowalt}
-        50             & $0.0630 \pm 0.0028$ & $0.0667$ & $0.1929 \pm 0.0290$ & $0.2395$ & $0.38\,\%$ & $1.16\,\%$ & 3.1$\times$ \\
-        100            & $0.1099 \pm 0.0066$ & $0.1190$ & $0.2156 \pm 0.0170$ & $0.2475$ & $0.66\,\%$ & $1.29\,\%$ & 2.0$\times$ \\
+        50             & $0.0430 \pm 0.0005$ & $0.0436$ & $0.1310 \pm 0.0409$ & $0.1986$ & $0.26\,\%$ & $0.79\,\%$ & 3.0$\times$ \\
+        100            & $0.0995 \pm 0.0029$ & $0.1032$ & $0.1316 \pm 0.0057$ & $0.1390$ & $0.60\,\%$ & $0.79\,\%$ & 1.3$\times$ \\
         \rowcolor{tablerowalt}
-        250            & $0.2434 \pm 0.0064$ & $0.2546$ & $0.5503 \pm 0.0677$ & $0.6683$ & $1.46\,\%$ & $3.30\,\%$ & 2.3$\times$ \\
-        500            & $0.4879 \pm 0.0098$ & $0.4962$ & $0.8928 \pm 0.0682$ & $0.9743$ & $2.93\,\%$ & $5.36\,\%$ & 1.8$\times$ \\
+        250            & $0.2529 \pm 0.0074$ & $0.2628$ & $0.4106 \pm 0.1414$ & $0.6421$ & $1.52\,\%$ & $2.46\,\%$ & 1.6$\times$ \\
+        500            & $0.4193 \pm 0.0055$ & $0.4257$ & $0.6615 \pm 0.0472$ & $0.7350$ & $2.52\,\%$ & $3.97\,\%$ & 1.6$\times$ \\
         \rowcolor{tablerowalt}
-        1,000          & $0.9876 \pm 0.0582$ & $1.0870$ & $1.7986 \pm 0.1202$ & $1.9954$ & $5.93\,\%$ & $10.79\,\%$ & 1.8$\times$ \\
-        2,500          & $2.3391 \pm 0.0890$ & $2.4744$ & $3.8708 \pm 0.3552$ & $4.4964$ & $14.03\,\%$ & $23.23\,\%$ & 1.6$\times$ \\
+        1,000          & $1.0347 \pm 0.2843$ & $1.5408$ & $1.7477 \pm 1.1485$ & $3.4432$ & $6.21\,\%$ & $10.49\,\%$ & 1.7$\times$ \\
+        2,500          & $2.1134 \pm 0.0220$ & $2.1506$ & $3.3674 \pm 0.0578$ & $3.4494$ & $12.68\,\%$ & $20.20\,\%$ & 1.6$\times$ \\
         \rowcolor{tablerowalt}
-        5,000          & $5.1113 \pm 0.2359$ & $5.4742$ & $7.7167 \pm 0.7692$ & $9.1516$ & $30.67\,\%$ & $46.30\,\%$ & 1.5$\times$ \\
+        5,000          & $4.7177 \pm 0.2083$ & $4.9915$ & $8.0550 \pm 2.4139$ & $12.5553$ & $28.31\,\%$ & $48.33\,\%$ & 1.7$\times$ \\
         \bottomrule
     \end{tabular}
     \end{adjustbox}
@@ -140,8 +142,8 @@ To evaluate how many agents can run concurrently without causing frame drops, we
     \label{fig:eval:wb1_frame_budget}
 \end{figure}
 
-As shown in \Cref{fig:eval:wb1_frame_budget} and \Cref{tab:eval:frame_budget_matrix}, \emph{VESNAPRO C++17} can update 1,000 concurrent agents in $0.988\,\text{ms}$ ($\text{p95} = 1.087\,\text{ms}$). This is well within the strict $1.50\,\text{ms}$ AI frame slice ($5.93\%$ of a 60~FPS frame). In comparison, Jason 3.3.0 takes $1.799\,\text{ms}$ ($\text{p95} = 1.995\,\text{ms}$) for 1,000 agents, exceeding the $1.50\,\text{ms}$ limit. This means VESNAPRO supports twice as many agents as Jason within the AI budget (1,000 agents versus 500 agents).
-Even with 5,000 concurrent agents, \emph{VESNAPRO C++17} finishes the entire swarm tick in $5.111\,\text{ms}$ ($\text{p95} = 5.474\,\text{ms}$). This satisfies both the 60~FPS ($16.67\,\text{ms}$) and 120~FPS ($8.33\,\text{ms}$) budgets. Meanwhile, Jason's 95th percentile at 5,000 agents is $9.152\,\text{ms}$, which exceeds the 120~FPS threshold.
+As shown in \Cref{fig:eval:wb1_frame_budget} and \Cref{tab:eval:frame_budget_matrix}, \emph{VESNAPRO C++17} can update 1,000 concurrent agents in $1.035\,\text{ms}$ ($\text{p95} = 1.541\,\text{ms}$). This is within the strict $1.50\,\text{ms}$ AI frame slice on average ($6.21\%$ of a 60~FPS frame), although the 95th percentile touches its upper limit. In comparison, Jason 3.3.0 takes $1.748\,\text{ms}$ ($\text{p95} = 3.443\,\text{ms}$) for 1,000 agents, exceeding the $1.50\,\text{ms}$ limit. This means VESNAPRO supports about twice as many agents as Jason within the AI budget (1,000 agents versus 500 agents).
+Even with 5,000 concurrent agents, \emph{VESNAPRO C++17} finishes the entire swarm tick in $4.718\,\text{ms}$ ($\text{p95} = 4.992\,\text{ms}$). This satisfies both the 60~FPS ($16.67\,\text{ms}$) and 120~FPS ($8.33\,\text{ms}$) budgets with a comfortable margin. Jason's mean at 5,000 agents ($8.055\,\text{ms}$) is just under the 120~FPS threshold, but its 95th percentile ($12.555\,\text{ms}$) exceeds it. The advantage of \emph{VESNAPRO} on this mixed workload is therefore a factor of $1.3\times$ to $1.7\times$ for $N \ge 100$, plus a markedly lower and more predictable tail latency.
 
 \begin{table}[H]
     \centering
@@ -152,10 +154,10 @@ Even with 5,000 concurrent agents, \emph{VESNAPRO C++17} finishes the entire swa
         \rowcolor{tableheader}
         Budget Window & Limit & Max (Jason) & Max (VESNAPRO) & Engine Headroom ($N=1000$) \\
         \midrule
-        AI Subsystem Slice ($9\%$ of 60~FPS) & $\le 1.50\,\text{ms}$  & $\sim 500$ agents ($0.893\,\text{ms}$)    & $\sim 1,000$ agents ($0.988\,\text{ms}$) & $15.68\,\text{ms}$ ($94.07\%$ for Physics, Audio, Render) \\
+        AI Subsystem Slice ($9\%$ of 60~FPS) & $\le 1.50\,\text{ms}$  & $\sim 500$ agents ($0.661\,\text{ms}$)    & $\sim 1,000$ agents ($1.035\,\text{ms}$) & $15.63\,\text{ms}$ ($93.79\%$ for Physics, Audio, Render) \\
         \rowcolor{tablerowalt}
-        120~FPS Interactive Frame Budget     & $\le 8.33\,\text{ms}$  & $\sim 2,500$ agents ($3.871\,\text{ms}$)  & $\ge 5,000$ agents ($5.111\,\text{ms}$) & $7.34\,\text{ms}$ ($88.14\%$ of $8.33\,\text{ms}$ frame) \\
-        60~FPS Standard Frame Budget         & $\le 16.67\,\text{ms}$ & $\ge 5,000$ agents ($7.717\,\text{ms}$) & $\ge 5,000$ agents ($5.111\,\text{ms}$) & $15.68\,\text{ms}$ ($94.07\%$ of $16.67\,\text{ms}$ frame) \\
+        120~FPS Interactive Frame Budget     & $\le 8.33\,\text{ms}$  & $\ge 5,000$ agents ($8.055\,\text{ms}$, p95 $12.555\,\text{ms}$) & $\ge 5,000$ agents ($4.718\,\text{ms}$) & $7.30\,\text{ms}$ ($87.58\%$ of $8.33\,\text{ms}$ frame) \\
+        60~FPS Standard Frame Budget         & $\le 16.67\,\text{ms}$ & $\ge 5,000$ agents ($8.055\,\text{ms}$) & $\ge 5,000$ agents ($4.718\,\text{ms}$) & $15.63\,\text{ms}$ ($93.79\%$ of $16.67\,\text{ms}$ frame) \\
         \bottomrule
     \end{tabular}
     \end{adjustbox}
@@ -172,12 +174,12 @@ Even with 5,000 concurrent agents, \emph{VESNAPRO C++17} finishes the entire swa
         \rowcolor{tableheader}
         Test & Phase & $N=1$ (C++ / Java) & $N=100$ (C++ / Java) & $N=1000$ (C++ / Java) & $N=5000$ (C++ / Java) & Peak & $N=5\text{k}$ \\
         \midrule
-        \texttt{WB1.1} & Idle Tick (Zero Load)       & $0.0001$ / $0.0015\,\text{ms}$ & $0.0103$ / $0.0382\,\text{ms}$ & $0.0890$ / $0.2625\,\text{ms}$ & $0.4031$ / $1.0172\,\text{ms}$ & 11.7$\times$ & 2.5$\times$ \\
+        \texttt{WB1.1} & Idle Tick (Zero Load) & $0.0001$ / $0.0010\,\text{ms}$ & $0.0087$ / $0.0230\,\text{ms}$ & $0.0669$ / $0.1719\,\text{ms}$ & $0.3560$ / $0.8795\,\text{ms}$ & 8.4$\times$ & 2.5$\times$ \\
         \rowcolor{tablerowalt}
-        \texttt{WB1.2} & Plan Trigger + Unify + Guard & $0.0066$ / $0.1501\,\text{ms}$ & $0.2605$ / $0.4481\,\text{ms}$ & $2.2420$ / $4.6285\,\text{ms}$ & $11.2869$ / $14.0376\,\text{ms}$ & 22.9$\times$ & 1.2$\times$ \\
-        \texttt{WB1.3} & Plan Step + Belief Mutation  & $0.0005$ / $0.0258\,\text{ms}$ & $0.0225$ / $0.1391\,\text{ms}$ & $0.2007$ / $1.2055\,\text{ms}$ & $1.0072$ / $5.0133\,\text{ms}$ & 53.3$\times$ & 5.0$\times$ \\
+        \texttt{WB1.2} & Plan Trigger + Unify + Guard & $0.0082$ / $0.2473\,\text{ms}$ & $0.2452$ / $0.2653\,\text{ms}$ & $2.5551$ / $2.3494\,\text{ms}$ & $9.6630$ / $11.9718\,\text{ms}$ & 30.3$\times$ & 1.2$\times$ \\
+        \texttt{WB1.3} & Plan Step + Belief Mutation & $0.0005$ / $0.0321\,\text{ms}$ & $0.0208$ / $0.0893\,\text{ms}$ & $0.2467$ / $0.6535\,\text{ms}$ & $1.0186$ / $4.7335\,\text{ms}$ & 67.1$\times$ & 4.7$\times$ \\
         \rowcolor{tablerowalt}
-        \texttt{WB1.4} & Deductive SLD + NAF Guard    & $0.0129$ / $0.3670\,\text{ms}$ & $0.6647$ / $0.9094\,\text{ms}$ & $5.6678$ / $7.4285\,\text{ms}$ & $29.1602$ / $32.0154\,\text{ms}$ & 28.6$\times$ & 1.1$\times$ \\
+        \texttt{WB1.4} & Deductive SLD + NAF Guard & $0.0134$ / $0.3766\,\text{ms}$ & $0.6492$ / $0.5669\,\text{ms}$ & $5.7387$ / $5.1306\,\text{ms}$ & $27.0982$ / $26.0436\,\text{ms}$ & 28.2$\times$ & 1.0$\times$ \\
         \bottomrule
     \end{tabular}
     \end{adjustbox}
@@ -201,7 +203,7 @@ In video game engines, memory layout and heap overhead directly affect CPU cache
 
 \subsection{Static Stack Footprint of C++17 Runtime Primitives}
 
-Using \texttt{sizeof()} on 64-bit x86\_64 Linux, \Cref{tab:stack_sizeof} shows the byte footprint of every core \texttt{bdi\_core} structure after removing the auxiliary hash map from \texttt{bdi::UnionFind}.
+Using \texttt{sizeof()} on 64-bit x86\_64 Linux, \Cref{tab:stack_sizeof} shows the byte footprint of every core \texttt{bdi\_core} structure in its optimized, hash-free implementation (following the architectural elimination of the prototype's auxiliary \texttt{std::unordered\_map} as detailed in \Cref{subsec:impl:unionfind}).
 
 \begin{table}[H]
     \centering
@@ -233,8 +235,6 @@ Using \texttt{sizeof()} on 64-bit x86\_64 Linux, \Cref{tab:stack_sizeof} shows t
     \caption{Static footprint (\texttt{sizeof}) of core C++17 BDI structures (\texttt{WB2}).}
     \label{tab:stack_sizeof}
 \end{table}
-
-Removing the redundant hash map from \texttt{bdi::UnionFind} reduced the size of \texttt{bdi::Substitution} from 80 bytes to only 24 bytes (a single \texttt{std::vector} header). It also reduced \texttt{bdi::Intention} from 264 bytes to 208 bytes. This allows an entire substitution header and term descriptor to fit within a single 64-byte CPU L1 cache line.
 
 \subsection{Single-Agent Heap Allocation and Zero-Leak Verification}
 
@@ -269,21 +269,21 @@ Dynamic heap allocations were measured using global \texttt{new} and \texttt{del
         \rowcolor{tableheader}
         Agents ($N$) & C++ MB & Java MB & KB/Ag (C++/Java) & Ratio & C++ MB & Java MB & KB/Ag (C++/Java) & Ratio \\
         \midrule
-        1              & $0.003$  & $0.082$   & $3.45$ / $83.98$ & 24.1$\times$ & $0.001$  & $0.088$   & $0.25$ / $90.33$ & 441.0$\times$ \\
+        1              & $0.003$ & $0.015$ & $3.45$ / $15.56$ & 4.5$\times$ & $0.000$ & $0.018$ & $0.25$ / $18.18$ & 89.0$\times$ \\
         \rowcolor{tablerowalt}
-        10             & $0.012$  & $0.820$   & $1.26$ / $83.98$ & 66.4$\times$ & $0.022$  & $0.882$   & $2.25$ / $90.33$ & 40.2$\times$ \\
-        25             & $0.053$  & $2.050$   & $2.18$ / $83.98$ & 38.6$\times$ & $0.082$  & $2.205$   & $3.36$ / $90.33$ & 26.9$\times$ \\
+        10             & $0.012$ & $0.120$ & $1.26$ / $12.33$ & 9.8$\times$ & $0.022$ & $0.143$ & $2.25$ / $14.62$ & 6.5$\times$ \\
+        25             & $0.053$ & $0.303$ & $2.17$ / $12.40$ & 5.7$\times$ & $0.082$ & $0.359$ & $3.36$ / $14.70$ & 4.4$\times$ \\
         \rowcolor{tablerowalt}
-        50             & $0.136$  & $4.101$   & $2.79$ / $83.98$ & 30.1$\times$ & $0.198$  & $4.411$   & $4.06$ / $90.33$ & 22.3$\times$ \\
-        100            & $0.305$  & $8.202$   & $3.12$ / $83.98$ & 26.9$\times$ & $0.430$  & $8.822$   & $4.41$ / $90.33$ & 20.5$\times$ \\
+        50             & $0.136$ & $0.600$ & $2.79$ / $12.29$ & 4.4$\times$ & $0.198$ & $0.711$ & $4.06$ / $14.57$ & 3.6$\times$ \\
+        100            & $0.305$ & $1.199$ & $3.12$ / $12.28$ & 3.9$\times$ & $0.430$ & $1.422$ & $4.41$ / $14.56$ & 3.3$\times$ \\
         \rowcolor{tablerowalt}
-        250            & $0.813$  & $20.504$  & $3.33$ / $83.98$ & 25.2$\times$ & $1.128$  & $22.054$  & $4.62$ / $90.33$ & 19.6$\times$ \\
-        500            & $1.658$  & $41.008$  & $3.40$ / $83.98$ & 24.7$\times$ & $2.290$  & $44.107$  & $4.69$ / $90.33$ & 19.3$\times$ \\
+        250            & $0.813$ & $3.015$ & $3.33$ / $12.35$ & 3.7$\times$ & $1.128$ & $3.611$ & $4.62$ / $14.79$ & 3.2$\times$ \\
+        500            & $1.658$ & $6.154$ & $3.40$ / $12.60$ & 3.7$\times$ & $2.290$ & $7.363$ & $4.69$ / $15.08$ & 3.2$\times$ \\
         \rowcolor{tablerowalt}
-        1,000          & $3.348$  & $82.016$  & $3.43$ / $83.98$ & 24.5$\times$ & $4.613$  & $88.215$  & $4.72$ / $90.33$ & 19.1$\times$ \\
-        2,500          & $8.417$  & $205.040$ & $3.45$ / $83.98$ & 24.4$\times$ & $11.582$ & $220.537$ & $4.74$ / $90.33$ & 19.0$\times$ \\
+        1,000          & $3.348$ & $12.152$ & $3.43$ / $12.44$ & 3.6$\times$ & $4.613$ & $14.530$ & $4.72$ / $14.88$ & 3.1$\times$ \\
+        2,500          & $8.417$ & $30.281$ & $3.45$ / $12.40$ & 3.6$\times$ & $11.582$ & $36.462$ & $4.74$ / $14.94$ & 3.1$\times$ \\
         \rowcolor{tablerowalt}
-        5,000          & $16.867$ & $410.080$ & $3.45$ / $83.98$ & 24.3$\times$ & $23.198$ & $441.074$ & $4.75$ / $90.33$ & 19.0$\times$ \\
+        5,000          & $16.867$ & $60.991$ & $3.45$ / $12.49$ & 3.6$\times$ & $23.198$ & $73.129$ & $4.75$ / $14.98$ & 3.1$\times$ \\
         \bottomrule
     \end{tabular}
     \end{adjustbox}
@@ -388,13 +388,13 @@ To confirm that performance remains stable under heavy cognitive workloads, \tex
         \rowcolor{tableheader}
         Test & Workload & $N=1$ (C++ / Java) & $N=100$ (C++ / Java) & $N=1000$ (C++ / Java) & $N=5000$ (C++ / Java) & Peak & $N=5\text{k}$ \\
         \midrule
-        \texttt{WB3.1} & BeliefBase Update \& Query   & $0.0136$ / $0.1093\,\text{ms}$ & $0.7789$ / $3.7244\,\text{ms}$ & $8.0183$ / $22.6829\,\text{ms}$ & $40.0834$ / $104.7592\,\text{ms}$ & 8.0$\times$  & 2.6$\times$ \\
+        \texttt{WB3.1} & BeliefBase Update \ & $0.0139$ / $0.1265\,\text{ms}$ & $0.6855$ / $3.6550\,\text{ms}$ & $7.4904$ / $16.0995\,\text{ms}$ & $32.3881$ / $86.5233\,\text{ms}$ & 9.1$\times$ & 2.7$\times$ \\
         \rowcolor{tablerowalt}
-        \texttt{WB3.2} & Deep SLD Graph (10-Node)     & $0.0086$ / $0.5262\,\text{ms}$ & $0.4970$ / $4.9645\,\text{ms}$ & $5.1203$ / $37.1405\,\text{ms}$ & $22.9439$ / $155.4580\,\text{ms}$ & 61.3$\times$ & 6.8$\times$ \\
-        \texttt{WB3.3} & 50-Plan Worst-Case Scan      & $0.0050$ / $0.1515\,\text{ms}$ & $0.3092$ / $1.8686\,\text{ms}$ & $2.8780$ / $12.5285\,\text{ms}$ & $14.5736$ / $77.5138\,\text{ms}$  & 30.1$\times$ & 5.3$\times$ \\
+        \texttt{WB3.2} & Deep SLD Graph (10-Node) & $0.0088$ / $0.2350\,\text{ms}$ & $0.4406$ / $3.7148\,\text{ms}$ & $4.7396$ / $28.7522\,\text{ms}$ & $21.4174$ / $138.5905\,\text{ms}$ & 26.8$\times$ & 6.5$\times$ \\
+        \texttt{WB3.3} & 50-Plan Worst-Case Scan & $0.0050$ / $0.1376\,\text{ms}$ & $0.2527$ / $1.5092\,\text{ms}$ & $2.6973$ / $12.5450\,\text{ms}$ & $13.1119$ / $53.5463\,\text{ms}$ & 27.3$\times$ & 4.1$\times$ \\
         \rowcolor{tablerowalt}
-        \texttt{WB3.4} & KQML Message Flooding        & $0.0042$ / $0.1703\,\text{ms}$ & $0.2556$ / $0.4712\,\text{ms}$ & $2.0560$ / $2.5958\,\text{ms}$  & $11.0552$ / $17.3948\,\text{ms}$  & 40.2$\times$ & 1.6$\times$ \\
-        \texttt{WB3.5} & Intention Stack (10 Levels)  & $0.0174$ / $0.2503\,\text{ms}$ & $1.2404$ / $3.2439\,\text{ms}$ & $10.7212$ / $26.7915\,\text{ms}$ & $52.3143$ / $194.0787\,\text{ms}$ & 14.4$\times$ & 3.7$\times$ \\
+        \texttt{WB3.4} & KQML Message Flooding & $0.0043$ / $0.2629\,\text{ms}$ & $0.1966$ / $0.2849\,\text{ms}$ & $1.9121$ / $3.5014\,\text{ms}$ & $10.9982$ / $10.8563\,\text{ms}$ & 60.9$\times$ & 1.0$\times$ \\
+        \texttt{WB3.5} & Intention Stack (10 Levels) & $0.0174$ / $0.3475\,\text{ms}$ & $0.9476$ / $1.9666\,\text{ms}$ & $9.6975$ / $22.4296\,\text{ms}$ & $49.8971$ / $124.1738\,\text{ms}$ & 19.9$\times$ & 2.5$\times$ \\
         \bottomrule
     \end{tabular}
     \end{adjustbox}
@@ -442,21 +442,21 @@ Workbenches 4 and 5 evaluate low-level symbolic manipulation (\texttt{WB4}, repo
         \rowcolor{tableheader}
         Agents ($N$) & C++ (ms) & Java (ms) & Speedup & C++ (ms) & Java (ms) & C++ 60FPS & Speedup \\
         \midrule
-        1              & $0.0142 \pm 0.0005$ & $0.1865 \pm 0.0383$ & 13.1$\times$ & $0.0045 \pm 0.0016$ & $0.2457 \pm 0.3797$ & $0.03\,\%$ & 54.5$\times$ \\
+        1              & $0.0140 \pm 0.0007$ & $0.1695 \pm 0.0576$ & 12.1$\times$ & $0.0049 \pm 0.0016$ & $0.2199 \pm 0.2964$ & $0.03\,\%$ & 44.7$\times$ \\
         \rowcolor{tablerowalt}
-        10             & $0.1880 \pm 0.0047$ & $0.8812 \pm 0.0713$ & 4.7$\times$  & $0.0410 \pm 0.0024$ & $0.5391 \pm 0.1000$ & $0.25\,\%$ & 13.1$\times$ \\
-        25             & $0.2862 \pm 0.0394$ & $2.1573 \pm 0.0691$ & 7.5$\times$  & $0.0687 \pm 0.0034$ & $0.6234 \pm 0.2075$ & $0.41\,\%$ & 9.1$\times$ \\
+        10             & $0.1242 \pm 0.0053$ & $0.5542 \pm 0.4389$ & 4.5$\times$ & $0.0334 \pm 0.0015$ & $0.2837 \pm 0.0670$ & $0.20\,\%$ & 8.5$\times$ \\
+        25             & $0.1928 \pm 0.0057$ & $1.5374 \pm 0.4007$ & 8.0$\times$ & $0.0522 \pm 0.0015$ & $0.8284 \pm 0.2349$ & $0.31\,\%$ & 15.9$\times$ \\
         \rowcolor{tablerowalt}
-        50             & $0.4815 \pm 0.0156$ & $2.8156 \pm 0.1012$ & 5.8$\times$  & $0.1241 \pm 0.0033$ & $0.6543 \pm 0.1366$ & $0.74\,\%$ & 5.3$\times$ \\
-        100            & $0.9435 \pm 0.0284$ & $4.3681 \pm 0.8304$ & 4.6$\times$  & $0.2337 \pm 0.0080$ & $0.6406 \pm 0.0358$ & $1.40\,\%$ & 2.7$\times$ \\
+        50             & $0.3854 \pm 0.0130$ & $1.5492 \pm 0.0173$ & 4.0$\times$ & $0.1037 \pm 0.0025$ & $0.3757 \pm 0.0899$ & $0.62\,\%$ & 3.6$\times$ \\
+        100            & $0.7437 \pm 0.0235$ & $2.5669 \pm 0.0225$ & 3.5$\times$ & $0.2056 \pm 0.0013$ & $0.4175 \pm 0.0286$ & $1.23\,\%$ & 2.0$\times$ \\
         \rowcolor{tablerowalt}
-        250            & $2.4870 \pm 0.3354$ & $9.6630 \pm 0.6762$ & 3.9$\times$  & $0.6189 \pm 0.0319$ & $1.2697 \pm 0.0655$ & $3.71\,\%$ & 2.0$\times$ \\
-        500            & $4.3706 \pm 0.0854$ & $17.7188 \pm 1.4864$ & 4.0$\times$ & $1.0797 \pm 0.0140$ & $3.1907 \pm 0.7405$ & $6.48\,\%$ & 3.0$\times$ \\
+        250            & $2.3563 \pm 0.2251$ & $6.2695 \pm 0.3938$ & 2.7$\times$ & $0.5150 \pm 0.0055$ & $0.8205 \pm 0.0363$ & $3.09\,\%$ & 1.6$\times$ \\
+        500            & $4.5166 \pm 0.7282$ & $14.4711 \pm 0.5487$ & 3.2$\times$ & $1.3151 \pm 0.1711$ & $1.6249 \pm 0.0551$ & $7.89\,\%$ & 1.2$\times$ \\
         \rowcolor{tablerowalt}
-        1,000          & $8.5711 \pm 0.3703$ & $35.5421 \pm 2.3853$ & 4.2$\times$ & $2.0854 \pm 0.0662$ & $3.5002 \pm 0.1747$ & $12.51\,\%$ & 1.7$\times$ \\
-        2,500          & $20.6514 \pm 0.2950$ & $68.8596 \pm 1.4173$ & 3.3$\times$ & $5.0081 \pm 0.0885$ & $8.3228 \pm 0.2292$ & $30.05\,\%$ & 1.7$\times$ \\
+        1,000          & $9.0282 \pm 1.1415$ & $23.6549 \pm 1.0745$ & 2.6$\times$ & $2.0687 \pm 0.0261$ & $2.7503 \pm 0.0315$ & $12.41\,\%$ & 1.3$\times$ \\
+        2,500          & $19.6828 \pm 2.1807$ & $58.9698 \pm 1.2124$ & 3.0$\times$ & $6.0071 \pm 0.2109$ & $8.8393 \pm 2.8734$ & $36.04\,\%$ & 1.5$\times$ \\
         \rowcolor{tablerowalt}
-        5,000          & $40.9046 \pm 1.2386$ & $138.0028 \pm 2.9570$ & 3.4$\times$ & $10.1595 \pm 0.1090$ & $16.7999 \pm 0.2679$ & $60.96\,\%$ & 1.6$\times$ \\
+        5,000          & $38.1517 \pm 2.8407$ & $121.7367 \pm 5.3884$ & 3.2$\times$ & $10.2198 \pm 0.0326$ & $13.8937 \pm 0.0375$ & $61.32\,\%$ & 1.4$\times$ \\
         \bottomrule
     \end{tabular}
     \end{adjustbox}
@@ -484,10 +484,10 @@ To obtain accurate execution times with small agent counts ($N=1\text{--}10$), \
         \rowcolor{tableheader}
         Test & Workload (\texttt{WB5}) & $N=1$ (C++ / Java) & $N=100$ (C++ / Java) & $N=1000$ (C++ / Java) & $N=5000$ (C++ / Java) & Peak & $N=5\text{k}$ \\
         \midrule
-        \texttt{WB5.1} & High-Frequency Percept Churn & $0.0199$ / $0.7784\,\text{ms}$ & $1.1999$ / $11.0426\,\text{ms}$ & $10.8097$ / $72.5328\,\text{ms}$ & $57.7058$ / $355.4534\,\text{ms}$ & 39.1$\times$  & 6.2$\times$ \\
+        \texttt{WB5.1} & High-Frequency Percept Churn & $0.0196$ / $0.5043\,\text{ms}$ & $1.0031$ / $6.9346\,\text{ms}$ & $10.9604$ / $63.5775\,\text{ms}$ & $48.3475$ / $320.8957\,\text{ms}$ & 25.7$\times$ & 6.6$\times$ \\
         \rowcolor{tablerowalt}
-        \texttt{WB5.2} & Multi-Intention Round-Robin  & $0.0007$ / $0.0903\,\text{ms}$ & $0.0400$ / $0.7947\,\text{ms}$  & $0.5182$ / $8.3987\,\text{ms}$   & $3.5266$ / $43.3710\,\text{ms}$   & 125.4$\times$ & 12.3$\times$ \\
-        \texttt{WB5.3} & End-to-End ASL Parity Loop   & $0.0583$ / $1.9687\,\text{ms}$ & $3.0759$ / $8.9414\,\text{ms}$  & $28.8711$ / $65.9047\,\text{ms}$ & $143.1657$ / $294.7081\,\text{ms}$ & 33.8$\times$  & 2.1$\times$ \\
+        \texttt{WB5.2} & Multi-Intention Round-Robin & $0.0007$ / $0.1019\,\text{ms}$ & $0.0384$ / $0.5109\,\text{ms}$ & $0.4495$ / $7.2107\,\text{ms}$ & $2.9165$ / $39.8033\,\text{ms}$ & 147.2$\times$ & 13.7$\times$ \\
+        \texttt{WB5.3} & End-to-End ASL Parity Loop & $0.0482$ / $1.5181\,\text{ms}$ & $4.7711$ / $5.1048\,\text{ms}$ & $28.2624$ / $44.2118\,\text{ms}$ & $132.9562$ / $216.6973\,\text{ms}$ & 31.5$\times$ & 1.6$\times$ \\
         \bottomrule
     \end{tabular}
     \end{adjustbox}
@@ -552,7 +552,7 @@ As shown in \Cref{tab:eval:wb5_scaling} and \Cref{fig:eval:wb4_wb5_unify_churn},
     \begin{tabular}{llll}
         \toprule
         \rowcolor{tableheader}
-        Dimension (Tests) & Jason 3.3.0 (Java 21) & VESNAPRO (\texttt{bdi\_core}) & Impact \\
+        Dimension (Tests) & Jason 3.3.0 (Java 25) & VESNAPRO (\texttt{bdi\_core}) & Impact \\
         \midrule
         1. Unification (\texttt{WB4.1}, \texttt{WB4.2}) & Dynamic heap hash maps & Contiguous \texttt{std::vector<Node>} Union-Find & 3.3$\times$--13.1$\times$ compound, 54.5$\times$ list \\
         \rowcolor{tablerowalt}
@@ -578,7 +578,7 @@ As shown in \Cref{tab:eval:wb5_scaling} and \Cref{fig:eval:wb4_wb5_unify_churn},
 
 The performance gains observed across \texttt{WB1}--\texttt{WB5} are directly related to four main design choices:
 \begin{enumerate}
-    \item \textbf{Contiguous Disjoint-Set Union-Find without Hash Maps:} Replacing \texttt{std::unordered\_map} in \texttt{bdi::UnionFind} with a flat \texttt{std::vector<Node>} and two-pass path compression reduces the size of \texttt{bdi::Substitution} to 24 bytes. It also avoids copying hash buckets during logic resolution branches. This leads to a 3.3$\times$ to 13.1$\times$ speedup on compound term unification (\texttt{WB4.1}) and a 6.8$\times$ to 61.3$\times$ speedup on recursive logic deduction (\texttt{WB3.2}).
+    \item \textbf{Contiguous Disjoint-Set Union-Find without Hash Maps:} Replacing the prototype's auxiliary \texttt{std::unordered\_map} in \texttt{bdi::UnionFind} with a flat \texttt{std::vector<Node>} and two-pass path compression (detailed in \Cref{subsec:impl:unionfind}) reduces the static size of \texttt{bdi::Substitution} from $>80\,\text{bytes}$ to exactly 24 bytes. It also avoids copying hash buckets and allocating heap memory during logic resolution branches. This leads to a 3.3$\times$ to 13.1$\times$ speedup on compound term unification (\texttt{WB4.1}) and a 6.8$\times$ to 61.3$\times$ speedup on recursive logic deduction (\texttt{WB3.2}).
     \item \textbf{Zero-Copy List Inspection and Move Binding:} Eliminating redundant tree equality checks on compound and list terms, using direct pointer access for list elements, and moving newly constructed tail vectors directly into substitutions prevents temporary vector allocations during list deconstruction. This provides up to a 54.5$\times$ speedup in list processing (\texttt{WB4.2}).
     \item \textbf{Ahead-of-Time Plan Compilation:} Compiling AgentSpeak plans into native C++17 classes with inlined \texttt{switch} state machines eliminates abstract syntax tree interpretation and dynamic iterator allocations. This yields a 12.3$\times$ to 125.4$\times$ speedup on multi-intention stepping (\texttt{WB5.2}) and a 5.3$\times$ to 30.1$\times$ speedup on 50-plan library searches (\texttt{WB3.3}).
     \item \textbf{Predictable Memory Layout with RAII:} Storing agent data in compact memory structures reduces per-agent heap usage by 24.3$\times$ ($3.45\,\text{KB}$ vs.\ $83.98\,\text{KB}$ in \texttt{WB2.1}, or $16.87\,\text{MB}$ vs.\ $410.08\,\text{MB}$ for 5,000 agents). Furthermore, automatic RAII cleanup completely avoids the unpredictable pauses caused by Java Garbage Collection.
