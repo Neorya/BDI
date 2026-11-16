@@ -17,7 +17,7 @@ The implementation spans three software layers:
 
 The transpiler toolchain translates declarative AgentSpeak(L) programs into self-contained C++17 modules at build time, eliminating runtime parsing and AST interpretation. As illustrated in \Cref{fig:impl:transpiler_pipeline}, compilation proceeds through four stages: lexical/syntactic parsing, AST transformation, semantic normalization and logic linking, and template-driven code synthesis. Full Python and Jinja2 listings are provided in \Cref{app:impl:transpiler,app:impl:template}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{images/TranspilerPipeline.pdf}
     \caption{Ahead-of-Time transpilation pipeline: translating declarative AgentSpeak(L) sources to native C++17.}
@@ -118,7 +118,7 @@ Rather than interpreting AST nodes at runtime, \texttt{Plan\_template.j2} compil
 
 The runtime engine (\texttt{CPP\_LIB/}) is written in standard C++17 with zero external runtime dependencies. Its class hierarchy, depicted in \Cref{fig:impl:bdi_uml_classes}, maps directly onto the formal operational semantics of AgentSpeak(L) while enforcing a cache-conscious, Data-Oriented memory layout. Full class headers and implementations are provided in \Cref{app:impl:cpp_core}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{images/BDIClassDiagram.pdf}
     \caption{UML Class Diagram of the native C++ BDI Core Runtime (\texttt{CPP\_LIB/}).}
@@ -139,7 +139,7 @@ Variable bindings during unification and SLD resolution are managed by \texttt{b
 
 In an early prototype, variable names were mapped to Disjoint-Set indices via a \texttt{std::unordered\_map<std::string, size\_t>}. Profiling revealed that hashing strings and copying bucket arrays across choice points dominated reasoning latency and inflated \texttt{sizeof(bdi::Substitution)} beyond $80\,\text{bytes}$. In the final implementation, the hash map is eliminated entirely: \texttt{bdi::UnionFind} stores only a flat \texttt{std::vector<Node>} (24 bytes total on 64-bit x86\_64 Linux), where each \texttt{Node} holds its parent index, rank, variable name, and optional bound \texttt{Term}. Variable lookup performs a linear scan over the small per-plan variable vector (typically $1$--$8$ variables, fitting within a single cache line), while \texttt{find()} applies \textbf{two-pass iterative path compression} to flatten equivalence chains without recursion overhead.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{images/UnionFindArchitecture.pdf}
     \caption{Architecture and path compression of \texttt{bdi::UnionFind}.}
@@ -163,7 +163,7 @@ In an early prototype, variable names were mapped to Disjoint-Set indices via a 
     \item \textbf{Intention Scheduling \& Execution:} Pushes the selected plan onto a new or existing \texttt{bdi::Intention} stack (a stack of \texttt{PlanFrame} objects pairing a cloned \texttt{Plan}, its local \texttt{Substitution}, and its program counter \texttt{step}), then advances the active intention by one step via \texttt{execute\_step()}.
 \end{enumerate}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{images/ReasoningCycleSequence.pdf}
     \caption{Execution sequence of \texttt{Agent::reasoningCycle()}.}
