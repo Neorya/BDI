@@ -2,24 +2,24 @@
 \label{ch:howtouse}
 
 This chapter bridges the software engineering implementation with practical usage, both in standalone terminal environments and in commercial game engine deployments:
-First, it details the \textbf{standalone command-line workflow}, explaining how to invoke the transpiler from the terminal to synthesize self-contained C++ executables without game engine dependencies. Second, it outlines the end-to-end developer workflow for authoring, compiling, and integrating native BDI agents within the \textbf{Godot 4.x} game engine via the GDExtension architecture. Third, it presents a concrete, fully implemented multi-agent case study based on autonomous cleaning robots operating in a 2D environment, demonstrating declarative AgentSpeak behavior, asynchronous action completion, and dynamic belief revision in practice. The quantitative experimental evaluation, stress testing, and comparative benchmarks against Jason 3.3.0 are subsequently presented in \Cref{ch:evaluation}.
+First, it details the \textbf{standalone command-line workflow}, explaining how to invoke the transpiler from the terminal to synthesize self-contained C++ executables without game engine dependencies. Second, it outlines the end-to-end developer workflow for authoring, compiling, and integrating native BDI agents within the \textbf{Godot 4.x} game engine via the GDExtension architecture. Third, it presents a concrete, fully implemented multi-agent case study based on autonomous cleaning robots operating in a 2D environment, demonstrating declarative AgentSpeak(L) behavior, asynchronous action completion, and dynamic belief revision in practice. The quantitative experimental evaluation, stress testing, and comparative benchmarks against Jason 3.3.0 are subsequently presented in \Cref{ch:evaluation}.
 
 \section{Standalone CLI Workflow and Terminal Execution}
 \label{sec:standalone_cli_workflow}
 
-While native game engine integration represents a primary contribution of this thesis, the \emph{VESNAPRO C++} transpiler and runtime library (\texttt{bdi\_core.hpp}) are architecturally decoupled from Godot. The framework can be operated entirely as a standalone command-line tool, compiling declarative AgentSpeak programs into native, self-contained C++ executables that run directly inside the operating system terminal without any GUI or game engine overhead.
+While native game engine integration represents a primary contribution of this thesis, the \emph{VESNAPRO C++} transpiler and runtime library (\texttt{bdi\_core.hpp}) are architecturally decoupled from Godot. The framework can be operated entirely as a standalone command-line tool, compiling declarative AgentSpeak(L) programs into native, self-contained C++ executables that run directly inside the operating system terminal without any GUI or game engine overhead.
 
 This standalone mode is particularly valuable for:
 \begin{itemize}
     \item \textbf{Rapid Prototyping and Logic Debugging:} Inspecting cognitive deliberation, Horn rule deductions, and communicative performatives directly in the console without launching a graphical game scene;
     \item \textbf{Headless Batch Simulations and Benchmarking:} Running hundreds of thousands of simulated reasoning cycles across various multi-agent configurations for statistical validation and profiling;
-    \item \textbf{Continuous Integration (CI):} Integrating automated AgentSpeak syntax validation and regression tests into automated build pipelines (\texttt{\path{tests_and_benchmarks/run_all_tests.py}}).
+    \item \textbf{Continuous Integration (CI):} Integrating automated AgentSpeak(L) syntax validation and regression tests into automated build pipelines (\texttt{\path{tests_and_benchmarks/run_all_tests.py}}).
 \end{itemize}
 
 \subsection{Command-Line Transpilation Syntax}
 \label{subsec:cli_syntax}
 
-The transpiler entry point is \texttt{TRANSPILER/Transpiler.py}. To compile one or more AgentSpeak (\texttt{.asl}) source files into a standalone C++ project, the developer simply invokes Python from the command line, passing the target files as positional arguments:
+The transpiler entry point is \texttt{TRANSPILER/Transpiler.py}. To compile one or more AgentSpeak(L) (\texttt{.asl}) source files into a standalone C++ project, the developer simply invokes Python from the command line, passing the target files as positional arguments:
 
 \begin{lstlisting}[language=bash, caption={Transpiling AgentSpeak sources into standalone C++ code}]
 python3 TRANSPILER/Transpiler.py path/to/agent.asl
@@ -58,7 +58,7 @@ g++ -std=c++17 -O2 -pthread \
 
 To illustrate the terminal workflow, consider a decentralized negotiation system composed of a \texttt{buyer} agent and a \texttt{vendor} agent.
 
-\paragraph{1. The AgentSpeak Sources}
+\paragraph{1. The AgentSpeak(L) Sources}
 The buyer initializes a purchase goal, requesting a quote from the vendor using the FIPA performative \texttt{"achieve"}:
 \begin{lstlisting}[language=C++, caption={\texttt{buyer.asl} - Terminal-based buyer agent}]
 
@@ -93,7 +93,7 @@ can_sell(Item, Price) :- stock(Item, MinPrice) & Price >= MinPrice .
 \end{lstlisting}
 
 \paragraph{Epistemic Provenance and the \texttt{.send} Primitive:}
-A critical design principle in AgentSpeak communicative semantics is the division of responsibility between the sender and the receiver regarding provenance metadata:
+A critical design principle in AgentSpeak(L) communicative semantics is the division of responsibility between the sender and the receiver regarding provenance metadata:
 \begin{itemize}
     \item \textbf{Sender Invocations Do Not Include \texttt{[source(...)]}:} The internal action signature is \texttt{.send(Receiver, Performative, Content)}. The sender does \emph{not} supply the epistemic source annotation within the message payload. Allowing the sender to self-declare arbitrary provenance would violate security guarantees and trust assumptions.
     \item \textbf{Automatic Middleware Injection:} When the recipient receives the message in its mailbox queue, the BDI reasoning cycle engine automatically stamps the authenticated sender's identity onto the incoming event or belief literal (\texttt{\path{ann.push_back(Term(Literal("source", { Term(msg.sender)})))}}) as shown in \Cref{subsec:impl:agentspeaktodata}. Consequently, receiver plans may optionally match against \texttt{[source(Sender)]} in their trigger patterns to extract or enforce the identity of the interlocutor.
@@ -132,7 +132,7 @@ This demonstrates that the full expressive power of declarative AgentSpeak(L), i
 \section{Godot 4 Integration Workflow}
 \label{sec:workflow_overview}
 
-This section describes the operational methodology for deploying the native BDI framework within the Godot Engine. It traces the complete progression from authoring high-level declarative AgentSpeak specifications to configuring, compiling, and executing native autonomous agent nodes inside a real-time game scene.
+This section describes the operational methodology for deploying the native BDI framework within the Godot Engine. It traces the complete progression from authoring high-level declarative AgentSpeak(L) specifications to configuring, compiling, and executing native autonomous agent nodes inside a real-time game scene.
 
 \subsection{Prerequisites and Environment Setup}
 \label{subsec:prerequisites}
@@ -146,7 +146,7 @@ Before initiating the transpilation and deployment pipeline, the host developmen
     \item \textbf{Python 3.10+ and Parsing Libraries:}
     The transpiler orchestrator requires a modern Python runtime along with two core packages:
     \begin{itemize}
-        \item \texttt{lark} (version 1.1 or later): the parsing library driving the LALR(1) AgentSpeak grammar analysis;
+        \item \texttt{lark} (version 1.1 or later): the parsing library driving the LALR(1) AgentSpeak(L) grammar analysis;
         \item \texttt{jinja2} (version 3.1 or later): the template engine synthesizing native C++ plan classes and header bindings.
     \end{itemize}
     These dependencies can be installed via standard package managers:
@@ -195,7 +195,7 @@ func _enter_tree():
 
 When the developer clicks the \textbf{"Transpile ASL"} button on the top toolbar, the plugin executes the automated compilation pipeline (\texttt{\_on\_transpile\_pressed()}):
 \begin{enumerate}
-    \item \textbf{Autonomous File Discovery:} Scans the project directory \texttt{res://asl/} for all AgentSpeak source files (\texttt{*.asl}). If the folder is empty or absent, it provisions demo scripts (\texttt{cleaner\_robot.asl}, \texttt{smart\_robot.asl}) automatically.
+    \item \textbf{Autonomous File Discovery:} Scans the project directory \texttt{res://asl/} for all AgentSpeak(L) source files (\texttt{*.asl}). If the folder is empty or absent, it provisions demo scripts (\texttt{cleaner\_robot.asl}, \texttt{smart\_robot.asl}) automatically.
     \item \textbf{In-Editor Python Transpilation:} Translates all project paths from Godot virtual URIs (\texttt{res://}) into host absolute paths and invokes \texttt{Transpiler.py --godot} via Godot's non-blocking \texttt{OS.execute()}. The output stream is captured in real time and directed to the Godot Editor Output Dock.
     \item \textbf{Automated SCons Native Recompilation:} Upon successful transpiler code generation in \texttt{generated/}, the plugin immediately locates the project's \texttt{SConstruct} and triggers SCons compilation (\texttt{scons -C ... platform=linux target=template\_debug}) via \texttt{OS.execute()}.
     \item \textbf{Hot Reload Notification:} The newly compiled GDExtension dynamic library (\texttt{.so} or \texttt{.dll}) is updated in \texttt{res://bin/}, and the developer is notified in the editor console: ``\emph{Transpilazione e compilazione C++ completate con successo!}'' (confirming successful C++ transpilation and GDExtension compilation).
@@ -226,7 +226,7 @@ When the developer clicks the \textbf{"Transpile ASL"} button on the top toolbar
 
 Deploying an autonomous cognitive agent into a Godot game scene proceeds entirely within the editor through five visual steps:
 
-\paragraph{Step 1: Authoring AgentSpeak Specifications in \texttt{res://asl/}}
+\paragraph{Step 1: Authoring AgentSpeak(L) Specifications in \texttt{res://asl/}}
 The developer creates and edits the agent's cognitive personality within a standard \texttt{.asl} file inside the project's \texttt{res://asl/} directory (e.g., \texttt{res://asl/cleaner\_robot.asl}), directly using Godot's built-in text editor:
 \begin{lstlisting}[language=C++]
 battery(100).
@@ -300,7 +300,7 @@ This dual-mode flexibility allows seamless transitions between rapid interactive
 
 To validate the practical operability of the framework, a 2D multi-agent simulation was developed within Godot 4. The environment consists of interconnected rooms (\emph{chargestation}, \emph{kitchen}, \emph{living room}) populated by dynamic dirt entities and two autonomous cleaning agents executing distinct cognitive strategies.
 
-\subsection{Declarative AgentSpeak Behavior}
+\subsection{Declarative AgentSpeak(L) Behavior}
 \label{subsec:asl_behavior}
 
 The primary cleaning agent (\texttt{cleaner\_robot.asl}) demonstrates recursive patrol, belief revision, opportunistic dirty-room cleaning, and goal-directed battery management:
@@ -435,7 +435,7 @@ The implemented 2D multi-agent cleaning simulation validates the practical viabi
 \begin{itemize}
     \item \textbf{Complete Deliberative Decoupling:} The cognitive deliberation cycle operates independently from the 60~FPS physics and rendering loops. Agents reason asynchronously over multi-second physical actions (such as path navigation and battery replenishment) without causing render stalls or blocking the main engine thread.
     \item \textbf{Clean Event-Driven Perception:} Dynamic scene changes (such as dirt spawns or battery state changes) are ingested via Godot signal callbacks directly into the agent belief base, triggering reactive plan execution with zero continuous polling overhead.
-    \item \textbf{Multi-Agent Coordination:} Independent agents negotiate shared spatial tasks and avoid duplicate effort through declarative communication and shared belief queries, confirming the expressiveness of the transpiled AgentSpeak plans in interactive simulations.
+    \item \textbf{Multi-Agent Coordination:} Independent agents negotiate shared spatial tasks and avoid duplicate effort through declarative communication and shared belief queries, confirming the expressiveness of the transpiled AgentSpeak(L) plans in interactive simulations.
 \end{itemize}
 
 Having verified the complete developer workflow, plugin integration pipeline, and operational viability of native BDI agents inside the Godot Engine, the next chapter presents a quantitative empirical evaluation of the framework's execution performance, memory footprint, and scalability under extreme real-time workloads.

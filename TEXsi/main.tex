@@ -6,8 +6,6 @@
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning}
 \addbibresource{bib.bib}
 
-\input{acronyms}
-
 \begin{document}
 
 \title{VESNAPRO C++}
@@ -20,12 +18,67 @@
 
 \maketitle
 
+% === MODIFY: "usare AgentSpeak(L), non AgentSpeak" ===
 \begin{abstract}
-	The Belief-Desire-Intention (BDI) paradigm represents one of the most theoretically grounded and expressive cognitive architectures for autonomous agents. However, while commercial video game development demands strict real-time guarantees ($\le 16.6$\,ms at 60~FPS) and has historically relied on lower-level procedural solutions such as \textbf{Behavior Trees} and \textbf{Finite State Machines}, the adoption of declarative BDI platforms has been severely hindered by the performance overhead, non-deterministic Garbage Collection stalls, and memory footprint of established interpreters, notably the Java-based \textbf{Jason} platform.
-	This thesis addresses this technological gap by designing and developing \textbf{VESNAPRO C++}, an Ahead-of-Time (AOT) transpilation framework and native runtime engine that translates declarative AgentSpeak programs directly into optimized, strongly typed C++17 source code. The synthesized plan classes execute on a custom, cache-conscious BDI core that incorporates the \textbf{Martelli-Montanari} term unification algorithm with \textbf{Tarjan's Disjoint-Set} path compression, an iterative SLD resolution engine with bounded choice-point stacks, and an asynchronous GDExtension bridge for the Godot 4 game engine.
+	The Belief-Desire-Intention (BDI) paradigm, concretized in declarative languages such as \textbf{AgentSpeak(L)}, provides a theoretically grounded cognitive model for autonomous agents. The game industry might benefit substantially from adopting AgentSpeak(L)-based BDI agents, particularly in non-standard, narrative-rich, and emergent-storytelling games: rather than relying solely on rigidly scripted behaviours or stateless reactive controllers such as \textbf{Finite State Machines} and \textbf{Behavior Trees}. Studios can model Non-Playable Characters (NPCs) with identity permanence, explicit mental states, practical reasoning, personality-driven attitudes, and genuine autonomy, qualities that can become a decisive factor in player engagement and narrative depth.
+
+	This thesis situates itself within an established research line at the University of Genoa, in collaboration with \emph{Untold Games} on the \textbf{VEsNA} ecosystem. Recent milestones in this thread include \textbf{VEsNA-Pro}~\autocite{gatti2026vesnapro}, which extends BDI agents with psychological propensities to support emergent narrative, and \textbf{Regia}~\autocite{vassallo2026regia} (a Master's thesis in Computer Science defended at the University of Genoa in October 2026), which introduces a domain-specific language to make VEsNA-ProC authoring accessible to game designers. While these works demonstrate the expressive and narrative value of declarative BDI agents, their execution still relies on the Java-based \textbf{Jason} interpreter over inter-process bridges, whose non-deterministic Garbage Collection stalls, memory footprint, and serialization latency conflict with strict real-time frame budgets ($\le 16.6$\,ms at 60~FPS).
+
+	To bridge this execution gap, this thesis designs and develops \textbf{VESNAPRO C++}, an Ahead-of-Time (AOT) transpilation framework and native runtime engine that compiles declarative AgentSpeak(L) programs directly into optimized, strongly typed C++17 source code. The synthesized plan classes run on a custom, cache-conscious BDI core featuring the \textbf{Martelli-Montanari} unification algorithm with \textbf{Tarjan's Disjoint-Set} path compression, an iterative SLD resolution engine with bounded choice-point stacks, and an asynchronous GDExtension bridge for the \textbf{Godot 4} game engine.
 \end{abstract}
+% === END MODIFY ===
 
 \tableofcontents
+
+% === MODIFY: "aggiungere List of Acronyms dopo la table of contents" ===
+\chapter*{List of Acronyms}
+\addcontentsline{toc}{chapter}{List of Acronyms}
+\begin{acronym}[EBNF]
+	\acro{ABI}{Application Binary Interface}
+	\acro{ACL}{Agent Communication Language}
+	\acro{AOT}{Ahead-Of-Time}
+	\acro{API}{Application Programming Interface}
+	\acro{AST}{Abstract Syntax Tree}
+	\acro{BDI}{Belief-Desire-Intention}
+	\acro{BT}{Behavior Tree}
+	\acro{CFG}{Context-Free Grammar}
+	\acro{CWA}{Closed-World Assumption}
+	\acro{DFA}{Deterministic Finite Automaton}
+	\acro{DOD}{Data-Oriented Design}
+	\acro{DOTS}{Data-Oriented Technology Stack}
+	\acro{EBNF}{Extended Backus-Naur Form}
+	\acro{ECS}{Entity-Component-System}
+	\acro{EIS}{Environment Interface Standard}
+	\acro{FFI}{Foreign Function Interface}
+	\acro{FIPA}{Foundation for Intelligent Physical Agents}
+	\acro{FOL}{First-Order Logic}
+	\acro{FPS}{Frames Per Second}
+	\acro{FSM}{Finite State Machine}
+	\acro{GC}{Garbage Collection}
+	\acro{GOAP}{Goal-Oriented Action Planning}
+	\acro{HFSM}{Hierarchical Finite State Machine}
+	\acro{HTN}{Hierarchical Task Network}
+	\acro{IPC}{Inter-Process Communication}
+	\acro{IR}{Intermediate Representation}
+	\acro{JIT}{Just-In-Time}
+	\acro{JNI}{Java Native Interface}
+	\acro{JVM}{Java Virtual Machine}
+	\acro{MAS}{Multi-Agent System}
+	\acro{MGU}{Most General Unifier}
+	\acro{NAF}{Negation as Failure}
+	\acro{NLP}{Natural Language Processing}
+	\acro{NPC}{Non-Player Character}
+	\acro{OOP}{Object-Oriented Programming}
+	\acro{RAII}{Resource Acquisition Is Initialization}
+	\acro{RL}{Reinforcement Learning}
+	\acro{RPC}{Remote Procedure Call}
+	\acro{SIMD}{Single Instruction, Multiple Data}
+	\acro{SLD}{Selective Linear Definite}
+	\acro{SSO}{Small String Optimization}
+	\acro{VR}{Virtual Reality}
+	\acro{WAM}{Warren Abstract Machine}
+\end{acronym}
+% === END MODIFY ===
 
 \include{introduction}
 
@@ -45,5 +98,8 @@
 
 
 \printbibliography
+
+\appendix
+\include{appendices}
 
 \end{document}

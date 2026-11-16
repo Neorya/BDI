@@ -5,12 +5,12 @@ This chapter presents the system architecture of the \emph{VESNAPRO C++} framewo
 
 For each major architectural decision, a technical rationale is provided, explaining the motivations behind the design and highlighting the specific advantages in execution performance, deterministic predictability, and memory safety.
 
-The discussion is structured as follows. First, we examine the initial architectural prototype based on embedding the SWI-Prolog C++ API, analyzing the runtime trade-offs and performance bottlenecks that motivated our shift to Ahead-Of-Time compilation. Next, we detail the offline transpilation pipeline that translates declarative AgentSpeak programs into native C++17 code. We then present the runtime engine architecture, detailing the core class hierarchy, applied design patterns, and formal algorithms for term unification and SLD resolution. We then formalize the non-blocking reasoning cycle, covering event dispatching, plan applicability checks, and intention scheduling. Subsequently, we detail the memory management strategy founded on Data-Oriented Design principles and cache-conscious data layouts, followed by the cooperative synchronization mechanisms that bind the cognitive deliberative loop to the real-time frame budget of modern game engines. Finally, we provide an explicit design rationale analyzing the key engineering trade-offs behind our technical choices.
+The discussion is structured as follows. First, we examine the initial architectural prototype based on embedding the SWI-Prolog C++ API, analyzing the runtime trade-offs and performance bottlenecks that motivated our shift to Ahead-Of-Time compilation. Next, we detail the offline transpilation pipeline that translates declarative AgentSpeak(L) programs into native C++17 code. We then present the runtime engine architecture, detailing the core class hierarchy, applied design patterns, and formal algorithms for term unification and SLD resolution. We then formalize the non-blocking reasoning cycle, covering event dispatching, plan applicability checks, and intention scheduling. Subsequently, we detail the memory management strategy founded on Data-Oriented Design principles and cache-conscious data layouts, followed by the cooperative synchronization mechanisms that bind the cognitive deliberative loop to the real-time frame budget of modern game engines. Finally, we provide an explicit design rationale analyzing the key engineering trade-offs behind our technical choices.
 
 \section{The Embedded SWI-Prolog Prototype}
 \label{sec:arc:evolution}
 
-Before detailing the Ahead-Of-Time (AOT) transpilation pipeline and the native runtime engine, it is essential to understand the architectural evolution and the preliminary prototype that led to the final design of \emph{VESNAPRO C++}. Building an autonomous agent engine grounded in the BDI paradigm requires robust first-order logic facilities: term representations, pattern matching, unification of logical variables, and context evaluation over a dynamic belief base.
+Before detailing the AOT transpilation pipeline and the native runtime engine, it is essential to understand the architectural evolution and the preliminary prototype that led to the final design of \emph{VESNAPRO C++}. Building an autonomous agent engine grounded in the BDI paradigm requires robust first-order logic facilities: term representations, pattern matching, unification of logical variables, and context evaluation over a dynamic belief base.
 
 \subsection{Embedding SWI-Prolog via C++ APIs}
 \label{subsec:arc:swi_prolog_prototype}
@@ -51,7 +51,7 @@ Although this hybrid approach leveraged a proven First-Order Logic deduction eng
     Integrating the SWI-Prolog C runtime (\texttt{libswipl.so}/\texttt{swipl.dll}) into Godot 4 via GDExtension introduced major deployment dependencies. The engine required dynamic linking against external Prolog shared libraries, complicating cross-compilation and creating potential conflicts between Godot's memory allocators, signal handlers, and Prolog's runtime stack management.
     
     \item \textbf{Non-Deterministic Memory Layout and Cache Thrashing:}
-    SWI-Prolog relies on the Warren Abstract Machine (WAM), managing heap, local, and trail stacks with periodic internal garbage collection. This managed memory model prevents contiguous, data-oriented memory layouts, inducing cache misses and unpredictable execution pauses unsuitable for 60~FPS game loops.
+    SWI-Prolog relies on the WAM, managing heap, local, and trail stacks with periodic internal garbage collection. This managed memory model prevents contiguous, data-oriented memory layouts, inducing cache misses and unpredictable execution pauses unsuitable for 60~FPS game loops.
 \end{itemize}
 
 \subsection{Native AOT Transpilation and C++ Core}
@@ -61,7 +61,7 @@ These empirical findings demonstrated that embedding a general-purpose logic int
 
 Consequently, the architecture of \emph{VESNAPRO C++} was completely reconceptualized around two foundational principles:
 \begin{enumerate}
-    \item \textbf{Ahead-Of-Time (AOT) Plan Specialization:} Rather than interpreting AgentSpeak plans dynamically through an external logic runtime, an offline Python transpiler compiles each declarative plan directly into native, strongly typed C++ classes. Rule parsing, AST normalization, and state-machine generation are executed once at build time.
+    \item \textbf{AOT Plan Specialization:} Rather than interpreting AgentSpeak(L) plans dynamically through an external logic runtime, an offline Python transpiler compiles each declarative plan directly into native, strongly typed C++ classes. Rule parsing, AST normalization, and state-machine generation are executed once at build time.
     \item \textbf{Autonomous, Header-First Native BDI Core:} The entire reasoning machinery was re-engineered in pure C++17 with zero external runtime dependencies. Epistemic memory is maintained in a functor-indexed associative container (\texttt{bdi::BeliefBase}), variable binding uses an iterative disjoint-set data structure (\texttt{bdi::UnionFind}) executing in near $\mathcal{O}(1)$ time, and SLD resolution is performed directly in-place without string allocations.
 \end{enumerate}
 
@@ -75,13 +75,13 @@ Consequently, the architecture of \emph{VESNAPRO C++} was completely reconceptua
         \rowcolor{tableheader}
         Dimension & SWI-Prolog Prototype & VESNAPRO C++ Native \\
         \midrule
-        Compilation Strategy & Runtime interpretation via embedded WAM & Ahead-Of-Time (AOT) source-to-source transpilation \\
+        Compilation Strategy & Runtime interpretation via embedded WAM & AOT source-to-source transpilation \\
         \midrule[0.2pt]
         Front-End Parser     & ANTLR4 C++ visitor (\texttt{AslGrammar.g4}) & Lark LALR(1) deterministic grammar in Python \\
         \midrule[0.2pt]
         Epistemic Storage    & Dynamic Prolog database (\texttt{assertz}/\texttt{retract}) & Functor-indexed associative container (\texttt{bdi::BeliefBase}) \\
         \midrule[0.2pt]
-        Unification Engine   & Foreign WAM queries via string marshaling & In-memory Disjoint-Set (\texttt{bdi::UnionFind}, $\mathcal{O}(\alpha(N))$) \\
+        Unification Engine   & Foreign WAM queries via string marshaling & In-memory Disjoint-Set (\texttt{bdi::UnionFind}, $\mathcal{O}(\alpha(n))$, $n$ variables) \\
         \midrule[0.2pt]
         External Dependencies& SWI-Prolog shared runtime (\texttt{libswipl}) & None (standalone, header-first C++17) \\
         \midrule[0.2pt]
@@ -99,7 +99,7 @@ Consequently, the architecture of \emph{VESNAPRO C++} was completely reconceptua
 \section{The Transpilation Pipeline}
 \label{sec:arc:traspipe}
 
-This section details the end-to-end transpilation pipeline responsible for converting declarative AgentSpeak source files (\texttt{.asl}) into optimized, native C++17 code. 
+This section details the end-to-end transpilation pipeline responsible for converting declarative AgentSpeak(L) source files (\texttt{.asl}) into optimized, native C++17 code. 
 
 Operating as an offline source-to-source compiler, the transpiler is implemented in Python and relies on a three-phase architecture to bridge the semantic gap between high-level BDI logic and high-performance native execution. All three phases are illustrated in Figure~\ref{fig:transpilation_flow}:
 
@@ -110,16 +110,16 @@ Operating as an offline source-to-source compiler, the transpiler is implemented
     \label{fig:transpilation_flow}
 \end{figure}
 
-The transpilation pipeline operates across three sequential transformation stages. In the first stage, \emph{Lexical and Syntactic Analysis}, the toolchain processes raw \texttt{.asl} source scripts using the Lark parsing library configured in deterministic LALR(1) mode. This guarantees $\mathcal{O}(n)$ linear-time tokenization against formal EBNF specifications, constructing a concrete Abstract Syntax Tree (AST) representing initial beliefs, goals, deductive Horn rules, and procedural plans.
+The transpilation pipeline operates across three sequential transformation stages. In the first stage, \emph{Lexical and Syntactic Analysis}, the toolchain processes raw \texttt{.asl} source scripts using the Lark parsing library configured in deterministic LALR(1) mode. This guarantees $\mathcal{O}(n)$ linear-time tokenization (where $n$ is the number of tokens in the source file) against formal EBNF specifications, constructing a concrete AST representing initial beliefs, goals, deductive Horn rules, and procedural plans.
 
-In the second stage, \emph{Semantic Analysis and Intermediate Representation (IR)}, the raw AST is traversed to validate logical consistency and type safety. Free logic variables, context guards, and plan trigger expressions are normalized into a strongly typed intermediate representation. This phase strips away declarative syntactic sugar, restructuring cognitive rules into an intermediate object model directly aligned with native C++ abstractions.
+In the second stage, \emph{Semantic Analysis and IR}, the raw AST is traversed to validate logical consistency and type safety. Free logic variables, context guards, and plan trigger expressions are normalized into a strongly typed intermediate representation. This phase strips away declarative syntactic sugar, restructuring cognitive rules into an intermediate object model directly aligned with native C++ abstractions.
 
 In the third stage, \emph{Template-Driven Code Generation}, the normalized IR is rendered into native C++17 source and header files using the Jinja2 templating engine. Each declarative plan is synthesized into a dedicated C++ class encapsulating a deterministic step-by-step state machine. By resolving pattern-matching dispatch and AST traversal at compile time, the generated code eliminates runtime interpretation overhead, allowing the agent logic to execute within microsecond deadlines.
 
 \section{VESNAPRO C++ Engine Architecture}
 \label{sec:arc:engine}
 
-The runtime engine of \emph{VESNAPRO C++} is designed as an autonomous, header-first C++17 library organized around an object-oriented class hierarchy. Unlike classical cognitive architectures that require a Java Virtual Machine (JVM) or an interpreted scripting runtime, the engine compiles directly into native machine code. This native design guarantees deterministic memory layouts, predictable instruction pipelines, and low-overhead in-process interoperation with modern game engines.
+The runtime engine of \emph{VESNAPRO C++} is designed as an autonomous, header-first C++17 library organized around an object-oriented class hierarchy. Unlike classical cognitive architectures that require a JVM or an interpreted scripting runtime, the engine compiles directly into native machine code. This native design guarantees deterministic memory layouts, predictable instruction pipelines, and low-overhead in-process interoperation with modern game engines.
 
 To establish architectural clarity and engineering foundations, this section analyzes the engine across three structural dimensions: the core class hierarchy and domain responsibilities, the software design patterns governing agent state and concurrency, and the formal deductive algorithms powering first-order logic unification and SLD resolution.
 
@@ -139,7 +139,7 @@ The central orchestrator of the runtime is the \texttt{bdi::Agent} class, which 
     \end{itemize}
     It exposes the deterministic \texttt{reasoningCycle()} function executed on each frame tick, serving as the central coordinator between all cognitive subsystems and the host simulation.
     
-    \item \textbf{\texttt{bdi::BeliefBase}:} Represents the dynamic epistemic state of the agent. Rather than maintaining an unindexed linear list of literals, the belief base organizes asserted facts using an associative multimap (\texttt{std::multimap<}\allowbreak\texttt{std::string, Literal>}) indexed by predicate functor name. This indexing reduces candidate retrieval during context evaluation from a linear scan $\mathcal{O}(N)$ to $\mathcal{O}(\log K + M)$, where $K$ is the number of distinct predicate symbols and $M$ is the cardinality of candidate matches.
+    \item \textbf{\texttt{bdi::BeliefBase}:} Represents the dynamic epistemic state of the agent. Rather than maintaining an unindexed linear list of literals, the belief base organizes asserted facts using an associative multimap (\texttt{std::multimap<}\allowbreak\texttt{std::string, Literal>}) indexed by predicate functor name. This indexing reduces candidate retrieval during context evaluation from a linear scan $\mathcal{O}(B)$ to $\mathcal{O}(\log K + M)$, where $B$ is the total number of beliefs in the belief base, $K$ is the number of distinct predicate symbols, and $M$ is the cardinality of candidate matches.
     
     \item \textbf{\texttt{bdi::Plan}:} Serves as the polymorphic base class for all procedural behaviors. Every plan generated by the transpiler inherits from this abstraction, implementing:
     \begin{itemize}
@@ -170,7 +170,7 @@ The central orchestrator of the runtime is the \texttt{bdi::Agent} class, which 
     
     \item \textbf{\texttt{bdi::AgentContext}:} Represents the operational interface passed to each plan step during execution. It exposes safe accessor methods for querying and updating beliefs, posting sub-goals, dispatching inter-agent communications, and invoking external gameplay behaviors.
     
-    \item \textbf{\texttt{bdi::Term}:} Represents the fundamental algebraic building block of First-Order Logic (FOL) expressions. It models:
+    \item \textbf{\texttt{bdi::Term}:} Represents the fundamental algebraic building block of First-Order Logic expressions. It models:
     \begin{itemize}
         \item Scalar constants (integers, floating-point numbers, booleans);
         \item Atomic string symbols;
@@ -178,7 +178,7 @@ The central orchestrator of the runtime is the \texttt{bdi::Agent} class, which 
         \item Compound terms (functor with nested argument terms);
         \item Inductive list structures (\texttt{[Head | Tail]}).
     \end{itemize}
-    To guarantee strict real-time performance and prevent heap allocations during matching, \texttt{bdi::Term} is implemented as an in-place tagged union (\texttt{std::variant}), using Small String Optimization (SSO) for short symbols.
+    To guarantee strict real-time performance and prevent heap allocations during matching, \texttt{bdi::Term} is implemented as an in-place tagged union (\texttt{std::variant}), using Small String Optimization (SSO)SSO for short symbols.
     
     \item \textbf{\texttt{bdi::Literal}:} Represents a formal first-order predicate atom, serving as the foundational semantic unit for beliefs in the \texttt{BeliefBase}, trigger events in the event queue, and sub-goals within plans. A \texttt{Literal} encapsulates a predicate functor name (\texttt{std::string}), an ordered vector of argument terms (\texttt{std::vector<Term>}), and an optional list of bracketed annotations (\texttt{std::vector<Term>}). These annotations enable epistemic meta-knowledge, such as tracking knowledge provenance (e.g., \texttt{[source(percept)]}) or confidence degrees, without altering the predicate's formal arity.
     
@@ -247,7 +247,7 @@ public:
     This produces an independent, deep-copied instance of the plan featuring its own dedicated step index and variable scope. The cloned instance is immediately wrapped within a \texttt{std::unique\_ptr} and transferred via move semantics into a newly allocated \texttt{Intention}, enforcing complete thread-safe isolation.
 
     \item \textbf{The Finite State Machine (Coroutine) Pattern:}
-    \emph{VESNAPRO C++} models plan execution using the \textbf{State Pattern}, realizing lightweight, stackless cooperative coroutines. The body of each generated plan is transformed by the transpiler into a deterministic discrete finite-state machine (FSM). On each deliberative tick, the active plan advances by a single step and returns an explicit execution status code:
+    \emph{VESNAPRO C++} models plan execution using the \textbf{State Pattern}, realizing lightweight, stackless cooperative coroutines. The body of each generated plan is transformed by the transpiler into a deterministic discrete FSM. On each deliberative tick, the active plan advances by a single step and returns an explicit execution status code:
     \begin{itemize}
         \item \texttt{RUNNING}: The step was executed successfully; the plan requires further execution steps in future ticks.
         \item \texttt{SUCCESS}: The final step executed successfully; the plan is fully completed.
@@ -368,7 +368,7 @@ First-Order Logic Unification and SLD Resolution.
 \subsubsection{Term Unification via Union-Find}
 Unification is the computational process of finding a variable substitution $\theta$ that makes two first-order 
 expressions syntactically identical ($t_1\theta = t_2\theta$). 
-The substitution $\theta$ is termed the \emph{Most General Unifier} (MGU) if any other unifying 
+The substitution $\theta$ is termed the \emph{Most General Unifier} if any other unifying 
 substitution $\sigma$ can be expressed as a composition $\sigma = \theta \circ \gamma$.
 
 \paragraph{The Heap-Allocation Bottleneck in Classical Unification:}
@@ -378,7 +378,7 @@ When unifying deep compound terms, these engines recursively duplicate term stru
 objects on the heap. 
 In a real-time game simulation running at 60 FPS, continuously allocating and discarding substitution maps triggers frequent memory fragmentation and severe Garbage Collection latency spikes.
 
-To overcome this bottleneck, \emph{VESNAPRO C++} implements first-order unification using an adapted version of \textbf{Tarjan's Disjoint-Set Union-Find algorithm} with path compression (\texttt{bdi::UnionFind}). By representing variable equivalence classes directly within a compact structure, variable binding and dereferencing achieve near-constant amortized time complexity $\mathcal{O}(\alpha(n))$.
+To overcome this bottleneck, \emph{VESNAPRO C++} implements first-order unification using an adapted version of \textbf{Tarjan's Disjoint-Set Union-Find algorithm} with path compression (\texttt{bdi::UnionFind}). By representing variable equivalence classes directly within a compact structure, variable binding and dereferencing achieve near-constant amortized time complexity $\mathcal{O}(\alpha(n))$, where $n$ is the number of variables in the substitution.
 
 Within this structure, logic variables are represented as discrete integer node identifiers within a contiguous vector:
 \begin{equation}
@@ -402,14 +402,14 @@ Furthermore, because variable nodes are stored in a flat, contiguous \texttt{std
 Compound terms and lists are unified structurally: predicate functors and arities must match identically, after which argument vectors are unified pairwise. For Prolog-style head-tail list patterns (\texttt{[Head | Tail]}), the engine provides specialized tail-recursive list decomposition (\texttt{unify\_list\_cons}) that unifies list elements sequentially without intermediate vector cloning.
 
 \subsubsection{Iterative SLD Resolution and NAF}
-While ground facts in the \texttt{bdi::BeliefBase} can be checked directly through index lookups, AgentSpeak programs frequently define complex deductive domain rules expressed as definite Horn clauses:
+While ground facts in the \texttt{bdi::BeliefBase} can be checked directly through index lookups, AgentSpeak(L) programs frequently define complex deductive domain rules expressed as definite Horn clauses:
 \begin{equation}
     \text{Head} \leftarrow \text{Body}_1 \wedge \text{Body}_2 \wedge \dots \wedge \text{Body}_m
 \end{equation}
 Evaluating plan context guards (e.g., in triggers such as \texttt{+!patrol : not danger(Z) \& ready(G)}) requires a deductive inference engine capable of deriving truth through logical resolution.
 
 \paragraph{The Call-Stack Risk of Recursive Resolution:}
-Standard implementations of \textbf{SLD Resolution} (\emph{Selective Linear Definite clause resolution}) rely on recursive function calls in the host language. However, in real-time game engines, the main execution thread operates under a strict, finite stack allocation. If an AgentSpeak script contains recursive deductive rules (e.g., transitive path reachability), recursive SLD resolution can exhaust the C++ call stack, leading to unrecoverable segmentation faults.
+Standard implementations of \textbf{SLD Resolution} rely on recursive function calls in the host language. However, in real-time game engines, the main execution thread operates under a strict, finite stack allocation. If an AgentSpeak(L) script contains recursive deductive rules (e.g., transitive path reachability), recursive SLD resolution can exhaust the C++ call stack, leading to unrecoverable segmentation faults.
 
 \paragraph{Iterative Resolution Engine with Explicit Choice Points:}
 To guarantee robust, bounded execution, \texttt{bdi::ResolutionEngine} implements SLD resolution as an \textbf{iterative state machine} utilizing an explicit stack of \texttt{ChoicePoint} records:
@@ -441,10 +441,10 @@ The operational execution of the iterative resolution engine proceeds as follows
 \end{enumerate}
 
 \paragraph{Negation as Failure (NAF):}
-The engine provides native support for default negation via the \textbf{Negation as Failure} (NAF) rule, denoted by the \texttt{not} operator. When a negated literal $\text{not } P$ is encountered:
+The engine provides native support for default negation via the \textbf{NAF} rule, denoted by the \texttt{not} operator. When a negated literal $\text{not } P$ is encountered:
 \begin{itemize}
     \item The engine initiates an isolated sub-proof attempting to derive $P$.
-    \item Under the Closed-World Assumption (CWA), if the sub-proof of $P$ finitely fails (exhausting all resolution paths without finding a substitution), the premise $\text{not } P$ succeeds with the current substitution unmodified.
+    \item Under the Closed-World Assumption, if the sub-proof of $P$ finitely fails (exhausting all resolution paths without finding a substitution), the premise $\text{not } P$ succeeds with the current substitution unmodified.
     \item Conversely, if $P$ succeeds, the negated branch fails immediately, triggering backtracking.
 \end{itemize}
 By coupling iterative SLD resolution with Union-Find unification, \emph{VESNAPRO C++} achieves robust First-Order Horn-clause expressiveness with deterministic memory consumption and sub-millisecond execution times.
@@ -483,7 +483,7 @@ These three phases execute cyclically, ensuring a deterministic balance between 
 \section{Memory Management and Data-Oriented Architecture}
 \label{sec:arc:mm}
 
-Memory architecture and resource management represent core pillars of \emph{VESNAPRO C++}. While the theoretical foundations of modern cache hierarchies, the memory wall, and Data-Oriented Design (DOD) are formalized in Section~\ref{sec:bg:dod}, this section examines their concrete architectural realization within the native C++ runtime \autocite{acton2014dod,fabian2018dod}. 
+Memory architecture and resource management represent core pillars of \emph{VESNAPRO C++}. While the theoretical foundations of modern cache hierarchies, the memory wall, and DOD are formalized in Section~\ref{sec:bg:dod}, this section examines their concrete architectural realization within the native C++ runtime \autocite{acton2014dod,fabian2018dod}. 
 
 In interactive real-time simulations, unconstrained heap allocations and non-deterministic reclamation introduce severe frame latency spikes and memory fragmentation. To guarantee deterministic execution and sustained high throughput across hundreds of concurrent agents, the engine translates data-oriented principles into practical C++ architectural structures.
 
@@ -515,7 +515,7 @@ Java-based platforms such as Jason construct complex, deeply nested object graph
 
 \subsection{Deterministic Lifetime Management and RAII}
 
-All dynamically allocated entities adhere  to the \textbf{Resource Acquisition Is Initialization} (RAII) idiom. Under RAII, resource lifecycles are explicitly bound to the scope and lifetime of stack- or container-allocated objects. Manual memory management via raw pointers (\texttt{new} and \texttt{delete}) is completely replaced by smart pointers that enforce clear ownership semantics:
+All dynamically allocated entities adhere  to the \textbf{RAII} idiom. Under RAII, resource lifecycles are explicitly bound to the scope and lifetime of stack- or container-allocated objects. Manual memory management via raw pointers (\texttt{new} and \texttt{delete}) is completely replaced by smart pointers that enforce clear ownership semantics:
 \begin{itemize}
     \item \textbf{\texttt{std::unique\_ptr}:} Implements strict exclusive ownership with zero runtime memory overhead compared to a raw pointer. It ensures that exactly one owner holds the allocated resource. When the smart pointer goes out of scope or is explicitly erased, its managed resource is immediately and deterministically destroyed. Exclusive ownership prevents accidental aliasing; resources cannot be copied, but can be efficiently transferred using move semantics (\texttt{std::move}).
     \item \textbf{\texttt{std::shared\_ptr}:} Implements shared ownership among multiple references using an atomic reference-counting control block. The managed resource is automatically deallocated as soon as the reference count reaches zero.
@@ -531,11 +531,11 @@ Within declarative frameworks, terms can dynamically represent distinct types su
 
 In contrast, \emph{VESNAPRO C++} encapsulates all term representations within \texttt{bdi::Term} using \texttt{std::variant}. An \texttt{std::variant} acts as a type-safe tagged union that reserves a contiguous stack-allocated buffer sized to accommodate its largest alternative type. Scalar types (integers, floats, booleans) and short string symbols are stored directly in-place without dynamic heap calls, significantly improving data locality and CPU cache utilization during unification and resolution.
 
-\subsubsection{Small String Optimization (SSO)}
+\subsubsection{Small String Optimization}
 
 A further performance advantage in modern C++17 implementations is \textbf{Small String Optimization} (SSO). Standard string implementations reserve an internal inline buffer (typically 15 to 22 bytes on 64-bit architectures) directly within the \texttt{std::string} memory footprint. 
 
-When an atomic symbol or functor name fits within this capacity, no heap allocation is performed. In typical AgentSpeak programs, where predicate functors and constants are concise identifiers (e.g., \texttt{patrol}, \texttt{target}, \texttt{enemy}), SSO guarantees that term manipulation remains entirely cache-resident and heap-allocation-free.
+When an atomic symbol or functor name fits within this capacity, no heap allocation is performed. In typical AgentSpeak(L) programs, where predicate functors and constants are concise identifiers (e.g., \texttt{patrol}, \texttt{target}, \texttt{enemy}), SSO guarantees that term manipulation remains entirely cache-resident and heap-allocation-free.
 
 \subsection{Architectural Scalability and Industrial Viability}
 \label{subsec:arc:industrial_scalability}
@@ -545,7 +545,7 @@ The architectural combination of Data-Oriented memory layout, deterministic RAII
 \begin{itemize}
     \item \textbf{Massive Agent Concurrency and Infrastructure Cost Reduction:} In enterprise-scale simulations, such as defense training environments, digital twins, urban mobility networks, and large-scale video game worlds, systems must simulate populations of thousands of autonomous cognitive agents simultaneously. Managed academic platforms exhaust memory and CPU bandwidth with only hundreds of agents, forcing organizations to deploy expensive, multi-node cloud clusters. By maximizing computational density and data locality, \emph{VESNAPRO C++} is expected to allow large agent populations (we measured up to 1,000 agents) to execute concurrently on a single commodity node, potentially lowering cloud hosting and infrastructure expenses.
     
-    \item \textbf{Compatibility with Commercial ECS Engines:} Modern commercial game engines have decisively standardized around data-oriented models, such as Unity's DOTS and Unreal Engine's Mass Entity System \autocite{fabian2018dod}. Designing the cognitive core with data-oriented layouts facilitates zero-copy memory interoperability with host game engines, avoiding data serialization layers and the heavy foreign function interface (FFI) overhead inherent to external JVM processes.
+    \item \textbf{Compatibility with Commercial ECS Engines:} Modern commercial game engines have decisively standardized around data-oriented models, such as Unity's DOTS and Unreal Engine's Mass Entity System \autocite{fabian2018dod}. Designing the cognitive core with data-oriented layouts facilitates zero-copy memory interoperability with host game engines, avoiding data serialization layers and the heavy FFI overhead inherent to external JVM processes.
 
     \item \textbf{Continuous 24/7 Production Stability:} Enterprise simulation servers and persistent virtual worlds cannot tolerate memory leaks or long-term heap fragmentation, which frequently degrade managed runtimes over extended operational runs. Combining data-oriented structures with RAII guarantees strict allocation boundaries and synchronous resource reclamation without runtime degradation, mitigating production risks.
 
@@ -555,7 +555,7 @@ The architectural combination of Data-Oriented memory layout, deterministic RAII
 \section{Game Loop Integration}
 \label{sec:arc:game_loop}
 
-A critical requirement for cognitive architectures operating inside interactive virtual environments is strict adherence to the host engine's frame budget \autocite{gregory2018game}. In modern video games targeting 60 frames per second (FPS), the complete frame processing pipeline, encompassing physics, scene updates, scripts, and graphical rendering, must complete within approximately $16.66\,\text{ms}$.
+A critical requirement for cognitive architectures operating inside interactive virtual environments is strict adherence to the host engine's frame budget \autocite{gregory2018game}. In modern video games targeting 60~FPS, the complete frame processing pipeline, encompassing physics, scene updates, scripts, and graphical rendering, must complete within approximately $16.66\,\text{ms}$.
 
 Traditional BDI platforms (such as standalone JVM-based engines) run reasoning loops in unmanaged background threads or rely on blocking calls, which introduce thread contention, non-deterministic scheduling latency, and visual stuttering.
 
@@ -600,7 +600,7 @@ We chose Python with Lark configured in \textbf{LALR(1)} mode for three practica
 \begin{itemize}
     \item \textbf{Offline Build Simplicity and Toolchain Ergonomics:} The transpiler operates  offline during asset compilation, converting \texttt{.asl} source files into C++ translation units before the game engine is built. Using Python eliminates heavy dependencies from the build pipeline (such as a Java runtime required by ANTLR4, or external generator binaries required by Flex/Bison). Developers and game artists only need a standard Python installation to compile agent scripts.
     \item \textbf{Deterministic Linear Parsing Time:} Lark's LALR(1) engine guarantees deterministic $\mathcal{O}(n)$ linear-time tokenization and parsing, where $n$ is the number of tokens in the source file. It explicitly detects shift/reduce and reduce/reduce grammatical conflicts at startup, unlike generalized Earley or GLR parsers that can degrade to cubic complexity $\mathcal{O}(n^3)$ on ambiguous rules.
-    \item \textbf{Direct Integration with Templating Engines:} Python allows seamless data exchange between the parsed Abstract Syntax Tree (AST) and the Jinja2 code generator. Transforming declarative nodes into specialized C++ classes is accomplished in a clean, maintainable script without intermediate serialization or external binding layers.
+    \item \textbf{Direct Integration with Templating Engines:} Python allows seamless data exchange between the parsed AST and the Jinja2 code generator. Transforming declarative nodes into specialized C++ classes is accomplished in a clean, maintainable script without intermediate serialization or external binding layers.
 \end{itemize}
 
 \subsection{Tagged Unions vs. Class Hierarchies}
@@ -618,7 +618,7 @@ While conceptually simple, this classic inheritance model has severe performance
 To solve these problems, \emph{VESNAPRO C++} represents terms using \textbf{\texttt{std::variant}} with value semantics. This design provides key advantages:
 \begin{itemize}
     \item \textbf{Contiguous In-Place Storage:} All alternative types share a single stack- or vector-allocated buffer sized to the largest variant member. Terms in a predicate argument list are stored contiguously in memory (\texttt{std::vector<bdi::Term>}), allowing the CPU hardware prefetcher to load argument data into L1 cache before it is processed.
-    \item \textbf{Zero Heap Allocations for Small Symbols:} Combining \texttt{std::variant} with Small String Optimization (SSO) allows scalar values, variables, and short functor strings to be manipulated without a single dynamic heap allocation.
+    \item \textbf{Zero Heap Allocations for Small Symbols:} Combining \texttt{std::variant} with SSO allows scalar values, variables, and short functor strings to be manipulated without a single dynamic heap allocation.
     \item \textbf{Compile-Time Type Dispatch:} Type inspection uses \texttt{std::holds\_alternative} or \texttt{std::visit}, which the C++ compiler expands into direct jump tables or inlined machine instructions, eliminating virtual call overhead.
 \end{itemize}
 
@@ -634,7 +634,7 @@ However, using OS threads for fine-grained cognitive intentions in game engines 
     \item \textbf{Non-Deterministic Scheduling:} Operating system thread schedulers do not guarantee deterministic execution orders, making bug reproduction and synchronized gameplay recording difficult.
 \end{itemize}
 
-To avoid these issues, \emph{VESNAPRO C++} adopts a stackless cooperative coroutine model. Each generated plan is compiled into a discrete finite-state machine (FSM). During each frame tick, the agent's single-threaded reasoning cycle iterates over its active intentions in a round-robin order, advancing each plan by exactly one operational step. 
+To avoid these issues, \emph{VESNAPRO C++} adopts a stackless cooperative coroutine model. Each generated plan is compiled into a discrete FSM. During each frame tick, the agent's single-threaded reasoning cycle iterates over its active intentions in a round-robin order, advancing each plan by exactly one operational step. 
 
 This cooperative model provides three major benefits:
 \begin{itemize}
