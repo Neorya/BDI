@@ -1,22 +1,32 @@
 digraph MemoryLayout {
-    rankdir=LR;
-    node [shape=record, fontname="Helvetica", fontsize=9, style=filled];
+    rankdir=TB;
+    fontname="Helvetica";
+    fontsize=13;
+    nodesep=0.35;
+    ranksep=0.45;
+    node [shape=record, fontname="Helvetica", fontsize=11, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
+    edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_oop {
-        label = "Traditional OOP (Java / Sparse C++ - Cache Thrashing)";
-        style = filled;
-        color = "#ffe3e3";
-        NodeA [label="{Agent Object A | ptr_beliefs | ptr_plans | ptr_intentions}", fillcolor="#ffc9c9"];
-        NodeB [label="{Heap Node B | Literal('pos') | args [10, 20]}", fillcolor="#ffc9c9"];
-        NodeC [label="{Heap Node C | Plan vptr | context_tree}", fillcolor="#ffc9c9"];
-        NodeA -> NodeB [label="dereference miss", color="#e03131", style=dashed];
-        NodeA -> NodeC [label="dereference miss", color="#e03131", style=dashed];
+        label = "«memory layout» Traditional OOP (Java / Sparse Heap - Cache Thrashing)";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+        NodeA [label="{Agent Object A | ptr_beliefs | ptr_plans | ptr_intentions}"];
+        NodeB [label="{Heap Node B | Literal('pos') | args [10, 20]}"];
+        NodeC [label="{Heap Node C | Plan vptr | context_tree}"];
+        NodeA -> NodeB [label=" L1/L2 cache miss", style=dashed];
+        NodeA -> NodeC [label=" L1/L2 cache miss", style=dashed];
     }
 
     subgraph cluster_dod {
-        label = "VESNAPRO Data-Oriented Layout (Contiguous in Cache Line)";
-        style = filled;
-        color = "#d3f9d8";
-        ContigTable [label="{<f0> Literal 0 | <f1> Literal 1 | <f2> Literal 2 | <f3> Literal 3 | <f4> Literal 4 | <f5> ...} | {64-byte Cache Line | 100% Cache Hit | Active Prefetcher}", fillcolor="#b2f2bb"];
+        label = "«memory layout» VESNAPRO Data-Oriented Layout (Contiguous in Cache Line)";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+        ContigTable [label="{<f0> Node 0 | <f1> Node 1 | <f2> Node 2 | <f3> Node 3 | <f4> Node 4 | <f5> ...} | {64-byte Hardware Cache Line | Contiguous std::vector\<Node\> | Hardware Prefetcher Active}", fillcolor="#e9ecef"];
     }
+
+    NodeB -> ContigTable [style=invis];
+    NodeC -> ContigTable [style=invis];
 }

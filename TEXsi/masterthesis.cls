@@ -416,7 +416,7 @@
                     {\LARGE   \bfseries\@title \vskip 60\p@}
          {\Large 
            \@author \vskip 60\p@
-Advisor: \@advisor  \hskip \fill  Examiner: \@examiner \vskip 10\p@
+Advisors: \@advisor  \hfill  Examiner: \@examiner \vskip 10\p@
          }     
       \vfill
           {\Large \@submitmonth, \@submityear}

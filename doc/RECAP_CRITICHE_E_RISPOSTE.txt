@@ -1,0 +1,156 @@
+--------------------------------------------------------------------------------
+1. REGOLE GENERALI TRASVERSALI (su tutta la tesi)
+--------------------------------------------------------------------------------
+- Acronimi ridefiniti compulsivamente (max 1-2 volte in tutta la tesi):
+  * Fatto: rimosse le ridefinizioni ripetute (MAS, GC, AST, AOT, NPC, NAF, CWA, ecc.).
+  * Risposta: "Ogni acronimo viene definito solo alla prima occorrenza e poi usato direttamente."
+
+- List of Acronyms dopo la Table of Contents:
+  * Fatto: aggiunto \chapter*{List of Acronyms} dopo \tableofcontents in TEXsi/main.tex.
+
+- Non cancellare i commenti ma aggiungere "fatto" + 1 riga:
+  * Fatto nei .tex: tutti i blocchi modificati sono racchiusi tra % === MODIFY: "..." === e % === END MODIFY ===.
+  * Nota per Overleaf: lasciare i commenti della prof e rispondere sotto con "fatto" + 1 riga.
+
+- Complessita': esplicitare sempre i parametri (N, n, ...):
+  * Fatto: ogni O(...) non costante spiega esplicitamente cosa indicano N (agenti nel MAS), n, B, K, M, |P|, b, d, m, depth.
+
+- Usare AgentSpeak(L) e non AgentSpeak:
+  * Fatto: uniformato AgentSpeak(L) in tutti i file .tex.
+
+- Figure con [H]:
+  * Fatto: tutte le figure in tutta la tesi usano \begin{figure}[H].
+
+
+--------------------------------------------------------------------------------
+2. ABSTRACT & CAPITOLO 1 - INTRODUCTION (main.tex, introduction.tex)
+--------------------------------------------------------------------------------
+- "eliminate non-deterministic Garbage Collection pauses":
+  * Fatto: introdotto Garbage Collection (GC) alla prima occorrenza e usato GC nel seguito.
+
+- Contesto VEsNA / VEsNA-Pro / Regia:
+  * Fatto: aggiornati Abstract, Introduzione e bib.bib (ferrando2026vesnafast, gatti2026vesnapro, vassallo2026regia).
+
+
+--------------------------------------------------------------------------------
+3. CAPITOLO 2 - BACKGROUND (background.tex)
+--------------------------------------------------------------------------------
+- p.16 (Speech Act Theory):
+  * Tolta la frase su REST/RPC; introdotta Speech Act Theory (Searle) spiegando l'atto illocutorio (illocutionary act) prima di FIPA-ACL.
+
+- p.17 (NPC/BDI):
+  * Espansa la frase dando piu' contesto su come ogni NPC e' modellato come agente BDI.
+
+- p.20 & sez. 2.3.3.4 (Logic Programming e BDI):
+  * Motivata prima la relazione tra Logic Programming e BDI; spostata la sez. 2.3.3.4 prima delle sezioni su LP.
+
+- p.21-25 (Terminologia Prolog/LP):
+  * "to interrogate" -> "to query"; "pattern matching" -> "matching".
+  * Spiegata piu' nel dettaglio la notazione e nozione di sostituzione theta.
+  * Seguita la convenzione Prolog: solo i nomi di variabile iniziano con una maiuscola (es. a(X, b)).
+
+- NAF, CWA e negazione esplicita (~):
+  * Introdotte nel background (nel context dei piani): Negation as Failure (not) sotto Closed-World Assumption (CWA) e strong explicit negation (~).
+
+- Figura 2.1:
+  * Spostata dalla parte teorica verso la parte implementativa.
+
+- Sez. 2.6 (Compiler Principles):
+  * Titolo cambiato in "Compiler Principles and Transpiler Pipeline".
+  * Tolti i dettagli LL/LR/LALR dal Background tenendo il discorso generale (parser manuali vs generatori); aggiunto riferimento esterno alla sintassi AgentSpeak(L).
+
+- Sez. 2.7-2.8 (Game Loop e Data-Oriented Design):
+  * Etichettate solo equazioni referenziate; tolta formula ripetuta 120 FPS; chiarito che 1.0-2.5 ms e' per 60 FPS.
+  * Aggiunte le mitigazioni JIT (Java) rispetto ai limiti OOP; aggiunto esempio OOP -> DOD equilibrando anche i pregi di OOP; definito l'acronimo RAII.
+  * Esplicitato il parametro n nelle complessita' di unificazione (Robinson, Martelli-Montanari, Tarjan).
+
+- Compattazioni extra in Background:
+  * Compattata la formalizzazione matematica CTL* e snellita la sezione "The JASON Architecture" rimuovendo i 5 listati Java.
+
+
+--------------------------------------------------------------------------------
+4. CAPITOLO 3 - RELATED WORK (related.tex)
+--------------------------------------------------------------------------------
+- p.45-47 (Game AI & FSM):
+  * Rimossa ridefinizione di NPC; accorciato il frame budget rimandando al Background.
+  * Spiegate le etichette degli archi (trigger) e le annotazioni interne agli stati di Fig. 3.1.
+  * Corretto "combinatorially (O(n^2))" in "quadratically (O(n^2), where n denotes the number of behavioral states)".
+  * Aggiunta la frase sulla limitata espressivita' reattiva delle FSM.
+
+- p.49-51 (Behavior Trees & GOAP):
+  * Precisato quando gli Action Nodes restituiscono SUCCESS o FAILURE.
+  * Spiegato sinteticamente cos'e' A* (ricerca best-first informata con costo + euristica ammissibile).
+
+- p.56-60 (BDI & Jason):
+  * Accorciata la prima pagina di 3.2 (ripeteva il Background).
+  * Spiegato perche' si usa serializzazione testuale (JSON/XML) invece di quella binaria Java (ObjectOutputStream e' proprietario JVM e non decodificabile nativamente da C++/C#).
+  * Aggiornata frase conclusiva in "architectural mismatch in the implementation of the BDI paradigm in Jason".
+  * Ridotto "requires JSON/XML serialization" -> "requires serialization".
+  * Aggiunta sottosezione dedicata all'ecosistema VEsNA / VEsNA-Pro / Regia.
+
+- p.65-66 (Tabella 3.1 & Complessita'):
+  * Uniformato "Zero (RAII)" -> "None (RAII)" nella colonna GC.
+  * Chiarita la "full syntactic unification" (Robinson 1965, O(n^2)).
+  * Chiarito che O(|P| * Cost(U)) vale per tutti e tre i sistemi BDI (Jason, LightBDI, VESNAPRO C++), definendo ogni parametro.
+
+
+--------------------------------------------------------------------------------
+5. CAPITOLO 4 - ARCHITECTURE (architecture.tex)
+--------------------------------------------------------------------------------
+- Applicati i 5 commenti generali:
+  * Rimossa ridefinizione ripetuta di acronimi; uniformato AgentSpeak(L); esplicitati tutti i parametri di complessita' (n, B, K, M).
+
+
+--------------------------------------------------------------------------------
+6. CAPITOLO 5 - IMPLEMENTATION & APPENDICI (implementation.tex, appendices.tex)
+--------------------------------------------------------------------------------
+- Richiesta della prof: "La leggerò volentieri quando sara' compattata in una ventina di pagine, e tutto il resto finisce in Appendix."
+- Fatto:
+  * Compattato il Capitolo 5 a ~13 pagine (Transpiler Python/Lark/Jinja2, runtime C++17 CPP_LIB, GDExtension Godot 4).
+  * Tutti i 32 listati spostati in Appendice A (appendices.tex).
+  * Esplicitato n (numero di token) in O(n) di LALR(1).
+- STATO: DA FAR LEGGERE / DISCUTERE OGGI ALLE 14.
+
+
+--------------------------------------------------------------------------------
+7. CAPITOLO 6 - CASE STUDY (howtouse.tex)
+--------------------------------------------------------------------------------
+- Richiesta della prof: "Mettere qualche screenshot del case study in Godot + almeno un log commentato."
+- STATO: ANCORA DA INSERIRE in Sez. 6.3 (demo e 4 minigiochi standalone pronti da eseguire in Godot 4).
+
+
+--------------------------------------------------------------------------------
+8. CAPITOLO 7 - EVALUATION (evaluation.tex)
+--------------------------------------------------------------------------------
+- Tabella 7.2 (p95):
+  * Spiegato nella caption il significato di ogni colonna, perche' p95 puo' superare mean + std (distribuzione asimmetrica / coda destra sui 200 run) e perche' il 95esimo percentile e' standard nel profiling real-time.
+
+- Tabelle 7.3, 7.4, 7.10, 7.13, 7.14:
+  * Rese piu' compatte le prime colonne con sigle (AISS, 120FPS-B, 60FPS-B, (N1/N2), ecc.) spiegate nelle caption.
+
+- Tabelle 7.7, 7.8, 7.9 e moltiplicazione 17 x 10 x 2 x 10 = 3,400:
+  * Esplicitato "VESNAPRO C++17" nelle caption e migliorate le intestazioni delle Tabelle 7.7-7.9.
+  * Esplicitati i 4 fattori della moltiplicazione (17 sub-test x 10 step di popolazione x 2 motori x 10 run).
+
+
+--------------------------------------------------------------------------------
+9. CAPITOLO 8 - CONCLUSIONS AND FUTURE WORK (conclusion.tex)
+--------------------------------------------------------------------------------
+- Limitazione 8.3.1 (BVH trees / Octrees / Raycast):
+  * Spiegati BVH trees e octrees, aggiunti riferimenti bibliografici (kay1986ray, meagher1982geometric, ericson2004realtime), costo O(log K) vs O(K), esempio concreto guardia + Area3D + pilastro.
+  * Precisato esplicitamente che non e' un limite del transpiler/core BDI di VESNAPRO C++, ma un compromesso del layer sensoriale del game engine.
+
+- Esempi concreti:
+  * Aggiunto un esempio concreto per ciascuna delle limitazioni.
+
+- Limitazione 8.3.2 (Completamento azioni lato Godot):
+  * Chiarita la differenza: oltre al meccanismo asincrono (BDIActionHandle), lo sviluppatore lato Godot deve comunque implementare manualmente il rilevamento di fine azione e chiamare complete() / fail().
+
+- Limitazione 8.3.3:
+  * Evidenziato che anche Jason condivide lo stesso compromesso.
+
+- Limitazione valutazione & Future Work:
+  * Aggiunto esplicitamente che manca ancora l'esperimento end-to-end su un MAS complesso preesistente di VEsNA-Pro in Godot.
+
+- Concluding Remarks:
+  * Ribadita prima la motivazione espressiva di usare AgentSpeak(L) nei videogiochi, poi spiegato come VESNAPRO C++ lo rende efficiente.

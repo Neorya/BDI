@@ -1,0 +1,43 @@
+digraph BDIClassDiagram_Logic {
+    rankdir=TB;
+    fontname="Helvetica";
+    fontsize=15;
+    nodesep=0.35;
+    ranksep=0.45;
+
+    node [shape=record, fontname="Helvetica", fontsize=13, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.3];
+    edge [fontname="Helvetica", fontsize=12, color="#212529", fontcolor="#000000"];
+
+    FromExec [label="From bdi::Agent, bdi::Intention, bdi::Plan,\nbdi::Event, and bdi::Message\n(shown in Part 1 — Execution Layer)", shape=note, style="filled", fillcolor="#fff3cd", color="#b45309", fontsize=12];
+
+    subgraph cluster_logic {
+        label = "«package» CPP_LIB — Knowledge, Unification & SLD Logic Layer";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+
+        BeliefBase [label="{«class»\nbdi::BeliefBase|- facts : multimap\<string, Literal\>\l- resolution_engine_ptr : ResolutionEngine*\l|+ add(functor, args, annots) : void\l+ remove(functor, args, annots) : void\l+ check(query, subst) : bool\l+ query(query, subst) : vector\<Substitution\>\l+ consultRules(query, subst) : vector\<Substitution\>\l}"];
+
+        ResolutionEngine [label="{«class»\nbdi::ResolutionEngine|- rules : vector\<Clause\>\l- fact_checker : function\<...\>\l|+ addRule(clause : Clause) : void\l+ query(goal : Literal, subst) : bool\l+ solve(goal : Literal, subst) : bool\l}"];
+
+        Clause [label="{«struct»\nbdi::Clause|+ head : Literal\l+ body : vector\<Literal\>\l|+ is_fact() : bool\l}"];
+
+        UnionFind [label="{«class»\nbdi::UnionFind|- nodes_ : vector\<Node\>\l|+ find_id(name : string) : int\l+ get_or_create(name : string) : int\l+ find_set(id : int) : int\l+ unite(id1 : int, id2 : int) : void\l+ bind(id : int, val : Term) : void\l}"];
+
+        Literal [label="{«struct»\nbdi::Literal|+ functor : string\l+ arguments : vector\<Term\>\l+ annotations : vector\<Term\>\l+ is_negated : bool\l|+ has_source(agent) : bool\l+ unify_with(other, subst) : bool\l}"];
+
+        Term [label="{«struct»\nbdi::Term|+ type : Type (STRING, NUMBER, VAR, LIST...)\l+ value : variant\<string, double, vector\<Term\>...\>\l|+ is_variable() : bool\l+ is_ground() : bool\l+ apply_substitution(subst) : Term\l}"];
+    }
+
+    FromExec -> BeliefBase [label="owned by Agent", arrowhead="diamond", style="dashed"];
+    FromExec -> ResolutionEngine [label="owned by Agent", arrowhead="diamond", style="dashed"];
+    FromExec -> UnionFind [label="held by Intention /\nused by Plan", arrowhead="vee", style="dashed"];
+
+    BeliefBase -> Literal [label="indexes *", arrowhead="diamond"];
+    BeliefBase -> ResolutionEngine [label="consults for SLD", arrowhead="vee", style="dashed"];
+    ResolutionEngine -> Clause [label="contains *", arrowhead="diamond"];
+    Clause -> Literal [label="head & body", arrowhead="vee"];
+    Literal -> Term [label="arguments & annots", arrowhead="diamond"];
+    UnionFind -> Term [label="binds variable to", arrowhead="vee", style="dashed"];
+}
+

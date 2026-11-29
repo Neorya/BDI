@@ -1,7 +1,7 @@
 \chapter{Implementation}
 \label{ch:implementation}
 
-This chapter presents the concrete engineering implementation of \textbf{VESNAPRO C++}, following the architectural design of \Cref{ch:architecture}. To keep the exposition focused on design decisions, data structures, and execution mechanisms, complete source-code listings, Jinja2 templates, and full C++/GDExtension class definitions are collected in \Cref{app:impl_listings}.
+This chapter presents the concrete engineering implementation of \textbf{VESNAPRO C++}, following the architectural design of \Cref{ch:architecture}. To keep the exposition focused on design decisions, data structures, and execution mechanisms, selected representative source-code listings, Jinja2 synthesis templates, and core C++/GDExtension class definitions are collected in Appendix~\ref{app:impl_listings}.
 
 The implementation spans three software layers:
 \begin{enumerate}
@@ -15,7 +15,7 @@ The implementation spans three software layers:
 \label{sec:impl:python}
 % =========================================================================
 
-The transpiler toolchain translates declarative AgentSpeak(L) programs into self-contained C++17 modules at build time, eliminating runtime parsing and AST interpretation. As illustrated in \Cref{fig:impl:transpiler_pipeline}, compilation proceeds through four stages: lexical/syntactic parsing, AST transformation, semantic normalization and logic linking, and template-driven code synthesis. Full Python and Jinja2 listings are provided in \Cref{app:impl:transpiler,app:impl:template}.
+The transpiler toolchain translates declarative AgentSpeak(L) programs into self-contained C++17 modules at build time, eliminating runtime parsing and AST interpretation. As illustrated in \Cref{fig:impl:transpiler_pipeline}, compilation proceeds through four stages: lexical/syntactic parsing, AST transformation, semantic normalization and logic linking, and template-driven code synthesis. Selected Python and Jinja2 listings are provided in Appendix~\ref{app:impl:transpiler} and Appendix~\ref{app:impl:template}.
 
 \begin{figure}[H]
     \centering
@@ -27,7 +27,7 @@ The transpiler toolchain translates declarative AgentSpeak(L) programs into self
 \subsection{Grammar Specification (\texttt{Grammar.py})}
 \label{subsec:impl:grammar}
 
-The syntactic front-end is implemented using the \textbf{Lark} parsing toolkit \autocite{shinan2021lark} configured with the deterministic \texttt{LALR(1)} parser generator. Using \texttt{LALR(1)} guarantees linear-time $\mathcal{O}(n)$ parsing over source files (where $n$ is the number of lexical tokens in the input) without backtracking ambiguity. The grammar supports standard AgentSpeak(L) constructs (initial beliefs, Horn rules, achievement/test/parallel goals, mental updates \texttt{+b}/\texttt{-b}/\texttt{-+b}, belief annotations, arithmetic and relational expressions, negation-as-failure, and internal/external actions) as well as \texttt{\{ include("...") \}} directives. The corresponding Lark grammar module is provided in \Cref{app:impl:transpiler}.
+The syntactic front-end is implemented using the \textbf{Lark} parsing toolkit \autocite{shinan2021lark} configured with the deterministic \texttt{LALR(1)} parser generator. Using \texttt{LALR(1)} guarantees linear-time $\mathcal{O}(n)$ parsing over source files \autocite{aho2006compilers,shinan2021lark} (where $n$ is the number of lexical tokens in the input) without backtracking ambiguity. The grammar supports standard AgentSpeak(L) constructs (initial beliefs, Horn rules, achievement/test/parallel goals, mental updates \texttt{+b}/\texttt{-b}/\texttt{-+b}, belief annotations, arithmetic and relational expressions, negation-as-failure, and internal/external actions) as well as \texttt{\{ include("...") \}} directives. The corresponding Lark grammar module is provided in Appendix~\ref{app:impl:transpiler}.
 
 \subsection{AST Transformation (\texttt{AgentSpeakToData.py})}
 \label{subsec:impl:agentspeaktodata}
@@ -88,7 +88,7 @@ Once Lark builds the concrete parse tree, the \texttt{AgentSpeakToData} \texttt{
 \subsection{Context Normalization, Logic Linking, and Pipeline Orchestration (\texttt{Transpiler.py})}
 \label{subsec:impl:transpiler_orch}
 
-Before code generation, \texttt{Transpiler.py} applies four deterministic passes over the AST (full listings in \Cref{app:impl:transpiler}):
+Before code generation, \texttt{Transpiler.py} applies four deterministic passes over the AST (selected listings in Appendix~\ref{app:impl:transpiler}):
 \begin{enumerate}
     \item \textbf{Include Resolution:} Recursively expands \texttt{\{ include("...") \}} directives into the parent agent AST while preventing cyclic inclusions.
     \item \textbf{Context Normalization (\texttt{normalize\_logic\_expr}):} Converts arbitrary Boolean guard trees into a uniform structure separating conjunctions, disjunctions, negation-as-failure, relational comparisons, and belief queries.
@@ -103,7 +103,7 @@ Finally, the orchestrator (\texttt{compile\_mas}) drives either \texttt{standalo
 
 The back-end uses \textbf{Jinja2} templates loaded by \texttt{Cpp\_template.py} to emit strongly typed C++17 classes, one \texttt{bdi::Plan} subclass per AgentSpeak(L) plan, plus an agent initialization header registering initial beliefs, Horn rules, and plan factories.
 
-Rather than interpreting AST nodes at runtime, \texttt{Plan\_template.j2} compiles each plan into four specialized C++17 methods (see \Cref{app:impl:template} for the complete template):
+Rather than interpreting AST nodes at runtime, \texttt{Plan\_template.j2} compiles each plan into four specialized C++17 methods (see Appendix~\ref{app:impl:template} for the template excerpt):
 \begin{itemize}
     \item \texttt{match(const bdi::Event\&, bdi::Substitution\&)}: Synthesizes direct C++ unification calls between the incoming trigger literal (including optional \texttt{[source(...)]} annotations) and the plan's trigger pattern.
     \item \texttt{check\_context(const bdi::BeliefBase\&, bdi::Substitution\&)}: Translates the normalized Boolean context guard into iterative SLD queries via \texttt{bdi::ResolutionEngine}, supporting backtracking across alternative variable bindings, negation-as-failure, and arithmetic/relational comparisons.
@@ -116,13 +116,20 @@ Rather than interpreting AST nodes at runtime, \texttt{Plan\_template.j2} compil
 \label{sec:impl:cpp}
 % =========================================================================
 
-The runtime engine (\texttt{CPP\_LIB/}) is written in standard C++17 with zero external runtime dependencies. Its class hierarchy, depicted in \Cref{fig:impl:bdi_uml_classes}, maps directly onto the formal operational semantics of AgentSpeak(L) while enforcing a cache-conscious, Data-Oriented memory layout. Full class headers and implementations are provided in \Cref{app:impl:cpp_core}.
+The runtime engine (\texttt{CPP\_LIB/}) is written in standard C++17 with zero external runtime dependencies. Its class hierarchy, split for readability across \Cref{fig:impl:bdi_uml_classes} (execution and deliberation layer) and \Cref{fig:impl:bdi_uml_logic} (knowledge, unification, and SLD logic layer), maps directly onto the formal operational semantics of AgentSpeak(L) while enforcing a cache-conscious, Data-Oriented memory layout. Selected core class headers and implementations are provided in Appendix~\ref{app:impl:cpp_core}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{images/BDIClassDiagram.pdf}
-    \caption{UML Class Diagram of the native C++ BDI Core Runtime (\texttt{CPP\_LIB/}).}
+    \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{images/BDIClassDiagram_Execution.pdf}
+    \caption{UML Class Diagram of \texttt{CPP\_LIB/} (Part 1): Execution and Deliberation Layer. Outgoing connectors enter \texttt{bdi::BeliefBase}, \texttt{bdi::ResolutionEngine}, \texttt{bdi::UnionFind}, and \texttt{bdi::Literal} shown in \Cref{fig:impl:bdi_uml_logic}.}
     \label{fig:impl:bdi_uml_classes}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{images/BDIClassDiagram_Logic.pdf}
+    \caption{UML Class Diagram of \texttt{CPP\_LIB/} (Part 2): Knowledge, Unification, and SLD Logic Layer. Incoming connectors arrive from \texttt{bdi::Agent}, \texttt{bdi::Intention}, \texttt{bdi::Plan}, \texttt{bdi::Event}, and \texttt{bdi::Message} shown in \Cref{fig:impl:bdi_uml_classes}.}
+    \label{fig:impl:bdi_uml_logic}
 \end{figure}
 
 \subsection{Terms and Literals (\texttt{bdi::Term} and \texttt{bdi::Literal})}
@@ -149,7 +156,7 @@ In an early prototype, variable names were mapped to Disjoint-Set indices via a 
 \subsection{\texttt{bdi::BeliefBase} and \texttt{bdi::ResolutionEngine}}
 \label{subsec:impl:belief_resolution}
 
-\texttt{bdi::BeliefBase} stores both ground/non-ground facts and Horn inference rules. To avoid linear scans over the entire belief base during plan selection, facts are indexed in a hash table keyed by \texttt{(functor, arity)} pairs, reducing candidate lookup to $\mathcal{O}(1)$ bucket access followed by term unification only against matching predicates.
+\texttt{bdi::BeliefBase} stores both ground/non-ground facts and Horn inference rules. To avoid linear scans over the entire belief base during plan selection, facts are indexed in a hash table keyed by \texttt{(functor, arity)} pairs, reducing candidate lookup to $\mathcal{O}(1)$ bucket access \autocite{bordini2007jason} followed by term unification only against matching predicates.
 
 \texttt{bdi::ResolutionEngine} implements iterative \textbf{SLD resolution with bounded backtracking} to evaluate plan contexts and Horn rules. Rather than recursing on the C++ call stack, it maintains an explicit stack of \texttt{ChoicePoint} frames, each snapshotting the current sub-goal index, remaining literals, and a lightweight copy of the 24-byte \texttt{bdi::UnionFind} substitution. When a branch fails, the engine pops the most recent \texttt{ChoicePoint} and resumes with the next matching fact or rule, returning either the first valid substitution or enumerating all solutions when requested.
 
@@ -177,7 +184,7 @@ If a step invokes an asynchronous external action, the intention enters a \textt
 \label{sec:impl:game_engine}
 % =========================================================================
 
-To embed the C++17 BDI core directly inside \textbf{Godot 4} with zero IPC or JVM overhead, the runtime is compiled into a native shared library via Godot's \textbf{GDExtension} C++ ABI (listings in \Cref{app:impl:godot}).
+To embed the C++17 BDI core directly inside \textbf{Godot 4} with zero IPC or JVM overhead, the runtime is compiled into a native shared library via Godot's \textbf{GDExtension} C++ ABI (selected listings in Appendix~\ref{app:impl:godot}).
 
 \subsection{\texttt{godot::BDIAgentNative} and Per-Frame Stepping}
 \label{subsec:impl:godot_node}
@@ -204,4 +211,4 @@ A lightweight conversion layer translates between \texttt{bdi::Term} and Godot's
 \label{sec:impl:summary}
 % =========================================================================
 
-The implemented toolchain cleanly separates build-time declarative authoring from real-time native execution: Python/Lark/Jinja2 handle grammar parsing, AST normalization, and C++17 synthesis, while \texttt{CPP\_LIB} executes AgentSpeak(L) semantics on a 24-byte hash-free \texttt{UnionFind}, indexed \texttt{BeliefBase}, and iterative \texttt{ResolutionEngine} embedded natively in Godot 4 via GDExtension. Complete source listings are provided in \Cref{app:impl_listings}.
+The implemented toolchain cleanly separates build-time declarative authoring from real-time native execution: Python/Lark/Jinja2 handle grammar parsing, AST normalization, and C++17 synthesis, while \texttt{CPP\_LIB} executes AgentSpeak(L) semantics on a 24-byte hash-free \texttt{UnionFind}, indexed \texttt{BeliefBase}, and iterative \texttt{ResolutionEngine} embedded natively in Godot 4 via GDExtension. Selected representative source listings are provided in Appendix~\ref{app:impl_listings}.

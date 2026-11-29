@@ -1,16 +1,16 @@
 \chapter{Introduction}
 \label{ch:introduction}
 
-The \textbf{Belief-Desire-Intention} architecture represents one of the most theoretically grounded and expressive cognitive models for autonomous agent behavior in artificial intelligence. Originally founded upon Michael Bratman's philosophical action theory \autocite{bratman1987intention} and formalized in modal logics by Rao and Georgeff \autocite{rao1995bdi}, BDI models rational agency through three primary mental attitudes: \emph{beliefs} (the agent's informational state), \emph{desires} (its motivational objectives), and \emph{intentions} (its committed operational plans). This balance allows autonomous agents to reconcile reactive decision-making with proactive, long-term goal pursuit, as illustrated in \Cref{fig:bdi_conceptual_loop}.
+The \textbf{Belief-Desire-Intention} architecture represents one of the most theoretically grounded and expressive cognitive models for autonomous agent behavior in artificial intelligence. Originally founded upon Michael Bratman's philosophical action theory \autocite{bratman1987intention} and formalized in modal logics by Rao and Georgeff \autocite{rao1995bdi}, BDI models rational agency through three primary mental attitudes: \emph{beliefs} (the agent's informational state), \emph{desires} (its motivational objectives), and \emph{intentions} (its committed operational plans). This balance allows autonomous agents to reconcile reactive decision-making with proactive, long-term goal pursuit. As illustrated in \Cref{fig:regia_vesnapro_godot}, this thesis provides the native C++17 execution backbone (\textbf{VESNAPRO C++}) linking high-level narrative authoring (such as \textbf{Regia} \autocite{vassallo2026regia} compiling to AgentSpeak(L)) directly to real-time execution inside the \textbf{Godot 4} game engine.
+
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{images/BDIConceptualArchitecture.pdf}
-    \caption{Conceptual architecture of the BDI deliberative loop.}
-    \label{fig:bdi_conceptual_loop}
+    \includegraphics[width=\linewidth]{images/RegiaVesnaproGodot.pdf}
+    \caption{End-to-end cognitive authoring and real-time execution pipeline: \emph{Regia} $\to$ \emph{VESNAPRO C++} $\to$ \emph{Godot 4}.}
+    \label{fig:regia_vesnapro_godot}
 \end{figure}
 
-% === MODIFY === 
 \section{Motivation}
 
 \subsection{Why BDI and AgentSpeak(L) Matter?}
@@ -39,7 +39,6 @@ Within academia, \textbf{Jason} \autocite{bordini2007jason} represents one of th
 This reliance introduces substantial architectural barriers in high-performance, real-time game engines. Chief among these is non-deterministic latency: automated JVM Garbage Collection (GC) introduces unpredictable pause times during execution cycles, directly violating frame budget constraints, while inter-process serialization adds communication overhead on every perception-action cycle. Furthermore, the managed VM abstraction prevents deterministic memory layout optimizations, cache locality tuning, and manual allocation lifecycles. These shortcomings are critical because modern game loops demand real-time guarantees (typically bounded at $\le 16.6$\,ms at 60 FPS or $\le 8.3$\,ms at 120 FPS), even when coordinating hundreds of concurrent autonomous agents in shared virtual worlds \autocite{millington2019game}.
 
 Therefore, a clear gap remains between the \emph{high-level expressiveness} of declarative agent programming, already proven within the VEsNA-Pro and Regia research line, and the \emph{low-level performance requirements} of real-time game engines. Closing this execution gap is the main goal of this thesis.
-% === MODIFY ===
 
 \section{Research Questions}
 \label{sec:intro:research_questions}
@@ -51,9 +50,7 @@ To systematically investigate and resolve this fundamental architectural dichoto
     Can the core operational semantics of declarative AgentSpeak(L), including belief annotations, First-Order Logic unification, Horn clause deduction, and dynamic plan trigger dispatching, be compiled Ahead-Of-Time into native, strongly typed C++17 state machines without sacrificing authorial declarative clarity or requiring an external runtime virtual machine?
     
     \item[\textbf{RQ2 (Real-Time Determinism and Frame Budget Predictability):}] 
-    % === MODIFY: "eliminate non-deterministic Garbage Collection pauses -> eliminate non-deterministic Garbage Collection (GC) pauses e poi usa GC ogni volta nel seguito" ===
     Can a native systems-level BDI architecture eliminate non-deterministic GC pauses and bound cognitive deliberation latencies to predictable sub-millisecond intervals, thereby satisfying the rigid frame budgets of modern 60~FPS ($16.6\,\text{ms}$) and 120~FPS ($8.3\,\text{ms}$) interactive graphical simulations?
-    % === END MODIFY ===
     
     \item[\textbf{RQ3 (Cache-Conscious Scalability and Algorithmic Efficiency):}] 
     How significantly does combining a Data-Oriented memory layout (contiguous term vectors, Small String Optimization) with Tarjan's Disjoint-Set (Union-Find) unification improve computational throughput and agent memory footprint compared to established academic JVM-based object-graph interpreters when scaling across hundreds of concurrent autonomous agents?
@@ -73,4 +70,4 @@ Specifically, the primary contributions of this thesis are:
     \item \textbf{Empirical Benchmarking and Evaluation:} A detailed quantitative evaluation across five dedicated workbenches (\texttt{WB1}--\texttt{WB5}) profiling micro-latencies, heap allocations, cognitive stress scalability, compound unification, perception churn, and direct multi-agent scaling comparisons ($N \in [1, 5000]$) against Jason 3.3.0 running on OpenJDK 25.
 \end{enumerate}
 
-The remainder of this thesis is organized into seven subsequent chapters. \Cref{ch:background} establishes foundational theoretical concepts, exploring the BDI paradigm, the formal syntax and operational semantics of AgentSpeak(L), the internal architecture of Jason, compiler theory, and real-time game engine frame budgeting. \Cref{ch:related} surveys the state of the art across commercial game AI architectures, declarative BDI platforms, game engine integration bridges, and native systems-level agent frameworks. \Cref{ch:architecture} details the system architecture of the \emph{VESNAPRO C++} framework, including the transpilation pipeline, the native core engine, term unification algorithms, and memory layout strategies. \Cref{ch:implementation} discusses the concrete engineering implementation, covering the Lark grammar specifications, AST transformations, the C++ runtime components, and the Godot GDExtension bridge. \Cref{ch:howtouse} presents the developer workflow and engine deployment through a fully realized 2D multi-agent cleaning robot case study in Godot 4. \Cref{ch:evaluation} provides quantitative empirical evaluation across five dedicated benchmarking workbenches, assesses real-time frame budget scalability up to 5,000 concurrent agents, and directly compares performance against Jason 3.3.0. Finally, \Cref{ch:conclusion} synthesizes the core contributions, provides formal answers to the research questions, critically analyzes architectural limitations, and outlines promising directions for future research.
+The remainder of this thesis is organized into eight subsequent chapters. \Cref{ch:background} establishes foundational theoretical concepts, exploring the BDI paradigm, the formal syntax and operational semantics of AgentSpeak(L), the internal architecture of Jason, compiler principles, and real-time game engine frame budgeting. \Cref{ch:related} surveys the state of the art across commercial game AI architectures, declarative BDI platforms, game engine integration bridges, and native systems-level agent frameworks. \Cref{ch:motivation} synthesizes the real-time limitations of AgentSpeak(L), Jason, and the VEsNA/VEsNA-Pro ecosystem, positioning \emph{VESNAPRO C++} within that research line. \Cref{ch:architecture} details the system architecture of the \emph{VESNAPRO C++} framework, including the transpilation pipeline, the native core engine, term unification algorithms, and memory layout strategies. \Cref{ch:implementation} discusses the concrete engineering implementation, covering the Lark grammar specifications, AST transformations, the C++ runtime components, and the Godot GDExtension bridge. \Cref{ch:howtouse} presents the developer workflow and engine deployment through a fully realized 2D multi-agent cleaning robot case study in Godot 4. \Cref{ch:evaluation} provides quantitative empirical evaluation across five dedicated benchmarking workbenches, assesses real-time frame budget scalability up to 5,000 concurrent agents, and directly compares performance against Jason 3.3.0. Finally, \Cref{ch:conclusion} synthesizes the core contributions, provides formal answers to the research questions, critically analyzes architectural limitations, and outlines promising directions for future research.

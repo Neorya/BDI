@@ -72,8 +72,7 @@ if (intentions[idx]->status == ExecutionStatus::SUSPENDED) {
 \end{lstlisting}
 \end{minipage}
 
-% === MODIFY: "Limitations: aggiunti esempi concreti in tutte le limitazioni, spiegato BVH/octree + rif. bibliografico, evidenziato che 8.3.3 vale anche per Jason, aggiunta limitazione esplicita su completamento azioni lato Godot e limitazione su mancanza esperimento MAS grosso VEsNA in Godot" ===
-Although non-runnable intentions are skipped in $\mathcal{O}(1)$ time without re-evaluating plan logic (taking only $0.69\,\mu\text{s}$ across 5 concurrent intentions at $N=1$ and $2.92\,\text{ms}$ at $N=5,000$ as shown in \texttt{WB5.2}), polling the completion flags of suspended intentions still touches intention memory each frame when thousands of agents await long-running animations. \emph{Concrete scenario:} in a city simulation with $5,000$ NPC citizens walking along paths for $3$ seconds ($\approx 180$ consecutive frames at 60~FPS), every suspended intention is polled $180$ times even though nothing in its cognitive state changes until arrival. Transitioning to a pure event-driven wait queue, where suspended intentions are moved out of the active vector and re-enqueued exclusively when \texttt{BDIActionHandle::complete()} fires, would eliminate suspension polling completely.
+Although non-runnable intentions are skipped in $\mathcal{O}(1)$ time \autocite{desilva2020bdi} without re-evaluating plan logic (taking only $0.69\,\mu\text{s}$ across 5 concurrent intentions at $N=1$ and $2.92\,\text{ms}$ at $N=5,000$ as shown in \texttt{WB5.2}), polling the completion flags of suspended intentions still touches intention memory each frame when thousands of agents await long-running animations. \emph{Concrete scenario:} in a city simulation with $5,000$ NPC citizens walking along paths for $3$ seconds ($\approx 180$ consecutive frames at 60~FPS), every suspended intention is polled $180$ times even though nothing in its cognitive state changes until arrival. Transitioning to a pure event-driven wait queue, where suspended intentions are moved out of the active vector and re-enqueued exclusively when \texttt{BDIActionHandle::complete()} fires, would eliminate suspension polling completely.
 
 \subsection{Explicit Action-Completion Signaling in the Host Environment}
 \label{subsec:conclusion:explicit_completion}
@@ -85,7 +84,7 @@ A distinct engineering limitation concerns the boundary between the cognitive ru
 
 Classical BDI theory \autocite{rao1995bdi,wooldridge2009introduction} assumes an autonomous, cyclic \textbf{SENSE} phase where the agent actively scans its environment before deliberating. In \emph{VESNAPRO C++}, this active polling model is replaced by a reactive, push-based perception architecture driven by Godot's physics collision signals and spatial trigger areas (\texttt{Area2D}/\texttt{Area3D}, \texttt{RayCast2D}/\texttt{RayCast3D}).
 
-While computationally optimal for dense game environments, incurring zero cognitive overhead during frames where the physical scene remains unchanged, this model introduces two design considerations. First, physical events (such as \texttt{body\_entered}) are buffered into the agent's \texttt{event\_queue}, meaning that under extreme perceptual churn (\texttt{WB5.1}), agents react at discrete deliberative ticks rather than continuous physics sub-steps. Second, push-based spatial triggers must be complemented by spatial partitioning structures, such as \textbf{Bounding Volume Hierarchy (BVH)} trees \autocite{kay1986ray,ericson2004realtime} (hierarchies of nested bounding boxes or spheres enclosing scene objects, allowing the physics engine to discard entire non-intersected object groups in a single test) or \textbf{octrees} \autocite{meagher1982geometric,ericson2004realtime} (recursive 3D grid subdivisions into eight octants), paired with on-demand raycasts when modeling continuous passive modalities like dynamic line-of-sight occlusion. In a scene with $K$ physical obstacles, testing every object linearly along a visibility ray would cost $\mathcal{O}(K)$ per agent and threaten the frame budget; BVH/octree acceleration reduces each ray query to logarithmic $\mathcal{O}(\log K)$ traversal, allowing the engine to update \texttt{add\_belief}/\texttt{remove\_belief} without stalling the frame. \emph{Concrete scenario:} consider a stealth-game guard equipped with an \texttt{Area3D} vision cone; when the player enters the cone, a push signal asserts \texttt{player\_in\_range}, but if the player then steps behind a pillar while remaining inside the \texttt{Area3D}, no new entry/exit trigger fires. Only when the \texttt{Area3D} trigger activates periodic or on-demand BVH/octree-accelerated raycasts checking occlusion can the guard's belief base accurately reflect that line of sight has been broken. Importantly, this is not a limitation of the \emph{VESNAPRO C++} transpiler or its BDI core, but an inherent trade-off of push-based sensory design on the host game-engine side.
+While computationally optimal for dense game environments, incurring zero cognitive overhead during frames where the physical scene remains unchanged, this model introduces two design considerations. First, physical events (such as \texttt{body\_entered}) are buffered into the agent's \texttt{event\_queue}, meaning that under extreme perceptual churn (\texttt{WB5.1}), agents react at discrete deliberative ticks rather than continuous physics sub-steps. Second, push-based spatial triggers must be complemented by spatial partitioning structures, such as \textbf{Bounding Volume Hierarchy (BVH)} trees \autocite{kay1986ray,ericson2004realtime} (hierarchies of nested bounding boxes or spheres enclosing scene objects, allowing the physics engine to discard entire non-intersected object groups in a single test) or \textbf{octrees} \autocite{meagher1982geometric,ericson2004realtime} (recursive 3D grid subdivisions into eight octants), paired with on-demand raycasts when modeling continuous passive modalities like dynamic line-of-sight occlusion. In a scene with $K$ physical obstacles, testing every object linearly along a visibility ray would cost $\mathcal{O}(K)$ per agent \autocite{ericson2004realtime} and threaten the frame budget; BVH/octree acceleration reduces each ray query to logarithmic $\mathcal{O}(\log K)$ traversal \autocite{kay1986ray,meagher1982geometric,ericson2004realtime}, allowing the engine to update \texttt{add\_belief}/\texttt{remove\_belief} without stalling the frame. \emph{Concrete scenario:} consider a stealth-game guard equipped with an \texttt{Area3D} vision cone; when the player enters the cone, a push signal asserts \texttt{player\_in\_range}, but if the player then steps behind a pillar while remaining inside the \texttt{Area3D}, no new entry/exit trigger fires. Only when the \texttt{Area3D} trigger activates periodic or on-demand BVH/octree-accelerated raycasts checking occlusion can the guard's belief base accurately reflect that line of sight has been broken. Importantly, this is not a limitation of the \emph{VESNAPRO C++} transpiler or its BDI core, but an inherent trade-off of push-based sensory design on the host game-engine side.
 
 \subsection{Intention Commitment, Goal Reconsideration, and Failure Recovery}
 \label{subsec:conclusion:commitment_recovery}
@@ -98,7 +97,6 @@ Kinny and Georgeff \autocite{kinny1991commitment} classified commitment strategi
 \label{subsec:conclusion:validation_scope}
 
 From an experimental-scope standpoint, the empirical evaluation in \Cref{ch:evaluation} benchmarks the native \texttt{bdi\_core} runtime head-to-head against Jason across five synthetic workbenches (\texttt{WB1}--\texttt{WB5}) up to $N=5,000$ agents, while full in-engine Godot 4 integration is demonstrated on the \emph{Cleaning Robot} case study (\Cref{ch:howtouse}). The thesis does not include an end-to-end experiment taking a large, pre-existing VEsNA-Pro multi-agent system (such as an emergent-narrative scenario) and transpiling and deploying both its AgentSpeak(L) minds and its complete 3D/2D Godot environment. Re-implementing a full-scale commercial or narrative Godot environment was outside the scope and goals of this thesis, which focused on the transpilation pipeline and the native BDI runtime.
-% === END MODIFY ===
 
 \section{Future Research Directions}
 \label{sec:conclusion:future_work}
@@ -108,43 +106,7 @@ The architectural foundations established in this thesis open several compelling
 \subsection{Native C++20 Coroutines for Intention Execution}
 \label{subsec:conclusion:cpp20_coroutines}
 
-The transpiler currently synthesizes declarative plans into discrete finite-state machine classes where each execution step is managed by an explicit integer counter (\texttt{current\_step}) and a \texttt{switch-case} dispatcher. Migrating code generation to native \textbf{C++20 stackless coroutines} (\texttt{co\_await}, \texttt{co\_yield}, \texttt{co\_return}) offers a natural evolution in which each synthesized plan is emitted as a standard coroutine whose activation frame is managed directly by the C++20 compiler:
-
-\noindent
-\begin{minipage}{\linewidth}
-\begin{lstlisting}[language=C++, caption={Conceptual C++20 coroutine plan execution with \texttt{co\_await}.}]
-struct PlanCoroutine {
-    struct promise_type {
-        bdi::ExecutionStatus status = bdi::ExecutionStatus::RUNNING;
-        PlanCoroutine get_return_object() {
-            return PlanCoroutine{std::coroutine_handle<promise_type>::from_promise(*this)};
-        }
-        std::suspend_always initial_suspend() noexcept { return {}; }
-        std::suspend_always final_suspend() noexcept { return {}; }
-        void return_void() noexcept { status = bdi::ExecutionStatus::SUCCESS; }
-        void unhandled_exception() { status = bdi::ExecutionStatus::FAILED; }
-    };
-    std::coroutine_handle<promise_type> handle;
-};
-
-PlanCoroutine plan_clean_patrol(bdi::AgentContext& ctx, bdi::Substitution& subst) {
-    ctx.print("Starting autonomous patrol route");
-    co_await std::suspend_always{};
-
-    auto action_handle = ctx.async_execute("moveTo", {bdi::Term(100), bdi::Term(200)});
-    co_await bdi::ActionAwaiter(action_handle);
-
-    ctx.assert_belief(bdi::Literal("at", {bdi::Term("waypoint_1")}));
-}
-\end{lstlisting}
-\end{minipage}
-
-This coroutine model provides three key benefits:
-\begin{enumerate}
-    \item \textbf{Direct Control-Flow Synthesis:} Structured loops (\texttt{while}, \texttt{for}) and nested conditionals (\texttt{if/else}) in AgentSpeak(L) can be emitted directly as native C++ control flow across suspension points without flattening state transitions.
-    \item \textbf{$\mathcal{O}(1)$ Event-Driven Resumption:} The \texttt{ActionAwaiter} can register the coroutine's \texttt{std::coroutine\_handle<>} directly with Godot's \texttt{BDIActionHandle}, resuming the suspended intention immediately upon signal emission without round-robin polling.
-    \item \textbf{Custom Arena Allocation:} Overriding \texttt{operator new} inside \texttt{promise\_type} allows coroutine frames to be allocated inside pre-reserved thread-local bump arenas.
-\end{enumerate}
+The current transpiler targeting C++17 synthesizes each declarative plan body into a flat \texttt{switch(step)} state machine advanced via an explicit step counter. A natural future evolution is to target native \textbf{C++20 coroutines}, delegating suspension and resumption directly to the C++ compiler rather than an explicit \texttt{switch-case} dispatcher. This would simplify code generation for structured control-flow constructs (such as nested conditionals or loops across multi-frame actions) and allow suspended intentions to be resumed directly on completion callbacks in $\mathcal{O}(1)$ constant time \autocite{gregory2018game} without round-robin polling.
 
 \subsection{Parallel Multi-Agent Deliberation via Job Systems}
 \label{subsec:conclusion:job_systems}
@@ -161,7 +123,7 @@ All multi-agent benchmarks in \Cref{ch:evaluation} were executed strictly on a s
 As illustrated in \Cref{fig:parallel_job_pipeline}, the deliberative reasoning cycle decomposes naturally into a two-stage data-parallel task graph:
 \begin{enumerate}
     \item \textbf{Partitioned Perception \& Deliberation:} Because each agent encapsulates an isolated \texttt{BeliefBase}, \texttt{ResolutionEngine}, and \texttt{Intention} pool, the population $\{1 \dots N\}$ can be partitioned into disjoint slices executed in parallel across worker threads with zero lock contention during trigger matching and SLD resolution.
-    \item \textbf{Synchronized Barrier for Inter-Agent Mailboxes and SceneTree Signals:} Outgoing FIPA-ACL messages and Godot SceneTree action dispatches are buffered in thread-local queues and flushed at a lightweight synchronization barrier at the end of the AI frame slice.
+    \item \textbf{Synchronized Barrier for Inter-Agent Mailboxes and SceneTree Signals:} Outgoing FIPA-KQML messages and Godot SceneTree action dispatches are buffered in thread-local queues and flushed at a lightweight synchronization barrier at the end of the AI frame slice.
 \end{enumerate}
 
 \subsection{Distributed Multi-Agent Protocols and Cross-Engine Portability}
@@ -170,24 +132,20 @@ As illustrated in \Cref{fig:parallel_job_pipeline}, the deliberative reasoning c
 
 Finally, because \texttt{bdi\_core} is written in standard-compliant, dependency-free C++17, the framework can be extended along two deployment axes:
 \begin{itemize}
-    \item \textbf{Networked FIPA-ACL over Binary Transport:} Pairing \texttt{bdi::Message} with compact binary serialization (such as FlatBuffers) over Godot's ENet multiplayer API enables distributed multi-agent coordination protocols (e.g., Contract Net Protocol auctions and hierarchical squad command) across networked servers and clients.
+    \item \textbf{Networked FIPA-KQML over Binary Transport:} Pairing \texttt{bdi::Message} with compact binary serialization (such as FlatBuffers) over Godot's ENet multiplayer API enables distributed multi-agent coordination protocols (e.g., Contract Net Protocol auctions and hierarchical squad command) across networked servers and clients.
     \item \textbf{Unreal Engine 5 and Unity Integration:} The standalone \texttt{CPP\_LIB/} runtime can be bound directly to \textbf{Unreal Engine 5}'s \emph{MassEntity} Data-Oriented ECS framework as a native C++ plugin, or compiled into a shared C-ABI dynamic library (\texttt{libbdi\_core.so} / \texttt{bdi\_core.dll}) for \textbf{Unity} via P/Invoke (\texttt{[DllImport]}), bringing zero-GC declarative BDI reasoning to any commercial game engine.
 \end{itemize}
 
-% === MODIFY: "Future Work: aggiunta validazione reale su MAS complesso VEsNA-Pro in Godot" ===
 \subsection{End-to-End Validation on Large VEsNA-Pro Scenarios in Godot}
 \label{subsec:conclusion:vesna_validation}
 
 A natural next step beyond the \emph{Cleaning Robot} case study is to take a large, pre-existing multi-agent scenario from the \textbf{VEsNA-Pro} / \textbf{Regia} ecosystem \autocite{gatti2026vesnapro,vassallo2026regia}, featuring dozens of interacting NPCs with psychological propensities and emergent-narrative dynamics, transpile its complete AgentSpeak(L) codebase with \emph{VESNAPRO C++}, and integrate it with a full Godot environment. This will allow measuring end-to-end frame budgets, designer iteration workflows, and narrative responsiveness in a production-like game setting.
-% === END MODIFY ===
 
 \section{Concluding Remarks}
 \label{sec:conclusion:closing}
 
-% === MODIFY: "Concluding Remarks: ribadire perche' usare AgentSpeak(L) nel game development prima di spiegare come lo si rende efficiente" ===
 In modern video game development, especially in non-standard, narrative-driven, and emergent-storytelling titles, the adoption of declarative BDI languages such as \textbf{AgentSpeak(L)} offers a compelling alternative to rigidly scripted behaviors and stateless reactive controllers. By equipping Non-Playable Characters with identity permanence, explicit mental states, practical reasoning, personality-driven attitudes, and genuine autonomy, BDI architectures align directly with how game designers conceptualize believable characters.
 
 This thesis demonstrates that these expressive cognitive capabilities \autocite{bratman1987intention,rao1995bdi} can be fully reconciled with the strict real-time frame budgets of interactive video games.
-% === END MODIFY ===
 
 By replacing runtime AST interpretation with ahead-of-time C++17 transpilation, designing a contiguous, hash-free Disjoint-Set unification and iterative SLD resolution engine, and embedding cognitive execution directly inside Godot 4 via GDExtension, \emph{VESNAPRO C++} bridges the long-standing divide between declarative multi-agent systems research and commercial game development. The resulting architecture delivers microsecond-scale single-agent deliberation, scales up to 5,000 concurrent agents within a single real-time frame tick at $3.1\times$--$3.6\times$ lower live heap memory cost than Java-based interpreters (and $15.5\times$ faster swarm startup), and provides game developers and AI researchers with a rigorous, high-performance foundation for building autonomous, rational Non-Player Characters in next-generation virtual worlds.

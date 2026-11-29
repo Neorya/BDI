@@ -1,0 +1,36 @@
+digraph BDIEngineUML_Godot {
+    rankdir=TB;
+    fontname="Helvetica";
+    fontsize=15;
+    nodesep=0.45;
+    ranksep=0.50;
+
+    node [shape=record, fontname="Helvetica", fontsize=13, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.3];
+    edge [fontname="Helvetica", fontsize=12, color="#212529", fontcolor="#000000"];
+
+    subgraph cluster_godot {
+        label = "«package» Godot 4 Engine Binding Layer (GDExtension)";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+        penwidth = 1.2;
+
+        GodotNode [label="{«class»\ngodot::Node|+ _ready() : void\l+ _process(delta : double) : void\l}", fillcolor="#e9ecef"];
+        GodotRefCounted [label="{«class»\ngodot::RefCounted|+ reference() : bool\l+ unreference() : bool\l}", fillcolor="#e9ecef"];
+
+        BDIAgentNative [label="{«class»\ngodot::BDIAgentNative|- agent_name : String\l- cycles_per_frame : int\l- active : bool\l- agent : bdi::Agent*\l|+ _ready() : void\l+ _process(delta : double) : void\l+ add_belief(functor, args, annots) : void\l+ remove_belief(functor, args, annots) : void\l+ check_belief(functor, args) : bool\l+ post_event(trigger, functor, args) : void\l«signal» + environment_action(name, args, handle)\l}"];
+
+        BDIActionHandle [label="{«class»\ngodot::BDIActionHandle|- intention : bdi::Intention*\l- agent_node : BDIAgentNative*\l- resolved : bool\l|+ init(p_intention, p_node) : void\l+ complete() : void\l+ fail() : void\l+ is_resolved() : bool\l}"];
+    }
+
+    ExtAgent [label="To bdi::Agent\n(shown in Part 2 — Core UML)", shape=note, style="filled", fillcolor="#fff3cd", color="#b45309", fontsize=12];
+    ExtIntention [label="To bdi::Intention\n(shown in Part 2 — Core UML)", shape=note, style="filled", fillcolor="#fff3cd", color="#b45309", fontsize=12];
+
+    BDIAgentNative -> GodotNode [arrowhead="empty", style="solid"];
+    BDIActionHandle -> GodotRefCounted [arrowhead="empty", style="solid"];
+    BDIAgentNative -> BDIActionHandle [label="instantiates on\nenvironment action", style="dashed", arrowhead="vee"];
+
+    BDIAgentNative -> ExtAgent [label="owns 1\n(allocates & ticks)", arrowhead="diamond"];
+    BDIActionHandle -> ExtIntention [label="resumes on\ncomplete() / fail()", style="dashed", arrowhead="vee"];
+}
+

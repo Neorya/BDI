@@ -1,0 +1,430 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\definecolor{codebg}{HTML}{F8F9FA}
+\definecolor{accent}{HTML}{0D6EFD}
+\definecolor{ansbg}{HTML}{E6F4EA}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    showstringspaces=false
+}
+
+\title{\textbf{Guida Completa alla Teoria, Esempi Pratici ed Esercizi Svolti}\\
+\large Tesi: \emph{VESNAPRO C++ — Transpiler Ahead-Of-Time e Runtime BDI Nativo in C++17 per Godot 4}}
+\author{Materiale di Studio e Preparazione alla Discussione}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% =============================================================================
+\section{Capitolo 1 — Introduzione e Contesto di Ricerca}
+% =============================================================================
+
+\subsection{Teoria ed Esempi}
+\begin{itemize}
+    \item \textbf{Il problema nei videogiochi narrativi:} Nei videogiochi a \emph{narrazione emergente} (dove la trama nasce dalle interazioni non scriptate tra giocatore, ambiente e personaggi non giocanti, \textbf{NPC}), scrivere a mano ogni dialogo o usare solo alberi reattivi diventa ingestibile.
+    \item \textbf{Il divario tra Game Designer e Game AI classica:} I designer pensano ai personaggi in termini umani (\emph{cosa sa}, \emph{cosa desidera}, \emph{su cosa si è impegnato}, \emph{che personalità ha}). Invece le tecniche standard (\textbf{FSM}, \textbf{Behavior Trees}, \textbf{GOAP}, \textbf{HTN}) modellano l'NPC come un semplice selettore di azioni a basso livello senza stati mentali persistenti.
+    \item \textbf{Perché BDI e AgentSpeak(L):} Il modello \textbf{Belief-Desire-Intention (BDI)} e il linguaggio dichiarativo \textbf{AgentSpeak(L)} rendono credenze (\emph{Beliefs}), obiettivi (\emph{Desires}) e piani adottati (\emph{Intentions}) costrutti nativi del linguaggio, garantendo \emph{permanenza dell'identità}, \emph{autonomia} e \emph{ragionamento pratico}.
+    \item \textbf{La filiera di ricerca all'Università di Genova (con \emph{Untold Games}):}
+    \[
+        \textbf{Regia (DSL Narrativo)} \xrightarrow{\text{AgentSpeak(L)}} \textbf{VESNAPRO C++ (AOT C++17)} \xrightarrow{\text{GDExtension}} \textbf{Godot 4}
+    \]
+    \begin{enumerate}
+        \item \textbf{VEsNA} (\emph{Virtual Environments via Natural language Agents}): collega menti BDI su \textbf{Jason (JVM)} a corpi 3D in Unity/Godot tramite \textbf{WebSocket e JSON}.
+        \item \textbf{VEsNA-Pro}: aggiunge \emph{propensioni psicologiche e tratti di personalità} ai piani AgentSpeak(L) (validato su scenari ispirati a \emph{City 20}).
+        \item \textbf{Regia} (Vassallo, 2026): introduce un DSL senza variabili basato su \emph{Plots}, \emph{Roles} e \emph{Playbooks} per permettere ai game designer di generare codice AgentSpeak(L).
+        \item \textbf{VESNAPRO C++ (questa tesi)}: elimina il collo di bottiglia di Jason (JVM, Garbage Collector e serializzazione JSON/WebSocket) compilando AgentSpeak(L) \textbf{Ahead-Of-Time (AOT) in C++17 nativo} dentro Godot 4.
+    \end{enumerate}
+\end{itemize}
+
+\subsection{Esercizi e Domande con Risposte (Cap. 1)}
+
+\paragraph{Esercizio 1.1:} \emph{Un commissario ti chiede: ``Che differenza c'è tra VEsNA-Pro, Regia e VESNAPRO C++?''}
+\begin{quote}
+\textbf{Risposta:} \textbf{VEsNA-Pro} estende i piani AgentSpeak(L) con propensioni psicologiche ma gira ancora su Jason (JVM) via WebSocket; \textbf{Regia} sta \emph{a monte} (è un DSL per game designer che compila in AgentSpeak(L)); \textbf{VESNAPRO C++} sta \emph{a valle}: prende il codice AgentSpeak(L) e lo compila Ahead-Of-Time in C++17 nativo caricato direttamente in Godot 4 tramite GDExtension, eliminando JVM, pause di Garbage Collection e latenza IPC.
+\end{quote}
+
+\paragraph{Esercizio 1.2:} \emph{Quali sono le 3 Research Questions (RQ1, RQ2, RQ3) della tesi?}
+\begin{quote}
+\textbf{Risposta:}
+\begin{itemize}
+    \item \textbf{RQ1 (Fedeltà semantica AOT):} È possibile compilare Ahead-Of-Time AgentSpeak(L) (annotazioni, unificazione FOL, regole di Horn, trigger dinamici) in macchine a stati C++17 senza perdere chiarezza dichiarativa né usare una VM? \emph{(Sì, validato al 100\% sui test e sul case study).}
+    \item \textbf{RQ2 (Determinismo real-time):} Un runtime BDI nativo in C++17 può eliminare le pause GC e restare nel budget di $1.0\text{--}2.5\,\text{ms}$ a 60/120 FPS? \emph{(Sì: $1.000$ agenti in $1.035\,\text{ms}$ e $5.000$ agenti in $4.718\,\text{ms}$ in \texttt{WB1.5}).}
+    \item \textbf{RQ3 (Scalabilità Data-Oriented e Union-Find):} Quanto migliorano throughput e memoria combinando layout contigui e Union-Find rispetto a Jason su JVM? \emph{(Speedup da $1.3\times$ fino a $147.2\times$ e riduzione drastica dell'heap).}
+\end{itemize}
+\end{quote}
+
+\newpage
+% =============================================================================
+\section{Capitolo 2 — Background Teorico}
+% =============================================================================
+
+\subsection{Teoria ed Esempi}
+
+\subsubsection{1. Speech Act Theory, FIPA-ACL e FIPA-KQML}
+Secondo la \textbf{Speech Act Theory} di Searle (1969), pronunciare una frase è un'azione composta da:
+\begin{itemize}
+    \item \textbf{Atto locutorio:} l'enunciato fisico/letterale;
+    \item \textbf{Atto illocutorio:} l'\emph{intenzione comunicativa} (informare, chiedere, ordinare) senza violare l'autonomia del ricevente;
+    \item \textbf{Atto perlocutorio:} l'effetto prodotto sull'ascoltatore.
+\end{itemize}
+In \textbf{FIPA-ACL} e \textbf{FIPA-KQML}, ogni messaggio è una tupla $\langle \text{sender}, \text{receiver}, \text{performative}, \text{content} \rangle$ dove la \textbf{performative} dichiara l'atto illocutorio:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{FIPA-ACL} & \textbf{KQML (Jason / VESNAPRO)} & \textbf{Effetto Cognitivo sul Ricevente} \\
+\midrule
+\texttt{inform} & \texttt{tell} & Aggiunge una credenza in $BB$ con \texttt{[source(sender)]} \\
+\texttt{disconfirm} & \texttt{untell} & Rimuove la credenza dalla $BB$ \\
+\texttt{request} & \texttt{achieve} & Adotta un nuovo goal di achievement $+!g$ in $E$ \\
+\texttt{query-if / ref} & \texttt{askOne / askHow} & Interroga la $BB$ o la Plan Library \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{2. Formalizzazione BDI ($CTL^*$, Strong Realism e Abstract Architecture)}
+Rao e Georgeff (1995) modellano il tempo come un albero infinito di stati (\emph{Branching-Time}) filtrato da tre relazioni di accessibilità: $\mathcal{R}_B$ (credenze), $\mathcal{R}_D$ (desideri), $\mathcal{R}_I$ (intenzioni), vincolate da \textbf{Strong Realism}:
+\[
+    \mathcal{R}_I \subseteq \mathcal{R}_D \subseteq \mathcal{R}_B
+\]
+(un agente non può impegnarsi in qualcosa che non desidera, né desiderare qualcosa che ritiene impossibile). Poiché il model-checking su alberi infiniti in logica modale $CTL^*$ è intrattabile a 60 FPS, Rao e Georgeff lo mappano nell'\textbf{Abstract Architecture}:
+\begin{itemize}
+    \item $\text{Beliefs} \to \textbf{Belief Base}$ (database indicizzato di fatti ground e regole di Horn);
+    \item $\text{Desires} \to \textbf{Event / Goal Queue}$ (coda FIFO di stimoli $+b, -b, +!g, -!g$);
+    \item $\text{Intentions} \to \textbf{Intention Stack}$ (pila LIFO di piani parzialmente istanziati).
+\end{itemize}
+
+\subsubsection{3. Programmazione Logica: Clausole di Horn, Unificazione e SLD}
+\begin{itemize}
+    \item \textbf{Clausola di Horn:} disgiunzione di letterali con \emph{al massimo un letterale positivo}:
+    \begin{itemize}
+        \item \emph{Fatto:} $A \leftarrow \text{true}$ (es. \texttt{battery(100).})
+        \item \emph{Regola:} $A \leftarrow B_1 \land \dots \land B_n$ (es. \texttt{can\_clean(R) :- dirty(R) \& battery(B) \& B > 30.})
+        \item \emph{Goal / Query:} $\leftarrow G_1 \land \dots \land G_m$
+    \end{itemize}
+    \item \textbf{Sostituzione $\theta$ e Unificazione (MGU):} una sostituzione $\theta = \{X_1 \mapsto t_1, \dots, X_k \mapsto t_k\}$ mappa variabili (iniziale \textbf{Maiuscola}, convenzione Prolog) in termini. Due termini $s$ e $t$ sono unificabili se esiste $\theta$ tale che $s\theta = t\theta$.
+    \item \textbf{Simbolo $\doteq$:} $s \doteq t$ indica un'\emph{equazione di unificazione} (vincolo formale da risolvere cercando $\theta$), distinto dall'uguaglianza ordinaria $=$.
+    \item \textbf{Confronto tra i 3 algoritmi di unificazione} (dove $n$ è la dimensione totale dei termini, cioè il numero di simboli e variabili):
+    \begin{enumerate}
+        \item \textbf{Robinson (1965):} scansione ricorsiva con composizione di sostituzioni e \emph{occurs-check}. Caso peggiore esponenziale $\mathcal{O}(2^n)$ per duplicazione ripetuta dei sotto-termini (ridotto a $\mathcal{O}(n^2)$ con condivisione di struttura a DAG di Corbin e Bidoit, 1983).
+        \item \textbf{Martelli--Montanari (1982):} risolve un sistema di equazioni $E = \{s \doteq t\}$ tramite 4 regole (\emph{Delete}, \emph{Decompose}, \emph{Orient}, \emph{Eliminate}), riducendo la complessità a $\mathcal{O}(n \log n)$ o $\mathcal{O}(n^2)$.
+        \item \textbf{Tarjan Disjoint-Set Union-Find (1975):} rappresenta variabili e termini come foreste di insiemi disgiunti con \emph{union-by-rank} e \emph{path compression}, raggiungendo complessità quasi-lineare $\mathcal{O}(n \cdot \alpha(n))$ ($\mathcal{O}(\alpha(n))$ ammortizzato per operazione, con $\alpha(n) \le 4$).
+    \end{enumerate}
+    \item \textbf{CWA, NAF (\texttt{not}) e Negazione Forte (\texttt{\textasciitilde}):}
+    \begin{itemize}
+        \item \textbf{CWA (\emph{Closed-World Assumption}):} principio semantico secondo cui ciò che non è noto o derivabile dalla Belief Base è considerato falso.
+        \item \textbf{NAF (\emph{Negation as Failure}, \texttt{not p}):} meccanismo operativo che prova a dimostrare $p$ via SLD; se la dimostrazione \emph{fallisce}, allora \texttt{not p} ha successo.
+        \item \textbf{Negazione esplicita (\texttt{\textasciitilde p}):} afferma che il fatto negato è esplicitamente noto come falso nella Belief Base.
+    \end{itemize}
+    \item \textbf{Annotazioni di provenienza \texttt{[source(Origin)]}:}
+    \begin{itemize}
+        \item \texttt{[source(self)]}: credenza iniziale o nota mentale creata dall'agente stesso;
+        \item \texttt{[source(percept)]}: percezione sensoriale proveniente dall'ambiente (es. Godot);
+        \item \texttt{[source(sender)]}: informazione ricevuta da un altro agente tramite messaggio.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{4. Memory Wall, Cache Line e Data-Oriented Design (DOD)}
+La CPU esegue istruzioni in frazioni di nanosecondo, ma un accesso in RAM (DRAM) costa \textbf{150--200 cicli di clock} (\textbf{Memory Wall}, Wulf \& McKee 1995). La memoria viaggia in blocchi fissi da \textbf{64 byte (\emph{cache line})} attraverso le cache \textbf{L1} (4--5 cicli), \textbf{L2} (12--14 cicli) e \textbf{L3} (40--60 cicli).
+\begin{itemize}
+    \item \textbf{OOP (\emph{Array of Structures}, AoS):} oggetti allocati separatamente sull'heap collegati da puntatori $\to$ \emph{pointer-chasing} e continui cache miss (in Java parzialmente mitigati dal JIT tramite \emph{escape analysis} e \emph{inline caching}, ma restano layout a puntatori e pause GC).
+    \item \textbf{DOD (\emph{Structure of Arrays} / buffer contigui):} dati memorizzati in \texttt{std::vector} contigui $\to$ massimizza \emph{spatial locality}, \emph{temporal locality} e attiva l'\emph{hardware prefetcher} della CPU.
+\end{itemize}
+
+\subsection{Esercizi Svolti (Cap. 2)}
+
+\paragraph{Esercizio 2.1 (Unificazione passo-passo):}
+\emph{Unifica i due termini $s = \texttt{move(X, f(Y))}$ e $t = \texttt{move(a, f(X))}$ usando le regole di Martelli--Montanari e poi con Union-Find.}
+\begin{quote}
+\textbf{Soluzione:}
+\begin{enumerate}
+    \item \textbf{Martelli--Montanari:}
+    \begin{itemize}
+        \item Stato iniziale: $E_0 = \{\texttt{move(X, f(Y))} \doteq \texttt{move(a, f(X))}\}$
+        \item \emph{Decompose} su \texttt{move/2}: $E_1 = \{X \doteq \texttt{a},\; \texttt{f(Y)} \doteq \texttt{f(X)}\}$
+        \item \emph{Eliminate} $X \mapsto \texttt{a}$: $E_2 = \{X \doteq \texttt{a},\; \texttt{f(Y)} \doteq \texttt{f(a)}\}$
+        \item \emph{Decompose} su \texttt{f/1}: $E_3 = \{X \doteq \texttt{a},\; Y \doteq \texttt{a}\}$ (forma risolta!).
+        \item MGU finale: $\theta = \{X \mapsto \texttt{a},\; Y \mapsto \texttt{a}\}$.
+    \end{itemize}
+    \item \textbf{Union-Find:}
+    \begin{itemize}
+        \item Nodi iniziali disgiunti: $\{X\}$, $\{Y\}$.
+        \item Dal primo argomento: \texttt{bind(X, a)} lega la radice di $X$ alla costante \texttt{a}.
+        \item Dal secondo argomento (\texttt{f(Y)} con \texttt{f(X)}): \texttt{unite(Y, X)} collega il padre di $Y$ a $X$; con \emph{path compression}, \texttt{find\_set(Y)} trova direttamente \texttt{a} senza copiare sotto-alberi.
+    \end{itemize}
+\end{enumerate}
+\end{quote}
+
+\paragraph{Esercizio 2.2 (Calcolo del Frame Budget):}
+\emph{Mostra perché a 60 FPS il sottosistema AI ha solo $1.0\text{--}2.5\,\text{ms}$ per frame.}
+\begin{quote}
+\textbf{Soluzione:}
+A 60 FPS la durata totale di un frame è $\Delta t = \frac{1000\,\text{ms}}{60} \approx 16.66\,\text{ms}$ (che scende a $8.33\,\text{ms}$ a 120 FPS). Poiché il rendering grafico consuma circa $8\text{--}10\,\text{ms}$ e la fisica/collisioni circa $2\text{--}4\,\text{ms}$, all'intero sottosistema AI (condiviso tra \emph{tutti} gli NPC attivi) resta una finestra di soli \textbf{1.0--2.5 ms}.
+\end{quote}
+
+\newpage
+% =============================================================================
+\section{Capitolo 3 — Related Work (Game AI e Piattaforme BDI)}
+% =============================================================================
+
+\subsection{Teoria ed Esempi}
+\begin{itemize}
+    \item \textbf{FSM / HFSM:} transizione in $\mathcal{O}(1)$, ma al crescere degli stati $n$ il numero di transizioni cresce quadraticamente in $\mathcal{O}(n^2)$ (\emph{state explosion}) ed è puramente reattivo.
+    \item \textbf{Behavior Trees (BT):} albero visitato a ogni tick con costo $\mathcal{O}(\text{depth})$ (dove $\text{depth}$ è la profondità massima). Ogni nodo restituisce:
+    \begin{itemize}
+        \item \texttt{RUNNING}: azione durativa ancora in corso su più frame;
+        \item \texttt{SUCCESS}: azione o sotto-albero completato con l'effetto desiderato;
+        \item \texttt{FAILURE}: condizione falsa o azione interrotta da ostacolo/timeout.
+    \end{itemize}
+    \item \textbf{GOAP:} pianificazione automatica runtime tramite ricerca \textbf{A*} all'indietro dallo stato goal allo stato attuale, con costo esponenziale nel caso peggiore $\mathcal{O}(b^d)$ ($b$ = fattore di ramificazione delle azioni, $d$ = profondità della ricerca).
+    \item \textbf{HTN:} decomposizione top-down di task composti in task primitivi, con costo lineare nel numero di metodi candidati $\mathcal{O}(m)$.
+    \item \textbf{Complessità decisionale nei sistemi BDI (Jason, LightBDI, VESNAPRO C++):}
+    Tutti i sistemi BDI valutano i piani candidati con costo:
+    \[
+        \mathcal{O}(|P| \cdot \text{Cost}(U))
+    \]
+    dove $|P|$ è il numero di piani applicabili per l'evento selezionato e $\text{Cost}(U)$ è il costo di unificazione per piano:
+    \begin{itemize}
+        \item \textbf{Jason:} $\text{Cost}(U) = \mathcal{O}(n^2)$ (unificazione sintattica di Robinson con structure sharing);
+        \item \textbf{LightBDI:} $\text{Cost}(U) = \mathcal{O}(n)$ (unificazione runtime senza occurs-check, ma richiede codice C++ imperativo scritto a mano senza transpiler);
+        \item \textbf{VESNAPRO C++:} $\text{Cost}(U) = \mathcal{O}(n\alpha(n))$ via Union-Find $\implies$ costo decisionale $\mathcal{O}(|P| \cdot n\alpha(n))$.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Esercizi Svolti (Cap. 3)}
+
+\paragraph{Esercizio 3.1:} \emph{Perché nella Tabella 3.1 il costo decisionale di Jason, LightBDI e VESNAPRO C++ ha la stessa struttura $\mathcal{O}(|P| \cdot \text{Cost}(U))$?}
+\begin{quote}
+\textbf{Risposta:} Perché in qualsiasi architettura BDI conforme ad AgentSpeak(L), quando viene estratto un evento bisogna filtrare i $|P|$ piani rilevanti/applicabili e per ciascuno verificare l'unificazione del trigger e del contesto ($\text{Cost}(U)$). La differenza prestazionale sta in $\text{Cost}(U)$ (ridotto a $\mathcal{O}(n\alpha(n))$ in VESNAPRO C++ grazie a Union-Find) e nell'assenza di interpretazione AST, pause GC e serializzazione IPC.
+\end{quote}
+
+\newpage
+% =============================================================================
+\section{Capitolo 4 — Motivation and Problem Positioning}
+% =============================================================================
+
+\subsection{Teoria ed Esempi}
+Questo capitolo spiega \textbf{perché} AgentSpeak(L), Jason e l'attuale stack VEsNA-Pro non riescono a rispettare il budget di $1.0\text{--}2.5\,\text{ms}$ nei game engine moderni e dove si colloca \textbf{VESNAPRO C++}:
+\begin{enumerate}
+    \item \textbf{Limiti pratici di AgentSpeak(L) nei giochi real-time:}
+    \begin{itemize}
+        \item deliberazione simbolica non limitata a priori per singolo frame;
+        \item assenza nel calcolo teorico di primitive native per azioni durative multi-frame;
+        \item costrutti di meta-programmazione dinamica a runtime (es. \texttt{.add\_plan}) pensati per interpreti ma inutili per NPC di gioco il cui comportamento è fissato a design-time.
+    \end{itemize}
+    \item \textbf{I 4 colli di bottiglia architetturali di Jason:}
+    \begin{enumerate}
+        \item \emph{Pause GC non deterministiche:} migliaia di allocazioni temporanee su heap Java provocano cicli \emph{Stop-The-World} incompatibili con 60/120 FPS.
+        \item \emph{Concorrenza non gestita vs Game Loop sincrono:} un thread OS per agente contro il loop single-thread deterministico del motore (\texttt{\_process(delta)}), causando lock contention.
+        \item \emph{Overhead di interpretazione dell'AST:} visite ricorsive di alberi sintattici Java e hash-map dinamiche a runtime.
+        \item \emph{Serializzazione IPC (JSON/XML su socket):} poiché il game engine è scritto in C++/C\#, non può decodificare la serializzazione binaria proprietaria della JVM (\texttt{ObjectOutputStream}); è quindi costretto a serializzare percezioni e azioni in testo JSON/XML su WebSocket/TCP. Anche JNI non elimina il GC della JVM e introduce continuo marshaling C++ $\leftrightarrow$ heap Java.
+    \end{enumerate}
+    \item \textbf{Posizionamento di VESNAPRO C++ nell'ecosistema VEsNA:} mantiene il livello dichiarativo AgentSpeak(L) (compatibile con quanto generato da \emph{Regia}), ma sostituisce l'esecuzione interpretata Jason+WebSocket con compilazione AOT in C++17 nativo dentro Godot 4.
+\end{enumerate}
+
+\subsection{Esercizi Svolti (Cap. 4)}
+
+\paragraph{Esercizio 4.1:} \emph{``Java dispone di serializzazione binaria molto più veloce di JSON: perché nei bridge Jason--Game Engine si usa comunque JSON o XML?''}
+\begin{quote}
+\textbf{Risposta:} Perché la serializzazione binaria nativa di Java (\texttt{ObjectOutputStream}) usa un formato proprietario legato alla rappresentazione interna delle classi nella JVM. Dall'altra parte del socket c'è un game engine scritto in C++ o C\# (Godot, Unreal, Unity), che non può decodificare nativamente lo stream binario della JVM senza parser custom complessi; per garantire interoperabilità cross-language si ricorre quindi a formati testuali standard (JSON/XML), pagando però latenza di parsing e allocazione stringhe ad ogni frame.
+\end{quote}
+
+\newpage
+% =============================================================================
+\section{Capitolo 5 — Architettura del Sistema (Architecture)}
+% =============================================================================
+
+\subsection{Teoria ed Esempi}
+\begin{itemize}
+    \item \textbf{Perché è stato scartato il prototipo iniziale con SWI-Prolog (\texttt{libswipl}):}
+    \begin{enumerate}
+        \item continuo marshaling di stringhe tra C++ e motore Prolog esterno;
+        \item dipendenze di linking dinamico pesanti e conflitti con lo stack di Godot;
+        \item la \textbf{WAM} (\emph{Warren Abstract Machine}) di SWI-Prolog usa stack gestiti e garbage collection interna non contigua.
+    \end{enumerate}
+    \item \textbf{I 5 Design Pattern dell'architettura VESNAPRO C++:}
+    \begin{enumerate}
+        \item \textbf{Prototype Pattern (\texttt{Plan::clone()}):} istanzia rapidamente i piani sullo stack delle intenzioni clonando un prototipo leggero.
+        \item \textbf{Finite State Machine / Coroutine Pattern (\texttt{switch(step)}):} spezza il corpo del piano in passi discreti sospendibili ad ogni frame senza thread separati.
+        \item \textbf{Action Handle Pattern (\texttt{BDIActionHandle}):} disaccoppia la durata fisica dell'azione in Godot dal ciclo cognitivo tramite callback \texttt{complete()} / \texttt{fail()}.
+        \item \textbf{Mediator \& Façade Pattern (\texttt{bdi::Agent}):} centralizza la comunicazione tra \texttt{BeliefBase}, \texttt{Intention}, \texttt{Event} e Godot (\emph{Mediator}) ed espone un'API semplice alle classi C++ generate (\emph{Façade}).
+        \item \textbf{Observer Pattern:} percezione \emph{push} guidata dai segnali nativi di Godot (zero costo nei frame in cui il mondo non cambia).
+    \end{enumerate}
+    \item \textbf{Indicizzazione della \texttt{BeliefBase}:} riduce la ricerca dei fatti candidati da una scansione lineare $\mathcal{O}(B)$ a $\mathcal{O}(\log K + M)$ (o $\mathcal{O}(1)$ medio su bucket), dove $B$ è il totale delle credenze, $K$ è il numero di simboli di predicato distinti e $M$ è il numero di fatti candidati con quel funtore.
+\end{itemize}
+
+\subsection{Esercizi Svolti (Cap. 5)}
+
+\paragraph{Esercizio 5.1:} \emph{Spiega perché nell'architettura hai scelto coroutine cooperative (\texttt{switch(step)}) invece di assegnare un thread del sistema operativo ad ogni agente come fa Jason.}
+\begin{quote}
+\textbf{Risposta:} Il SceneTree di Godot (così come Unity e Unreal) non è thread-safe per le mutazioni di stato e avanza in modo deterministico su un singolo main loop (\texttt{\_process(delta)}). Avere migliaia di thread OS (uno per agente) causerebbe continuo overhead di context-switch del kernel, necessità di mutex attorno ad ogni accesso alla scena, lock contention e perdita di determinismo. Con lo \texttt{switch(step)} cooperativo, ogni agente avanza di un passo direttamente dentro il frame tick con zero lock e latenza prevedibile.
+\end{quote}
+
+\newpage
+% =============================================================================
+\section{Capitolo 6 — Implementazione (Implementation)}
+% =============================================================================
+
+\subsection{Teoria ed Esempi}
+
+\subsubsection{1. Pipeline del Transpiler Python}
+\begin{enumerate}
+    \item \textbf{\texttt{Grammar.py} (Lark \texttt{LALR(1)}):} analizza il file \texttt{.asl} in tempo lineare deterministico $\mathcal{O}(n)$, dove $n$ è il numero di token lessicali in input.
+    \item \textbf{\texttt{AgentSpeakToData.py}:} converte il parse tree in un AST di dizionari Python; rinomina ogni wildcard anonima \texttt{\_} in una variabile sintetica unica \texttt{\_\_anon\_k} (così due \texttt{\_} nello stesso piano non collidono mai durante l'unificazione!).
+    \item \textbf{\texttt{Transpiler.py} (4 passaggi sull'AST):}
+    \begin{enumerate}
+        \item espansione ricorsiva di \texttt{\{ include("...") \}} con controllo anti-ciclo;
+        \item normalizzazione delle espressioni logiche nel \texttt{context};
+        \item iniezione automatica di \texttt{[source(self)]} sulle credenze/regole iniziali prive di sorgente;
+        \item appiattimento dei corpi delle regole di Horn (\texttt{flatten\_rule\_body}) per il \texttt{ResolutionEngine}.
+    \end{enumerate}
+    \item \textbf{\texttt{Cpp\_template.py} + \texttt{Plan\_template.j2} (Jinja2):} genera una sottoclasse C++17 di \texttt{bdi::Plan} per ogni piano \texttt{.asl} con 4 metodi: \texttt{match()}, \texttt{check\_context()}, \texttt{execute\_step()} (lo \texttt{switch(step)}) e \texttt{clone()}.
+\end{enumerate}
+
+\subsubsection{2. Runtime C++17 (\texttt{CPP\_LIB/})}
+\begin{itemize}
+    \item \textbf{\texttt{bdi::Term} (\texttt{std::variant}):} memorizza inline numeri (\texttt{double}), stringhe (con \emph{Small String Optimization}, SSO), variabili e liste; usa \texttt{std::shared\_ptr<const Literal>} (immutabile, gestito via RAII) solo per termini composti annidati.
+    \item \textbf{\texttt{bdi::UnionFind} da 24 byte senza hash map:}
+    Nel primo prototipo si usava \texttt{std::unordered\_map<std::string, size\_t>} ($>80$ byte, lenta da copiare ad ogni bivio SLD). Nella versione finale c'è solo un \texttt{std::vector<Node> nodes} da \textbf{24 byte}: poiché un piano ha tipicamente 1--8 variabili, la scansione lineare \texttt{find\_id()} sta interamente in \textbf{una singola cache line L1 da 64 byte} ed è molto più veloce dell'hashing, mentre \texttt{find\_set()} applica \emph{two-pass iterative path compression}.
+    \item \textbf{\texttt{bdi::ResolutionEngine} e \texttt{ChoicePoint}:}
+    Valuta contesti e regole di Horn in modo \textbf{iterativo} (zero ricorsione C++, zero rischio di stack overflow) salvando i bivi in uno stack esplicito di \texttt{ChoicePoint}:
+\begin{lstlisting}[language=C++]
+struct ChoicePoint {
+    size_t next_clause_idx;      // prossima clausola da provare in caso di fallimento
+    std::vector<Literal> goals;  // sottogoal rimanenti da dimostrare
+    Substitution subst;          // snapshot da 24 byte della UnionFind
+};
+\end{lstlisting}
+    Quando espande una regola di Horn applica \textbf{Standardize Apart} (rinomina le variabili locali della regola con un suffisso progressivo per non collidere con la query chiamante).
+\end{itemize}
+
+\subsubsection{3. Ponte GDExtension con Godot 4 (\texttt{bdi\_agent\_node.cpp})}
+Il giro completo di un'azione durativa asincrona (es. \texttt{move\_to(kitchen)}):
+\begin{enumerate}
+    \item \textbf{Frame $t$:} \texttt{BDIAgentNative::\_process(delta)} chiama \texttt{agent->reasoningCycle()}. Lo step del piano invoca l'azione esterna $\to$ \texttt{handle\_env\_action()} converte gli argomenti con \texttt{bdi\_term\_to\_variant()}, istanzia un \texttt{Ref<BDIActionHandle>} legato al puntatore \texttt{bdi::Intention*}, emette il segnale Godot \texttt{environment\_action(action\_name, args, handle)} e l'intenzione ritorna \texttt{ExecutionStatus::SUSPENDED} senza bloccare Godot.
+    \item \textbf{Frame $t+1 \dots t+k$:} mentre GDScript muove il personaggio nella scena, l'intenzione vede \texttt{is\_action\_started() \&\& !is\_action\_completed()} e resta in \texttt{SUSPENDED}.
+    \item \textbf{Frame $t+k$:} finita l'animazione, GDScript chiama \texttt{handle.complete()} (o \texttt{handle.fail()}), che imposta \texttt{action\_completed = true} sull'intenzione.
+    \item \textbf{Frame $t+k+1$:} al ciclo successivo l'intenzione vede \texttt{is\_action\_completed() == true}, chiama \texttt{reset\_action\_status()} e avanza a \texttt{step + 1} (oppure genera l'evento di fallimento \texttt{-!goal} se era stato chiamato \texttt{fail()}).
+\end{enumerate}
+
+\subsection{Esercizi Svolti (Cap. 6)}
+
+\paragraph{Esercizio 6.1:} \emph{``Cercare una variabile per nome in un \texttt{std::vector<Node>} è $\mathcal{O}(v)$ lineare, mentre in \texttt{std::unordered\_map} è $\mathcal{O}(1)$: perché togliendo la hash map il tuo motore è diventato molto più veloce?''}
+\begin{quote}
+\textbf{Risposta:} Per due motivi legati all'hardware:
+\begin{enumerate}
+    \item \textbf{Cache L1 vs Pointer-Chasing:} il numero di variabili $v$ in un piano AgentSpeak(L) è piccolissimo ($1 \le v \le 8$). Scorrere 4--8 elementi contigui in un \texttt{std::vector} avviene dentro 1--2 cache line L1 (~4 cicli), mentre \texttt{unordered\_map} deve calcolare l'hash della stringa e saltare tra bucket e nodi allocati sull'heap (~150--200 cicli in caso di cache miss).
+    \item \textbf{Costo di copia nei \texttt{ChoicePoint}:} durante il backtracking SLD, ad ogni bivio bisogna salvare una copia della \texttt{Substitution}. Copiare un \texttt{std::vector} da 24 byte è quasi istantaneo; copiare una \texttt{unordered\_map} ($>80$ byte più bucket dinamici sull'heap) dominava il tempo di risoluzione.
+\end{enumerate}
+Una volta ottenuto l'indice intero $i$, tutte le operazioni di Union-Find (\texttt{find\_set(i)}, \texttt{unite}) accedono comunque in $\mathcal{O}(1)$ diretto tramite \texttt{nodes[i]}.
+\end{quote}
+
+\newpage
+% =============================================================================
+\section{Capitolo 7 — Workflow e Case Study in Godot 4}
+% =============================================================================
+
+\subsection{Teoria ed Esempi}
+\begin{itemize}
+    \item \textbf{Sicurezza delle annotazioni in \texttt{.send(Receiver, Performative, Content)}:} il mittente \emph{non} scrive \texttt{[source(...)]} nel messaggio; è il runtime del ricevente che, quando estrae il messaggio dalla mailbox, timbra automaticamente \texttt{[source(Sender)]} sul fatto o sull'evento generato, impedendo lo spoofing dell'identità.
+    \item \textbf{Plugin ``Zero-Terminal'' nell'Editor Godot:} aggiunge un bottone \texttt{Transpile ASL} nella toolbar di Godot e il nodo \texttt{BDIAgentNode}, permettendo di compilare i file \texttt{.asl} con un click senza uscire dall'IDE (affiancato dalla modalità CLI headless per pipeline CI/CD).
+    \item \textbf{Cleaning Robot Case Study:} due agenti autonomi (\texttt{cleaner\_robot.asl} con pattugliamento ricorsivo e soglia batteria $\le 30\%$, e \texttt{smart\_robot.asl} con pulizia opportunistica e soglia batteria $\le 20\%$) condividono lo spazio 2D delle stanze (\emph{chargestation}, \emph{kitchen}, \emph{living\_room}) coordinandosi tramite aggiornamenti percettivi e azioni asincrone collegate in \texttt{main.gd}.
+\end{itemize}
+
+\subsection{Esercizi Svolti (Cap. 7)}
+
+\paragraph{Esercizio 7.1:} \emph{Cosa succede se lo sviluppatore GDScript in \texttt{main.gd} dimentica di chiamare \texttt{handle.call("complete")} alla fine di un'azione \texttt{move\_to}?}
+\begin{quote}
+\textbf{Risposta:} Il motore di gioco Godot continua a girare normalmente a 60 FPS (perché l'esecuzione è non bloccante), ma quella specifica \texttt{bdi::Intention} dell'agente rimane nello stato \texttt{SUSPENDED} indefinitamente senza avanzare allo step successivo del piano. Come evidenziato nelle limitazioni del Capitolo 9, la responsabilità di notificare il completamento o il fallimento dell'azione fisica spetta esplicitamente allo sviluppatore dell'ambiente in Godot.
+\end{quote}
+
+\newpage
+% =============================================================================
+\section{Capitolo 8 — Valutazione Sperimentale (Empirical Evaluation)}
+% =============================================================================
+
+\subsection{Teoria ed Esempi}
+\begin{itemize}
+    \item \textbf{Disegno sperimentale ($3.400$ misurazioni totali):}
+    \[
+        17 \text{ sub-test (\texttt{WB1.1}--\texttt{WB5.3})} \times 10 \text{ step di popolazione } N \in [1, 5000] \times 2 \text{ motori (VESNAPRO vs Jason)} \times 10 \text{ run} = 3.400
+    \]
+    \item \textbf{Come viene misurata la memoria (heap live delta):}
+    \begin{itemize}
+        \item \textbf{VESNAPRO C++17:} \texttt{mallinfo2().uordblks} (byte realmente allocati sull'heap prima e dopo l'istanziazione dello sciame);
+        \item \textbf{Jason 3.3.0 (OpenJDK 25):} \texttt{totalMemory() - freeMemory()} dopo aver forzato una Garbage Collection.
+    \end{itemize}
+    \item \textbf{Perché \texttt{p95} è maggiore di $\mu + \sigma$ (es. Tabella 8.2 a $N=5.000$):}
+    \begin{itemize}
+        \item Nella tabella è riportato $\mu \pm \sigma$ (media $\pm$ \textbf{una deviazione standard}), \emph{non} l'intervallo minimo--massimo!
+        \item Anche in una distribuzione gaussiana standard, $\mu + 1\sigma$ corrisponde solo all'\textbf{84° percentile} (\texttt{p84}), mentre il \textbf{95° percentile (\texttt{p95})} cade a circa $\mu + 1.645\sigma$.
+        \item Esempio numerico a $N=5.000$ in C++: $\mu = 4.7177\,\text{ms}$, $\sigma = 0.2083\,\text{ms} \implies \mu + 1\sigma = 4.9260\,\text{ms}$, mentre $\text{p95} = 4.9915\,\text{ms}$ (coerente con $\mu + 1.645\sigma \approx 5.06\,\text{ms}$).
+    \end{itemize}
+    \item \textbf{Perché si usano \texttt{p95} e \texttt{p99} (e quando l'uno o entrambi):}
+    \begin{itemize}
+        \item Secondo la letteratura sui sistemi e sui game engine (\emph{The Tail at Scale} di Dean \& Barroso 2013, Hennessy \& Patterson 2017, Gregory 2018), \texttt{p95} e \texttt{p99} corrispondono alle metriche standard \textbf{5\% low} e \textbf{1\% low} del frame-time: a 60 FPS, anche solo l'1\% o il 5\% di frame fuori budget causa 1--3 micro-scatti visibili al secondo.
+        \item Nei test single-agent (Tabella 8.1) si eseguono \textbf{1.000 iterazioni}, sufficienti a calcolare sia \texttt{p95} sia \texttt{p99}; nei test multi-agente fino a $5.000$ agenti (Tabella 8.2) si eseguono \textbf{$R=10$ run} pesanti per configurazione, dove \texttt{p95} è significativo mentre \texttt{p99} coinciderebbe col semplice massimo del singolo run.
+    \end{itemize}
+    \item \textbf{Risultati chiave da ricordare a memoria:}
+    \begin{itemize}
+        \item \textbf{Tick misto real-time (\texttt{WB1.5}):} a $N=1.000$ agenti, VESNAPRO impiega $\mathbf{1.035\,\text{ms}}$ (dentro la fetta AI da $1.50\,\text{ms}$!), contro $1.748\,\text{ms}$ di Jason. A $N=5.000$ agenti, VESNAPRO impiega $\mathbf{4.718\,\text{ms}}$ ($\text{p95} = 4.992\,\text{ms}$, ben sotto i $16.67\,\text{ms}$ di 60 FPS e gli $8.33\,\text{ms}$ di 120 FPS).
+        \item \textbf{Speedup globale:} da $\mathbf{1.3\times}$ fino a $\mathbf{147.2\times}$ (round-robin multi-intenzione \texttt{WB5.2} e step di piano \texttt{WB1.3} fino a $67.1\times$).
+    \end{itemize}
+\end{itemize}
+
+\subsection{Esercizi Svolti (Cap. 8)}
+
+\paragraph{Esercizio 8.1:} \emph{``Nella Tabella 8.2, per $N=5.000$ agenti vedo $4.7177 \pm 0.2083\,\text{ms}$: $4.7177 + 0.2083 = 4.9260\,\text{ms}$, com'è possibile che \texttt{p95} sia $4.9915\,\text{ms}$?''}
+\begin{quote}
+\textbf{Risposta:} Perché $0.2083\,\text{ms}$ non è l'escursione massima rispetto alla media, ma \textbf{una deviazione standard campionaria ($\sigma$)}. In statistica, $\mu + 1\sigma$ copre circa l'84\% dei campioni, mentre il 95° percentile (\texttt{p95}) si trova a circa $\mu + 1.645\sigma$ ($\approx 5.06\,\text{ms}$), quindi è matematicamente normale che \texttt{p95} sia superiore a $\mu + 1\sigma$.
+\end{quote}
+
+\newpage
+% =============================================================================
+\section{Capitolo 9 — Conclusioni, Limitazioni e Sviluppi Futuri}
+% =============================================================================
+
+\subsection{Teoria ed Esempi}
+Le \textbf{5 limitazioni} discusse con trasparenza nel Capitolo 9:
+\begin{enumerate}
+    \item \textbf{Assenza di meta-programmazione dinamica dei piani a runtime (9.3.1):} poiché i piani vengono compilati Ahead-Of-Time in classi C++17 statiche, non è possibile aggiungere o modificare piani a runtime (es. \texttt{.add\_plan} o \texttt{tellHow}), a differenza di Jason. Nei giochi commerciali questo è quasi sempre accettabile perché i comportamenti sono fissati a build-time.
+    \item \textbf{Polling di sospensione e completamento esplicito lato Godot (9.3.2):}
+    \begin{itemize}
+        \item Le intenzioni sospese vengono saltate in $\mathcal{O}(1)$, ma con migliaia di agenti sospesi si legge comunque il flag booleano ad ogni frame.
+        \item Inoltre, mentre \texttt{BDIActionHandle} fornisce il meccanismo di sospensione, \textbf{spetta esplicitamente allo sviluppatore lato Godot} implementare la logica che rileva quando l'azione fisica è terminata e invocare \texttt{handle.complete()} o \texttt{handle.fail()}.
+    \end{itemize}
+    \item \textbf{Percezioni push vs Line-of-Sight continua con BVH / Octree (9.3.3):}
+    \begin{itemize}
+        \item I trigger spaziali \emph{push} di Godot (\texttt{Area3D}) scattano solo all'\emph{ingresso} o all'\emph{uscita} da un volume.
+        \item \emph{Scenario concreto:} una guardia con cono visivo \texttt{Area3D} vede entrare il giocatore (\texttt{player\_in\_range}); se però il giocatore si nasconde dietro un pilastro \emph{restando dentro il cono}, non scatta alcun segnale di uscita e la guardia continua a crederlo visibile.
+        \item Per l'occlusione visiva continua servono \textbf{raycast on-demand} accelerati da strutture di partizionamento spaziale del game engine come \textbf{BVH trees} (\emph{Bounding Volume Hierarchy}, Kay \& Kajiya 1986, Ericson 2004: gerarchie ad albero di scatole/sfere contenitrici che scartano in blocco i gruppi di oggetti non toccati dal raggio) o \textbf{Octrees} (Meagher 1982: suddivisione ricorsiva dello spazio 3D in 8 cubi), riducendo il test di visibilità da $\mathcal{O}(K)$ a $\mathcal{O}(\log K)$ (dove $K$ è il numero di ostacoli nella scena). \emph{Nota importante:} questo non è un limite del transpiler o del core BDI di VESNAPRO C++, ma un compromesso generale del layer sensoriale del game engine.
+    \end{itemize}
+    \item \textbf{Profondità di backtracking SLD su singolo frame (9.3.4):} query logiche combinatorie molto profonde su singolo frame possono aumentare la latenza (\texttt{WB3.2}); questa limitazione è condivisa esattamente anche da Jason.
+    \item \textbf{Perimetro della valutazione sperimentale rispetto a VEsNA-Pro (9.3.5):} il runtime è stato validato sui 5 workbench (\texttt{WB1}--\texttt{WB5}) fino a $5.000$ agenti e sul case study in Godot 4, ma non è stato ancora preso un intero MAS narrativo complesso preesistente di \textbf{VEsNA-Pro / Regia} con il suo ambiente 3D completo per portarlo end-to-end su VESNAPRO C++ (obiettivo principale dei \emph{Future Work}, insieme alle coroutine C++20, al multithreading su \texttt{WorkerThreadPool} di Godot e a FIPA-KQML su rete binaria).
+\end{enumerate}
+
+\subsection{Esercizi Svolti (Cap. 9)}
+
+\paragraph{Esercizio 9.1:} \emph{``Mi spieghi con un esempio pratico a cosa servono i BVH trees citati nelle limitazioni e se sono un problema del tuo transpiler?''}
+\begin{quote}
+\textbf{Risposta:} Non sono un limite del transpiler né del core BDI, ma riguardano la progettazione dei sensori lato game engine. Se in Godot usiamo solo segnali \emph{push} di un cono \texttt{Area3D}, il segnale scatta quando il giocatore entra nel cono; ma se poi il giocatore si nasconde dietro un pilastro restando dentro il cono, non parte alcun nuovo segnale. Per accorgersi del pilastro, Godot deve lanciare un \emph{raycast} dagli occhi della guardia al giocatore. In una mappa con $K$ oggetti, testare il raggio contro tutti gli oggetti costerebbe $\mathcal{O}(K)$; usando un \textbf{BVH tree} (un albero di scatole contenitrici annidate), il motore fisico scarta in blocco le zone della stanza non attraversate dal raggio e verifica la linea di vista in $\mathcal{O}(\log K)$, aggiornando le credenze dell'agente BDI senza sforare il frame budget.
+\end{quote}
+
+\end{document}

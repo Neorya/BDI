@@ -62,7 +62,7 @@ These empirical findings demonstrated that embedding a general-purpose logic int
 Consequently, the architecture of \emph{VESNAPRO C++} was completely reconceptualized around two foundational principles:
 \begin{enumerate}
     \item \textbf{AOT Plan Specialization:} Rather than interpreting AgentSpeak(L) plans dynamically through an external logic runtime, an offline Python transpiler compiles each declarative plan directly into native, strongly typed C++ classes. Rule parsing, AST normalization, and state-machine generation are executed once at build time.
-    \item \textbf{Autonomous, Header-First Native BDI Core:} The entire reasoning machinery was re-engineered in pure C++17 with zero external runtime dependencies. Epistemic memory is maintained in a functor-indexed associative container (\texttt{bdi::BeliefBase}), variable binding uses an iterative disjoint-set data structure (\texttt{bdi::UnionFind}) executing in near $\mathcal{O}(1)$ time, and SLD resolution is performed directly in-place without string allocations.
+    \item \textbf{Autonomous, Header-First Native BDI Core:} The entire reasoning machinery was re-engineered in pure C++17 with zero external runtime dependencies. Epistemic memory is maintained in a functor-indexed associative container (\texttt{bdi::BeliefBase}), variable binding uses an iterative disjoint-set data structure (\texttt{bdi::UnionFind}) executing in near $\mathcal{O}(1)$ time \autocite{tarjan1975unionfind}, and SLD resolution is performed directly in-place without string allocations.
 \end{enumerate}
 
 \Cref{tab:arc:swi_vs_vesnapro} summarizes the architectural comparison between the initial exploratory SWI-Prolog prototype and the final \emph{VESNAPRO C++} design.
@@ -81,7 +81,7 @@ Consequently, the architecture of \emph{VESNAPRO C++} was completely reconceptua
         \midrule[0.2pt]
         Epistemic Storage    & Dynamic Prolog database (\texttt{assertz}/\texttt{retract}) & Functor-indexed associative container (\texttt{bdi::BeliefBase}) \\
         \midrule[0.2pt]
-        Unification Engine   & Foreign WAM queries via string marshaling & In-memory Disjoint-Set (\texttt{bdi::UnionFind}, $\mathcal{O}(\alpha(n))$, $n$ variables) \\
+        Unification Engine   & Foreign WAM queries via string marshaling & In-memory Disjoint-Set (\texttt{bdi::UnionFind}, $\mathcal{O}(\alpha(n))$ \autocite{tarjan1975unionfind}, $n$ variables) \\
         \midrule[0.2pt]
         External Dependencies& SWI-Prolog shared runtime (\texttt{libswipl}) & None (standalone, header-first C++17) \\
         \midrule[0.2pt]
@@ -110,7 +110,7 @@ Operating as an offline source-to-source compiler, the transpiler is implemented
     \label{fig:transpilation_flow}
 \end{figure}
 
-The transpilation pipeline operates across three sequential transformation stages. In the first stage, \emph{Lexical and Syntactic Analysis}, the toolchain processes raw \texttt{.asl} source scripts using the Lark parsing library configured in deterministic LALR(1) mode. This guarantees $\mathcal{O}(n)$ linear-time tokenization (where $n$ is the number of tokens in the source file) against formal EBNF specifications, constructing a concrete AST representing initial beliefs, goals, deductive Horn rules, and procedural plans.
+The transpilation pipeline operates across three sequential transformation stages. In the first stage, \emph{Lexical and Syntactic Analysis}, the toolchain processes raw \texttt{.asl} source scripts using the Lark parsing library configured in deterministic LALR(1) mode. This guarantees $\mathcal{O}(n)$ linear-time tokenization \autocite{aho2006compilers,shinan2021lark} (where $n$ is the number of tokens in the source file) against formal EBNF specifications, constructing a concrete AST representing initial beliefs, goals, deductive Horn rules, and procedural plans.
 
 In the second stage, \emph{Semantic Analysis and IR}, the raw AST is traversed to validate logical consistency and type safety. Free logic variables, context guards, and plan trigger expressions are normalized into a strongly typed intermediate representation. This phase strips away declarative syntactic sugar, restructuring cognitive rules into an intermediate object model directly aligned with native C++ abstractions.
 
@@ -139,7 +139,7 @@ The central orchestrator of the runtime is the \texttt{bdi::Agent} class, which 
     \end{itemize}
     It exposes the deterministic \texttt{reasoningCycle()} function executed on each frame tick, serving as the central coordinator between all cognitive subsystems and the host simulation.
     
-    \item \textbf{\texttt{bdi::BeliefBase}:} Represents the dynamic epistemic state of the agent. Rather than maintaining an unindexed linear list of literals, the belief base organizes asserted facts using an associative multimap (\texttt{std::multimap<}\allowbreak\texttt{std::string, Literal>}) indexed by predicate functor name. This indexing reduces candidate retrieval during context evaluation from a linear scan $\mathcal{O}(B)$ to $\mathcal{O}(\log K + M)$, where $B$ is the total number of beliefs in the belief base, $K$ is the number of distinct predicate symbols, and $M$ is the cardinality of candidate matches.
+    \item \textbf{\texttt{bdi::BeliefBase}:} Represents the dynamic epistemic state of the agent. Rather than maintaining an unindexed linear list of literals, the belief base organizes asserted facts using an associative multimap (\texttt{std::multimap<}\allowbreak\texttt{std::string, Literal>}) indexed by predicate functor name. This indexing reduces candidate retrieval during context evaluation from a linear scan $\mathcal{O}(B)$ to $\mathcal{O}(\log K + M)$ \autocite{bordini2007jason}, where $B$ is the total number of beliefs in the belief base, $K$ is the number of distinct predicate symbols, and $M$ is the cardinality of candidate matches.
     
     \item \textbf{\texttt{bdi::Plan}:} Serves as the polymorphic base class for all procedural behaviors. Every plan generated by the transpiler inherits from this abstraction, implementing:
     \begin{itemize}
@@ -166,7 +166,7 @@ The central orchestrator of the runtime is the \texttt{bdi::Agent} class, which 
     \end{itemize}
     The agent stores pending stimuli within a double-ended queue (\texttt{std::deque<Event>}) protected by mutexes, enabling external game threads to post sensory events safely and asynchronously.
 
-    \item \textbf{\texttt{bdi::Message}:} Implements structured inter-agent communication adhering to the \textbf{FIPA-ACL} standard. A message encapsulates the sender identifier, receiver identifier, communicative performative (\texttt{tell}, \texttt{untell}, \texttt{achieve}, \texttt{askOne}), and the payload content represented as a First-Order Logic \texttt{bdi::Term}. Incoming messages are buffered in the agent's thread-safe mailbox (\texttt{std::deque<Message>}).
+    \item \textbf{\texttt{bdi::Message}:} Implements structured inter-agent communication adhering to the \textbf{FIPA-KQML} standard \autocite{fipa2002spec,bordini2007jason}. A message encapsulates the sender identifier, receiver identifier, communicative performative (\texttt{tell}, \texttt{untell}, \texttt{achieve}, \texttt{askOne}), and the payload content represented as a First-Order Logic \texttt{bdi::Term}. Incoming messages are buffered in the agent's thread-safe mailbox (\texttt{std::deque<Message>}).
     
     \item \textbf{\texttt{bdi::AgentContext}:} Represents the operational interface passed to each plan step during execution. It exposes safe accessor methods for querying and updating beliefs, posting sub-goals, dispatching inter-agent communications, and invoking external gameplay behaviors.
     
@@ -182,7 +182,7 @@ The central orchestrator of the runtime is the \texttt{bdi::Agent} class, which 
     
     \item \textbf{\texttt{bdi::Literal}:} Represents a formal first-order predicate atom, serving as the foundational semantic unit for beliefs in the \texttt{BeliefBase}, trigger events in the event queue, and sub-goals within plans. A \texttt{Literal} encapsulates a predicate functor name (\texttt{std::string}), an ordered vector of argument terms (\texttt{std::vector<Term>}), and an optional list of bracketed annotations (\texttt{std::vector<Term>}). These annotations enable epistemic meta-knowledge, such as tracking knowledge provenance (e.g., \texttt{[source(percept)]}) or confidence degrees, without altering the predicate's formal arity.
     
-    \item \textbf{\texttt{bdi::Substitution} (\texttt{bdi::UnionFind}):} Encapsulates the variable binding environment and equivalence classes produced during First-Order Logic unification and SLD resolution. Unlike classical symbolic interpreters that recursively duplicate deep associative mapping tables across derivation steps, \emph{VESNAPRO C++} aliases \texttt{Substitution} to \texttt{bdi::UnionFind}, a Disjoint-Set data structure implementing two-pass iterative path compression. While initial development prototypes paired the Disjoint-Set with an auxiliary \texttt{std::unordered\_map} for variable name resolution, the architecture was refined into a flat, hash-free contiguous vector of only $24\,\text{bytes}$ (as detailed in \Cref{subsec:impl:unionfind}). By storing variables in cache-aligned contiguous memory and performing in-place dereferencing, it resolves variable equivalence chains in near constant time $\mathcal{O}(1)$ in practice, eliminating dynamic heap allocations and fragmentation during choice-point branching.
+    \item \textbf{\texttt{bdi::Substitution} (\texttt{bdi::UnionFind}):} Encapsulates the variable binding environment and equivalence classes produced during First-Order Logic unification and SLD resolution. Unlike classical symbolic interpreters that recursively duplicate deep associative mapping tables across derivation steps, \emph{VESNAPRO C++} aliases \texttt{Substitution} to \texttt{bdi::UnionFind}, a Disjoint-Set data structure implementing two-pass iterative path compression. While initial development prototypes paired the Disjoint-Set with an auxiliary \texttt{std::unordered\_map} for variable name resolution, the architecture was refined into a flat, hash-free contiguous vector of only $24\,\text{bytes}$ (as detailed in \Cref{subsec:impl:unionfind}). By storing variables in cache-aligned contiguous memory and performing in-place dereferencing, it resolves variable equivalence chains in near constant time $\mathcal{O}(1)$ in practice \autocite{tarjan1975unionfind}, eliminating dynamic heap allocations and fragmentation during choice-point branching.
 \end{itemize}
 \noindent
 Beyond the individual responsibilities of these abstractions, the overall runtime organization is governed by two fundamental architectural principles designed to maximize decoupling, memory safety, and deterministic execution:
@@ -195,10 +195,16 @@ The complete UML class diagram of the \emph{VESNAPRO C++} core architecture and 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{images/bdi_engine_uml.pdf}
-    \vspace{0.2cm}
-    \caption{UML Class Diagram of the VESNAPRO C++ Core Architecture and GDExtension Bindings.}
+    \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{images/bdi_engine_uml_godot.pdf}
+    \caption{UML Class Diagram (Part 1): Godot 4 GDExtension Binding Layer. The two outgoing arrows enter \texttt{bdi::Agent} and \texttt{bdi::Intention} shown in \Cref{fig:bdi_engine_uml_core}.}
     \label{fig:bdi_engine_uml}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{images/bdi_engine_uml_core.pdf}
+    \caption{UML Class Diagram (Part 2): Native C++17 BDI Deliberation Core (\texttt{CPP\_LIB}). The two incoming arrows arrive from \texttt{godot::BDIAgentNative} and \texttt{godot::BDIActionHandle} shown in \Cref{fig:bdi_engine_uml}.}
+    \label{fig:bdi_engine_uml_core}
 \end{figure}
 
 \subsection{Architectural Design Patterns}
@@ -378,7 +384,7 @@ When unifying deep compound terms, these engines recursively duplicate term stru
 objects on the heap. 
 In a real-time game simulation running at 60 FPS, continuously allocating and discarding substitution maps triggers frequent memory fragmentation and severe Garbage Collection latency spikes.
 
-To overcome this bottleneck, \emph{VESNAPRO C++} implements first-order unification using an adapted version of \textbf{Tarjan's Disjoint-Set Union-Find algorithm} with path compression (\texttt{bdi::UnionFind}). By representing variable equivalence classes directly within a compact structure, variable binding and dereferencing achieve near-constant amortized time complexity $\mathcal{O}(\alpha(n))$, where $n$ is the number of variables in the substitution.
+To overcome this bottleneck, \emph{VESNAPRO C++} implements first-order unification using an adapted version of \textbf{Tarjan's Disjoint-Set Union-Find algorithm} with path compression (\texttt{bdi::UnionFind}). By representing variable equivalence classes directly within a compact structure, variable binding and dereferencing achieve near-constant amortized time complexity $\mathcal{O}(\alpha(n))$ \autocite{tarjan1975unionfind}, where $n$ is the number of variables in the substitution.
 
 Within this structure, logic variables are represented as discrete integer node identifiers within a contiguous vector:
 \begin{equation}
@@ -395,7 +401,7 @@ Each node maintains a parent index and an optional pointer to a bound concrete g
 \end{itemize}
 
 \paragraph{Algorithmic Complexity and Real-Time Benefits:}
-By virtue of iterative two-pass path compression, variable dereferencing chains are flattened immediately upon inspection. In practical multi-agent logic scripts where the number of variables $n$ per clause is bounded ($n \ll 100$), dereferencing and binding execution behaves in near constant time $\mathcal{O}(1)$.
+By virtue of iterative two-pass path compression, variable dereferencing chains are flattened immediately upon inspection. In practical multi-agent logic scripts where the number of variables $n$ per clause is bounded ($n \ll 100$), dereferencing and binding execution behaves in near constant time $\mathcal{O}(1)$ \autocite{tarjan1975unionfind}.
 
 Furthermore, because variable nodes are stored in a flat, contiguous \texttt{std::vector} rather than nested AST maps or auxiliary hash tables (such as \texttt{std::unordered\_map}), the unification engine achieves optimal CPU cache locality, shrinks the entire substitution descriptor to only $24\,\text{bytes}$, and avoids the recursive cloning of entire hash bucket tables on each choice point.
 
@@ -467,7 +473,7 @@ void Agent::reasoningCycle() {
 
 The three sequential stages perform the following operations:
 \begin{enumerate}
-    \item \textbf{Mailbox Processing:} The engine inspects the agent's message queue, extracting incoming inter-agent communications in FIFO order. Each message is validated, decoded according to its communicative performative (\texttt{tell}, \texttt{untell}, \texttt{achieve}, \texttt{askOne}) adhering to FIPA-ACL semantics \autocite{fipa2002spec,bordini2007jason}, and mapped directly to internal belief updates or event postings.
+    \item \textbf{Mailbox Processing:} The engine inspects the agent's message queue, extracting incoming inter-agent communications in FIFO order. Each message is validated, decoded according to its communicative performative (\texttt{tell}, \texttt{untell}, \texttt{achieve}, \texttt{askOne}) adhering to FIPA-KQML semantics \autocite{fipa2002spec,bordini2007jason}, and mapped directly to internal belief updates or event postings.
     
     \item \textbf{Event Handling and Plan Selection:} The engine extracts the next pending event from the event queue in FIFO order. The event is matched against the agent's procedural plan catalog:
     \begin{itemize}
@@ -599,7 +605,7 @@ A central design choice was selecting the parsing technology for the Ahead-of-Ti
 We chose Python with Lark configured in \textbf{LALR(1)} mode for three practical reasons:
 \begin{itemize}
     \item \textbf{Offline Build Simplicity and Toolchain Ergonomics:} The transpiler operates  offline during asset compilation, converting \texttt{.asl} source files into C++ translation units before the game engine is built. Using Python eliminates heavy dependencies from the build pipeline (such as a Java runtime required by ANTLR4, or external generator binaries required by Flex/Bison). Developers and game artists only need a standard Python installation to compile agent scripts.
-    \item \textbf{Deterministic Linear Parsing Time:} Lark's LALR(1) engine guarantees deterministic $\mathcal{O}(n)$ linear-time tokenization and parsing, where $n$ is the number of tokens in the source file. It explicitly detects shift/reduce and reduce/reduce grammatical conflicts at startup, unlike generalized Earley or GLR parsers that can degrade to cubic complexity $\mathcal{O}(n^3)$ on ambiguous rules.
+    \item \textbf{Deterministic Linear Parsing Time:} Lark's LALR(1) engine guarantees deterministic $\mathcal{O}(n)$ linear-time tokenization and parsing \autocite{aho2006compilers,shinan2021lark}, where $n$ is the number of tokens in the source file. It explicitly detects shift/reduce and reduce/reduce grammatical conflicts at startup, unlike generalized Earley or GLR parsers that can degrade to cubic complexity $\mathcal{O}(n^3)$ \autocite{aho2006compilers} on ambiguous rules.
     \item \textbf{Direct Integration with Templating Engines:} Python allows seamless data exchange between the parsed AST and the Jinja2 code generator. Transforming declarative nodes into specialized C++ classes is accomplished in a clean, maintainable script without intermediate serialization or external binding layers.
 \end{itemize}
 

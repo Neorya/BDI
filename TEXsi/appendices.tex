@@ -1,11 +1,12 @@
-% === MODIFY (Implementazione: spostati i listati dettagliati in Appendice) ===
-\chapter{Detailed Implementation Source Listings}
+\chapter{Selected Source Listings}
 \label{app:impl_listings}
 
-This appendix collects the complete source-code listings, Jinja2 synthesis templates, and C++/GDExtension class implementations referenced in \Cref{ch:implementation}.
+Rather than reproducing the entire codebase verbatim, this appendix collects a curated subset of representative source-code listings referenced in \Cref{ch:implementation}. The excerpts were selected to expose the architectural mechanisms most critical to semantic fidelity and real-time performance: the declarative Lark grammar and AST passes, the Jinja2 state-machine synthesis template, the cache-conscious C++17 reasoning core (\texttt{Term}, \texttt{UnionFind}, \texttt{BeliefBase}, \texttt{ResolutionEngine}, and \texttt{Agent}), and the Godot~4 GDExtension asynchronous bridge, while omitting boilerplate build scripts, standard-library utilities, and benchmark harnesses.
 
 \section{Ahead-of-Time Transpiler Toolchain Listings}
 \label{app:impl:transpiler}
+
+The following excerpts were selected from the Python front-end (\texttt{Grammar.py}, \texttt{Grammar.lark}, \texttt{AgentSpeakToData.py}, and \texttt{Transpiler.py}) because they define the exact supported subset of AgentSpeak(L), the wildcard/provenance normalization rules, and the four AST transformation passes preceding code generation.
 
 \subsection{Grammar Specification (\texttt{Grammar.py})}
 \begin{lstlisting}[language=Python, caption={\texttt{Grammar.py} module interface}, label={lst:impl:grammar}]
@@ -234,6 +235,8 @@ gd_register_template     = load_template("GDRegister_template.j2")
 
 \section{Code Synthesis Template (\texttt{Plan\_template.j2})}
 \label{app:impl:template}
+
+This template was selected as the core artifact of the code-generation back-end because it shows concretely how each declarative AgentSpeak(L) plan is lowered ahead of time into a flat C++17 \texttt{switch(step)} state machine with direct unification and SLD context checks.
 
 \subsection{Reference Template Analysis: \texttt{Plan\_template.j2}}
 \begin{lstlisting}[language=Python, caption={Implementation of \texttt{render\_term\_inline} in \texttt{Plan\_template.j2}}]
@@ -517,6 +520,8 @@ std::unique_ptr<bdi::Plan> clone() const override {
 
 \section{Native BDI Core Runtime Listings (C++17)}
 \label{app:impl:cpp_core}
+
+From the \texttt{CPP\_LIB/} runtime, these excerpts were selected to document the key data-oriented and algorithmic design choices: \texttt{std::variant}-backed terms, the 24-byte hash-free \texttt{bdi::UnionFind}, indexed \texttt{BeliefBase} lookup, iterative \texttt{ChoicePoint}-based SLD resolution, and the cooperative \texttt{Agent::reasoningCycle()}.
 
 \subsection{\texttt{bdi::Term}: Universal Term Representation}
 \begin{lstlisting}[language=C++, caption={\texttt{bdi::Term} core attributes and unification interface}]
@@ -856,6 +861,8 @@ struct Message {
 \section{Godot 4 GDExtension Bridge Listings}
 \label{app:impl:godot}
 
+These listings were selected from \texttt{godot\_bdi\_plugin/src/} to illustrate how the native C++17 core integrates synchronously into Godot's \texttt{\_process()} loop while handling multi-frame actions asynchronously via \texttt{BDIActionHandle} and \texttt{Variant} marshalling.
+
 \subsection{\texttt{godot::BDIAgentNative}: SceneTree Agent Node}
 \begin{lstlisting}[language=C++, caption={\texttt{godot::BDIAgentNative} class declaration}]
 namespace godot {
@@ -984,4 +991,3 @@ void uninitialize_bdi_module(ModuleInitializationLevel p_level);
 }
 \end{lstlisting}
 
-% === END MODIFY ===

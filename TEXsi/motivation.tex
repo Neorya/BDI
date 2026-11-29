@@ -1,0 +1,85 @@
+\chapter{Motivation and Problem Positioning}
+\label{ch:motivation}
+
+While \Cref{ch:background,ch:related} established the theoretical foundations of the Belief-Desire-Intention (BDI) paradigm, AgentSpeak(L), and existing game AI and multi-agent architectures, a critical engineering question remains: \emph{why have declarative BDI agents not yet been adopted in mainstream real-time video game development?} This chapter synthesizes the concrete runtime limitations of AgentSpeak(L) deployments, the reference Jason interpreter, and the VEsNA/VEsNA-Pro ecosystem, and defines the exact positioning of \textbf{VESNAPRO C++} within this research lineage.
+
+\section{Real-Time Requirements for Cognitive Agents in Games}
+\label{sec:mot:realtime}
+
+As established in \Cref{sec:bg:game:engine}, interactive 3D games operating at 60~FPS must complete all rendering, physics, audio, and AI work within $16.66\,\text{ms}$ per frame (halving to $8.33\,\text{ms}$ at 120~FPS), leaving a narrow \textbf{1.0 to 2.5\,ms} slice for the entire Artificial Intelligence subsystem across all active NPCs \autocite{gregory2018game,millington2019game}.
+
+This strict real-time budget imposes three non-negotiable operational constraints on any cognitive agent runtime embedded in a game engine:
+\begin{enumerate}
+    \item \textbf{Deterministic Execution without GC Stalls:} Memory allocation and reclamation must be predictable; stochastic \emph{Stop-The-World} Garbage Collection pauses immediately cause frame drops and perceptible visual hitches.
+    \item \textbf{Cooperative, Frame-Synchronized Deliberation:} Cognitive reasoning must execute cooperatively within the engine's synchronous game loop (e.g., Godot's \texttt{\_process(delta)}) and yield immediately during multi-frame durative actions (navigation, animations, dialogue) without blocking the main thread or introducing OS-thread lock contention.
+    \item \textbf{In-Process, Zero-Serialization Data Exchange:} Perceptions from physics/spatial sensors and action commands to scene controllers must flow directly in native memory, avoiding inter-process socket latency and textual serialization overhead.
+\end{enumerate}
+
+\section{Limitations of AgentSpeak(L) and the Jason Platform}
+\label{sec:mot:agentspeak_jason}
+
+Conceptually, AgentSpeak(L) \autocite{rao1996agentspeak} provides the exact deliberative expressiveness needed for autonomous, narrative-driven NPCs: explicit beliefs with provenance annotations, reactive and goal-directed plans, deductive Horn rules, and FIPA-KQML communicative acts \autocite{fipa2002spec,bordini2007jason}. However, deploying AgentSpeak(L) through its reference Java interpreter, \textbf{Jason} \autocite{bordini2007jason}, exposes two distinct layers of limitations in real-time games.
+
+\subsection{Practical Limitations of AgentSpeak(L) in Real-Time Environments}
+\label{sec:mot:agentspeak_limits}
+
+First, standard AgentSpeak(L) was originally formulated as an abstract operational calculus rather than a systems-level game scripting language \autocite{rao1996agentspeak}:
+\begin{itemize}
+    \item \textbf{Unbounded Symbolic Deliberation:} Classical AgentSpeak(L) assumes that every reasoning cycle evaluates all relevant plans and resolves arbitrary First-Order Logic contexts via backtracking SLD resolution \autocite{vanemden1976semantics} without explicit per-frame time slicing or step budgets.
+    \item \textbf{Absence of Native Durative-Action Primitives:} Environment actions are modeled as atomic steps in the plan body; bridging multi-second physical animations or pathfinding requires explicit suspension and asynchronous completion callbacks at the runtime level.
+    \item \textbf{Dynamic Runtime Meta-Programming vs.\ Static Compilation:} Extensions that allow modifying the Plan Library dynamically at runtime (e.g., \texttt{.add\_plan} or \texttt{tellHow} in Jason \autocite{bordini2007jason}) inherently favour runtime interpretation over Ahead-Of-Time (AOT) compilation, even though commercial game NPCs almost universally operate on fixed, design-time plan libraries.
+\end{itemize}
+
+\subsection{Critical Architectural Bottlenecks of Jason}
+\label{sec:mot:jason_bottlenecks}
+
+Second, even when AgentSpeak(L) plans are well-structured, running them on the Java-based \textbf{Jason} interpreter \autocite{bordini2007jason} introduces four severe runtime bottlenecks incompatible with real-time game engines:
+\begin{enumerate}
+    \item \textbf{Non-Deterministic GC Pauses:} 
+    Because Jason runs entirely on the JVM, every logic unifier, substitution mapping, belief snapshot, and event object is allocated dynamically on the Java heap. In a game scene with dozens or hundreds of active NPCs, thousands of transient allocations occur each second, triggering JVM GC cycles and non-deterministic \emph{Stop-The-World} pauses that violate 60~FPS ($16.6\,\text{ms}$) and 120~FPS ($8.3\,\text{ms}$) frame deadlines.
+    
+    \item \textbf{Unmanaged Concurrency vs.\ Synchronous Frame Loops:} 
+    Game engines (Godot, Unreal Engine, Unity) advance game state, physics, and rendering sequentially on a deterministic main loop. Jason's default multi-threaded execution model assigns an independent OS thread per agent, creating synchronization hazards, mutex contention, and non-deterministic scheduling jitter when interfacing with the engine's scene graph.
+    
+    \item \textbf{Interpretation Overhead of the AST:} 
+    Jason interprets AgentSpeak(L) programs dynamically at runtime by recursively traversing ASTs. Context precondition matching relies on recursive Java method calls, polymorphic traversals, and dynamic hash-map lookups, incurring orders-of-magnitude higher CPU overhead and poor cache locality compared to compiled native code.
+    
+    \item \textbf{IPC Serialization and Marshaling Penalties:} 
+    Because game engines are written in native C++ or C\#, integrating Jason typically requires running the game and the JVM in separate processes connected via sockets (TCP/UDP, WebSockets) or middleware such as EIS \autocite{behrens2011eis}. Every percept and action must be serialized into text (JSON or XML) and dispatched over sockets, to be parsed on the other side. Textual formats are preferred over Java's native binary serialization (\texttt{ObjectOutputStream}) because the latter is JVM-proprietary and cannot be natively decoded by C++ or C\# game engines without custom deserializers. Even in-process JNI bridges fail to remove JVM GC pauses and still impose continuous native-to-heap marshaling overhead.
+\end{enumerate}
+
+These shortcomings demonstrate that the barrier preventing declarative BDI agents from entering mainstream game development is not a conceptual flaw in the BDI paradigm or AgentSpeak(L), but rather an \emph{architectural mismatch in the implementation of the BDI paradigm in Jason}.
+
+\section{The VEsNA Ecosystem: VEsNA, VEsNA-Pro, and Regia}
+\label{sec:rw:bdi_in_games:vesna}
+
+Within the IPC-bridge paradigm, the work presented in this thesis, as reflected directly in the name \textbf{VESNAPRO C++}, descends from a multi-year research lineage developed at the University of Genoa in collaboration with the game studio \emph{Untold Games}:
+\begin{itemize}
+    \item \textbf{VEsNA} (\emph{Virtual Environments via Natural language Agents}) \autocite{ferrando2026vesnafast} embodies cognitive BDI agents inside interactive 3D virtual environments and virtual reality applications, combining agent-oriented reasoning with natural language interaction (chatbots). VEsNA adopts a decoupled \emph{mind--body} architecture: the cognitive mind runs on the JVM (via Jason/JaCaMo), while the situated body executes inside a game engine (initially Unity, and subsequently Godot). Perceptions and action directives are exchanged asynchronously through JSON messages over a WebSocket channel.
+    \item \textbf{VEsNA-Pro} \autocite{gatti2026vesnapro}, validated on emergent-narrative scenarios inspired by \emph{City 20}, extends VEsNA's AgentSpeak(L) plans with psychological propensities and personality traits. This addition enables NPCs to exhibit recognizable attitudes, identity permanence, and autonomous goal selection without rigid scripting.
+    \item \textbf{Regia} \autocite{vassallo2026regia} lowers the authoring barrier for non-programmers by introducing a scenario-centric Domain-Specific Language (\emph{Plots}, \emph{Roles}, and \emph{Playbooks}) and visual editor tailored to game designers, transpiling high-level narrative specifications directly into AgentSpeak(L) code for VEsNA-ProC.
+\end{itemize}
+
+Together, VEsNA, VEsNA-Pro, and Regia successfully address \emph{embodied integration}, \emph{emergent-narrative expressiveness}, and \emph{designer accessibility}. However, because the entire stack still executes AgentSpeak(L) minds on the Java-based Jason interpreter communicating over WebSocket/JSON bridges, it inherits all four runtime bottlenecks analysed in \Cref{sec:mot:jason_bottlenecks}: JVM GC pauses, textual serialization latency, and lack of frame-tick synchronization. A structural contrast between this decoupled JVM/IPC architecture and the unified in-engine architecture introduced by \emph{VESNAPRO C++} is illustrated in \Cref{fig:rw:bridge_bottleneck}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{images/BdiGameEngineBridgeBottleneck.pdf}
+    \caption{Decoupled IPC BDI integration (VEsNA / Jason) vs.\ unified in-engine \emph{VESNAPRO C++}.}
+    \label{fig:rw:bridge_bottleneck}
+\end{figure}
+
+\section{Positioning of VESNAPRO C++}
+\label{sec:rw:positioning}
+
+\textbf{VESNAPRO C++} directly complements the VEsNA / VEsNA-Pro / Regia research line \autocite{ferrando2026vesnafast,gatti2026vesnapro,vassallo2026regia} by closing its execution gap: rather than replacing the declarative authoring layer (AgentSpeak(L) or high-level DSLs such as Regia that compile to it), \emph{VESNAPRO C++} replaces the interpreted JVM/IPC execution layer with a fully native C++17 compilation and runtime pipeline embedded directly inside Godot 4.
+
+Unlike traditional game AI architectures (FSM, BT, GOAP, HTN), the proposed solution preserves a principled first-order BDI deliberative cycle with belief annotations, Horn clause deduction, and dynamic intention-driven replanning. Unlike academic JVM-based BDI platforms and IPC-bridged frameworks such as VEsNA/Jason, \emph{VESNAPRO C++} adopts a \textbf{fully native architecture with zero external runtime dependencies}:
+\begin{enumerate}
+    \item \textbf{Dedicated AOT Transpiler:} An Ahead-Of-Time compiler translates declarative AgentSpeak(L) source files (\texttt{.asl}) directly into modern, strongly typed C++17 state-machine classes, retaining declarative clarity without manual C++ boilerplate or runtime AST interpretation.
+    \item \textbf{Cache-Conscious Native Core and Union-Find Unification:} The C++17 inference engine pairs contiguous Data-Oriented layouts and RAII lifetime management with an optimized unification algorithm grounded in \textbf{Tarjan's Disjoint-Set (Union-Find)} data structure ($\mathcal{O}(n\alpha(n))$ \autocite{tarjan1975unionfind}, where $n$ is the term size) and iterative choice-point SLD resolution.
+    \item \textbf{In-Engine Game Loop Integration:} Compiled as a native Godot 4 \textbf{GDExtension} library, cognitive execution runs cooperatively inside the engine's frame tick with \textbf{zero GC pauses}, \textbf{zero IPC serialization latency}, and non-blocking asynchronous action handles for durative game actions.
+\end{enumerate}
+
+The next chapter (\Cref{ch:architecture}) details the complete system architecture designed to realize these three pillars.
+

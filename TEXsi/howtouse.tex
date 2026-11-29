@@ -279,9 +279,16 @@ func _on_agent_action(action_name: String, args: Array, handle: Object):
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{images/GodotSceneTreeBridge.pdf}
-    \caption{Godot SceneTree hierarchy and \texttt{GDExtension} bridge.}
+    \includegraphics[width=0.82\linewidth]{images/GodotSceneTreeBridge_Scene.pdf}
+    \caption{Godot SceneTree hierarchy (Part 1): host node hierarchy (\texttt{Node2D}, \texttt{CharacterBody2D}, \texttt{Sprite2D}, \texttt{CollisionShape2D}). The outgoing arrow enters \texttt{godot::BDIAgentNative} and \texttt{godot::BDIActionHandle} shown in \Cref{fig:godot_scenetree_core}.}
     \label{fig:godot_scenetree_bridge}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth]{images/GodotSceneTreeBridge_Core.pdf}
+    \caption{\texttt{GDExtension} bridge and BDI core (Part 2): native \texttt{BDIAgentNative}, \texttt{BDIActionHandle}, \texttt{bdi::Agent}, and \texttt{bdi::Intention}. The incoming arrows arrive from \texttt{godot::CharacterBody2D} shown in \Cref{fig:godot_scenetree_bridge}.}
+    \label{fig:godot_scenetree_core}
 \end{figure}
 
 \subsection{Headless CLI Alternative (CI/CD and Automated Pipelines)}

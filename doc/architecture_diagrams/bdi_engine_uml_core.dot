@@ -1,0 +1,43 @@
+digraph BDIEngineUML_Core {
+    rankdir=TB;
+    fontname="Helvetica";
+    fontsize=15;
+    nodesep=0.25;
+    ranksep=0.35;
+
+    node [shape=record, fontname="Helvetica", fontsize=14, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.4];
+    edge [fontname="Helvetica", fontsize=12, color="#212529", fontcolor="#000000"];
+
+    FromGodotAgent [label="From godot::BDIAgentNative\n(Part 1 — GDExtension UML)", shape=note, style="filled", fillcolor="#fff3cd", color="#b45309", fontsize=13];
+    FromGodotHandle [label="From godot::BDIActionHandle\n(Part 1 — GDExtension UML)", shape=note, style="filled", fillcolor="#fff3cd", color="#b45309", fontsize=13];
+
+    subgraph cluster_bdi_core {
+        label = "«package» Native C++17 BDI Deliberation Core (CPP_LIB)";
+        style = "filled";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+        penwidth = 1.2;
+
+        Agent [label="{«class» bdi::Agent|- name : std::string\l- belief_base : bdi::BeliefBase\l- plan_library : vector\<unique_ptr\<Plan\>\>\l- intentions : vector\<unique_ptr\<Intention\>\>\l- event_queue / mailbox\l|+ reasoningCycle() : void\l+ registerPlan(p : Plan*) : void\l+ postEvent(e : Event) : void\l+ setEnvActionCallback(cb) : void\l}"];
+
+        Intention [label="{«class» bdi::Intention|- agent_name : string\l- plan : unique_ptr\<Plan\>\l- subst : Substitution\l- action_started / completed : bool\l|+ step() : ExecutionStatus\l+ isSuspended() : bool\l+ complete_action() : void\l}"];
+
+        BeliefBase [label="{«class» bdi::BeliefBase|- facts : multimap\<string, Literal\>\l- resolution_engine_ptr : ResolutionEngine*\l|+ add(...) / remove(...) : void\l+ check(query, subst) : bool\l}"];
+
+        Plan [label="{«abstract» bdi::Plan|+ match(event, subst) : bool\l+ check_context(subst, bb) : bool\l+ execute_step(subst, ctx) : ExecutionStatus\l+ clone() : unique_ptr\<Plan\>\l}", fillcolor="#e9ecef"];
+
+        ResolutionEngine [label="{«class» bdi::ResolutionEngine|- rules : vector\<Clause\>\l|+ addRule(c : Clause) : void\l+ query(goal, subst) : bool\l}"];
+
+        AgentContext [label="{«interface» bdi::AgentContext|+ act_on_environment(action, args) : void\l+ is_action_started() / completed() : bool\l+ post_event(e : Event) : void\l+ check_belief(q : Literal) : bool\l}", fillcolor="#e9ecef"];
+    }
+
+    FromGodotAgent -> Agent [label="owns 1 (ticks)", arrowhead="diamond"];
+    FromGodotHandle -> Intention [label="resumes on complete()", style="dashed", arrowhead="vee"];
+
+    Agent -> Intention [label="schedules *", arrowhead="diamond"];
+    Agent -> BeliefBase [label="owns 1", arrowhead="diamond"];
+    Intention -> Plan [label="executes step", arrowhead="vee"];
+    BeliefBase -> ResolutionEngine [label="consults rules", style="dashed", arrowhead="vee"];
+    Intention -> AgentContext [label="«realize»", arrowhead="empty", style="dashed"];
+    Plan -> AgentContext [label="interacts via ctx", style="dashed", arrowhead="vee"];
+}

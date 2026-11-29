@@ -25,9 +25,7 @@ Our evaluation methodology includes two main parts:
     \begin{equation}
         N \in \{1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000\}
     \end{equation}
-% === MODIFY: "Spiegare cosa indica ogni singolo fattore in 17 x 10 x 2 x 10 = 3,400" ===
     Each test configuration is repeated over $R = 10$ independent runs (preceded by 5 warm-up iterations). This produces $17 \times 10 \times 2 \times 10 = 3,400$ total measurements (17 workbench sub-tests $\times$ 10 agent-population scaling steps $\times$ 2 compared engines $\times$ 10 independent runs), which are stored in \texttt{benchmark\_raw\_runs.csv} and summarized in \texttt{benchmark\_summary\_stats.csv}.
-% === END MODIFY ===
 \end{itemize}
 
 \paragraph{Measurement notes and reproducibility.} Execution times are wall-clock measurements (\texttt{std::chrono::high\_resolution\_clock} in C++, \texttt{System.nanoTime()} in Java). Heap memory is measured on both sides as the \emph{live} heap delta before and after instantiating the swarm: \texttt{mallinfo2().uordblks} (bytes currently allocated) for \emph{VESNAPRO} and \texttt{totalMemory() - freeMemory()} after a forced garbage collection for \emph{Jason}; no lower bound or correction factor is applied to either value. The figures reported in this chapter come from one complete execution of the suite (3,400 measurements). Two complete executions of the whole suite gave identical memory ratios (to the first decimal), whereas timings vary from run to run: by up to $2\times$ for $N \le 10$ (where a measurement lasts only a few microseconds and Jason is still partly cold) and by roughly $\pm 20\%$ for larger populations. Speedups close to $1\times$ should therefore be read as parity between the two engines rather than as a measured advantage or disadvantage.
@@ -106,7 +104,9 @@ As shown in \Cref{tab:percentile_stats}, an idle reasoning tick (\texttt{WB1.1})
 
 To evaluate how many agents can run concurrently without causing frame drops, we tested populations from $N = 1$ to $N = 5,000$ agents in both \emph{VESNAPRO C++17} and \emph{Jason 3.3.0}. \Cref{tab:frame_multiagent} and \Cref{fig:eval:wb1_frame_budget} show the results for a realistic mixed simulation workload (\texttt{WB1.5}), where $20\%$ of agents process new events, $30\%$ advance active plans, and $50\%$ are idle each frame. \Cref{tab:eval:wb1_phases_comparison} and \Cref{fig:eval:wb1_phases} summarize the results for the individual phases (\texttt{WB1.1}--\texttt{WB1.4}).
 
-% === MODIFY: "tabella 7.2: spiegare p95 (perche' > mean+std e perche' p95 standard) e significato di ogni colonna nella caption" ===
+\paragraph{Statistical interpretation of $\mu \pm \sigma$ and rationale for \texttt{p95} / \texttt{p99}.}
+In \Cref{tab:frame_multiagent}, the second and fourth columns report the sample mean and sample standard deviation ($\mu \pm \sigma$) over the $R=10$ independent runs, \emph{not} the minimum--maximum range. Consequently, $\mu + \sigma$ does not represent the maximum measured time: even under a standard normal distribution, $\mu + 1\sigma$ corresponds only to the $84\text{th}$ percentile, whereas the $95\text{th}$ percentile (\texttt{p95}, the value below which $95\%$ of all measured runs fall) lies at approximately $\mu + 1.645\sigma$ (and can be even higher in right-skewed runtime distributions affected by cache misses or GC pauses). For example, at $N = 5,000$ in C++, $\mu + 1\sigma = 4.7177 + 0.2083 = 4.9260\,\text{ms}$, whereas the empirical 95th percentile across the runs is $\text{p95} = 4.9915\,\text{ms}$ (consistent with $\mu + 1.645\sigma \approx 5.06\,\text{ms}$). We choose \texttt{p95} and \texttt{p99} (rather than lower thresholds such as the 85th or 90th percentile) following established computer-systems and real-time game-engine benchmarking methodology \autocite{dean2013tail,hennessy2017computer,gregory2018game}: in interactive engines they correspond directly to the standard \emph{5\% low} and \emph{1\% low} frame-time metrics, where even a $5\%$ or $1\%$ tail of slow frames at 60~FPS translates into three to one visible stutters (\emph{hitches}) every second \autocite{gregory2018game}. Furthermore, both \texttt{p95} and \texttt{p99} are reported in the single-agent micro-benchmark (\Cref{tab:percentile_stats}), where $1,000$ iterations provide sufficient sample resolution to distinguish the 95th and 99th percentiles \autocite{dean2013tail,hennessy2017computer}, whereas \texttt{p95} alone is reported in the multi-agent scaling suite (\Cref{tab:frame_multiagent}), where each configuration is evaluated over $R=10$ heavy swarm runs (for which a 99th percentile would collapse onto the single-run maximum).
+
 \begin{table}[H]
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
@@ -134,10 +134,9 @@ To evaluate how many agents can run concurrently without causing frame drops, we
         \bottomrule
     \end{tabular}
     \end{adjustbox}
-    \caption{Multi-agent mixed frame-tick latency (\texttt{WB1.5}, $16.67\,\text{ms}$ budget). Columns report: population size ($N$); mean $\pm$ standard deviation ($\mu \pm \sigma$) across the 10 measured runs for C++ and Java; \texttt{p95} (95th percentile of the run latencies, i.e., the threshold below which $95\%$ of measured runs fall); percentage of a 60~FPS ($16.67\,\text{ms}$) frame consumed on average; and C++ speedup over Java. Note that $\mu + \sigma$ is not the maximum: in right-skewed latency distributions (e.g., $N=5,000$, where $\mu+\sigma = 4.926\,\text{ms}$ vs.\ $\text{p95} = 4.9915\,\text{ms}$), upper-tail runs exceed one standard deviation. \texttt{p95} is standard in real-time benchmarking because it captures tail-latency spikes (GC, cache misses) while filtering out isolated OS-scheduler outliers.}
+    \caption{Multi-agent mixed frame-tick latency (\texttt{WB1.5}, $16.67\,\text{ms}$ budget). Columns report: population size ($N$); sample mean $\pm$ standard deviation ($\mu \pm \sigma$) across the 10 measured runs for C++ and Java; \texttt{p95} (95th percentile tail latency \autocite{dean2013tail,hennessy2017computer,gregory2018game}); percentage of a 60~FPS ($16.67\,\text{ms}$) frame consumed on average; and C++ speedup over Java. Because $\sigma$ is one standard deviation (roughly the 84th percentile) rather than the maximum offset, \texttt{p95} ($\approx \mu + 1.645\sigma$) naturally exceeds $\mu + \sigma$ (e.g., at $N=5,000$, $\mu+\sigma = 4.9260\,\text{ms} < \text{p95} = 4.9915\,\text{ms}$).}
     \label{tab:frame_multiagent}
 \end{table}
-% === END MODIFY ===
 
 \begin{figure}[H]
     \centering
@@ -149,7 +148,6 @@ To evaluate how many agents can run concurrently without causing frame drops, we
 As shown in \Cref{fig:eval:wb1_frame_budget} and \Cref{tab:eval:frame_budget_matrix}, \emph{VESNAPRO C++17} can update 1,000 concurrent agents in $1.035\,\text{ms}$ ($\text{p95} = 1.541\,\text{ms}$). This is within the strict $1.50\,\text{ms}$ AI frame slice on average ($6.21\%$ of a 60~FPS frame), although the 95th percentile touches its upper limit. In comparison, Jason 3.3.0 takes $1.748\,\text{ms}$ ($\text{p95} = 3.443\,\text{ms}$) for 1,000 agents, exceeding the $1.50\,\text{ms}$ limit. This means VESNAPRO supports about twice as many agents as Jason within the AI budget (1,000 agents versus 500 agents).
 Even with 5,000 concurrent agents, \emph{VESNAPRO C++17} finishes the entire swarm tick in $4.718\,\text{ms}$ ($\text{p95} = 4.992\,\text{ms}$). This satisfies both the 60~FPS ($16.67\,\text{ms}$) and 120~FPS ($8.33\,\text{ms}$) budgets with a comfortable margin. Jason's mean at 5,000 agents ($8.055\,\text{ms}$) is just under the 120~FPS threshold, but its 95th percentile ($12.555\,\text{ms}$) exceeds it. The advantage of \emph{VESNAPRO} on this mixed workload is therefore a factor of $1.3\times$ to $1.7\times$ for $N \ge 100$, plus a markedly lower and more predictable tail latency.
 
-% === MODIFY: "tabella 7.3 e 7.4: colonne 1 compatte con acronimi spiegati nella caption" ===
 \begin{table}[H]
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
@@ -191,7 +189,6 @@ Even with 5,000 concurrent agents, \emph{VESNAPRO C++17} finishes the entire swa
     \caption{Multi-agent scaling across isolated deliberative phases (\texttt{WB1.1}--\texttt{WB1.4}). Column 1 labels: \texttt{WB1.1 (Idle)} = Idle Tick (Zero Load); \texttt{WB1.2 (Trig.)} = Plan Trigger + Unification + Context Guard; \texttt{WB1.3 (Step)} = Plan Step + Belief Mutation; \texttt{WB1.4 (SLD)} = Deductive SLD + NAF Guard.}
     \label{tab:eval:wb1_phases_comparison}
 \end{table}
-% === END MODIFY ===
 
 \begin{figure}[H]
     \centering
@@ -319,7 +316,6 @@ To confirm that performance remains stable under heavy cognitive workloads, \tex
     \item \textbf{\texttt{WB3.5} Deep Intention Stacks:} Each agent executes a chain of recursive subgoal calls from 10 to 40 levels deep (\texttt{+!dive(D) <- !dive(D+1)}), pushing nested activation frames onto its intention stack before unwinding them to completion.
 \end{enumerate}
 
-% === MODIFY: "Rendere più chiare intestazioni e caption delle Tabelle 7.7, 7.8, 7.9 (VESNAPRO C++17)" ===
 \begin{table}[htbp]
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
@@ -380,14 +376,12 @@ To confirm that performance remains stable under heavy cognitive workloads, \tex
         \bottomrule
     \end{tabular}
     \end{adjustbox}
-    \caption{\emph{VESNAPRO C++17} FIPA/KQML message dispatch throughput across 10 agents (\texttt{WB3.4}). Columns report the dispatched message count, total dispatch time, throughput in millions of messages per second, and average latency per message.}
+    \caption{\emph{VESNAPRO C++17} FIPA-KQML message dispatch throughput across 10 agents (\texttt{WB3.4}). Columns report the dispatched message count, total dispatch time, throughput in millions of messages per second, and average latency per message.}
     \label{tab:stress_messages}
 \end{table}
-% === END MODIFY ===
 
 \Cref{tab:eval:wb3_multiagent} and \Cref{fig:eval:wb3_stress} present the comparative scaling results across all five \texttt{WB3} stress tests from $N=1$ to $N=5,000$ agents.
 
-% === MODIFY: "tabella 7.10: colonna 1 piu' compatta con spiegazione nella caption" ===
 \begin{table}[H]
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
@@ -410,7 +404,6 @@ To confirm that performance remains stable under heavy cognitive workloads, \tex
     \caption{Multi-agent cognitive stress scaling (\texttt{WB3.1}--\texttt{WB3.5}). Column 1 labels: \texttt{WB3.1 (BB)} = BeliefBase Update; \texttt{WB3.2 (SLD6)} = Deep SLD Graph (6-Hop); \texttt{WB3.3 (50-P)} = 50-Plan Worst-Case Scan; \texttt{WB3.4 (KQML)} = KQML Message Flooding; \texttt{WB3.5 (10-I)} = Intention Stack (10 Levels).}
     \label{tab:eval:wb3_multiagent}
 \end{table}
-% === END MODIFY ===
 
 \begin{figure}[H]
     \centering
@@ -523,7 +516,6 @@ As shown in \Cref{tab:eval:wb5_scaling} and \Cref{fig:eval:wb4_wb5_unify_churn},
 
 \Cref{tab:benchmark_comparison}, \Cref{tab:eval:jason_vs_vesnapro_matrix}, and \Cref{fig:eval:global_speedup} summarize the performance and memory advantages of \emph{VESNAPRO C++17} over \emph{Jason 3.3.0} across all five evaluation workbenches.
 
-% === MODIFY: "tabella 7.13 (dati (N1/N2) in colonna 1 + spiegazione caption) e 7.14 (colonna 1 compatta + spiegazione caption)" ===
 \begin{table}[H]
     \centering
     \begin{adjustbox}{max width=\linewidth,center}
@@ -577,7 +569,6 @@ As shown in \Cref{tab:eval:wb5_scaling} and \Cref{fig:eval:wb4_wb5_unify_churn},
     \caption{Architectural mechanisms and empirical gains (\texttt{WB1}--\texttt{WB5}): \emph{Jason 3.3.0} vs.\ \emph{VESNAPRO}. Dimensions correspond to: (1) Unification (\texttt{WB4.1}, \texttt{WB4.2}); (2) Plan Selection \& SLD (\texttt{WB3.2}, \texttt{WB3.3}); (3) Percept Churn \& Multi-Intention Round-Robin (\texttt{WB5.1}, \texttt{WB5.2}); (4) Memory Footprint \& Startup (\texttt{WB2.1}, \texttt{WB2.2}).}
     \label{tab:eval:jason_vs_vesnapro_matrix}
 \end{table}
-% === END MODIFY ===
 
 \begin{figure}[H]
     \centering

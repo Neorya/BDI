@@ -8,17 +8,16 @@
 
 \begin{document}
 
-\title{VESNAPRO C++}
+\title{VEsNA-ProC++: Making AgentSpeak(L) Available to C++ Game Developers via an Ahead-Of-Time Transpiler}
 
 \author{Francesco Matano}
 
-\advisor{Davide Ancona, Viviana Mascardi}
+\advisor{\begin{tabular}[t]{@{}l@{}}Davide Ancona \\ Viviana Mascardi \\ Fabio Casale\end{tabular}}
 
 \examiner{Giovanni Lagorio}
 
 \maketitle
 
-% === MODIFY: "usare AgentSpeak(L), non AgentSpeak" ===
 \begin{abstract}
 	The Belief-Desire-Intention (BDI) paradigm, concretized in declarative languages such as \textbf{AgentSpeak(L)}, provides a theoretically grounded cognitive model for autonomous agents. The game industry might benefit substantially from adopting AgentSpeak(L)-based BDI agents, particularly in non-standard, narrative-rich, and emergent-storytelling games: rather than relying solely on rigidly scripted behaviours or stateless reactive controllers such as \textbf{Finite State Machines} and \textbf{Behavior Trees}. Studios can model Non-Playable Characters (NPCs) with identity permanence, explicit mental states, practical reasoning, personality-driven attitudes, and genuine autonomy, qualities that can become a decisive factor in player engagement and narrative depth.
 
@@ -26,11 +25,9 @@
 
 	To bridge this execution gap, this thesis designs and develops \textbf{VESNAPRO C++}, an Ahead-of-Time (AOT) transpilation framework and native runtime engine that compiles declarative AgentSpeak(L) programs directly into optimized, strongly typed C++17 source code. The synthesized plan classes run on a custom, cache-conscious BDI core featuring the \textbf{Martelli-Montanari} unification algorithm with \textbf{Tarjan's Disjoint-Set} path compression, an iterative SLD resolution engine with bounded choice-point stacks, and an asynchronous GDExtension bridge for the \textbf{Godot 4} game engine.
 \end{abstract}
-% === END MODIFY ===
 
 \tableofcontents
 
-% === MODIFY: "aggiungere List of Acronyms dopo la table of contents" ===
 \chapter*{List of Acronyms}
 \addcontentsline{toc}{chapter}{List of Acronyms}
 \begin{acronym}[EBNF]
@@ -63,6 +60,7 @@
 	\acro{JIT}{Just-In-Time}
 	\acro{JNI}{Java Native Interface}
 	\acro{JVM}{Java Virtual Machine}
+	\acro{KQML}{Knowledge Query and Manipulation Language}
 	\acro{MAS}{Multi-Agent System}
 	\acro{MGU}{Most General Unifier}
 	\acro{NAF}{Negation as Failure}
@@ -78,13 +76,28 @@
 	\acro{VR}{Virtual Reality}
 	\acro{WAM}{Warren Abstract Machine}
 \end{acronym}
-% === END MODIFY ===
+
+\chapter*{Declaration on the Usage of AI Tools}
+\addcontentsline{toc}{chapter}{Declaration on the Usage of AI Tools}
+
+In accordance with the University of Genoa's guidelines on the responsible use of artificial intelligence, I declare the following uses of generative AI tools in this work:
+
+\paragraph{Software.}
+During the development of the Ahead-Of-Time Python transpiler, the native C++17 BDI runtime (\texttt{CPP\_LIB}), the Godot~4 GDExtension integration, and the automated benchmark and validation suites, I used AI-assisted coding tools integrated into the development environment for code completion, boilerplate generation, refactoring of author-written modules, and updating automated test cases.
+
+\paragraph{Text and Documentation.}
+I used Large Language Models (including Google Gemini and Anthropic Claude) to review the manuscript against departmental style guidelines, improve English phrasing and clarity, identify structural or terminological inconsistencies, and compact or restructure passages across chapters.
+
+\paragraph{Review and Responsibility.}
+All outputs produced with the assistance of these tools, both source code and manuscript text, were critically reviewed, experimentally verified, and where necessary corrected by me, and I take full responsibility for the entire content of this thesis. The research questions, the architectural design of the transpiler and native BDI engine, the implementation choices, the execution of the empirical benchmarks, and the interpretation of the results are my own. No personal data or confidential documents were provided to these tools.
 
 \include{introduction}
 
 \include{background}
 
 \include{related}
+
+\include{motivation}
 
 \include{architecture}
 

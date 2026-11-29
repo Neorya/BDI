@@ -22,24 +22,19 @@ Within a multi-agent system, each agent maintains its own private knowledge base
 
 Cooperation among agents is achieved through several complementary mechanisms: direct message passing, where structured communicative acts are exchanged across dedicated network or memory mailboxes; environmental modification (\emph{stigmergy}), where agents interact indirectly by altering the shared environment (such as leaving spatial markers or trail tracks that other agents perceive to update their belief bases); and hierarchical organizational structures, where agents assume formalized roles and responsibilities that govern task delegation.
 
-% === MODIFY: "p.16: Toglierei questa frase (REST/RPC)... Bisognerebbe prima accennare alla speech act theory introdurre, spiegandola, la nozione di illocutionary act" ===
-To formalize direct communication between autonomous agents, the Foundation for Intelligent Physical Agents established the international standard \textbf{FIPA-ACL} (Agent Communication Language) \autocite{fipa2002spec}. The conceptual foundation of FIPA-ACL lies in \textbf{Speech Act Theory} \autocite{searle1969speech}, originally developed in linguistics and philosophy of language. According to this theory, uttering a sentence is not merely a passive description of a state of affairs, but an action performed by the speaker. In particular, an \emph{illocutionary act} captures the communicative intention behind an utterance, such as informing, requesting, querying, or proposing, aimed at influencing the cognitive state of the listener without coercing its internal decision-making.
+To formalize direct communication between autonomous agents, the Foundation for Intelligent Physical Agents established the international standard \textbf{FIPA-ACL} (Agent Communication Language) \autocite{fipa2002spec}, closely related to \textbf{FIPA-KQML} (Knowledge Query and Manipulation Language) conventions adopted in BDI platforms such as Jason \autocite{bordini2007jason}. The conceptual foundation of FIPA-ACL and FIPA-KQML lies in \textbf{Speech Act Theory} \autocite{searle1969speech}, originally developed in linguistics and philosophy of language. According to this theory, uttering a sentence is not merely a passive description of a state of affairs, but an action performed by the speaker. In particular, an \emph{illocutionary act} captures the communicative intention behind an utterance, such as informing, requesting, querying, or proposing, aimed at influencing the cognitive state of the listener without coercing its internal decision-making.
 
-In FIPA-ACL, every message is therefore treated as an illocutionary act whose communicative intent is explicitly declared through a \textbf{performative}.
-% === END MODIFY ===
+In both FIPA-ACL and FIPA-KQML, every message is therefore treated as an illocutionary act whose communicative intent is explicitly declared through a \textbf{performative}.
 
-The principal performatives utilized in BDI systems are fundamentally derived from core FIPA primitives \autocite{fipa2002spec}:
+The principal performatives utilized in BDI systems map directly between the \textbf{FIPA-ACL} specification \autocite{fipa2002spec} and the \textbf{KQML} (\textbf{FIPA-KQML}) conventions adopted in Jason \autocite{bordini2007jason}:
 \begin{itemize}
-    \item \textbf{\texttt{inform} / \texttt{tell}:} The sender informs the recipient about a proposition, with the rational effect of making the receiver believe it.
-    \item \textbf{\texttt{untell}:} The sender informs the recipient that a previously communicated proposition is no longer believed true.
-    \item \textbf{\texttt{request} / \texttt{achieve}:} The sender requests the recipient to adopt and pursue a specific goal.
-    \item \textbf{\texttt{askOne} / \texttt{askHow}:} The sender queries the recipient to verify a belief or inquire about an execution plan.
-    \item \textbf{\texttt{cfp} (Call for Proposal):} The sender initiates a task-sharing negotiation or auction protocol among multiple candidate agents.
+    \item \textbf{\texttt{inform} (FIPA-ACL) / \texttt{tell} (KQML):} The sender informs the recipient about a proposition, with the rational effect of making the receiver believe it.
+    \item \textbf{\texttt{disconfirm} (FIPA-ACL) / \texttt{untell} (KQML):} The sender informs the recipient that a previously communicated proposition is no longer believed true.
+    \item \textbf{\texttt{request} (FIPA-ACL) / \texttt{achieve} (KQML):} The sender requests the recipient to adopt and pursue a specific goal.
+    \item \textbf{\texttt{query-if}, \texttt{query-ref} (FIPA-ACL) / \texttt{askOne}, \texttt{askHow} (KQML):} The sender queries the recipient to verify a belief or inquire about an execution plan.
 \end{itemize}
 
-% === MODIFY: "p.17: Espandere, dando un po' piu' di contesto" ===
 Through these performatives, agents communicate and collaborate effectively while preserving their individual operational autonomy. In modern interactive simulations and video games, Non-Player Characters (NPCs) rarely operate in isolation: they inhabit shared virtual worlds where they must exchange information, negotiate roles, coordinate joint activities, and react to environmental changes produced by other characters and by the player. Modeling each NPC as an individual BDI agent capable of communicating through performatives and perceiving shared world state enables these characters to participate naturally in broader multi-agent ecosystems inside the game engine.
-% === END MODIFY ===
 
 \section{The Belief-Desire-Intention Paradigm}
 \label{sec:bg:bdi}
@@ -66,7 +61,6 @@ Intentions perform three vital functional roles in the agent's practical reasoni
 
 Bratman's insight provided computer scientists with the cognitive justification for constraining the search space of rational artificial agents, making it possible to develop formal logical models.
 
-% === MODIFY: "Compattata la formalizzazione BDI (CTL*) mantenendo Strong Realism e Abstract Architecture" ===
 \subsection{Mathematical and Logical Formalization of the BDI Model}
 \label{sec:bg:bdi:formal}
 
@@ -87,14 +81,11 @@ Evaluating modal formulas over infinite branching trees at every tick is computa
     \item \textbf{Intentions $\rightarrow$ Intention Stack:} A Last-In, First-Out (LIFO) stack of partially executed procedural plan instances.
 \end{itemize}
 Rather than performing modal model-checking, the agent executes a deterministic \textbf{BDI Reasoning Cycle}: dequeue an event or goal, query the Belief Base to identify applicable plans, push the selected plan onto the Intention Stack, and advance its instructions step by step.
-% === END MODIFY ===
 
 \section{Foundations of Logic Programming}
 \label{sec:bg:agentspeak:foundations}
 
-% === MODIFY: "p.20: Prima spiegherei e motiverei un minimo la relazione tra Logic Programming e BDI." ===
 To bridge the abstract BDI model with executable agent programs, a cognitive agent must be able to represent symbolic knowledge about its environment, evaluate whether a candidate plan is applicable in the current state, and bind uninstantiated parameters (such as which target object or location to act upon). \textbf{First-Order Logic Programming} provides precisely this formal substrate: beliefs and deductive rules are encoded declaratively in a knowledge base, while plan applicability conditions (such as the \texttt{context} in an AgentSpeak(L) plan \texttt{+!event : context <- body.}) are evaluated as logical queries against the agent's current Belief Base. Only if the deductive query succeeds, producing valid variable bindings, can the corresponding plan be adopted and pushed onto the intention stack.
-% === END MODIFY ===
 
 Here we examine the key concepts of logic programming, starting from its fundamental building blocks (\textbf{Horn clauses}) and the two core algorithms powering inference: \textbf{Term Unification} and \textbf{SLD Resolution}.
 
@@ -108,11 +99,9 @@ Horn clauses are partitioned into three fundamental categories:
     \item \textbf{Facts (Unit Definite Clauses):} Clauses containing exactly one positive literal and zero negative literals (e.g., $A \leftarrow \text{true}$, or \texttt{health(100).}).
     \item \textbf{Rules (Definite Clauses with Antecedents):} Clauses containing exactly one positive literal (the Head) and one or more negative literals (the Body), canonically written as implications: 
     \begin{equation}
-        A \leftarrow B_1 \land \dots \land B_n \quad \equiv \quad \texttt{A :- B1, ..., Bn.}
+        A \leftarrow B_1 \land \dots \land B_n
     \end{equation}
-    % === MODIFY: "p.21: to interrogate the state of the database -> to query the state of the database" ===
     \item \textbf{Goals (Negative Clauses / Queries):} Clauses containing exclusively negative literals, used to query the state of the database (e.g., $\leftarrow G_1 \land \dots \land G_m$ or \texttt{?- A, B.}).
-    % === END MODIFY ===
 \end{itemize}
 
 The primary advantage of restricting clauses to at most one positive literal lies in computational efficiency \autocite{vanemden1976semantics}. In general first-order logic, automated theorem proving is semi-decidable and prone to unrestricted combinatorial explosion. While first-order Horn clause logic remains semi-decidable, restricting the syntax to definite clauses enables targeted, goal-directed backward chaining via SLD resolution, avoiding arbitrary resolution steps across disjunctions \autocite{kowalski1974predicate,apt1982contributions} (in the propositional case, satisfiability of Horn clauses is decidable in linear time).
@@ -120,9 +109,7 @@ The primary advantage of restricting clauses to at most one positive literal lie
 \subsection{Unification Algorithms}
 \label{sec:bg:agentspeak:foundations:procedural}
 
-% === MODIFY: "p.21-22: foundational pattern matching -> foundational matching; spiegare piu' nel dettaglio la notazione e nozione di sostituzione" ===
 Unification represents the foundational matching mechanism of logic programming. It compares two logical terms $s$ and $t$ and computes a minimal variable substitution that makes them syntactically identical. Formally, a \emph{substitution} $\theta = \{X_1 \mapsto t_1, \dots, X_k \mapsto t_k\}$ is a finite mapping from distinct variables $X_i$ to terms $t_i$, and $s\theta$ denotes the term obtained by simultaneously replacing every occurrence of each variable $X_i$ in $s$ with its corresponding term $t_i$. Two terms $s$ and $t$ are considered unifiable if there exists a substitution $\theta$ such that $s\theta = t\theta$ (following Prolog conventions where variables start with an uppercase letter and functors/constants with a lowercase letter, the term \texttt{f(X)} unifies with \texttt{f(12)} under the substitution $\{X \mapsto 12\}$).
-% === END MODIFY ===
 
 Numerous unification algorithms have been developed in the literature \autocite{knight1989unification,baader2001unification}. In this section, we analyze the three most significant algorithms and compare their computational trade-offs: \textbf{Robinson's Algorithm}, the \textbf{Martelli-Montanari Algorithm}, and the \textbf{Tarjan Union-Find Algorithm}.
 
@@ -139,7 +126,6 @@ The algorithm follows four conceptual steps:
     \item \textbf{Variable Binding and Occurs Check:} If the disagreement set consists of a variable $X$ and a term $t$, an \emph{Occurs Check} is performed to verify that $X$ does not appear inside $t$. If valid, the substitution $\{X \mapsto t\}$ is recorded, applied to the remaining terms, and composed with earlier bindings.
 \end{itemize}
 
-% === MODIFY: "p.22: Seguire la convenzione Prolog: solo i nomi di variabile iniziano con una maiuscola" ===
 \paragraph{Step-by-Step Execution Example:}
 Consider unifying the two terms $s = \texttt{f(X, b)}$ and $t = \texttt{f(a, Y)}$:
 \begin{enumerate}
@@ -149,18 +135,15 @@ Consider unifying the two terms $s = \texttt{f(X, b)}$ and $t = \texttt{f(a, Y)}
     \item \textbf{Second Disagreement Set:} Continuing the scan identifies $\{\texttt{b}, \texttt{Y}\}$. Since \texttt{Y} is a variable and \texttt{b} does not contain \texttt{Y}, the algorithm records $\sigma_2 = \{Y \mapsto \texttt{b}\}$, yielding $s_2 = \texttt{f(a, b)}$ and $t_2 = \texttt{f(a, b)}$.
     \item \textbf{Termination:} The terms $s_2$ and $t_2$ are now syntactically identical. The algorithm terminates successfully, returning the composite MGU $\theta = \{X \mapsto \texttt{a}, Y \mapsto \texttt{b}\}$.
 \end{enumerate}
-% === END MODIFY ===
 
-% === MODIFY: "Esplicitare il parametro n nelle complessita' di unificazione" ===
-The major limitation of Robinson's algorithm is its worst-case exponential time complexity $\mathcal{O}(2^n)$ (where $n$ is the combined size of the input terms, i.e., the total number of symbols and variables), caused by repeated string duplication during substitution composition and cascading occurs checks.
-% === END MODIFY ===
+The major limitation of Robinson's algorithm is its worst-case exponential time complexity $\mathcal{O}(2^n)$ \autocite{robinson1965resolution,corbin1983rehabilitation} (where $n$ is the combined size of the input terms, i.e., the total number of symbols and variables), caused by repeated string duplication during substitution composition and cascading occurs checks.
 
 \subsubsection{Martelli-Montanari Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:martelli_montanari}
 
 Introduced in 1982 by Alberto Martelli and Ugo Montanari \autocite{martelli1982unification}, this algorithm provides an optimized formulation of unification. The innovation of Martelli-Montanari lies in reformulating unification not as a recursive syntactic scan of strings, but as the algebraic solution of a system of multivariable equations over terms.
 
-Starting from an initial set of equations $E_0 = \{s \doteq t\}$, the algorithm iteratively applies four transformation rules until a solved triangular form is achieved:
+Here, the dotted equality symbol $s \doteq t$ denotes a \emph{unification equation}, i.e., a formal constraint requiring terms $s$ and $t$ to be made syntactically identical by some substitution $\theta$ (distinguished from ordinary equality $=$). Starting from an initial set of equations $E_0 = \{s \doteq t\}$, the algorithm iteratively applies four transformation rules until a solved triangular form is achieved:
 \begin{itemize}
     \item \textbf{Delete:} Removes trivial identity equations that provide no new constraints: $X \doteq X \implies \emptyset$.
     \item \textbf{Decompose:} If both sides share identical functor symbols and arity, decomposes the equation into sub-equations for each corresponding pair of arguments: 
@@ -171,9 +154,7 @@ Starting from an initial set of equations $E_0 = \{s \doteq t\}$, the algorithm 
     \item \textbf{Eliminate:} If the left side is a variable $X$ that does not occur in $t$ ($X \notin \text{vars}(t)$), substitutes $X$ with $t$ in all other equations in the system.
 \end{itemize}
 
-% === MODIFY: "Esplicitare il parametro n in Martelli-Montanari" ===
 This algorithm avoids redundant recursive visits and term copies, reducing unification complexity from exponential $\mathcal{O}(2^n)$ to polynomial $\mathcal{O}(n \log n)$ or $\mathcal{O}(n^2)$ (where $n$ is the combined term size), depending on graph representation and occurs check strategies \autocite{martelli1982unification}.
-% === END MODIFY ===
 
 \subsubsection{Tarjan's Disjoint-Set Union-Find Algorithm}
 \label{sec:bg:agentspeak:foundations:unification:union_find}
@@ -196,18 +177,14 @@ Suppose we unify $f(X, Y, X)$ with $f(Y, Z, a)$, which generates the equations $
     \item \textbf{Final Result:} Both \texttt{Find(X)} and \texttt{Find(Y)} now resolve directly to $a$, yielding the substitution $\{X \mapsto a, Y \mapsto a, Z \mapsto a\}$ without allocating or duplicating terms.
 \end{enumerate}
 
-% === MODIFY: "Esplicitare il parametro n in Tarjan Union-Find" ===
-Utilizing the Union-Find structure, this approach attains a near-linear complexity $\mathcal{O}(n \cdot \alpha(n))$, where $n$ is the total term size (number of symbols and variables) and $\alpha(n)$ is the inverse Ackermann function ($\alpha(n) \le 4$ for all practical input sizes). Although linear $\mathcal{O}(n)$ algorithms exist in theoretical literature (e.g., Paterson and Wegman \autocite{paterson1978linear}), Tarjan's Disjoint-Set algorithm offers minimal constant factors and low memory overhead, making it exceptionally well-suited for high-performance, real-time native BDI engines in C++.
-% === END MODIFY ===
+Utilizing the Union-Find structure, this approach attains a near-linear complexity $\mathcal{O}(n \cdot \alpha(n))$ \autocite{tarjan1975unionfind}, where $n$ is the total term size (number of symbols and variables) and $\alpha(n)$ is the inverse Ackermann function ($\alpha(n) \le 4$ for all practical input sizes). Although linear $\mathcal{O}(n)$ algorithms exist in theoretical literature (e.g., Paterson and Wegman \autocite{paterson1978linear}), Tarjan's Disjoint-Set algorithm offers minimal constant factors and low memory overhead, making it exceptionally well-suited for high-performance, real-time native BDI engines in C++.
 
 \subsection{SLD Resolution}
 \label{sec:bg:agentspeak:foundations:sld}
 
-% === MODIFY: "p.25: atomic pattern-matching -> atomic matching (evitare pattern-matching)" ===
 While unification constitutes the atomic matching primitive of logic programming, \textbf{SLD Resolution} (\emph{Selective Linear Definite clause resolution}) represents its high-level deductive inference engine \autocite{vanemden1976semantics}.
 
 The fundamental distinction between the two processes lies in their scope: while unification is a local, low-level matching primitive that determines the minimal variable substitution $\theta$ making two individual literals syntactically identical, SLD resolution is the overarching search and control algorithm that proves whether a goal query can be derived deductively from a set of definite clauses. Starting from an initial goal $G_0$, it sequentially selects sub-goals, applies unification against candidate clauses in the knowledge base, and manages choice points and backtracking upon resolution failure.
-% === END MODIFY ===
 
 \subsubsection{Evolution of SLD Resolution}
 \label{sec:bg:agentspeak:foundations:sld:history}
@@ -249,9 +226,7 @@ Consider a knowledge base containing the fact \texttt{dirty(kitchen).} and the r
     \item \textbf{Outcome:} All sub-goals have been resolved to the empty goal $\square$. The proof succeeds.
 \end{enumerate}
 
-% === MODIFY: "sez. 2.3.3.4: forse questa si potrebbe spostare prima delle sezioni sulla programmazione logica per meglio collegare BDI con LP" ===
 % La ex sottosezione "SLD Resolution in BDI Agents and AgentSpeak" e' stata spostata all'inizio della Sezione "Foundations of Logic Programming" per collegare direttamente BDI e Logic Programming.
-% === END MODIFY ===
 
 \section{AgentSpeak(L)}
 \label{sec:bg:agentspeak}
@@ -285,9 +260,7 @@ Each component determines whether a plan is applicable and how it behaves upon a
         \item \textbf{Test Goals} ($+?g$): A query against the current Belief Base used to verify whether a given proposition holds.
         \item \textbf{Goal Failure / Deletion} ($-!g$): Generated upon failure of an active plan to achieve goal $g$, triggering contingency or recovery plans.
     \end{itemize}
-% === MODIFY: "forse bisognerebbe accennarla nel background (NAF, CWA, strong explicit negation ~)" ===
     \item \textbf{Context (Logical Guard)}: A conjunction of literals serving as a logical precondition. A plan is \emph{applicable} only when (i) its trigger event unifies with the selected event in the Event Queue, and (ii) its context can be proved against the current Belief Base via SLD resolution. In addition to positive atoms, AgentSpeak(L) contexts support \textbf{Negation as Failure} (NAF, denoted by \texttt{not}), which succeeds under the \textbf{Closed-World Assumption} (CWA) whenever a literal cannot be derived from the Belief Base, as well as \textbf{strong explicit negation} (denoted by \texttt{\~}), which asserts that the negated fact is explicitly known to be false. Upon success, any variable bindings established during context evaluation are propagated into the plan body.
-% === END MODIFY ===
 
     \item \textbf{Body}: A finite, ordered sequence of procedural steps executed sequentially:
     \begin{itemize}
@@ -301,9 +274,7 @@ Each component determines whether a plan is applicable and how it behaves upon a
 
 \subsection{Operational Semantics and BDI Reasoning Cycle}
 \label{sec:bg:agentspeak:cycle}
-% === MODIFY: "Figura 2.1 contiene piu' del modello BDI, ci sono anche dettagli che fanno riferimento all'implementazione. Quello di Figura 2.1 si potrebbe spostare nella parte dedicata all'implementazione" ===
 The operational semantics of AgentSpeak(L) formalizes the agent's temporal evolution through a continuous reasoning cycle:
-% === END MODIFY ===
 \begin{enumerate}
     \item \textbf{Perception and Belief Update}: The agent receives sensory inputs from the environment, updates its Belief Base, and generates the corresponding belief addition or deletion events ($+b, -b$).
     \item \textbf{Event Selection}: An event selection function ($S_E$) extracts an event from the Event Queue for processing in the current cycle.
@@ -312,11 +283,8 @@ The operational semantics of AgentSpeak(L) formalizes the agent's temporal evolu
     \item \textbf{Action Step Execution}: An intention selection function ($S_I$) selects an active intention and executes the first instruction in the body of the plan at the top of its stack. Environmental actions are dispatched externally; internal sub-goals generate new internal events processed recursively.
 \end{enumerate}
 
-% === MODIFY: "Figura 2.1: spostare nella parte dedicata all'implementazione" ===
 % TODO: Il diagramma dettagliato images/AgentSpeakReasoningCycle.pdf (ex Figura 2.1) e' stato rimosso da qui su indicazione dei relatori e va eventualmente spostato nel capitolo sull'Implementazione.
-% === END MODIFY ===
 
-% === MODIFY: "Compattata la sezione su Jason rimuovendo i 5 listati Java e rendendola più fluida" ===
 \section{The JASON Architecture}
 \label{sec:bg:jason:architecture}
 \textbf{Jason} \autocite{bordini2007jason} is the most widely adopted open-source Java platform for developing and executing Multi-Agent Systems programmed in AgentSpeak(L). Rather than implementing the interpreter as a monolithic engine, Jason decomposes cognitive execution across five core classes that map directly to the formal BDI constructs introduced above.
@@ -325,7 +293,7 @@ The operational semantics of AgentSpeak(L) formalizes the agent's temporal evolu
 \label{sec:bg:jason:components}
 Jason's runtime separates static knowledge, dynamic deliberation state, and external infrastructure into distinct layers:
 \begin{itemize}
-    \item \textbf{Cognitive Core (\texttt{Agent}, $\mathit{Ag}$):} Encapsulates the \texttt{BeliefBase} (ground facts and Horn rules enriched with provenance annotations such as \texttt{[source(percept)]}), the \texttt{PlanLibrary}, the belief update function (\texttt{buf}), and customizable selection functions for events ($S_E$), options ($S_O$), intentions ($S_I$), and messages ($S_M$).
+    \item \textbf{Cognitive Core (\texttt{Agent}, $\mathit{Ag}$):} Encapsulates the \texttt{BeliefBase}, which stores ground facts and Horn rules enriched with bracketed \emph{provenance annotations} of the form \texttt{[source(Origin)]} recording where a belief originated (\texttt{[source(self)]} for initial beliefs or mental notes asserted by the agent itself, \texttt{[source(percept)]} for sensory perceptions from the environment, and \texttt{[source(sender)]} for beliefs received from another agent), the \texttt{PlanLibrary}, the belief update function (\texttt{buf}), and customizable selection functions for events ($S_E$), options ($S_O$), intentions ($S_I$), and messages ($S_M$).
     \item \textbf{Operational Circumstance (\texttt{Circumstance}, $\mathcal{C} = \langle E, I, A, M, I_A, I_M \rangle$):} Holds the agent's dynamic execution state: the event queue ($E$), active intention stacks of \texttt{IntendedMeans} ($I$), pending environmental actions ($A$, $I_A$), and incoming mailbox messages with suspended query intentions ($M$, $I_M$).
     \item \textbf{Reasoning Engine (\texttt{TransitionSystem}, $\mathit{TS}$):} Drives the agent through a deterministic \texttt{sense()}--\texttt{deliberate()}--\texttt{act()} cycle, ingesting percepts and messages, retrieving relevant and applicable plans via SLD resolution, updating intentions, and dispatching the next action.
     \item \textbf{Architectural Bridge (\texttt{AgArch}) and \texttt{Environment}:} \texttt{AgArch} acts as an adapter decoupling the cognitive core from platform-specific I/O, networking, and threading (routing \texttt{perceive()}, \texttt{act()}, and \texttt{sendMsg()}), while \texttt{Environment} models the external simulated world via \texttt{getPercepts()} and \texttt{executeAction()}.
@@ -333,10 +301,8 @@ Jason's runtime separates static knowledge, dynamic deliberation state, and exte
 
 \subsection{Message Management and Communicative Acts}
 \label{sec:bg:jason:communication}
-Inter-agent communication in Jason follows speech-act theory and FIPA-ACL/KQML conventions \autocite{fipa2002spec}. Each message is represented as a tuple $\langle \text{sender}, \text{receiver}, \text{performative}, \text{content} \rangle$ dispatched via the internal action \texttt{.send(recipient, performative, content)} through \texttt{AgArch.sendMsg()}. Standard performatives, including \texttt{tell}, \texttt{untell}, \texttt{achieve}, \texttt{unachieve}, and \texttt{askOne}/\texttt{askAll}, are handled by built-in plans that automatically update the recipient's Belief Base (preserving \texttt{[source(sender)]} provenance) or post goal events into $E$.
-% === END MODIFY ===
+Inter-agent communication in Jason follows speech-act theory and FIPA-ACL and FIPA-KQML conventions \autocite{fipa2002spec,bordini2007jason}. Each message is represented as a tuple $\langle \text{sender}, \text{receiver}, \text{performative}, \text{content} \rangle$ dispatched via the internal action \texttt{.send(recipient, performative, content)} through \texttt{AgArch.sendMsg()}. Standard performatives, including \texttt{tell}, \texttt{untell}, \texttt{achieve}, \texttt{unachieve}, and \texttt{askOne}/\texttt{askAll}, are handled by built-in plans that automatically update the recipient's Belief Base (preserving \texttt{[source(sender)]} provenance) or post goal events into $E$.
 
-% === MODIFY: "2.6: Compiler Principles; p.37 rif. esterno sintassi AgentSpeak; 3. parsing a livello implementativo (parser manuali vs generatori) senza LL/LR/LALR; 4-5-6 rimanere piu' nel generale" ===
 \section{Compiler Principles and Transpiler Pipeline}
 \label{sec:bg:compiler:pipeline}
 To overcome the runtime interpretation overhead and non-deterministic GC pauses of the JVM in interactive environments, a \textbf{Source-to-Source transpilation} approach translates declarative agent programs Ahead-Of-Time (AOT) into native, strongly typed target code.
@@ -373,7 +339,6 @@ The transpilation pipeline is grounded in classical principles of compiler const
     \item \textbf{Code Generation}:
     Finally, the validated AST (or an intermediate representation derived from it) is lowered into the target language, either via direct AST visitors or structured code templates. Producing clean, statically typed target code enables downstream system compilers (such as GCC, Clang, or MSVC) to apply full ahead-of-time optimizations without runtime interpretation overhead.
 \end{enumerate}
-% === END MODIFY ===
 
 \section{Game Engine Architecture and Frame Budgeting}
 \label{sec:bg:game:engine}
@@ -388,7 +353,6 @@ A real-time game engine executes continuously within a frame-based cycle. In eac
 	\item \textbf{Rendering and Audio Synthesis}: Computes scene graph geometry, performs frustum and occlusion culling (the former removing objects outside the camera view, while the latter discards objects hidden behind opaque geometry), dispatches draw calls to graphics APIs (Vulkan, DirectX, Metal, OpenGL), and mixes spatialized audio buffers.
 \end{enumerate}
 
-% === MODIFY: "p.40: equazione etichettata solo se referenziata; non ripetere formula 120 FPS; chiarire che 1.0-2.5 ms e' per 60 FPS; 2.7.3 sembra analisi requisiti piu' che background" ===
 \subsection{Frame Budget Analysis and Real-Time Constraints}
 To maintain a smooth visual display free of micro-stutters, the Game Loop must complete all frame processing within a strict temporal threshold known as the \textbf{Frame Budget}. At a standard display refresh rate of \textbf{60 FPS}, the total frame budget is:
 \[
@@ -396,18 +360,12 @@ To maintain a smooth visual display free of micro-stutters, the Game Loop must c
 \]
 On high-refresh gaming displays and Virtual Reality (VR) headsets operating at \textbf{120 FPS}, this period necessarily halves to approximately $8.33\,\text{ms}$.
 
-In real-world game software engineering at 60 FPS, CPU time allocation is dominated by graphic rendering (approximately $8\text{--}10\,\text{ms}$) and physics/collision evaluation (approximately $2\text{--}4\,\text{ms}$). Consequently, in the 60 FPS scenario, the CPU time budget allocated to the entire Artificial Intelligence subsystem across all concurrently active NPCs is constrained to a narrow window of \textbf{1.0 to 2.5\,ms per frame}.
-
-\subsection{Real-Time Constraints for Cognitive Agents}
-This tight frame budget imposes strict operational constraints on any cognitive agent runtime embedded in a real-time simulation: execution must be deterministic without stochastic GC stalls, deliberation must be non-blocking and time-sliced across frames so multi-frame actions never stall the game loop, and sensory/action exchanges should avoid unnecessary inter-process serialization overhead.
-% === END MODIFY ===
+In real-world game software engineering at 60 FPS, CPU time allocation is dominated by graphic rendering (approximately $8\text{--}10\,\text{ms}$) and physics/collision evaluation (approximately $2\text{--}4\,\text{ms}$) \autocite{gregory2018game}. Consequently, in the 60 FPS scenario, the CPU time budget allocated to the entire Artificial Intelligence subsystem across all concurrently active NPCs is constrained to a narrow window of \textbf{1.0 to 2.5\,ms per frame}. The concrete architectural requirements that this budget imposes on cognitive BDI runtimes are analysed in \Cref{ch:motivation}.
 
 \section{Data-Oriented Design and Memory Architectures}
 \label{sec:bg:dod}
 
-% === MODIFY: "p.41: theoretical foundations -> foundations" ===
 To sustain complex multi-agent deliberation within the strict millisecond budgets imposed by real-time game engines, cognitive software architectures must be engineered around the physical realities of modern computer hardware. This section establishes the foundations of \textbf{Data-Oriented Design} (DOD), analyzes the micro-architectural mechanics of modern memory hierarchies, and explores why the simulation and gaming industries have broadly converged on this paradigm.
-% === END MODIFY ===
 
 \subsection{The Hardware Reality and the Memory Wall}
 For several decades, semiconductor engineering followed Moore's Law and Dennard scaling, yielding exponential increases in central processing unit (CPU) clock frequencies. However, dynamic random-access memory (DRAM) access latencies improved at a substantially slower pace. In their well-known analysis, Wulf and McKee \autocite{wulf1995hitting} described this trend as the \textbf{Memory Wall}: the condition where system throughput is bounded not by arithmetic processing capacity, but by the latency of transferring data between the processor and main memory.
@@ -432,7 +390,6 @@ Furthermore, modern processors incorporate hardware prefetchers that continuousl
 \subsection{Object-Oriented vs. Data-Oriented Design}
 For decades, commercial and academic software development was dominated by \textbf{Object-Oriented Programming} (OOP). OOP models software systems around human-centric conceptual abstractions: domain entities are encapsulated into objects bundling mutable state and polymorphic behavior. 
 
-% === MODIFY: "p.42: menzionare che almeno gli ultimi due punti sono mitigati con tecniche di ottimizzazione (es. JIT in Java)" ===
 While OOP provides valuable cognitive abstractions for high-level architectural decomposition, it exhibits micro-architectural deficiencies when applied to compute-intensive, real-time domains:
 \begin{itemize}
     \item \textbf{Pointer Chasing and Fragmented Heap Allocations:} In OOP, composite domain entities are instantiated as isolated objects on the heap, interconnected through pointers or references. Navigating an object graph requires dereferencing multiple levels of pointers across scattered memory locations (\emph{pointer chasing}). Each dereferenced pointer risks targeting a distinct 64-byte memory block, evicting active cache lines and inducing costly L1/L2 cache misses.
@@ -440,7 +397,6 @@ While OOP provides valuable cognitive abstractions for high-level architectural 
     \item \textbf{Polymorphic Indirection:} Virtual method invocations rely on dynamic dispatch via virtual method tables (\emph{vtables}), introducing function pointer indirection that inhibits compiler inlining and branch prediction.
 \end{itemize}
 It is worth noting that modern managed runtimes partially mitigate the last two points, especially polymorphic indirection and small-object allocation overhead, through sophisticated \textbf{Just-In-Time (JIT)} compilation techniques such as HotSpot's \emph{escape analysis} (scalar replacement on the stack) and \emph{speculative devirtualization} with inline caching. Nevertheless, pointer-based heap layouts and GC cycles remain structural limitations under tight real-time budgets.
-% === END MODIFY ===
 
 In response to these hardware bottlenecks, \textbf{Data-Oriented Design} (DOD) was formulated as an alternative engineering philosophy, popularized in game systems programming by Mike Acton \autocite{acton2014dod} and formalized by Richard Fabian \autocite{fabian2018dod}.
 
@@ -451,20 +407,16 @@ Data-Oriented Design inverts OOP priorities: instead of designing software aroun
     \item Processing is structured as batch transformations over streams of contiguous data, maximizing instruction throughput and facilitating automatic Single Instruction, Multiple Data (SIMD) vectorization.
 \end{itemize}
 
-% === MODIFY: "p.43, fine 2.8.2: aggiungere semplice esempio OOP -> DOD e confronto piu' equilibrato evidenziando anche i pregi di OOP" ===
 \paragraph{Illustrative Example and Balanced Trade-Offs.}
 Consider a collection of $N$ autonomous agents, each characterized by a 2D position $(x, y)$, an energy level, and a list of active beliefs. In a classical OOP layout (often termed \emph{Array of Structures}, AoS), each \texttt{Agent} instance is allocated as a separate heap object holding its fields and pointers to sub-objects; a loop updating only positions must still load entire objects, and chase heap pointers, into cache. In a DOD layout (\emph{Structure of Arrays}, SoA), positions, energy values, and agent states are stored in parallel contiguous arrays (\texttt{float x[N]}, \texttt{float y[N]}, \texttt{float energy[N]}), so a position-update pass streams densely through L1 cache with zero unused fields.
 
 At the same time, OOP retains clear strengths over DOD in large-scale software engineering: encapsulation, polymorphism, and domain-aligned class hierarchies improve readability, modularity, and maintainability when modeling complex, evolving business or gameplay rules that are not performance-critical. In practice, high-performance engines often combine both paradigms, using OOP at the high-level architectural boundary and DOD in hot, data-intensive simulation loops.
-% === END MODIFY ===
 
 \subsection{Industrial Relevance and Enterprise Scalability}
 The adoption of Data-Oriented Design has become a structural necessity across the interactive entertainment and high-performance simulation industries:
 \begin{itemize}
     \item \textbf{Entity-Component-System (ECS) Architectures:} Major commercial game engines have introduced data-oriented ECS frameworks, most notably Unity's \emph{Data-Oriented Technology Stack} (DOTS) and Unreal Engine's \emph{Mass Entity System}. In ECS, entities are reduced to lightweight integer identifiers, while data components are stored in contiguous memory tables (\emph{archetype arrays}), enabling cache-dense parallel iteration.
-    % === MODIFY: "p.43: definire acronimo RAII" ===
     \item \textbf{Avoidance of GC Latency:} Interactive simulations operating at 60 or 120 FPS benefit from avoiding the latency spikes of tracing GC. Managed runtimes periodically halt program execution to scan object graphs and reclaim unreferenced heap memory (\emph{Stop-the-World} phases). In contrast, native data-oriented architectures enforce deterministic lifetime management via \textbf{RAII} (\emph{Resource Acquisition Is Initialization}), binding resource deallocation to object scope and helping maintain predictable per-frame execution times.
-    % === END MODIFY ===
     \item \textbf{Memory Density and Cache Efficiency:} In applications simulating large agent populations, scaling agent counts in managed runtimes can lead to CPU cache starvation and high memory overhead due to object headers and scattered pointer layouts. By packing agent data densely into contiguous memory, DOD maximizes computational density and CPU cache efficiency.
     \item \textbf{Energy Efficiency in Mobile Gaming and Standalone VR:} On battery-powered mobile platforms and standalone Virtual Reality headsets (e.g., Meta Quest), off-chip memory bus traffic is a primary driver of dynamic power dissipation and thermal throttling. By keeping cognitive deliberation localized within CPU caches and minimizing DRAM transfers, data-oriented architectures reduce redundant memory traffic and help sustain stable frame rates during extended simulation runs.
 \end{itemize}

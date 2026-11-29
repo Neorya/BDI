@@ -1,0 +1,54 @@
+digraph GodotSceneTreeBridge {
+    rankdir=TB;
+    fontname="Helvetica";
+    fontsize=15;
+    nodesep=0.25;
+    ranksep=0.35;
+    node [shape=box, fontname="Helvetica", fontsize=14, style="filled,rounded", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.4];
+    edge [fontname="Helvetica", fontsize=12, color="#212529", fontcolor="#000000", arrowhead="vee"];
+
+    subgraph cluster_scenetree {
+        label = "«package» 1. Godot 4 SceneTree Hierarchy";
+        style = "filled,rounded";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+
+        MainScene [label="«node» godot::Node2D (Scene Root)\n- world_grid : TileMap\n- nav_server : NavigationServer2D", fillcolor="#e9ecef"];
+        CharacterBody [label="«node» godot::CharacterBody2D (NPC)\n- velocity : Vector2\n+ move_and_slide() : bool\n+ _on_agent_action(name, args, handle)"];
+        VisualCollider [label="«nodes» Sprite2D & CollisionShape2D\n+ texture : Texture2D\n+ shape : CircleShape2D", fillcolor="#e9ecef"];
+
+        MainScene -> CharacterBody [label="parent-child", arrowhead="diamond"];
+        CharacterBody -> VisualCollider [label="children", arrowhead="diamond"];
+    }
+
+    subgraph cluster_gdextension {
+        label = "«package» 2. GDExtension Native ABI Layer";
+        style = "filled,rounded";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+
+        BDIAgentNative [label="«class» godot::BDIAgentNative : Node\n- agent : bdi::Agent*\n- agent_name : String\n- cycles_per_frame : int\n+ _ready() / _process(delta)\n+ add_belief(...) / post_event(...)\n«signal» + environment_action(name, args, handle)"];
+
+        BDIActionHandle [label="«class» godot::BDIActionHandle : RefCounted\n- intention : bdi::Intention*\n- resolved : bool\n+ complete() : void\n+ fail() : void"];
+    }
+
+    subgraph cluster_bdicore {
+        label = "«package» 3. VESNAPRO C++ Deliberation Core";
+        style = "filled,rounded";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+
+        BDIAgent [label="«class» bdi::Agent\n- belief_base : BeliefBase\n- plan_library / intentions\n+ reasoningCycle() : void\n+ postEvent(e : Event) : void"];
+
+        BDIIntention [label="«class» bdi::Intention : AgentContext\n- plan : unique_ptr<Plan>\n- subst : Substitution\n+ step() : ExecutionStatus\n+ complete_action() : void"];
+
+        BDIAgent -> BDIIntention [label="schedules *", arrowhead="diamond"];
+    }
+
+    VisualCollider -> BDIAgentNative [style=invis, weight=10];
+    CharacterBody -> BDIAgentNative [label="hosts child &\nconnects signal", arrowhead="diamond", weight=5];
+    BDIAgentNative -> BDIActionHandle [label="«create»", style=dashed];
+    CharacterBody -> BDIActionHandle [label="complete()", style=dashed];
+    BDIAgentNative -> BDIAgent [label="ticks", arrowhead="diamond", weight=10];
+    BDIActionHandle -> BDIIntention [label="unblocks step()", weight=5];
+}

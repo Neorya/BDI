@@ -1,0 +1,28 @@
+digraph GodotSceneTreeBridge_Scene {
+    rankdir=TB;
+    fontname="Helvetica";
+    fontsize=15;
+    nodesep=0.35;
+    ranksep=0.45;
+    node [shape=box, fontname="Helvetica", fontsize=14, style="filled,rounded", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.4];
+    edge [fontname="Helvetica", fontsize=12, color="#212529", fontcolor="#000000", arrowhead="vee"];
+
+    subgraph cluster_scenetree {
+        label = "«package» Godot 4 SceneTree (Host Node Hierarchy)";
+        style = "filled,rounded";
+        fillcolor = "#f8f9fa";
+        color = "#212529";
+
+        MainScene [label="«node» godot::Node2D (Scene Root)\n- world_grid : TileMap\n- nav_server : NavigationServer2D", fillcolor="#e9ecef"];
+        CharacterBody [label="«node» godot::CharacterBody2D (NPC Body)\n- velocity : Vector2\n+ move_and_slide() : bool\n+ _on_agent_action(name, args, handle)"];
+        VisualCollider [label="«nodes» Sprite2D & CollisionShape2D\n+ texture : Texture2D\n+ shape : CircleShape2D", fillcolor="#e9ecef"];
+
+        MainScene -> CharacterBody [label="parent-child", arrowhead="diamond"];
+        CharacterBody -> VisualCollider [label="children", arrowhead="diamond"];
+    }
+
+    ToGDExt [label="To godot::BDIAgentNative &\ngodot::BDIActionHandle\n(shown in Part 2 — GDExtension & Core)", shape=note, style="filled", fillcolor="#fff3cd", color="#b45309", fontsize=13];
+
+    CharacterBody -> ToGDExt [label="hosts BDIAgentNative child,\nreceives environment_action,\nand calls handle.complete()", arrowhead="diamond"];
+}
+
