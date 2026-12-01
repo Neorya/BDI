@@ -1,0 +1,34 @@
+\frametitle{Coroutine-Like Plan Compilation (1/2)}\framesubtitle {Declarative AgentSpeak(L) lowered into a C++17 \texttt {switch(step)} state machine}
+  \vspace{4pt}
+  \begin{columns}[T]
+    \begin{column}{0.41\textwidth}
+      \pill[accent]{AgentSpeak(L) Source (\texttt{.asl})}\\[6pt]
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
++!clean : dirty(R) & battery(B) & B > 30 <-
+    move_to(R);
+    clean_room(R);
+    -dirty(R);
+    !inspect_rooms.
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \pill[accentGreen]{Generated C++17 (\texttt{bdi::Plan} subclass)}\\[6pt]
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\fontsize{6.5}{8}\selectfont]
+ExecutionStatus execute_step(size_t& step,
+    AgentContext& ctx, Substitution& s) override {
+  switch (step) {
+    case 0: // Durative action: move_to(R)
+      if (!ctx.is_action_started()) {
+        ctx.act_on_environment("move_to", {s.apply(Var("R"))});
+        return ExecutionStatus::SUSPENDED;
+      }
+      if (!ctx.is_action_completed())
+        return ExecutionStatus::SUSPENDED;
+      ctx.reset_action_status();
+      step++; return ExecutionStatus::RUNNING;
+    case 1: /* clean_room(R) ... */
+  }
+}
+\end{lstlisting}
+    \end{column}
+  \end{columns}

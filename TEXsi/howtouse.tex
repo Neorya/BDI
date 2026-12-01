@@ -7,7 +7,7 @@ First, it details the \textbf{standalone command-line workflow}, explaining how 
 \section{Standalone CLI Workflow and Terminal Execution}
 \label{sec:standalone_cli_workflow}
 
-While native game engine integration represents a primary contribution of this thesis, the \emph{VESNAPRO C++} transpiler and runtime library (\texttt{bdi\_core.hpp}) are architecturally decoupled from Godot. The framework can be operated entirely as a standalone command-line tool, compiling declarative AgentSpeak(L) programs into native, self-contained C++ executables that run directly inside the operating system terminal without any GUI or game engine overhead.
+While native game engine integration represents a primary contribution of this thesis, the \emph{VEsNA-ProC++} transpiler and runtime library (\texttt{bdi\_core.hpp}) are architecturally decoupled from Godot. The framework can be operated entirely as a standalone command-line tool, compiling declarative AgentSpeak(L) programs into native, self-contained C++ executables that run directly inside the operating system terminal without any GUI or game engine overhead.
 
 This standalone mode is particularly valuable for:
 \begin{itemize}
@@ -173,7 +173,7 @@ pip install scons
 
 A major usability limitation of traditional multi-agent programming environments is the disruptive context switching required between the game engine, external text editors, terminal emulators, and low-level build systems. Game designers and gameplay programmers must typically leave the game engine interface, run command-line transpilation scripts, invoke native compilers, and verify dynamic library linking before being able to test changes inside their game scenes.
 
-To eliminate this friction, \emph{VESNAPRO} provides a fully integrated \textbf{Godot Editor Plugin} (\texttt{bdi\_plugin.gd} and \texttt{bdi\_agent\_node.gd}, packaged as an addon under \texttt{res://addons/bdi\_agent/}). Once activated in Godot's \textbf{Project Settings $\to$ Plugins}, the plugin modifies the engine's graphical user interface, enabling developers to author, transpile, compile, and configure cognitive agents \textbf{entirely within the Godot editor, without ever opening a terminal} (as illustrated in \Cref{fig:godot_editor_bdi_plugin}).
+To eliminate this friction, \emph{VEsNA-ProC++} provides a fully integrated \textbf{Godot Editor Plugin} (\texttt{bdi\_plugin.gd} and \texttt{bdi\_agent\_node.gd}, packaged as an addon under \texttt{res://addons/bdi\_agent/}). Once activated in Godot's \textbf{Project Settings $\to$ Plugins}, the plugin modifies the engine's graphical user interface, enabling developers to author, transpile, compile, and configure cognitive agents \textbf{entirely within the Godot editor, without ever opening a terminal} (as illustrated in \Cref{fig:godot_editor_bdi_plugin}).
 
 \paragraph{Main Toolbar Modification and Automated Build Orchestration:}
 The plugin extends Godot's \texttt{EditorPlugin} class. During editor initialization (\texttt{\_enter\_tree()}), it injects a custom tool button directly into the Godot main editor toolbar:
@@ -217,7 +217,7 @@ When the developer clicks the \textbf{"Transpile ASL"} button on the top toolbar
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{images/godot_editor_bdi_plugin.png}
-    \caption{The Godot 4 editor environment with the \emph{VESNAPRO} BDI plugin activated. The main top toolbar integrates the one-click \texttt{"Transpile ASL"} button, the Scene dock showcases the scene hierarchy with custom \texttt{BDIAgentNode} instances (\texttt{CleanerAgentNode}, \texttt{SmartAgentNode}), and the FileSystem dock maintains declarative \texttt{.asl} behaviors alongside GDExtension binaries.}
+    \caption{The Godot 4 editor environment with the \emph{VEsNA-ProC++} BDI plugin activated. The main top toolbar integrates the one-click \texttt{"Transpile ASL"} button, the Scene dock showcases the scene hierarchy with custom \texttt{BDIAgentNode} instances (\texttt{CleanerAgentNode}, \texttt{SmartAgentNode}), and the FileSystem dock maintains declarative \texttt{.asl} behaviors alongside GDExtension binaries.}
     \label{fig:godot_editor_bdi_plugin}
 \end{figure}
 
@@ -438,7 +438,7 @@ This decouples symbolic deliberation from spatial rendering. The agent intention
 \subsection{Case Study Summary and Practical Findings}
 \label{subsec:case_study_summary}
 
-The implemented 2D multi-agent cleaning simulation validates the practical viability of the \emph{VESNAPRO C++} plugin within a real-time game engine environment:
+The implemented 2D multi-agent cleaning simulation validates the practical viability of the \emph{VEsNA-ProC++} plugin within a real-time game engine environment:
 \begin{itemize}
     \item \textbf{Complete Deliberative Decoupling:} The cognitive deliberation cycle operates independently from the 60~FPS physics and rendering loops. Agents reason asynchronously over multi-second physical actions (such as path navigation and battery replenishment) without causing render stalls or blocking the main engine thread.
     \item \textbf{Clean Event-Driven Perception:} Dynamic scene changes (such as dirt spawns or battery state changes) are ingested via Godot signal callbacks directly into the agent belief base, triggering reactive plan execution with zero continuous polling overhead.

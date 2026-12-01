@@ -1,0 +1,660 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usetheme{Madrid}
+\usecolortheme{whale}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\definecolor{bsPrimary}{HTML}{0D6EFD}
+\definecolor{bsSuccess}{HTML}{198754}
+\definecolor{bsDark}{HTML}{212529}
+\definecolor{bsLight}{HTML}{F8F9FA}
+\definecolor{bsWarn}{HTML}{B45309}
+
+\setbeamercolor{structure}{fg=bsPrimary}
+\setbeamercolor{title}{bg=bsDark,fg=white}
+\setbeamercolor{frametitle}{bg=bsLight,fg=bsDark}
+\setbeamercolor{block title}{bg=bsPrimary,fg=white}
+\setbeamercolor{block body}{bg=bsLight,fg=bsDark}
+\setbeamercolor{block title example}{bg=bsSuccess,fg=white}
+\setbeamercolor{block body example}{bg=bsLight,fg=bsDark}
+\setbeamercolor{block title alerted}{bg=bsWarn,fg=white}
+\setbeamercolor{block body alerted}{bg=bsLight,fg=bsDark}
+
+\lstset{
+    basicstyle=\ttfamily\scriptsize,
+    backgroundcolor=\color{bsLight},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    showstringspaces=false
+}
+
+\title[VEsNA-ProC++]{VEsNA-ProC++: Making AgentSpeak(L) Available to C++ Game Developers via an Ahead-Of-Time Transpiler}
+\subtitle{Presentazione Tecnica (30--40 minuti)}
+\author[Francesco Matano]{\textbf{Francesco Matano}\\[4pt]
+\footnotesize Relatori: Davide Ancona, Viviana Mascardi, Fabio Casale \quad|\quad Correlatore: Giovanni Lagorio}
+\institute[UniGe DIBRIS]{Università degli Studi di Genova — DIBRIS\\MSc in Computer Science}
+\date{Novembre 2026}
+
+\begin{document}
+
+% --- SLIDE 1 ---
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% --- SLIDE 2 ---
+\begin{frame}{Agenda della Presentazione (35--40 min)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{1. Contesto e Motivazione (5 min)}
+                \begin{itemize}
+                    \item Game AI classica vs paradigma BDI
+                    \item Il vincolo del Frame Budget ($1.0\text{--}2.5\,\text{ms}$)
+                    \item Filiera \emph{VEsNA / VEsNA-Pro / Regia} e limiti di Jason
+                \end{itemize}
+            \end{block}
+            \begin{block}{2. Pipeline Transpiler AOT (7 min)}
+                \begin{itemize}
+                    \item Parsing Lark \texttt{LALR(1)} $\mathcal{O}(n)$ e normalizzazione AST
+                    \item Sintesi Jinja2 in macchine a stati C++17 \texttt{switch(step)}
+                \end{itemize}
+            \end{block}
+            \begin{block}{3. Runtime Nativo C++17 \texttt{CPP\_LIB} (9 min)}
+                \begin{itemize}
+                    \item Layout Data-Oriented (\texttt{std::variant}, RAII zero-GC)
+                    \item \texttt{bdi::UnionFind} da 24 byte ($\mathcal{O}(n\alpha(n))$)
+                    \item \texttt{BeliefBase} indicizzata e SLD iterativa con \texttt{ChoicePoint}
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{4. Ponte Godot 4 \& Case Study (7 min)}
+                \begin{itemize}
+                    \item \texttt{GDExtension}: \texttt{BDIAgentNative} in \texttt{\_process(delta)}
+                    \item Azioni durative asincrone con \texttt{BDIActionHandle}
+                    \item Plugin Editor ``Zero-Terminal'' e \emph{Cleaning Robot}
+                \end{itemize}
+            \end{exampleblock}
+            \begin{alertblock}{5. Valutazione Sperimentale (5 min)}
+                \begin{itemize}
+                    \item 5 Workbench ($3.400$ run) contro Jason 3.3.0
+                    \item Scalabilità fino a $5.000$ agenti e analisi di \texttt{p95}
+                \end{itemize}
+            \end{alertblock}
+            \begin{block}{6. Conclusioni, Limiti e Future Work (2 min)}
+                \begin{itemize}
+                    \item Risposte a RQ1--RQ3, limiti attuali e sviluppi futuri
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =============================================================================
+\section{1. Contesto e Motivazione}
+% =============================================================================
+
+% --- SLIDE 3 ---
+\begin{frame}{Il Divario tra Game Design Narrativo e Game AI Classica}
+    \begin{columns}[T]
+        \begin{column}{0.50\textwidth}
+            \begin{alertblock}{Game AI Industriale (FSM, BT, GOAP, HTN)}
+                \begin{itemize}
+                    \item Modella l'NPC come un \textbf{selettore reattivo di azioni} a basso livello.
+                    \item FSM: transizioni in $\mathcal{O}(1)$, ma esplosione quadratica $\mathcal{O}(n^2)$ ($n$ = stati).
+                    \item BT / GOAP: rivalutano da zero a ogni tick ($\mathcal{O}(\text{depth})$ o $\mathcal{O}(b^d)$) senza memoria simbolica né impegno (\emph{commitment}) a lungo termine.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Il Paradigma BDI e AgentSpeak(L)}
+                \begin{itemize}
+                    \item \textbf{Beliefs (B):} ciò che l'NPC sa del mondo (fatti e regole di Horn con annotazioni \texttt{[source(...)]}).
+                    \item \textbf{Desires (D):} obiettivi ed eventi in coda ($+!g, +b, -b$).
+                    \item \textbf{Intentions (I):} stack di piani adottati (\texttt{trigger : context <- body}).
+                    \item Ideale per \textbf{narrazione emergente} e permanenza dell'identità.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{6pt}
+    \begin{block}{Il Vincolo Duro dei Videogiochi Real-Time (Frame Budget)}
+        A \textbf{60 FPS} un intero frame dura $\mathbf{16.66\,\text{ms}}$ ($8.33\,\text{ms}$ a \textbf{120 FPS}). Sottratti rendering ($8\text{--}10\,\text{ms}$) e fisica ($2\text{--}4\,\text{ms}$), a \textbf{tutto il sottosistema AI resta solo $\mathbf{1.0\text{--}2.5\,\text{ms}}$ per frame}, senza alcuno stallo.
+    \end{block}
+\end{frame}
+
+% --- SLIDE 4 ---
+\begin{frame}{La Filiera di Ricerca UniGe: Da \emph{Regia} a \emph{VEsNA-ProC++} e \emph{Godot 4}}
+    \centering
+    \includegraphics[width=0.92\linewidth]{../TEXsi/images/RegiaVesnaproGodot.pdf}
+    \vspace{6pt}
+    \begin{columns}[T]
+        \begin{column}{0.32\textwidth}
+            \begin{block}{1. VEsNA \& VEsNA-Pro}
+                Architettura \emph{mind--body} (Jason su JVM $\leftrightarrow$ Unity/Godot via WebSocket/JSON) + propensioni psicologiche (\emph{City 20}).
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{2. Regia (Vassallo, 2026)}
+                DSL narrativo per game designer (\emph{Plots}, \emph{Roles}, \emph{Playbooks}, senza variabili) che transpila in \textbf{AgentSpeak(L)}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{exampleblock}{3. VEsNA-ProC++ (Questa Tesi)}
+                Sostituisce il layer JVM + WebSocket compilando AgentSpeak(L) \textbf{AOT in C++17 nativo} dentro Godot 4.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLIDE 5 ---
+\begin{frame}{Perché Jason (JVM + IPC) Non Regge il Frame Budget Real-Time}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{I 4 Colli di Bottiglia di Jason nei Giochi}
+                \begin{enumerate}
+                    \item \textbf{Pause GC non deterministiche:} migliaia di oggetti temporanei su heap Java $\to$ pause \emph{Stop-The-World}.
+                    \item \textbf{1 Thread OS per Agente:} conflitto e lock contention contro il main loop sincrono \texttt{\_process(delta)} di Godot.
+                    \item \textbf{Interpretazione AST a runtime:} visite polimorfiche ricorsive e hash-map Java.
+                    \item \textbf{Serializzazione IPC testuale (JSON/XML):} C++/C\# non può leggere il binario proprietario JVM (\texttt{ObjectOutputStream}).
+                \end{enumerate}
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.50\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{../TEXsi/images/BdiGameEngineBridgeBottleneck.pdf}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLIDE 6 ---
+\begin{frame}{Le 3 Domande di Ricerca (Research Questions)}
+    \begin{block}{RQ1 — Fedeltà Semantica e Compilazione AOT}
+        È possibile compilare Ahead-Of-Time la semantica operativa di AgentSpeak(L) (annotazioni \texttt{[source(...)]}, unificazione FOL, regole di Horn, NAF \texttt{not}, trigger dinamici) in macchine a stati C++17 tipizzate senza interprete o VM a runtime?
+    \end{block}
+    \begin{exampleblock}{RQ2 — Determinismo Real-Time e Rispetto del Frame Budget}
+        Un runtime BDI nativo in C++17 può eliminare le pause di Garbage Collection e mantenere la latenza cognitiva entro la finestra di $1.0\text{--}2.5\,\text{ms}$ per frame a 60 e 120 FPS?
+    \end{exampleblock}
+    \begin{alertblock}{RQ3 — Scalabilità Data-Oriented ed Efficienza Algoritmica}
+        Quanto migliorano throughput e footprint di memoria combinando layout contigui (\texttt{std::vector}, \texttt{std::variant}) e unificazione \textbf{Union-Find} di Tarjan rispetto a Jason 3.3.0 su sciami fino a $N = 5.000$ agenti?
+    \end{alertblock}
+\end{frame}
+
+% =============================================================================
+\section{2. Pipeline del Transpiler Ahead-Of-Time}
+% =============================================================================
+
+% --- SLIDE 7 ---
+\begin{frame}{Architettura del Transpiler AOT (Python $\to$ C++17)}
+    \begin{columns}[T]
+        \begin{column}{0.44\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{../TEXsi/images/TranspilerPipeline.pdf}
+        \end{column}
+        \begin{column}{0.54\textwidth}
+            \begin{block}{4 Stadi Deterministici a Build-Time}
+                \begin{enumerate}
+                    \item \textbf{\texttt{Grammar.py} (Lark \texttt{LALR(1)}):} parsing lineare $\mathcal{O}(n)$ ($n$ = token in input) senza backtracking.
+                    \item \textbf{\texttt{AgentSpeakToData.py}:} abbassa il parse tree in un AST di dizionari Python tipizzati.
+                    \item \textbf{\texttt{Transpiler.py}:}
+                    \begin{itemize}
+                        \item espansione ricorsiva \texttt{\{ include("...") \}};
+                        \item rinomina wildcard \texttt{\_} $\to$ \texttt{\_\_anon\_k};
+                        \item iniezione \texttt{[source(self)]};
+                        \item \texttt{flatten\_rule\_body} per le regole di Horn.
+                    \end{itemize}
+                    \item \textbf{\texttt{Cpp\_template.py} + \texttt{Plan\_template.j2}:} sintesi C++17 per target \texttt{standalone} o \texttt{godot}.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLIDE 8 ---
+\begin{frame}[fragile]{Da Piano Dichiarativo \texttt{.asl} a Macchina a Stati C++17}
+    \begin{columns}[T]
+        \begin{column}{0.42\textwidth}
+            \textbf{Sorgente AgentSpeak(L) (\texttt{.asl}):}
+\begin{lstlisting}
++!clean_if_dirty : dirty(R) & battery(B) & B > 30 <-
+    move_to(R);
+    clean_room(R);
+    -dirty(R);
+    !inspect_rooms.
+\end{lstlisting}
+            \vspace{4pt}
+            \begin{exampleblock}{Compilazione Coroutine-Like}
+                Il corpo del piano diventa uno \textbf{\texttt{switch(step)}}: ad ogni ciclo esegue \emph{una sola istruzione} e può sospendersi su azioni multi-frame senza bloccare il thread!
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.56\textwidth}
+            \textbf{Classe C++17 Sintetizzata (\texttt{bdi::Plan} subclass):}
+\begin{lstlisting}[language=C++]
+class Plan_clean_if_dirty_1 : public bdi::Plan {
+public:
+  bool match(const Event& ev, Substitution& s) override;
+  bool check_context(const BeliefBase& bb, Substitution& s) override;
+
+  ExecutionStatus execute_step(size_t& step, AgentContext& ctx,
+                               Substitution& s) override {
+    switch (step) {
+      case 0: // Azione esterna durativa move_to(R)
+        if (!ctx.is_action_started()) {
+          ctx.act_on_environment("move_to", {s.apply(Var("R"))});
+          return ExecutionStatus::SUSPENDED;
+        }
+        if (!ctx.is_action_completed())
+          return ExecutionStatus::SUSPENDED;
+        ctx.reset_action_status();
+        step++; return ExecutionStatus::RUNNING;
+      case 1: /* clean_room(R) ... */
+    }
+  }
+  std::unique_ptr<Plan> clone() const override;
+};
+\end{lstlisting}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLIDE 9 ---
+\begin{frame}{Perché è Stato Scartato il Primo Prototipo con SWI-Prolog (\texttt{libswipl})}
+    \begin{table}
+        \centering
+        \footnotesize
+        \begin{tabular}{p{3.2cm} p{5.2cm} p{5.2cm}}
+            \toprule
+            \textbf{Dimensione} & \textbf{Prototipo SWI-Prolog Embedded} & \textbf{Architettura Finale VEsNA-ProC++} \\
+            \midrule
+            \textbf{Strategia} & Interpretazione runtime su WAM esterna & Transpilazione AOT source-to-source in C++17 \\
+            \textbf{Unificazione} & Query WAM via string marshaling & Disjoint-Set in memoria (\texttt{bdi::UnionFind}, $\mathcal{O}(\alpha(n))$) \\
+            \textbf{Gestione Memoria} & Stack WAM + Garbage Collector Prolog & Vettori contigui C++17 + RAII deterministico (Zero GC) \\
+            \textbf{Dipendenze} & Linking dinamico \texttt{libswipl.so / .dll} & Header-first C++17 puro (zero dipendenze esterne) \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+    \begin{alertblock}{Lezione Ingegneristica}
+        Incorporare un motore Prolog tradizionale dentro Godot 4 via GDExtension spostava solo il problema dalla JVM alla WAM di Prolog. La soluzione definitiva è stata re-ingegnerizzare l'intero motore inferenziale in C++17 puro.
+    \end{alertblock}
+\end{frame}
+
+% =============================================================================
+\section{3. Runtime Nativo C++17 (\texttt{CPP\_LIB})}
+% =============================================================================
+
+% --- SLIDE 10 ---
+\begin{frame}{Architettura del Runtime C++17 — Parte 1: Execution \& Deliberation Layer}
+    \centering
+    \includegraphics[width=0.90\linewidth,height=0.78\textheight,keepaspectratio]{../TEXsi/images/BDIClassDiagram_Execution.pdf}
+\end{frame}
+
+% --- SLIDE 11 ---
+\begin{frame}{Architettura del Runtime C++17 — Parte 2: Knowledge, Unification \& SLD Layer}
+    \centering
+    \includegraphics[width=0.78\linewidth,height=0.78\textheight,keepaspectratio]{../TEXsi/images/BDIClassDiagram_Logic.pdf}
+\end{frame}
+
+% --- SLIDE 12 ---
+\begin{frame}{Layout Data-Oriented: \texttt{bdi::Term}, \texttt{bdi::Literal} e Zero-GC (RAII)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Perché \texttt{std::variant} batte le gerarchie OOP}
+                \begin{itemize}
+                    \item \textbf{\texttt{bdi::Term}:} usa \texttt{std::variant} per salvare \emph{inline} per valore numeri (\texttt{double}), atomi/stringhe (con \textbf{Small String Optimization}) e variabili.
+                    \item \textbf{Zero puntatori virtuali (vtable)} e zero allocazioni heap per i termini primitivi.
+                    \item Solo i letterali composti annidati usano \texttt{std::shared\_ptr<const Literal>} immutabile (copia = incremento contatore, deallocazione deterministica via \textbf{RAII}).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.50\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{../TEXsi/images/MemoryLayout.pdf}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLIDE 13 ---
+\begin{frame}{\texttt{bdi::UnionFind}: Unificazione Disjoint-Set in 24 Byte Senza Hash Map}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{alertblock}{Il Collo di Bottiglia del Primo Prototipo}
+                Usare \texttt{std::unordered\_map<string, size\_t>} per mappare i nomi delle variabili pesava $>80$ byte e richiedeva hashing + copia di bucket dinamici sull'heap ad ogni \texttt{ChoicePoint} del backtracking.
+            \end{alertblock}
+            \begin{exampleblock}{La Soluzione Finale: \texttt{std::vector<Node>} (24 Byte)}
+                \begin{itemize}
+                    \item Un piano ha tipicamente \textbf{1--8 variabili}: tutto il vettore entra in \textbf{una singola cache line L1 da 64 byte}!
+                    \item \texttt{find\_id()} fa una scansione lineare in L1 (più veloce dell'hashing!), poi \texttt{find\_set()} opera per indice intero con \textbf{two-pass iterative path compression} in $\mathcal{O}(\alpha(n))$.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{../TEXsi/images/UnionFindArchitecture.pdf}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLIDE 14 ---
+\begin{frame}[fragile]{\texttt{BeliefBase} Indicizzata e Risoluzione SLD Iterativa con \texttt{ChoicePoint}}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{1. \texttt{bdi::BeliefBase} Indicizzata}
+                \begin{itemize}
+                    \item Indicizza i fatti per funtore/arità.
+                    \item Riduce il recupero dei candidati da $\mathcal{O}(B)$ a $\mathcal{O}(\log K + M)$ ($B$ = totale belief, $K$ = predicati distinti, $M$ = match).
+                \end{itemize}
+            \end{block}
+            \begin{exampleblock}{2. \texttt{bdi::ResolutionEngine} Iterativo}
+                \begin{itemize}
+                    \item \textbf{Zero ricorsione sullo stack C++} (impossibile andare in stack overflow su grafi profondi).
+                    \item Supporta \textbf{Standardize Apart}, regole di Horn ricorsive e \textbf{Negation as Failure (\texttt{not})} sotto CWA.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \textbf{Struttura dello Stack di Backtracking:}
+\begin{lstlisting}[language=C++]
+struct ChoicePoint {
+    size_t next_clause_idx;
+    std::vector<Literal> goals;
+    Substitution subst; // 24-byte UnionFind copy!
+};
+\end{lstlisting}
+            \begin{itemize}
+                \item Davanti a più fatti/regole compatibili, salva un \texttt{ChoicePoint} nello stack esplicito.
+                \item Se un ramo fallisce, fa \textbf{\texttt{pop()}}, ripristina in blocco i 24 byte della \texttt{UnionFind} e riprova da \texttt{next\_clause\_idx}.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLIDE 15 ---
+\begin{frame}{Il Ciclo Deterministico \texttt{Agent::reasoningCycle()}}
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \begin{block}{3 Fasi per Singolo Tick}
+                \begin{enumerate}
+                    \item \textbf{Belief \& Mail Ingestion:} processa percezioni e messaggi FIPA-KQML in coda, timbrando automaticamente \texttt{[source(Sender)]}.
+                    \item \textbf{Event \& Plan Selection:} estrae il prossimo \texttt{Event}, filtra i piani con \texttt{match()} e verifica \texttt{check\_context()} via \texttt{ResolutionEngine}.
+                    \item \textbf{Intention Stepping:} fa avanzare l'intenzione attiva di \textbf{un solo step} tramite \texttt{execute\_step()}.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.53\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{../TEXsi/images/ReasoningCycleSequence.pdf}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =============================================================================
+\section{4. Integrazione in Godot 4 via GDExtension e Case Study}
+% =============================================================================
+
+% --- SLIDE 16 ---
+\begin{frame}{Integrazione Nativa in Godot 4 via GDExtension}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{../TEXsi/images/GodotSceneTreeBridge_Scene.pdf}
+        \end{column}
+        \begin{column}{0.50\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{../TEXsi/images/GodotSceneTreeBridge_Core.pdf}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLIDE 17 ---
+\begin{frame}{Il Giro Completo di un'Azione Durativa Sospesa (\texttt{BDIActionHandle})}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Frame $t$: Avvio e Sospensione}
+                \begin{enumerate}
+                    \item \texttt{\_process(delta)} chiama \texttt{reasoningCycle()}.
+                    \item Lo step invoca \texttt{move\_to(kitchen)}.
+                    \item \texttt{BDIAgentNative} crea un \texttt{BDIActionHandle} legato a \texttt{bdi::Intention*} ed emette il segnale Godot \texttt{environment\_action(name, args, handle)}.
+                    \item L'intenzione ritorna \textbf{\texttt{SUSPENDED}} e cede subito il controllo a Godot (60 FPS fluidi!).
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Frame $t+k$: Completamento e Ripresa}
+                \begin{enumerate}\setcounter{enumi}{4}
+                    \item Nei frame $t+1\dots t+k$, GDScript muove lo sprite del robot mentre l'intenzione resta sospesa in $\mathcal{O}(1)$.
+                    \item A fine movimento, GDScript invoca \textbf{\texttt{handle.complete()}} (o \texttt{handle.fail()}).
+                    \item Al frame $t+k+1$, \texttt{execute\_step()} vede \texttt{is\_action\_completed() == true}, resetta i flag e avanza a \textbf{\texttt{step + 1}}!
+                \end{enumerate}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLIDE 18 ---
+\begin{frame}{Workflow ``Zero-Terminal'' nell'Editor Godot 4 e Case Study}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.65\textheight,keepaspectratio]{../TEXsi/images/godot_editor_bdi_plugin.png}
+        \end{column}
+        \begin{column}{0.43\textwidth}
+            \begin{block}{Plugin Editor \& Case Study 2D}
+                \begin{itemize}
+                    \item Bottone \textbf{\texttt{Transpile ASL}} integrato nella toolbar di Godot 4.
+                    \item Due robot autonomi (\texttt{cleaner\_robot.asl} e \texttt{smart\_robot.asl}) che pattugliano, puliscono stanze e gestiscono la ricarica della batteria senza mai bloccare il rendering a 60 FPS.
+                \end{itemize}
+            \end{block}
+            \begin{exampleblock}{Demo Live / Video (3 min)}
+                Esecuzione della simulazione multi-agente e del White-Box Inspector BDI in Godot 4.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =============================================================================
+\section{5. Valutazione Sperimentale (WB1--WB5)}
+% =============================================================================
+
+% --- SLIDE 19 ---
+\begin{frame}{Setup Sperimentale: 5 Workbench ($3.400$ Misurazioni) vs.\ Jason 3.3.0}
+    \begin{block}{Protocollo Sperimentale Ripetibile}
+        $\mathbf{17}$ sub-test (\texttt{WB1.1}--\texttt{WB5.3}) $\times$ $\mathbf{10}$ step di popolazione ($N \in [1, 5000]$) $\times$ $\mathbf{2}$ motori (\emph{VEsNA-ProC++17} vs.\ \emph{Jason 3.3.0} su OpenJDK 25) $\times$ $\mathbf{10}$ run indipendenti (+ 5 warm-up) = \textbf{3.400 misurazioni}.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{itemize}
+                \item \textbf{WB1 (Frame Budget \& Latenza):} fasi isolate e carico misto realistico (\texttt{WB1.5}).
+                \item \textbf{WB2 (Memoria Heap \& RAII):} \texttt{mallinfo2().uordblks} vs heap live Java post-GC.
+                \item \textbf{WB3 (Stress Cognitivo):} $25.000$ belief, grafi SLD a 6 hop, 300 piani, flooding KQML.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{itemize}
+                \item \textbf{WB4 (Unificazione \& Liste):} termini composti profondi e ricorsione \texttt{[Head|Tail]}.
+                \item \textbf{WB5 (Percept Churn \& Multi-Intention):} 10 revisioni sensoriali/frame e scheduling round-robin di 5 intenzioni.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLIDE 20 ---
+\begin{frame}{Risultati WB1.5: Scalabilità nel Frame Budget Real-Time ($N = 1 \dots 5.000$)}
+    \begin{columns}[T]
+        \begin{column}{0.54\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{../TEXsi/images/wb1_frame_budget_scaling.pdf}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \begin{exampleblock}{Numeri Chiave (\texttt{WB1.5} Mixed Tick)}
+                \begin{itemize}
+                    \item \textbf{$N = 1.000$ agenti:}
+                    \begin{itemize}
+                        \item \textbf{VEsNA-ProC++:} $\mathbf{1.035\,\text{ms}}$ (dentro la fetta AI da $1.50\,\text{ms}$!)
+                        \item \textbf{Jason 3.3.0:} $1.748\,\text{ms}$ ($\text{p95} = 3.443\,\text{ms}$, fuori budget AI)
+                    \end{itemize}
+                    \item \textbf{$N = 5.000$ agenti:}
+                    \begin{itemize}
+                        \item \textbf{VEsNA-ProC++:} $\mathbf{4.718\,\text{ms}}$ ($\text{p95} = \mathbf{4.992\,\text{ms}}$, rispetta sia 60 FPS che 120 FPS!)
+                        \item \textbf{Jason 3.3.0:} $8.055\,\text{ms}$ ($\text{p95} = 12.555\,\text{ms}$, sfora i 120 FPS)
+                    \end{itemize}
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLIDE 21 ---
+\begin{frame}{Risultati WB2--WB5: Memoria Heap e Speedup Globale}
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{../TEXsi/images/wb2_memory_scaling.pdf}
+            \footnotesize\textbf{WB2:} Footprint deterministico e deallocazione istantanea RAII.
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{../TEXsi/images/global_speedup_by_workbench.pdf}
+            \footnotesize\textbf{Speedup C++17 vs Jason:} fino a $\mathbf{67.1\times}$ (step piano) e $\mathbf{147.2\times}$ (multi-intenzione).
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLIDE 22 ---
+\begin{frame}{Sintesi dei Guadagni Prestazionali (Tabella Comparativa)}
+    \begin{table}
+        \centering
+        \footnotesize
+        \begin{tabular}{l r r c}
+            \toprule
+            \textbf{Benchmark ($N_1 / N_2$ agenti)} & \textbf{Jason 3.3.0} & \textbf{VEsNA-ProC++17} & \textbf{Speedup C++} \\
+            \midrule
+            Plan Step + Belief Mutation (1 / 5000) & $0.0321$ / $4.734\,\text{ms}$ & $0.0005$ / $1.019\,\text{ms}$ & $\mathbf{2.6\times \text{--} 67.1\times}$ \\
+            Mixed Frame Tick \texttt{WB1.5} (1000 / 5000) & $1.748$ / $8.055\,\text{ms}$ & $1.035$ / $4.718\,\text{ms}$ & $\mathbf{1.3\times \text{--} 22.3\times}$ \\
+            6-Hop SLD Resolution \texttt{WB3.2} (1 / 5000) & $0.235$ / $138.59\,\text{ms}$ & $0.0088$ / $21.42\,\text{ms}$ & $\mathbf{5.9\times \text{--} 26.8\times}$ \\
+            50-Plan Library Scan \texttt{WB3.3} (5000) & $53.55\,\text{ms}$ & $13.11\,\text{ms}$ & $\mathbf{3.2\times \text{--} 27.3\times}$ \\
+            Nested Compound Unify \texttt{WB4.1} (1 / 1000) & $0.170$ / $23.65\,\text{ms}$ & $0.014$ / $9.03\,\text{ms}$ & $\mathbf{2.6\times \text{--} 12.1\times}$ \\
+            Recursive \texttt{[H|T]} Ops \texttt{WB4.2} (1 / 5000) & $0.220$ / $13.89\,\text{ms}$ & $0.0049$ / $10.22\,\text{ms}$ & $\mathbf{1.2\times \text{--} 44.7\times}$ \\
+            Percept Churn \texttt{WB5.1} (100 / 5000) & $6.93$ / $320.90\,\text{ms}$ & $1.00$ / $48.35\,\text{ms}$ & $\mathbf{5.6\times \text{--} 25.7\times}$ \\
+            Multi-Intention RR \texttt{WB5.2} (100 / 5000) & $0.511$ / $39.80\,\text{ms}$ & $0.038$ / $2.92\,\text{ms}$ & $\mathbf{10.1\times \text{--} 147.2\times}$ \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+% =============================================================================
+\section{6. Conclusioni, Limiti e Sviluppi Futuri}
+% =============================================================================
+
+% --- SLIDE 23 ---
+\begin{frame}{Analisi Critica dei Limiti Attuali}
+    \begin{alertblock}{1. Assenza di Modifica Dinamica della Plan Library a Runtime}
+        Poiché i piani sono compilati AOT in classi C++17 statiche, non sono supportate primitive di meta-programmazione a runtime come \texttt{.add\_plan} o \texttt{tellHow} (accettabile nei giochi commerciali dove i piani degli NPC sono definiti a build-time).
+    \end{alertblock}
+    \begin{block}{2. Notifica Esplicita di Fine Azione Lato Godot}
+        \texttt{BDIActionHandle} gestisce la sospensione asincrona, ma \textbf{spetta esplicitamente allo sviluppatore dell'ambiente in Godot} rilevare quando l'azione fisica termina e invocare \texttt{handle.complete()} o \texttt{handle.fail()}.
+    \end{block}
+    \begin{exampleblock}{3. Perimetro della Valutazione rispetto a Scenari Completi VEsNA-Pro}
+        I benchmark validano il runtime su 5 workbench sintetici fino a $5.000$ agenti e sul case study 2D in Godot 4; manca ancora il porting end-to-end di un intero MAS narrativo complesso preesistente di \emph{VEsNA-Pro / Regia} con il suo ambiente di gioco completo.
+    \end{exampleblock}
+\end{frame}
+
+% --- SLIDE 24 ---
+\begin{frame}{Conclusioni e Sviluppi Futuri}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Risposte alle Research Questions}
+                \begin{itemize}
+                    \item \textbf{RQ1:} Compilazione AOT completa di AgentSpeak(L) in macchine a stati C++17 con zero VM.
+                    \item \textbf{RQ2:} $1.000$ agenti in $1.035\,\text{ms}$ e $5.000$ in $4.718\,\text{ms}$ con zero pause GC.
+                    \item \textbf{RQ3:} \texttt{UnionFind} da 24 byte e layout contigui portano speedup fino a $147.2\times$ rispetto a Jason 3.3.0.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Sviluppi Futuri (Future Work)}
+                \begin{enumerate}
+                    \item \textbf{Validazione End-to-End su VEsNA-Pro / Regia:} transpilazione di un intero scenario narrativo preesistente con propensioni psicologiche.
+                    \item \textbf{Parallelismo su \texttt{WorkerThreadPool}:} distribuzione dei tick BDI su più core CPU per $10.000\text{--}50.000$ agenti.
+                    \item \textbf{Coroutine Native C++20 e Rete Binaria:} \texttt{co\_await} diretto su \texttt{BDIActionHandle} e FIPA-KQML multiplayer.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{8pt}
+    \centering
+    \Large \textbf{Grazie per l'attenzione! — Domande?}
+\end{frame}
+
+% =============================================================================
+\appendix
+\section*{Slide di Backup (Domande della Commissione)}
+% =============================================================================
+
+% --- BACKUP 1 ---
+\begin{frame}{[Backup 1] Perché \texttt{p95} Supera $\mu + \sigma$ nella Tabella 8.2?}
+    \begin{block}{Spiegazione Statistica ($\mu \pm \sigma$ vs.\ Percentili di Coda)}
+        \begin{itemize}
+            \item Nelle colonne \texttt{C++ (ms)} e \texttt{Java (ms)} è riportato $\mu \pm \sigma$ (media campionaria $\pm$ \textbf{una deviazione standard}), \emph{non} l'intervallo minimo--massimo!
+            \item \emph{Solo come ordine di grandezza} (distribuzione normale, campione grande):
+            \[
+                \mu + 1\sigma \approx \textbf{84° percentile (\texttt{p84})}, \qquad \textbf{95° percentile (\texttt{p95})} \approx \mu + 1.645\sigma
+            \]
+            \item \textbf{Verifica numerica a $N = 5.000$ in C++:}
+            \[
+                \mu = 4.7177\,\text{ms},\; \sigma = 0.2083\,\text{ms} \implies \mu + 1\sigma = 4.9260\,\text{ms} < \text{p95} = 4.9915\,\text{ms} \quad (\mu + 1.645\sigma \approx 5.06\,\text{ms})
+            \]
+            \item \textbf{Come è calcolato \texttt{p95}:} sui $10$ tempi dei run, con interpolazione lineare; con $R=10$ cade tra i due run più lenti, quindi è un valore quasi-massimo (lettura: peggior caso tipico, non stima precisa di percentile).
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% --- BACKUP 2 ---
+\begin{frame}{[Backup 2] Percezioni Push (\texttt{Area3D}) vs.\ Line-of-Sight con BVH / Octree}
+    \begin{block}{Quando i Soli Segnali Push di Godot Non Bastano}
+        \begin{itemize}
+            \item I segnali \texttt{Area3D} scattano solo all'\emph{ingresso} o all'\emph{uscita} da un volume.
+            \item \textbf{Scenario Guardia + Pilastro:} il giocatore entra nel cono visivo (\texttt{+player\_in\_range}), ma poi si nasconde dietro un pilastro \emph{restando dentro il cono}: non scatta alcun segnale di uscita!
+            \item Serve quindi affiancare ai trigger \emph{push} dei \textbf{raycast on-demand} accelerati da \textbf{BVH trees} (\emph{Bounding Volume Hierarchy}, Kay \& Kajiya 1986, Ericson 2004) o \textbf{Octrees} (Meagher 1982), che scartano i volumi non intersecati riducendo il costo del raggio da $\mathcal{O}(K)$ a $\mathcal{O}(\log K)$ ($K$ = ostacoli nella scena).
+            \item \emph{Nota:} è un compromesso del layer sensoriale del game engine, non un limite del transpiler VEsNA-ProC++.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% --- BACKUP 3 ---
+\begin{frame}{[Backup 3] Tassonomia Comparativa e Complessità Decisionale}
+    \begin{table}
+        \centering
+        \scriptsize
+        \begin{tabular}{l l l l l l}
+            \toprule
+            \textbf{Paradigma} & \textbf{Logica} & \textbf{Unificazione} & \textbf{Decision Cost} & \textbf{GC} & \textbf{IPC} \\
+            \midrule
+            FSM / HFSM & Proposizionale & Nessuna & $\mathcal{O}(1)$ & None & Zero \\
+            Behavior Trees & Proposizionale & Nessuna & $\mathcal{O}(\text{depth})$ & None & Zero \\
+            GOAP / HTN & Proposizionale & Nessuna & $\mathcal{O}(b^d)$ / $\mathcal{O}(m)$ & None & Zero \\
+            Jason (JVM Bridge) & FOL (AgentSpeak(L)) & Sintattica ($\mathcal{O}(n^2)$) & $\mathcal{O}(|P| \cdot \text{Cost}(U))$ & Frequent & High \\
+            LightBDI (C++) & FOL (Dinamica) & Runtime ($\mathcal{O}(n)$) & $\mathcal{O}(|P| \cdot \text{Cost}(U))$ & None & Zero \\
+            \textbf{VEsNA-ProC++} & \textbf{FOL (AgentSpeak(L))} & \textbf{Union-Find ($\mathcal{O}(n\alpha(n))$)} & $\mathbf{\mathcal{O}(|P| \cdot n\alpha(n))}$ & \textbf{None (RAII)} & \textbf{Zero} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+    \footnotesize Dove $n$ = dimensione del termine, $|P|$ = piani applicabili, $b$ = branching factor, $d$ = profondità ricerca, $m$ = metodi HTN.
+\end{frame}
+
+% --- BACKUP 4 ---
+\begin{frame}{[Backup 4] Pipeline Parallela Futura su \texttt{WorkerThreadPool} di Godot}
+    \centering
+    \includegraphics[width=0.78\linewidth,height=0.75\textheight,keepaspectratio]{../TEXsi/images/ParallelJobPipeline.pdf}
+\end{frame}
+
+\end{document}

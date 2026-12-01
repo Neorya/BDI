@@ -1,7 +1,7 @@
 \chapter{Architecture}
 \label{ch:architecture}
 
-This chapter presents the system architecture of the \emph{VESNAPRO C++} framework. It details the fundamental design choices guiding the two core components of the project: the algorithmic reasoning logic and the structural organization of the native data structures and classes. 
+This chapter presents the system architecture of the \emph{VEsNA-ProC++} framework. It details the fundamental design choices guiding the two core components of the project: the algorithmic reasoning logic and the structural organization of the native data structures and classes. 
 
 For each major architectural decision, a technical rationale is provided, explaining the motivations behind the design and highlighting the specific advantages in execution performance, deterministic predictability, and memory safety.
 
@@ -10,7 +10,7 @@ The discussion is structured as follows. First, we examine the initial architect
 \section{The Embedded SWI-Prolog Prototype}
 \label{sec:arc:evolution}
 
-Before detailing the AOT transpilation pipeline and the native runtime engine, it is essential to understand the architectural evolution and the preliminary prototype that led to the final design of \emph{VESNAPRO C++}. Building an autonomous agent engine grounded in the BDI paradigm requires robust first-order logic facilities: term representations, pattern matching, unification of logical variables, and context evaluation over a dynamic belief base.
+Before detailing the AOT transpilation pipeline and the native runtime engine, it is essential to understand the architectural evolution and the preliminary prototype that led to the final design of \emph{VEsNA-ProC++}. Building an autonomous agent engine grounded in the BDI paradigm requires robust first-order logic facilities: term representations, pattern matching, unification of logical variables, and context evaluation over a dynamic belief base.
 
 \subsection{Embedding SWI-Prolog via C++ APIs}
 \label{subsec:arc:swi_prolog_prototype}
@@ -59,13 +59,13 @@ Although this hybrid approach leveraged a proven First-Order Logic deduction eng
 
 These empirical findings demonstrated that embedding a general-purpose logic interpreter at runtime is fundamentally mismatched with the determinism and performance constraints of high-frequency virtual environments. 
 
-Consequently, the architecture of \emph{VESNAPRO C++} was completely reconceptualized around two foundational principles:
+Consequently, the architecture of \emph{VEsNA-ProC++} was completely reconceptualized around two foundational principles:
 \begin{enumerate}
     \item \textbf{AOT Plan Specialization:} Rather than interpreting AgentSpeak(L) plans dynamically through an external logic runtime, an offline Python transpiler compiles each declarative plan directly into native, strongly typed C++ classes. Rule parsing, AST normalization, and state-machine generation are executed once at build time.
     \item \textbf{Autonomous, Header-First Native BDI Core:} The entire reasoning machinery was re-engineered in pure C++17 with zero external runtime dependencies. Epistemic memory is maintained in a functor-indexed associative container (\texttt{bdi::BeliefBase}), variable binding uses an iterative disjoint-set data structure (\texttt{bdi::UnionFind}) executing in near $\mathcal{O}(1)$ time \autocite{tarjan1975unionfind}, and SLD resolution is performed directly in-place without string allocations.
 \end{enumerate}
 
-\Cref{tab:arc:swi_vs_vesnapro} summarizes the architectural comparison between the initial exploratory SWI-Prolog prototype and the final \emph{VESNAPRO C++} design.
+\Cref{tab:arc:swi_vs_vesnapro} summarizes the architectural comparison between the initial exploratory SWI-Prolog prototype and the final \emph{VEsNA-ProC++} design.
 
 \begin{table}[H]
     \centering 
@@ -73,7 +73,7 @@ Consequently, the architecture of \emph{VESNAPRO C++} was completely reconceptua
     \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} X X}
         \toprule
         \rowcolor{tableheader}
-        Dimension & SWI-Prolog Prototype & VESNAPRO C++ Native \\
+        Dimension & SWI-Prolog Prototype & VEsNA-ProC++ Native \\
         \midrule
         Compilation Strategy & Runtime interpretation via embedded WAM & AOT source-to-source transpilation \\
         \midrule[0.2pt]
@@ -92,7 +92,7 @@ Consequently, the architecture of \emph{VESNAPRO C++} was completely reconceptua
         Godot 4 Integration  & Foreign ABI wrappers, linking conflicts & Native GDExtension shared library with zero wrappers \\
         \bottomrule
     \end{tabularx}
-    \caption{SWI-Prolog prototype vs.\ \emph{VESNAPRO C++} native architecture.}
+    \caption{SWI-Prolog prototype vs.\ \emph{VEsNA-ProC++} native architecture.}
     \label{tab:arc:swi_vs_vesnapro}
 \end{table}
 
@@ -116,10 +116,10 @@ In the second stage, \emph{Semantic Analysis and IR}, the raw AST is traversed t
 
 In the third stage, \emph{Template-Driven Code Generation}, the normalized IR is rendered into native C++17 source and header files using the Jinja2 templating engine. Each declarative plan is synthesized into a dedicated C++ class encapsulating a deterministic step-by-step state machine. By resolving pattern-matching dispatch and AST traversal at compile time, the generated code eliminates runtime interpretation overhead, allowing the agent logic to execute within microsecond deadlines.
 
-\section{VESNAPRO C++ Engine Architecture}
+\section{VEsNA-ProC++ Engine Architecture}
 \label{sec:arc:engine}
 
-The runtime engine of \emph{VESNAPRO C++} is designed as an autonomous, header-first C++17 library organized around an object-oriented class hierarchy. Unlike classical cognitive architectures that require a JVM or an interpreted scripting runtime, the engine compiles directly into native machine code. This native design guarantees deterministic memory layouts, predictable instruction pipelines, and low-overhead in-process interoperation with modern game engines.
+The runtime engine of \emph{VEsNA-ProC++} is designed as an autonomous, header-first C++17 library organized around an object-oriented class hierarchy. Unlike classical cognitive architectures that require a JVM or an interpreted scripting runtime, the engine compiles directly into native machine code. This native design guarantees deterministic memory layouts, predictable instruction pipelines, and low-overhead in-process interoperation with modern game engines.
 
 To establish architectural clarity and engineering foundations, this section analyzes the engine across three structural dimensions: the core class hierarchy and domain responsibilities, the software design patterns governing agent state and concurrency, and the formal deductive algorithms powering first-order logic unification and SLD resolution.
 
@@ -182,7 +182,7 @@ The central orchestrator of the runtime is the \texttt{bdi::Agent} class, which 
     
     \item \textbf{\texttt{bdi::Literal}:} Represents a formal first-order predicate atom, serving as the foundational semantic unit for beliefs in the \texttt{BeliefBase}, trigger events in the event queue, and sub-goals within plans. A \texttt{Literal} encapsulates a predicate functor name (\texttt{std::string}), an ordered vector of argument terms (\texttt{std::vector<Term>}), and an optional list of bracketed annotations (\texttt{std::vector<Term>}). These annotations enable epistemic meta-knowledge, such as tracking knowledge provenance (e.g., \texttt{[source(percept)]}) or confidence degrees, without altering the predicate's formal arity.
     
-    \item \textbf{\texttt{bdi::Substitution} (\texttt{bdi::UnionFind}):} Encapsulates the variable binding environment and equivalence classes produced during First-Order Logic unification and SLD resolution. Unlike classical symbolic interpreters that recursively duplicate deep associative mapping tables across derivation steps, \emph{VESNAPRO C++} aliases \texttt{Substitution} to \texttt{bdi::UnionFind}, a Disjoint-Set data structure implementing two-pass iterative path compression. While initial development prototypes paired the Disjoint-Set with an auxiliary \texttt{std::unordered\_map} for variable name resolution, the architecture was refined into a flat, hash-free contiguous vector of only $24\,\text{bytes}$ (as detailed in \Cref{subsec:impl:unionfind}). By storing variables in cache-aligned contiguous memory and performing in-place dereferencing, it resolves variable equivalence chains in near constant time $\mathcal{O}(1)$ in practice \autocite{tarjan1975unionfind}, eliminating dynamic heap allocations and fragmentation during choice-point branching.
+    \item \textbf{\texttt{bdi::Substitution} (\texttt{bdi::UnionFind}):} Encapsulates the variable binding environment and equivalence classes produced during First-Order Logic unification and SLD resolution. Unlike classical symbolic interpreters that recursively duplicate deep associative mapping tables across derivation steps, \emph{VEsNA-ProC++} aliases \texttt{Substitution} to \texttt{bdi::UnionFind}, a Disjoint-Set data structure implementing two-pass iterative path compression. While initial development prototypes paired the Disjoint-Set with an auxiliary \texttt{std::unordered\_map} for variable name resolution, the architecture was refined into a flat, hash-free contiguous vector of only $24\,\text{bytes}$ (as detailed in \Cref{subsec:impl:unionfind}). By storing variables in cache-aligned contiguous memory and performing in-place dereferencing, it resolves variable equivalence chains in near constant time $\mathcal{O}(1)$ in practice \autocite{tarjan1975unionfind}, eliminating dynamic heap allocations and fragmentation during choice-point branching.
 \end{itemize}
 \noindent
 Beyond the individual responsibilities of these abstractions, the overall runtime organization is governed by two fundamental architectural principles designed to maximize decoupling, memory safety, and deterministic execution:
@@ -191,7 +191,7 @@ Beyond the individual responsibilities of these abstractions, the overall runtim
     \item \textbf{Composition and Exclusive Ownership:} The top-level \texttt{bdi::Agent} exercises sole ownership over its \texttt{BeliefBase}, event queues, plan catalog, and active intentions through \texttt{std::unique\_ptr}, guaranteeing deterministic deallocation upon destruction.
 \end{itemize}
 
-The complete UML class diagram of the \emph{VESNAPRO C++} core architecture and its \texttt{GDExtension} bindings is shown in \Cref{fig:bdi_engine_uml}.
+The complete UML class diagram of the \emph{VEsNA-ProC++} core architecture and its \texttt{GDExtension} bindings is shown in \Cref{fig:bdi_engine_uml}.
 
 \begin{figure}[H]
     \centering
@@ -210,13 +210,13 @@ The complete UML class diagram of the \emph{VESNAPRO C++} core architecture and 
 \subsection{Architectural Design Patterns}
 \label{subsec:arc:patterns}
 
-To satisfy the strict performance and determinism requirements of real-time virtual simulations, \emph{VESNAPRO C++} incorporates several classic software design patterns into its core architecture:
+To satisfy the strict performance and determinism requirements of real-time virtual simulations, \emph{VEsNA-ProC++} incorporates several classic software design patterns into its core architecture:
 
 \begin{enumerate}
     \item \textbf{The Prototype Pattern:}
     In declarative BDI architectures, multiple concurrent intentions may execute instances of the same procedural plan simultaneously. If active intentions directly referenced shared plan instances stored within the agent's plan library (\texttt{plan\_library}), concurrent executions would corrupt the plan's internal state machine step counter and overwrite local variable binding environments.
     
-    To guarantee complete isolation without incurring the performance penalty of runtime dynamic recompilation or AST interpretation, \emph{VESNAPRO C++} adopts the \textbf{Prototype Pattern}. The abstract base class \texttt{bdi::Plan} specifies an abstract cloning method alongside its procedural execution hooks:
+    To guarantee complete isolation without incurring the performance penalty of runtime dynamic recompilation or AST interpretation, \emph{VEsNA-ProC++} adopts the \textbf{Prototype Pattern}. The abstract base class \texttt{bdi::Plan} specifies an abstract cloning method alongside its procedural execution hooks:
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -253,7 +253,7 @@ public:
     This produces an independent, deep-copied instance of the plan featuring its own dedicated step index and variable scope. The cloned instance is immediately wrapped within a \texttt{std::unique\_ptr} and transferred via move semantics into a newly allocated \texttt{Intention}, enforcing complete thread-safe isolation.
 
     \item \textbf{The Finite State Machine (Coroutine) Pattern:}
-    \emph{VESNAPRO C++} models plan execution using the \textbf{State Pattern}, realizing lightweight, stackless cooperative coroutines. The body of each generated plan is transformed by the transpiler into a deterministic discrete FSM. On each deliberative tick, the active plan advances by a single step and returns an explicit execution status code:
+    \emph{VEsNA-ProC++} models plan execution using the \textbf{State Pattern}, realizing lightweight, stackless cooperative coroutines. The body of each generated plan is transformed by the transpiler into a deterministic discrete FSM. On each deliberative tick, the active plan advances by a single step and returns an explicit execution status code:
     \begin{itemize}
         \item \texttt{RUNNING}: The step was executed successfully; the plan requires further execution steps in future ticks.
         \item \texttt{SUCCESS}: The final step executed successfully; the plan is fully completed.
@@ -316,7 +316,7 @@ public:
     
     If an agent were to block while waiting for an external physical action to conclude, the entire host game loop would freeze. Conversely, simply dropping the plan would lose the agent's intentional commitment.
     
-    To solve this temporal mismatch, \emph{VESNAPRO C++} implements the \textbf{Action Handle Pattern}:
+    To solve this temporal mismatch, \emph{VEsNA-ProC++} implements the \textbf{Action Handle Pattern}:
     \begin{itemize}
         \item When an intention step requests an external gameplay action, the agent issues an asynchronous request to the host game engine and receives an associated \emph{Action Handle}.
         \item The intention is set to the \texttt{SUSPENDED} state, releasing CPU execution time back to the scheduler.
@@ -384,7 +384,7 @@ When unifying deep compound terms, these engines recursively duplicate term stru
 objects on the heap. 
 In a real-time game simulation running at 60 FPS, continuously allocating and discarding substitution maps triggers frequent memory fragmentation and severe Garbage Collection latency spikes.
 
-To overcome this bottleneck, \emph{VESNAPRO C++} implements first-order unification using an adapted version of \textbf{Tarjan's Disjoint-Set Union-Find algorithm} with path compression (\texttt{bdi::UnionFind}). By representing variable equivalence classes directly within a compact structure, variable binding and dereferencing achieve near-constant amortized time complexity $\mathcal{O}(\alpha(n))$ \autocite{tarjan1975unionfind}, where $n$ is the number of variables in the substitution.
+To overcome this bottleneck, \emph{VEsNA-ProC++} implements first-order unification using an adapted version of \textbf{Tarjan's Disjoint-Set Union-Find algorithm} with path compression (\texttt{bdi::UnionFind}). By representing variable equivalence classes directly within a compact structure, variable binding and dereferencing achieve near-constant amortized time complexity $\mathcal{O}(\alpha(n))$ \autocite{tarjan1975unionfind}, where $n$ is the number of variables in the substitution.
 
 Within this structure, logic variables are represented as discrete integer node identifiers within a contiguous vector:
 \begin{equation}
@@ -453,7 +453,7 @@ The engine provides native support for default negation via the \textbf{NAF} rul
     \item Under the Closed-World Assumption, if the sub-proof of $P$ finitely fails (exhausting all resolution paths without finding a substitution), the premise $\text{not } P$ succeeds with the current substitution unmodified.
     \item Conversely, if $P$ succeeds, the negated branch fails immediately, triggering backtracking.
 \end{itemize}
-By coupling iterative SLD resolution with Union-Find unification, \emph{VESNAPRO C++} achieves robust First-Order Horn-clause expressiveness with deterministic memory consumption and sub-millisecond execution times.
+By coupling iterative SLD resolution with Union-Find unification, \emph{VEsNA-ProC++} achieves robust First-Order Horn-clause expressiveness with deterministic memory consumption and sub-millisecond execution times.
 
 \section{Reasoning Cycle Design}
 \label{sec:arc:reasoning_cycle}
@@ -489,14 +489,14 @@ These three phases execute cyclically, ensuring a deterministic balance between 
 \section{Memory Management and Data-Oriented Architecture}
 \label{sec:arc:mm}
 
-Memory architecture and resource management represent core pillars of \emph{VESNAPRO C++}. While the theoretical foundations of modern cache hierarchies, the memory wall, and DOD are formalized in Section~\ref{sec:bg:dod}, this section examines their concrete architectural realization within the native C++ runtime \autocite{acton2014dod,fabian2018dod}. 
+Memory architecture and resource management represent core pillars of \emph{VEsNA-ProC++}. While the theoretical foundations of modern cache hierarchies, the memory wall, and DOD are formalized in Section~\ref{sec:bg:dod}, this section examines their concrete architectural realization within the native C++ runtime \autocite{acton2014dod,fabian2018dod}. 
 
 In interactive real-time simulations, unconstrained heap allocations and non-deterministic reclamation introduce severe frame latency spikes and memory fragmentation. To guarantee deterministic execution and sustained high throughput across hundreds of concurrent agents, the engine translates data-oriented principles into practical C++ architectural structures.
 
 \subsection{Contiguous Buffers vs. Object Graphs}
 \label{subsec:arc:dod_layout}
 
-A fundamental architectural divergence between \emph{VESNAPRO C++} and conventional academic BDI platforms lies in the physical organization of mental state and logical terms.
+A fundamental architectural divergence between \emph{VEsNA-ProC++} and conventional academic BDI platforms lies in the physical organization of mental state and logical terms.
 
 Java-based platforms such as Jason construct complex, deeply nested object graphs across the managed JVM heap:
 \begin{itemize}
@@ -505,7 +505,7 @@ Java-based platforms such as Jason construct complex, deeply nested object graph
     \item Transient substitution tables generated during unification allocate millions of short-lived objects per second, inevitably triggering non-deterministic Stop-the-World garbage collection pauses.
 \end{itemize}
 
-\emph{VESNAPRO C++} replaces managed pointer graphs with a \textbf{Data-Oriented} memory layout tailored for modern microprocessors \autocite{acton2014dod,drepper2007memory}, as visually contrasted in \Cref{fig:arc:memory_layout}:
+\emph{VEsNA-ProC++} replaces managed pointer graphs with a \textbf{Data-Oriented} memory layout tailored for modern microprocessors \autocite{acton2014dod,drepper2007memory}, as visually contrasted in \Cref{fig:arc:memory_layout}:
 \begin{itemize}
     \item \textbf{Flat Vectorization:} Logical terms, variable bindings, and plan execution steps are packed into contiguous memory blocks (\texttt{std::vector} and contiguous arrays).
     \item \textbf{Spatial Locality and Cache Efficiency:} Storing data sequentially in contiguous memory blocks maximizes CPU spatial locality, allowing successive elements to reside within the same cache lines and significantly reducing pipeline stalls during unification and belief retrieval compared to pointer-chasing graphs.
@@ -515,7 +515,7 @@ Java-based platforms such as Jason construct complex, deeply nested object graph
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{images/MemoryLayout.pdf}
-    \caption{Managed OOP pointer graphs vs.\ \emph{VESNAPRO C++} contiguous memory layout.}
+    \caption{Managed OOP pointer graphs vs.\ \emph{VEsNA-ProC++} contiguous memory layout.}
     \label{fig:arc:memory_layout}
 \end{figure}
 
@@ -535,7 +535,7 @@ When an intention completes execution (reaching either \texttt{ExecutionStatus::
 
 Within declarative frameworks, terms can dynamically represent distinct types such as integers, floating-point values, strings, or unbound logical variables. Traditional symbolic interpreters frequently allocate these variants as individual polymorphic nodes on the heap, triggering continuous allocation overhead.
 
-In contrast, \emph{VESNAPRO C++} encapsulates all term representations within \texttt{bdi::Term} using \texttt{std::variant}. An \texttt{std::variant} acts as a type-safe tagged union that reserves a contiguous stack-allocated buffer sized to accommodate its largest alternative type. Scalar types (integers, floats, booleans) and short string symbols are stored directly in-place without dynamic heap calls, significantly improving data locality and CPU cache utilization during unification and resolution.
+In contrast, \emph{VEsNA-ProC++} encapsulates all term representations within \texttt{bdi::Term} using \texttt{std::variant}. An \texttt{std::variant} acts as a type-safe tagged union that reserves a contiguous stack-allocated buffer sized to accommodate its largest alternative type. Scalar types (integers, floats, booleans) and short string symbols are stored directly in-place without dynamic heap calls, significantly improving data locality and CPU cache utilization during unification and resolution.
 
 \subsubsection{Small String Optimization}
 
@@ -549,7 +549,7 @@ When an atomic symbol or functor name fits within this capacity, no heap allocat
 The architectural combination of Data-Oriented memory layout, deterministic RAII ownership, and in-place tagged unions directly translates into key strategic advantages for commercial and enterprise production:
 
 \begin{itemize}
-    \item \textbf{Massive Agent Concurrency and Infrastructure Cost Reduction:} In enterprise-scale simulations, such as defense training environments, digital twins, urban mobility networks, and large-scale video game worlds, systems must simulate populations of thousands of autonomous cognitive agents simultaneously. Managed academic platforms exhaust memory and CPU bandwidth with only hundreds of agents, forcing organizations to deploy expensive, multi-node cloud clusters. By maximizing computational density and data locality, \emph{VESNAPRO C++} is expected to allow large agent populations (we measured up to 1,000 agents) to execute concurrently on a single commodity node, potentially lowering cloud hosting and infrastructure expenses.
+    \item \textbf{Massive Agent Concurrency and Infrastructure Cost Reduction:} In enterprise-scale simulations, such as defense training environments, digital twins, urban mobility networks, and large-scale video game worlds, systems must simulate populations of thousands of autonomous cognitive agents simultaneously. Managed academic platforms exhaust memory and CPU bandwidth with only hundreds of agents, forcing organizations to deploy expensive, multi-node cloud clusters. By maximizing computational density and data locality, \emph{VEsNA-ProC++} is expected to allow large agent populations (we measured up to 1,000 agents) to execute concurrently on a single commodity node, potentially lowering cloud hosting and infrastructure expenses.
     
     \item \textbf{Compatibility with Commercial ECS Engines:} Modern commercial game engines have decisively standardized around data-oriented models, such as Unity's DOTS and Unreal Engine's Mass Entity System \autocite{fabian2018dod}. Designing the cognitive core with data-oriented layouts facilitates zero-copy memory interoperability with host game engines, avoiding data serialization layers and the heavy FFI overhead inherent to external JVM processes.
 
@@ -565,7 +565,7 @@ A critical requirement for cognitive architectures operating inside interactive 
 
 Traditional BDI platforms (such as standalone JVM-based engines) run reasoning loops in unmanaged background threads or rely on blocking calls, which introduce thread contention, non-deterministic scheduling latency, and visual stuttering.
 
-To ensure deterministic real-time compatibility, \emph{VESNAPRO C++} integrates natively with game engines through three core architectural mechanisms:
+To ensure deterministic real-time compatibility, \emph{VEsNA-ProC++} integrates natively with game engines through three core architectural mechanisms:
 
 \subsection{Tick Synchronization and Cooperative Slicing}
 
@@ -577,7 +577,7 @@ During each frame tick, the node delegates execution to \texttt{bdi::Agent::reas
 
 In classical BDI logic, actions are formalized as instantaneous state transitions. In video games, however, most external actions are \emph{durative} and span across multiple frames or seconds (e.g., walking along a navigation path, playing an animation, or awaiting a collision trigger). If an agent blocked its execution thread waiting for an in-game action to complete, the entire game engine would freeze.
 
-To resolve this timing difference, \emph{VESNAPRO C++} introduces the \textbf{Action Handle Pattern}:
+To resolve this timing difference, \emph{VEsNA-ProC++} introduces the \textbf{Action Handle Pattern}:
 \begin{enumerate}
     \item When an intention step executes an external gameplay action (e.g., \texttt{moveTo(X, Y)}), the native engine instantiates a \texttt{BDIActionHandle} object and transitions the intention's state to \texttt{ExecutionStatus::SUSPENDED}.
     \item The agent emits a deferred Godot signal (\texttt{action\_requested}) carrying the action functor, parameters, and the handle reference, immediately returning control to the game loop.
@@ -590,12 +590,12 @@ To resolve this timing difference, \emph{VESNAPRO C++} introduces the \textbf{Ac
 
 Traditional agent systems often poll the global environmental state at the beginning of each cycle to refresh their beliefs. In complex game scenes with hundreds of entities, global polling incurs quadratic computational overhead and causes continuous cache thrashing.
 
-\emph{VESNAPRO C++} substitutes polling with a \textbf{signal-driven, push-based perception model}. Game engine spatial sensors (such as \texttt{Area3D} collision zones or line-of-sight raycasts) connect their native signals directly to the agent node. Environmental changes are converted into strongly typed \texttt{bdi::Event} instances only when physical state transitions occur. These events are placed into the agent's thread-safe event queue, ensuring that the belief base remains synchronized with the physical game state with zero overhead during idle frames.
+\emph{VEsNA-ProC++} substitutes polling with a \textbf{signal-driven, push-based perception model}. Game engine spatial sensors (such as \texttt{Area3D} collision zones or line-of-sight raycasts) connect their native signals directly to the agent node. Environmental changes are converted into strongly typed \texttt{bdi::Event} instances only when physical state transitions occur. These events are placed into the agent's thread-safe event queue, ensuring that the belief base remains synchronized with the physical game state with zero overhead during idle frames.
 
 \section{Design Rationale and Engineering Trade-Offs}
 \label{sec:arc:rationale}
 
-Designing a real-time cognitive architecture requires balancing expressive power, developer workflow, and strict hardware constraints. This section provides an explicit technical rationale for four critical engineering decisions made during the development of \emph{VESNAPRO C++}, contrasting each choice with viable alternatives.
+Designing a real-time cognitive architecture requires balancing expressive power, developer workflow, and strict hardware constraints. This section provides an explicit technical rationale for four critical engineering decisions made during the development of \emph{VEsNA-ProC++}, contrasting each choice with viable alternatives.
 
 \subsection{Lark LALR(1) vs. Native Generators}
 \label{subsec:arc:rationale:parser}
@@ -621,7 +621,7 @@ While conceptually simple, this classic inheritance model has severe performance
     \item \textbf{Allocation Churn and Heap Fragmentation:} Creating and deleting thousands of temporary term objects during context queries produces continuous heap fragmentation, eventually degrading memory allocation speed.
 \end{itemize}
 
-To solve these problems, \emph{VESNAPRO C++} represents terms using \textbf{\texttt{std::variant}} with value semantics. This design provides key advantages:
+To solve these problems, \emph{VEsNA-ProC++} represents terms using \textbf{\texttt{std::variant}} with value semantics. This design provides key advantages:
 \begin{itemize}
     \item \textbf{Contiguous In-Place Storage:} All alternative types share a single stack- or vector-allocated buffer sized to the largest variant member. Terms in a predicate argument list are stored contiguously in memory (\texttt{std::vector<bdi::Term>}), allowing the CPU hardware prefetcher to load argument data into L1 cache before it is processed.
     \item \textbf{Zero Heap Allocations for Small Symbols:} Combining \texttt{std::variant} with SSO allows scalar values, variables, and short functor strings to be manipulated without a single dynamic heap allocation.
@@ -640,7 +640,7 @@ However, using OS threads for fine-grained cognitive intentions in game engines 
     \item \textbf{Non-Deterministic Scheduling:} Operating system thread schedulers do not guarantee deterministic execution orders, making bug reproduction and synchronized gameplay recording difficult.
 \end{itemize}
 
-To avoid these issues, \emph{VESNAPRO C++} adopts a stackless cooperative coroutine model. Each generated plan is compiled into a discrete FSM. During each frame tick, the agent's single-threaded reasoning cycle iterates over its active intentions in a round-robin order, advancing each plan by exactly one operational step. 
+To avoid these issues, \emph{VEsNA-ProC++} adopts a stackless cooperative coroutine model. Each generated plan is compiled into a discrete FSM. During each frame tick, the agent's single-threaded reasoning cycle iterates over its active intentions in a round-robin order, advancing each plan by exactly one operational step. 
 
 This cooperative model provides three major benefits:
 \begin{itemize}

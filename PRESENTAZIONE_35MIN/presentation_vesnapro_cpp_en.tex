@@ -1,0 +1,943 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,shadows}
+
+% =============================================================================
+% ORIGINAL KEYNOTE VISUAL THEME (Midnight Navy + Electric Indigo/Teal + Crisp Canvas)
+% =============================================================================
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\definecolor{darkBg}{HTML}{0F172A}      % Midnight Slate (Hero slides)
+\definecolor{darkCard}{HTML}{1E293B}    % Elevated Dark Surface
+\definecolor{canvas}{HTML}{FAFBFC}      % Warm Crisp Off-White
+\definecolor{surface}{HTML}{FFFFFF}     % Pure White Cards
+\definecolor{border}{HTML}{E2E8F0}      % Subtle Slate Border
+
+\definecolor{accent}{HTML}{4F46E5}      % Electric Indigo
+\definecolor{accentCyan}{HTML}{06B6D4}  % Glowing Cyan
+\definecolor{accentGreen}{HTML}{10B981} % Emerald
+\definecolor{accentWarn}{HTML}{F59E0B}  % Vibrant Amber
+\definecolor{accentRed}{HTML}{EF4444}   % Coral Red
+\definecolor{ink}{HTML}{0F172A}         % Deep Slate Ink
+\definecolor{muted}{HTML}{64748B}       % Cool Muted Slate
+
+\setbeamercolor{background canvas}{bg=canvas}
+\setbeamercolor{normal text}{fg=ink,bg=canvas}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=ink,bg=canvas}
+\setbeamercolor{framesubtitle}{fg=muted,bg=canvas}
+
+% Dynamic section badge variable shown in top-right of header
+\newcommand{\secbadge}{}
+\newcommand{\setsectionbadge}[1]{\renewcommand{\secbadge}{#1}}
+
+% Sleek Frametitle with left accent bar + top-right section pill
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.35em}
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[accent] ([xshift=0pt,yshift=0pt]current page.north west) rectangle ([xshift=\paperwidth,yshift=-3pt]current page.north west);
+  \end{tikzpicture}%
+  \begin{beamercolorbox}[wd=\textwidth,leftskip=0pt]{frametitle}%
+    \begin{minipage}[b]{0.76\textwidth}
+      {\large\bfseries\color{ink}\insertframetitle}\\[-1pt]
+      \ifx\insertframesubtitle\@empty\else
+        {\footnotesize\color{muted}\insertframesubtitle}
+      \fi
+    \end{minipage}%
+    \hfill%
+    \begin{minipage}[b]{0.22\textwidth}
+      \raggedleft
+      \ifx\secbadge\@empty\else
+        \tikz[baseline=(B.base)]\node[fill=accent!10,draw=accent!30,text=accent,rounded corners=3.5pt,inner xsep=7pt,inner ysep=2.5pt,font=\tiny\bfseries] (B) {\secbadge};
+      \fi
+    \end{minipage}\\[3pt]
+    {\color{border}\rule{\textwidth}{0.6pt}}
+  \end{beamercolorbox}%
+}
+
+% Sleek bottom progress bar + minimal slide counter
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \pgfmathsetmacro{\prog}{\insertframenumber/\inserttotalframenumber}
+    \fill[border!60] (current page.south west) rectangle ([yshift=2.5pt]current page.south east);
+    \fill[accent] (current page.south west) rectangle ([xshift=\prog\paperwidth,yshift=2.5pt]current page.south west);
+  \end{tikzpicture}%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=0.78\paperwidth,ht=2.4ex,dp=1.4ex,leftskip=1.2em]{date}%
+      \tiny\color{muted}\textbf{VEsNA-ProC++} \quad$\cdot$\quad Master's Thesis
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.22\paperwidth,ht=2.4ex,dp=1.4ex,rightskip=1.2em]{date}%
+      \hfill\tiny\color{muted}\textbf{\insertframenumber}\,/\,\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+}
+
+% Modern Pill Badge
+\newcommand{\pill}[2][accent]{%
+  \tikz[baseline=(X.base)]\node[draw=#1!45,fill=#1!10,text=#1!90!black,rounded corners=3.5pt,inner xsep=7pt,inner ysep=2.5pt,font=\scriptsize\bfseries] (X) {#2};%
+}
+
+% Elevated Left-Stripe Card (for Agenda / Conclusions)
+\newcommand{\card}[3][accent]{%
+  \begin{tikzpicture}
+    \node[draw=border,fill=surface,rounded corners=5pt,inner ysep=6.5pt,inner xsep=13pt,
+          text width=#2,align=left,
+          drop shadow={shadow xshift=1.2pt,shadow yshift=-1.5pt,opacity=0.08,fill=ink}] (C) {%
+      {\color{#1}\bfseries\small #3}%
+    };
+    \fill[#1, rounded corners=1.5pt] ([xshift=1pt,yshift=-3pt]C.north west) rectangle ([xshift=4.5pt,yshift=3pt]C.south west);
+  \end{tikzpicture}%
+}
+
+% Hero Numbered Feature Card (with big translucent number on left!)
+\newcommand{\numcard}[3][accent]{%
+  \begin{tikzpicture}
+    \node[draw=border,fill=surface,rounded corners=6pt,inner ysep=11pt,inner xsep=12pt,
+          text width=0.84\linewidth,align=left,
+          drop shadow={shadow xshift=1.5pt,shadow yshift=-2pt,opacity=0.09,fill=ink}] (C) {%
+      \hspace*{1.35cm}{\normalsize\bfseries\color{ink} #3}%
+    };
+    \fill[#1, rounded corners=2pt] ([xshift=1pt,yshift=-3pt]C.north west) rectangle ([xshift=5pt,yshift=3pt]C.south west);
+    \node[font=\Large\bfseries, text=#1!75, anchor=west] at ([xshift=16pt]C.west) {#2};
+  \end{tikzpicture}%
+}
+
+% Reusable TikZ styles for crisp 16:9 slide diagrams with soft elevation & generous padding
+\tikzset{
+  dbox/.style={
+    draw=#1!75, fill=surface, text=ink,
+    rounded corners=6pt, line width=1.1pt,
+    align=center, inner xsep=10pt, inner ysep=8pt, font=\footnotesize,
+    drop shadow={shadow xshift=1.2pt,shadow yshift=-1.5pt,opacity=0.09,fill=ink}
+  },
+  dbox/.default=accent,
+  tintbox/.style={
+    draw=#1!70, fill=#1!9, text=ink,
+    rounded corners=6pt, line width=1pt,
+    align=center, inner xsep=10pt, inner ysep=8pt, font=\footnotesize,
+    drop shadow={shadow xshift=1pt,shadow yshift=-1.2pt,opacity=0.07,fill=ink}
+  },
+  tintbox/.default=accent,
+  sbox/.style={
+    draw=border, fill=surface, text=ink,
+    rounded corners=6pt, line width=0.9pt,
+    align=center, inner xsep=10pt, inner ysep=8pt, font=\footnotesize,
+    drop shadow={shadow xshift=1pt,shadow yshift=-1.2pt,opacity=0.07,fill=ink}
+  },
+  darrow/.style={
+    -{Stealth[length=6.5pt,width=4.8pt]}, line width=1.3pt, color=#1
+  },
+  darrow/.default=ink!65,
+  dlabel/.style={
+    font=\scriptsize\bfseries, text=#1, align=center
+  },
+  dlabel/.default=muted
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{surface},
+  frame=single,
+  rulecolor=\color{border},
+  breaklines=true,
+  showstringspaces=false,
+  keywordstyle=\color{accent}\bfseries,
+  commentstyle=\color{muted}\itshape
+}
+
+\title[VEsNA-ProC++]{VEsNA-ProC++: Making AgentSpeak(L) Available to C++ Game Developers via an Ahead-Of-Time Transpiler}
+\author{Francesco Matano}
+\date{November 2026}
+
+\begin{document}
+
+% =============================================================================
+% SLIDE 1 — DARK HERO TITLE SLIDE (With Geometric Agent-Graph Background)
+% =============================================================================
+{
+\setbeamercolor{background canvas}{bg=darkBg}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    % Subtle geometric BDI constellation on the right side
+    \foreach \x/\y/\r in {11.8/6.8/2.5pt, 13.8/7.6/3pt, 14.9/5.6/2.5pt, 12.6/4.6/3.5pt, 14.5/3.1/2.5pt, 11.4/2.2/2pt, 13.5/1.4/3pt, 15.2/7.9/2pt} {
+      \fill[accentCyan, opacity=0.35] (\x,\y) circle (\r);
+    }
+    \draw[accentCyan, opacity=0.16, line width=0.9pt]
+      (11.8,6.8) -- (13.8,7.6) -- (14.9,5.6) -- (12.6,4.6) -- (11.8,6.8)
+      (12.6,4.6) -- (14.5,3.1) -- (13.5,1.4) -- (11.4,2.2) -- (12.6,4.6)
+      (13.8,7.6) -- (15.2,7.9) -- (14.9,5.6);
+    \draw[accent, opacity=0.22, line width=1.1pt]
+      (11.8,6.8) -- (14.9,5.6) (12.6,4.6) -- (13.5,1.4);
+
+    % Left glowing vertical stripe
+    \fill[accentCyan] ([xshift=0pt]current page.north west) rectangle ([xshift=6pt]current page.south west);
+    % Bottom subtle accent bar
+    \fill[accent] ([yshift=0pt]current page.south west) rectangle ([xshift=6cm,yshift=3pt]current page.south west);
+  \end{tikzpicture}
+
+  \vspace*{0.9cm}
+  \begin{flushleft}
+    \tikz\node[fill=accentCyan!18,draw=accentCyan!50,text=accentCyan,rounded corners=4pt,inner xsep=9pt,inner ysep=3.5pt,font=\scriptsize\bfseries] {MASTER'S THESIS DEFENSE $\cdot$ UNIGE DIBRIS};\\[14pt]
+    {\fontsize{28}{32}\selectfont\bfseries\color{white} VEsNA-ProC++}\\[8pt]
+    {\large\color{border} Making AgentSpeak(L) Available to C++ Game Developers\\via an Ahead-Of-Time Transpiler}\\[22pt]
+    {\normalsize\bfseries\color{white} Francesco Matano}\\[5pt]
+    {\footnotesize\color{muted!50!white} Advisors: Davide Ancona, Viviana Mascardi, Fabio Casale \quad|\quad Examiner: Giovanni Lagorio}\\[12pt]
+    {\scriptsize\color{accentCyan!80} University of Genoa — MSc in Computer Science \quad$\cdot$\quad 2026}
+  \end{flushleft}
+\end{frame}
+}
+
+% =============================================================================
+% SLIDE 2 — AGENDA (Elevated Left-Stripe Cards)
+% =============================================================================
+\setsectionbadge{OVERVIEW}
+\begin{frame}{Agenda}{Roadmap of the presentation (30--35 min)}
+  \vspace{2pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \card[accent]{0.86\linewidth}{01 $\cdot$ Context \& Motivation\\[1pt]{\normalfont\scriptsize\color{muted} Game AI, BDI \& Frame Budgets}}\\[6pt]
+      \card[accentCyan]{0.86\linewidth}{02 $\cdot$ AOT Transpiler Pipeline\\[1pt]{\normalfont\scriptsize\color{muted} AgentSpeak(L) $\to$ C++17 State Machines}}\\[6pt]
+      \card[accent]{0.86\linewidth}{03 $\cdot$ Native C++17 Runtime\\[1pt]{\normalfont\scriptsize\color{muted} Data-Oriented, Union-Find \& SLD}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \card[accentGreen]{0.86\linewidth}{04 $\cdot$ Godot 4 \& Case Study\\[1pt]{\normalfont\scriptsize\color{muted} GDExtension, Async Actions \& Plugin}}\\[6pt]
+      \card[accentWarn]{0.86\linewidth}{05 $\cdot$ Evaluation (WB1--WB5)\\[1pt]{\normalfont\scriptsize\color{muted} 3,400 Runs vs.\ Jason ($N \le 5{,}000$)}}\\[6pt]
+      \card[ink]{0.86\linewidth}{06 $\cdot$ Conclusions \& Future Work\\[1pt]{\normalfont\scriptsize\color{muted} Takeaways, Limits \& Multi-Core}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SECTION 1: CONTEXT & MOTIVATION
+% =============================================================================
+\setsectionbadge{01 $\cdot$ MOTIVATION}
+
+% SLIDE 3 — Classical Game AI & Frame Budget (Mini Visual Glyphs + Gauge Bar!)
+\begin{frame}{Classical Game AI \& The Frame Budget}{Reactive paradigms vs.\ cognitive BDI under hard real-time constraints}
+  \centering
+  \vspace{2pt}
+  \resizebox{0.97\linewidth}{!}{%
+  \begin{tikzpicture}[node distance=0.32cm]
+    % Card 1: FSM with tiny 2-node loop glyph
+    \node[sbox, text width=2.85cm, minimum height=2.05cm] (fsm) at (0,0) {};
+    \node[font=\footnotesize\bfseries, text=ink] at (0,0.72) {FSM};
+    \draw[accent, line width=0.9pt] (-0.55,0.12) circle (5pt) (0.55,0.12) circle (5pt);
+    \draw[-{Stealth[length=4pt]}, accent] (-0.36,0.22) to[bend left=25] (0.36,0.22);
+    \draw[-{Stealth[length=4pt]}, accent] (0.36,0.02) to[bend left=25] (-0.36,0.02);
+    \node[font=\scriptsize\bfseries, text=accent] at (0,-0.62) {$\mathcal{O}(1)$ / $\mathcal{O}(n^2)$};
+
+    % Card 2: Behavior Trees with tiny tree glyph
+    \node[sbox, text width=2.85cm, minimum height=2.05cm, right=of fsm] (bt) {};
+    \node[font=\footnotesize\bfseries, text=ink] at (bt.center |- 0,0.72) {Behavior Trees};
+    \coordinate (btc) at (bt.center);
+    \fill[accentCyan] ($(btc)+(0,0.34)$) circle (3.2pt);
+    \fill[accentCyan!70] ($(btc)+(-0.55,-0.08)$) circle (3pt) ($(btc)+(0,-0.08)$) circle (3pt) ($(btc)+(0.55,-0.08)$) circle (3pt);
+    \draw[accentCyan!80, line width=0.8pt] ($(btc)+(0,0.34)$) -- ($(btc)+(-0.55,-0.08)$) ($(btc)+(0,0.34)$) -- ($(btc)+(0,-0.08)$) ($(btc)+(0,0.34)$) -- ($(btc)+(0.55,-0.08)$);
+    \node[font=\scriptsize\bfseries, text=accentCyan!90!black] at (btc |- 0,-0.62) {$\mathcal{O}(\text{depth})$};
+
+    % Card 3: GOAP with tiny search graph glyph
+    \node[sbox, text width=2.85cm, minimum height=2.05cm, right=of bt] (goap) {};
+    \node[font=\footnotesize\bfseries, text=ink] at (goap.center |- 0,0.72) {GOAP};
+    \coordinate (gc) at (goap.center);
+    \fill[accentWarn] ($(gc)+(-0.65,0.12)$) circle (3pt) ($(gc)+(0,0.32)$) circle (3pt) ($(gc)+(0,-0.08)$) circle (3pt) ($(gc)+(0.65,0.12)$) circle (3.5pt);
+    \draw[accentWarn, line width=0.9pt] ($(gc)+(-0.65,0.12)$) -- ($(gc)+(0,0.32)$) -- ($(gc)+(0.65,0.12)$);
+    \draw[muted!60, dashed, line width=0.7pt] ($(gc)+(-0.65,0.12)$) -- ($(gc)+(0,-0.08)$) -- ($(gc)+(0.65,0.12)$);
+    \node[font=\scriptsize\bfseries, text=accentWarn!90!black] at (gc |- 0,-0.62) {$\mathcal{O}(b^d)$};
+
+    % Card 4: HTN with tiny decomposition glyph
+    \node[sbox, text width=2.85cm, minimum height=2.05cm, right=of goap] (htn) {};
+    \node[font=\footnotesize\bfseries, text=ink] at (htn.center |- 0,0.72) {HTN};
+    \coordinate (hc) at (htn.center);
+    \draw[accentGreen, fill=accentGreen!15, rounded corners=2pt] ($(hc)+(-0.45,0.22)$) rectangle ($(hc)+(0.45,0.44)$);
+    \draw[accentGreen!80, fill=accentGreen!10, rounded corners=2pt] ($(hc)+(-0.75,-0.16)$) rectangle ($(hc)+(-0.10,0.04)$);
+    \draw[accentGreen!80, fill=accentGreen!10, rounded corners=2pt] ($(hc)+(0.10,-0.16)$) rectangle ($(hc)+(0.75,0.04)$);
+    \draw[accentGreen, line width=0.8pt] ($(hc)+(0,0.22)$) -- ($(hc)+(-0.42,0.04)$) ($(hc)+(0,0.22)$) -- ($(hc)+(0.42,0.04)$);
+    \node[font=\scriptsize\bfseries, text=accentGreen!90!black] at (hc |- 0,-0.62) {$\mathcal{O}(m)$};
+
+    % Stacked Frame Budget Bar (16.66 ms @ 60 FPS)
+    \node[font=\footnotesize\bfseries, text=ink, anchor=west] at (-1.58,-1.65) {60 FPS Frame Budget (16.66 ms) \quad\color{muted}\normalfont\scriptsize [120 FPS = 8.33 ms]};
+
+    \fill[darkBg!85, rounded corners=4pt] (-1.58,-2.72) rectangle (4.60,-1.95);
+    \node[font=\scriptsize\bfseries, text=white] at (1.51,-2.33) {Rendering ($\sim$8--10 ms)};
+
+    \fill[accent!85, rounded corners=2pt] (4.66,-2.72) rectangle (7.32,-1.95);
+    \node[font=\scriptsize\bfseries, text=white] at (5.99,-2.33) {Physics ($\sim$3 ms)};
+
+    \fill[muted!45, rounded corners=2pt] (7.38,-2.72) rectangle (9.22,-1.95);
+    \node[font=\scriptsize\bfseries, text=ink] at (8.30,-2.33) {Engine};
+
+    \fill[accentRed, rounded corners=4pt] (9.28,-2.72) rectangle (11.65,-1.95);
+    \node[font=\scriptsize\bfseries, text=white] at (10.46,-2.33) {AI: 1.0--2.5 ms};
+
+    % Target callout
+    \node[tintbox=accentGreen, text width=12.8cm, inner ysep=7pt] at (5.03,-3.55) {
+      {\bfseries\color{accentGreen!85!black} Mission:} Run \textbf{Cognitive BDI} inside this \textbf{1.0--2.5 ms} window with \textbf{zero GC stalls}.
+    };
+  \end{tikzpicture}}
+\end{frame}
+
+% SLIDE 4 — Ecosystem
+\begin{frame}{The UniGe Research Ecosystem}{From narrative design (\emph{Regia}) to native execution (\emph{VEsNA-ProC++} + \emph{Godot 4})}
+  \centering
+  \vspace{8pt}
+  \includegraphics[width=0.94\linewidth,height=0.68\textheight,keepaspectratio]{../TEXsi/images/RegiaVesnaproGodot.pdf}
+\end{frame}
+
+% SLIDE 5 — Jason Bottleneck
+\begin{frame}{The JVM \& IPC Bridge Bottleneck}{Why Jason cannot meet hard real-time game-loop constraints}
+  \centering
+  \vspace{2pt}
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}
+    % Left: JVM Process
+    \node[draw=accentRed!60, fill=accentRed!5, rounded corners=8pt, line width=1.1pt,
+          minimum width=4.8cm, minimum height=4.75cm] (jvm) at (0,0) {};
+    \node[font=\small\bfseries, text=accentRed] at (0,1.95) {JVM Process (Jason)};
+
+    \node[dbox=accentRed, text width=3.6cm, inner ysep=6pt] at (0,1.02) {\textbf{Stop-The-World GC}\\{\scriptsize\color{muted} Heap object churn}};
+    \node[dbox=accentWarn, text width=3.6cm, inner ysep=6pt] at (0,-0.25) {\textbf{AST Interpreter}\\{\scriptsize\color{muted} Runtime traversal}};
+    \node[dbox=accentWarn, text width=3.6cm, inner ysep=6pt] at (0,-1.52) {\textbf{OS Thread / Agent}\\{\scriptsize\color{muted} Scheduler contention}};
+
+    % Right: Game Engine Process
+    \node[draw=accent!60, fill=accent!5, rounded corners=8pt, line width=1.1pt,
+          minimum width=4.6cm, minimum height=4.75cm] (godot) at (9.4,0) {};
+    \node[font=\small\bfseries, text=accent] at (9.4,1.95) {Game Engine (C++)};
+
+    \node[dbox=accent, text width=3.5cm, inner ysep=7pt] at (9.4,0.65) {\textbf{Godot 4 Main Loop}\\{\scriptsize\color{muted} Sync \texttt{\_process(delta)}}};
+    \node[sbox, text width=3.5cm, inner ysep=7pt] at (9.4,-1.00) {\textbf{60 / 120 FPS Target}\\{\scriptsize\color{muted} 1.0--2.5 ms AI slice}};
+
+    % Center IPC Bridge
+    \draw[darrow=accentRed, dashed, line width=1.4pt] (2.5, 0.72) -- (7.0, 0.72)
+      node[midway, above=5pt, dlabel=accentRed] {Actions (JSON / WebSocket)};
+    \draw[darrow=accentRed, dashed, line width=1.4pt] (7.0, -0.72) -- (2.5, -0.72)
+      node[midway, below=5pt, dlabel=accentRed] {Percepts (Textual IPC)};
+    \node[tintbox=accentRed, inner xsep=9pt, inner ysep=6pt, font=\scriptsize\bfseries, text=accentRed] at (4.75,0) {OS Socket + Serialization};
+  \end{tikzpicture}}
+\end{frame}
+
+% SLIDE 6 — Research Questions (Hero Numbered Cards!)
+\begin{frame}{Research Questions}{Three core goals addressed by VEsNA-ProC++}
+  \centering
+  \vspace{10pt}
+  \numcard[accent]{01}{Semantic Fidelity \& AOT Compilation}
+
+  \vspace{18pt}
+
+  \numcard[accentGreen]{02}{Real-Time Determinism \& Frame Budget}
+
+  \vspace{18pt}
+
+  \numcard[accentWarn]{03}{Data-Oriented Scalability}
+\end{frame}
+
+% =============================================================================
+% SECTION 2: AOT TRANSPILER PIPELINE
+% =============================================================================
+\setsectionbadge{02 $\cdot$ TRANSPILER}
+
+% SLIDE 7 — AOT Transpiler Pipeline
+\begin{frame}{Ahead-Of-Time Transpiler Pipeline}{Build-time compilation from AgentSpeak(L) to native C++17}
+  \centering
+  \vspace{10pt}
+  \resizebox{0.97\linewidth}{!}{%
+  \begin{tikzpicture}[node distance=0.42cm]
+    \node[sbox, text width=2.0cm, minimum height=1.35cm] (asl) at (0,0) {
+      {\small\bfseries\color{ink} \texttt{.asl}}
+    };
+    \node[dbox=accent, text width=2.2cm, minimum height=1.35cm, right=of asl] (s1) {
+      {\small\bfseries\color{accent} 1. Parser}
+    };
+    \node[dbox=accent, text width=2.2cm, minimum height=1.35cm, right=of s1] (s2) {
+      {\small\bfseries\color{accent} 2. AST}
+    };
+    \node[dbox=accentCyan, text width=2.3cm, minimum height=1.35cm, right=of s2] (s3) {
+      {\small\bfseries\color{accentCyan!90!black} 3. Normalizer}
+    };
+    \node[dbox=accentGreen, text width=2.3cm, minimum height=1.35cm, right=of s3] (s4) {
+      {\small\bfseries\color{accentGreen!90!black} 4. Synthesis}
+    };
+
+    \draw[darrow] (asl) -- (s1);
+    \draw[darrow] (s1) -- (s2);
+    \draw[darrow] (s2) -- (s3);
+    \draw[darrow] (s3) -- (s4);
+
+    \node[tintbox=ink, text width=4.9cm, minimum height=1.0cm] (out1) at (3.0,-2.2) {
+      {\small\bfseries Standalone C++17 Binary}
+    };
+    \node[tintbox=accentGreen, text width=4.9cm, minimum height=1.0cm] (out2) at (9.6,-2.2) {
+      {\small\bfseries Godot 4 GDExtension}
+    };
+
+    \draw[darrow=accentGreen] (s4.south) -- ++(0,-0.45) -| (out1.north);
+    \draw[darrow=accentGreen] (s4.south) -- ++(0,-0.45) -| (out2.north);
+  \end{tikzpicture}}
+\end{frame}
+
+% SLIDE 8 — Code Synthesis Example (Part 1: Code)
+\begin{frame}[fragile]{Coroutine-Like Plan Compilation (1/2)}{Declarative AgentSpeak(L) lowered into a C++17 \texttt{switch(step)} state machine}
+  \vspace{4pt}
+  \begin{columns}[T]
+    \begin{column}{0.41\textwidth}
+      \pill[accent]{AgentSpeak(L) Source (\texttt{.asl})}\\[6pt]
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
++!clean : dirty(R) & battery(B) & B > 30 <-
+    move_to(R);
+    clean_room(R);
+    -dirty(R);
+    !inspect_rooms.
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \pill[accentGreen]{Generated C++17 (\texttt{bdi::Plan} subclass)}\\[6pt]
+\begin{lstlisting}[language=C++,basicstyle=\ttfamily\fontsize{6.5}{8}\selectfont]
+ExecutionStatus execute_step(size_t& step,
+    AgentContext& ctx, Substitution& s) override {
+  switch (step) {
+    case 0: // Durative action: move_to(R)
+      if (!ctx.is_action_started()) {
+        ctx.act_on_environment("move_to", {s.apply(Var("R"))});
+        return ExecutionStatus::SUSPENDED;
+      }
+      if (!ctx.is_action_completed())
+        return ExecutionStatus::SUSPENDED;
+      ctx.reset_action_status();
+      step++; return ExecutionStatus::RUNNING;
+    case 1: /* clean_room(R) ... */
+  }
+}
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 9 — Code Synthesis Example (Part 2: Hero Numbered Cards!)
+\begin{frame}{Coroutine-Like Plan Compilation (2/2)}{Key execution properties of generated state machines}
+  \centering
+  \vspace{10pt}
+  \numcard[accentGreen]{01}{1 Step per Tick}
+
+  \vspace{18pt}
+
+  \numcard[accent]{02}{Non-Blocking \texttt{SUSPENDED}}
+
+  \vspace{18pt}
+
+  \numcard[accentCyan]{03}{Zero Runtime Interpreter}
+\end{frame}
+
+% =============================================================================
+% SECTION 3: NATIVE C++17 RUNTIME
+% =============================================================================
+\setsectionbadge{03 $\cdot$ RUNTIME}
+
+% SLIDE 10 — Architectural Pivot: Why Not Embedded SWI-Prolog?
+\begin{frame}{Architectural Pivot: Why Not Embedded SWI-Prolog?}{Lessons learned from the initial \texttt{libswipl} C++ prototype}
+  \centering
+  \vspace{2pt}
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}
+    % Left: Discarded SWI-Prolog Prototype
+    \node[draw=accentRed!60, fill=accentRed!5, rounded corners=8pt, line width=1.1pt,
+          minimum width=5.6cm, minimum height=5.15cm] (swi) at (0,0) {};
+    \node[font=\small\bfseries, text=accentRed] at (0,2.12) {SWI-Prolog (\texttt{libswipl})};
+
+    \node[dbox=accentRed, text width=4.4cm, inner ysep=6pt] at (0,1.08) {\textbf{External WAM + Prolog GC}\\{\scriptsize\color{muted} Non-deterministic pauses}};
+    \node[dbox=accentWarn, text width=4.4cm, inner ysep=6pt] at (0,-0.32) {\textbf{C++ $\leftrightarrow$ Prolog Marshaling}\\{\scriptsize\color{muted} String \& term conversion cost}};
+    \node[dbox=accentWarn, text width=4.4cm, inner ysep=6pt] at (0,-1.72) {\textbf{Dynamic Dependency}\\{\scriptsize\color{muted} External \texttt{libswipl.so / .dll}}};
+
+    % Right: Final Native C++17 Architecture
+    \node[draw=accentGreen!60, fill=accentGreen!5, rounded corners=8pt, line width=1.1pt,
+          minimum width=5.6cm, minimum height=5.15cm] (nat) at (8.2,0) {};
+    \node[font=\small\bfseries, text=accentGreen!85!black] at (8.2,2.12) {Native C++17 (\texttt{CPP\_LIB})};
+
+    \node[dbox=accentGreen, text width=4.4cm, inner ysep=6pt] at (8.2,1.08) {\textbf{Zero-GC Deterministic RAII}\\{\scriptsize\color{muted} Contiguous C++17 memory}};
+    \node[dbox=accent, text width=4.4cm, inner ysep=6pt] at (8.2,-0.32) {\textbf{24-Byte \texttt{bdi::UnionFind}}\\{\scriptsize\color{muted} Direct $\mathcal{O}(n\alpha(n))$ unification}};
+    \node[dbox=accentCyan, text width=4.4cm, inner ysep=6pt] at (8.2,-1.72) {\textbf{Header-First, Zero Deps}\\{\scriptsize\color{muted} Native Godot GDExtension}};
+
+    % Center transition arrow
+    \draw[darrow=accentGreen, line width=1.8pt] (2.95,0) -- (5.25,0)
+      node[midway, above=5pt, dlabel=accentGreen!85!black] {Full Re-Design};
+  \end{tikzpicture}}
+\end{frame}
+
+% SLIDE 11 — Key Engineering Challenges & Architectural Choices
+\begin{frame}{Engineering Challenges \& Architectural Choices}{Four core runtime problems and the design decisions that solved them}
+  \centering
+  \vspace{2pt}
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}
+    % Row 1
+    \node[tintbox=accentRed, text width=4.9cm, inner ysep=6pt] (p1) at (0, 1.95) {\textbf{Stack Overflow on Deep SLD}};
+    \node[dbox=accentGreen, text width=5.4cm, inner ysep=6pt] (s1) at (7.6, 1.95) {\textbf{Iterative \texttt{ChoicePoint} Stack}\\{\scriptsize\color{muted} Zero C++ recursion}};
+    \draw[darrow=accentGreen] (p1.east) -- (s1.west);
+
+    % Row 2
+    \node[tintbox=accentRed, text width=4.9cm, inner ysep=6pt] (p2) at (0, 0.65) {\textbf{\texttt{unordered\_map} $>80$B + Churn}};
+    \node[dbox=accentGreen, text width=5.4cm, inner ysep=6pt] (s2) at (7.6, 0.65) {\textbf{24-Byte \texttt{bdi::UnionFind}}\\{\scriptsize\color{muted} Fits in 64-byte L1 cache line}};
+    \draw[darrow=accentGreen] (p2.east) -- (s2.west);
+
+    % Row 3
+    \node[tintbox=accentRed, text width=4.9cm, inner ysep=6pt] (p3) at (0, -0.65) {\textbf{Multi-Frame Actions Block Loop}};
+    \node[dbox=accentGreen, text width=5.4cm, inner ysep=6pt] (s3) at (7.6, -0.65) {\textbf{\texttt{switch(step)} + \texttt{BDIActionHandle}}\\{\scriptsize\color{muted} Non-blocking \texttt{SUSPENDED} yield}};
+    \draw[darrow=accentGreen] (p3.east) -- (s3.west);
+
+    % Row 4
+    \node[tintbox=accentRed, text width=4.9cm, inner ysep=6pt] (p4) at (0, -1.95) {\textbf{OOP vtable \& Heap Churn}};
+    \node[dbox=accentGreen, text width=5.4cm, inner ysep=6pt] (s4) at (7.6, -1.95) {\textbf{Inline \texttt{std::variant} + RAII}\\{\scriptsize\color{muted} Value semantics, zero GC}};
+    \draw[darrow=accentGreen] (p4.east) -- (s4.west);
+  \end{tikzpicture}}
+\end{frame}
+
+% SLIDE 12 — Runtime Execution Layer
+\begin{frame}{Native C++17 Runtime — Execution Layer}{Header-first \texttt{CPP\_LIB} deliberation and intention stepping}
+  \centering
+  \vspace{2pt}
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}
+    \node[sbox, text width=2.8cm] (perc) at (0,1.25) {\textbf{Percepts}\\{\scriptsize\color{muted} Sensor updates}};
+    \node[sbox, text width=2.8cm] (mail) at (0,-1.25) {\textbf{FIPA-KQML Mail}\\{\scriptsize\color{muted} \texttt{[source(Sender)]}}};
+
+    \node[tintbox=accent, text width=3.3cm, minimum height=3.6cm] (agent) at (4.7,0) {
+      {\normalsize\bfseries\color{accent} \texttt{bdi::Agent}}\\[8pt]
+      {\scriptsize\texttt{reasoningCycle()}}\\[10pt]
+      {\scriptsize\color{muted} Zero external deps\\Deterministic RAII}
+    };
+
+    \node[dbox=accentGreen, text width=3.7cm] (ev) at (10.1,1.72) {\textbf{\texttt{Event} Queue}\\{\scriptsize\color{muted} $+!g,\; +b,\; -b$}};
+    \node[dbox=accentCyan, text width=3.7cm] (pl) at (10.1,0.0) {\textbf{Compiled \texttt{Plan} Library}\\{\scriptsize\color{muted} \texttt{match()} \& \texttt{check\_context()}}};
+    \node[dbox=accentWarn, text width=3.7cm] (in) at (10.1,-1.72) {\textbf{\texttt{Intention} Stack}\\{\scriptsize\color{muted} Active \texttt{switch(step)} frames}};
+
+    \draw[darrow] (perc.east) -- (agent.west |- perc.east);
+    \draw[darrow] (mail.east) -- (agent.west |- mail.east);
+    \draw[darrow=accent] (agent.east |- ev.west) -- (ev.west);
+    \draw[darrow=accent] (agent.east) -- (pl.west);
+    \draw[darrow=accent] (agent.east |- in.west) -- (in.west);
+  \end{tikzpicture}}
+\end{frame}
+
+% SLIDE 11 — Runtime Logic & Inference Layer
+\begin{frame}{Native C++17 Runtime — Logic \& Inference Layer}{Indexed \texttt{BeliefBase}, iterative SLD resolution, and \texttt{ChoicePoint} stack}
+  \centering
+  \vspace{2pt}
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}
+    \node[dbox=accent, text width=3.4cm, minimum height=1.65cm] (bb) at (0,1.15) {
+      {\bfseries\color{accent} \texttt{bdi::BeliefBase}}\\[3pt]
+      {\scriptsize Indexed by functor/arity\\$\mathcal{O}(\log K + M)$ lookup}
+    };
+    \node[sbox, text width=3.4cm, minimum height=1.45cm] (rules) at (0,-1.15) {
+      {\bfseries Horn Rules \& NAF}\\[3pt]
+      {\scriptsize\color{muted} Recursive rules, \texttt{not} (CWA)}
+    };
+
+    \node[tintbox=accentGreen, text width=3.5cm, minimum height=3.4cm] (res) at (5.0,0) {
+      {\normalsize\bfseries\color{accentGreen!85!black} \texttt{ResolutionEngine}}\\[6pt]
+      {\scriptsize \textbf{Iterative SLD}}\\
+      {\scriptsize (Zero C++ recursion)}\\[6pt]
+      {\scriptsize Standardize Apart\\Safe on deep graphs}
+    };
+
+    \node[dbox=accentWarn, text width=3.5cm, minimum height=3.4cm] (cp) at (10.8,0) {
+      {\normalsize\bfseries\color{accentWarn!90!black} \texttt{ChoicePoint} Stack}\\[6pt]
+      {\scriptsize \texttt{next\_clause\_idx}}\\
+      {\scriptsize \texttt{goals} vector}\\
+      {\scriptsize \textbf{24-Byte \texttt{UnionFind}}}\\[6pt]
+      {\scriptsize\color{muted} Instant \texttt{pop()} backtrack}
+    };
+
+    \draw[darrow] (bb.east) -- (res.west |- bb.east);
+    \draw[darrow] (rules.east) -- (res.west |- rules.east);
+    \draw[darrow=accentGreen] (res.east |- 0,0.50) -- (cp.west |- 0,0.50) node[midway, above=4pt, dlabel=accentGreen] {push};
+    \draw[darrow=accentWarn] (cp.west |- 0,-0.50) -- (res.east |- 0,-0.50) node[midway, below=4pt, dlabel=accentWarn] {backtrack};
+  \end{tikzpicture}}
+\end{frame}
+
+% SLIDE 12 — Data-Oriented Memory Layout
+\begin{frame}{Data-Oriented Memory Layout}{\texttt{std::variant} value semantics vs.\ pointer-heavy OOP heaps}
+  \centering
+  \vspace{6pt}
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}
+    \node[font=\footnotesize\bfseries, text=accentRed, anchor=west] at (-0.2,2.15) {Traditional OOP / JVM (Heap-Scattered)};
+    \node[dbox=accentRed, minimum width=2.2cm] (o1) at (1.0,1.25) {\texttt{Term*}};
+    \node[dbox=accentRed, minimum width=2.7cm] (o2) at (4.4,1.25) {vtable + \texttt{Double}};
+    \node[dbox=accentRed, minimum width=2.7cm] (o3) at (8.0,1.25) {vtable + \texttt{String}};
+    \node[tintbox=accentRed, minimum width=2.4cm] (o4) at (11.4,1.25) {\textbf{GC Pauses}};
+    \draw[darrow=accentRed] (o1) -- (o2);
+    \draw[darrow=accentRed, dashed] (o2) -- (o3);
+    \draw[darrow=accentRed, dashed] (o3) -- (o4);
+
+    \draw[border, dashed] (-0.2,0.32) -- (12.7,0.32);
+
+    \node[font=\footnotesize\bfseries, text=accentGreen!85!black, anchor=west] at (-0.2,-0.18) {VEsNA-ProC++ (\texttt{bdi::Term} — Contiguous \& Zero-GC)};
+
+    \draw[accentGreen, line width=1.2pt, fill=accentGreen!8, rounded corners=6pt] (-0.25,-2.00) rectangle (8.75,-0.55);
+    \node[dbox=accent, minimum width=2.45cm, inner xsep=8pt, inner ysep=6pt] at (1.28,-1.28) {\texttt{double}\\{\scriptsize\color{muted} Inline}};
+    \node[dbox=accent, minimum width=2.65cm, inner xsep=8pt, inner ysep=6pt] at (4.25,-1.28) {\texttt{std::string}\\{\scriptsize\color{muted} Inline (SSO)}};
+    \node[dbox=accent, minimum width=2.45cm, inner xsep=8pt, inner ysep=6pt] at (7.22,-1.28) {\texttt{Var} / Atom\\{\scriptsize\color{muted} Inline}};
+
+    \node[dbox=accentGreen, text width=3.1cm, inner xsep=9pt, inner ysep=6pt] (lit) at (11.1,-1.28) {Nested \texttt{Literal}\\{\scriptsize\color{muted} \texttt{shared\_ptr<const>}\\RAII (Zero GC)}};
+    \draw[darrow=accentGreen] (8.75,-1.28) -- (lit.west);
+  \end{tikzpicture}}
+\end{frame}
+
+% SLIDE 13 — 24-Byte Union-Find inside L1 Cache
+\begin{frame}{24-Byte \texttt{bdi::UnionFind} Unification}{L1 cache-friendly Disjoint-Set unification in $\mathcal{O}(n\alpha(n))$}
+  \centering
+  \vspace{10pt}
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}
+    \node[font=\footnotesize\bfseries, text=accentRed, anchor=west] at (0,2.05) {Prototype: \texttt{std::unordered\_map<string, size\_t>} ($>80$ Bytes + Heap Buckets)};
+    \draw[accentRed!60, fill=accentRed!8, rounded corners=5pt, line width=1pt] (0,0.95) rectangle (12.2,1.75);
+    \node[font=\scriptsize\bfseries, text=accentRed] at (6.1,1.35) {Spills across multiple cache lines $\cdot$ Hashing + dynamic heap copy on every \texttt{ChoicePoint}};
+
+    \node[font=\footnotesize\bfseries, text=accentGreen!85!black, anchor=west] at (0,0.15) {Final Design: 64-Byte CPU L1 Cache Line};
+    \draw[ink!35, fill=surface, rounded corners=6pt, line width=1.1pt,
+          drop shadow={shadow xshift=1pt,shadow yshift=-1.5pt,opacity=0.08,fill=ink}] (0,-1.45) rectangle (12.2,-0.15);
+
+    \fill[accentGreen, rounded corners=4pt] (0.18,-1.30) rectangle (5.15,-0.30);
+    \node[font=\footnotesize\bfseries, text=white, align=center] at (2.66,-0.80) {\texttt{std::vector<Node>}\\{\scriptsize 24 Bytes (1--8 plan vars)}};
+
+    \node[font=\scriptsize\color{muted}, align=center] at (8.7,-0.80) {Remaining 40 Bytes of L1 Cache Line\\(Zero heap indirection on hot path)};
+  \end{tikzpicture}}
+\end{frame}
+
+% SLIDE 14 — Reasoning Cycle Sequence
+\begin{frame}{Deterministic \texttt{Agent::reasoningCycle()}}{Three bounded phases executed synchronously per game frame}
+  \centering
+  \vspace{8pt}
+  \begin{tikzpicture}[node distance=0.6cm]
+    \node[dbox=accent, text width=3.1cm, minimum height=2.25cm] (p1) at (0,0) {
+      {\small\bfseries\color{accent} 1. Ingestion}\\[6pt]
+      {\scriptsize Percepts \& KQML Mail}\\[4pt]
+      {\scriptsize\color{muted} Stamp \texttt{[source(Sender)]}}
+    };
+
+    \node[dbox=accentGreen, text width=3.3cm, minimum height=2.25cm, right=of p1] (p2) {
+      {\small\bfseries\color{accentGreen!85!black} 2. Deliberation}\\[6pt]
+      {\scriptsize Pop next \texttt{Event}}\\[4pt]
+      {\scriptsize\color{muted} \texttt{match()} + \texttt{check\_context()}}
+    };
+
+    \node[dbox=accentWarn, text width=3.1cm, minimum height=2.25cm, right=of p2] (p3) {
+      {\small\bfseries\color{accentWarn!90!black} 3. Stepping}\\[6pt]
+      {\scriptsize Active \texttt{Intention}}\\[4pt]
+      {\scriptsize\color{muted} \texttt{execute\_step()} (1 step)}
+    };
+
+    \draw[darrow] (p1) -- (p2);
+    \draw[darrow] (p2) -- (p3);
+
+    \draw[darrow=muted, dashed] (p3.south) -- ++(0,-0.75) -| (p1.south)
+      node[pos=0.25, below=3pt, dlabel=muted] {Yield control to Godot 4 — Resume on next \texttt{\_process(delta)} frame};
+  \end{tikzpicture}
+\end{frame}
+
+% =============================================================================
+% SECTION 4: GODOT 4 INTEGRATION & CASE STUDY
+% =============================================================================
+\setsectionbadge{04 $\cdot$ GODOT 4}
+
+% SLIDE 15 — Godot 4 GDExtension Bridge
+\begin{frame}{Godot 4 Bridge via GDExtension}{In-process zero-IPC integration inside \texttt{\_process(delta)}}
+  \centering
+  \vspace{2pt}
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}
+    \node[draw=accent!60, fill=accent!5, rounded corners=8pt, line width=1.1pt,
+          minimum width=5.3cm, minimum height=4.2cm] (sc) at (0,0) {};
+    \node[font=\small\bfseries, text=accent] at (0,1.68) {Godot 4 SceneTree (GDScript)};
+    \node[sbox, text width=4.0cm] at (0,0.55) {\textbf{Game World \& Physics}\\{\scriptsize\color{muted} \texttt{Area2D/3D} sensors $\to$ Percepts}};
+    \node[sbox, text width=4.0cm] at (0,-0.98) {\textbf{NPC Controller}\\{\scriptsize\color{muted} Animations \& Navigation}};
+
+    \node[draw=accentGreen!60, fill=accentGreen!5, rounded corners=8pt, line width=1.1pt,
+          minimum width=5.3cm, minimum height=4.2cm] (gd) at (8.2,0) {};
+    \node[font=\small\bfseries, text=accentGreen!85!black] at (8.2,1.68) {GDExtension Native C++17};
+    \node[dbox=accentGreen, text width=4.0cm] at (8.2,0.55) {\textbf{\texttt{BDIAgentNative} Node}\\{\scriptsize\color{muted} Calls \texttt{reasoningCycle()} in \texttt{\_process}}};
+    \node[dbox=ink, text width=4.0cm] at (8.2,-0.98) {\textbf{\texttt{CPP\_LIB} + Compiled Plans}\\{\scriptsize\color{muted} Shared memory space}};
+
+    \draw[darrow=accentGreen, line width=1.4pt] (2.75, 0.65) -- (5.45, 0.65)
+      node[midway, above=4pt, dlabel=accentGreen!85!black] {Direct C++ Call};
+    \draw[darrow=accent, line width=1.4pt] (5.45, -0.65) -- (2.75, -0.65)
+      node[midway, below=4pt, dlabel=accent] {Godot Signal};
+    \node[tintbox=accentGreen, inner xsep=9pt, inner ysep=5pt, font=\scriptsize\bfseries, text=accentGreen!85!black] at (4.1,0) {Zero IPC};
+  \end{tikzpicture}}
+\end{frame}
+
+% SLIDE 16 — Async Action Timeline with BDIActionHandle
+\begin{frame}{Non-Blocking Durative Actions (\texttt{BDIActionHandle})}{Multi-frame action lifecycle without stalling the game loop}
+  \centering
+  \vspace{6pt}
+  \begin{tikzpicture}[node distance=0.55cm]
+    \node[dbox=accent, text width=3.3cm, minimum height=2.55cm] (f1) at (0,0) {
+      {\small\bfseries\color{accent} Frame $t$}\\[5pt]
+      {\scriptsize Emit \texttt{environment\_action}}\\
+      {\scriptsize Attach \texttt{BDIActionHandle}}\\[6pt]
+      {\scriptsize\bfseries\color{accentWarn!90!black} Return \texttt{SUSPENDED}}
+    };
+
+    \node[sbox, text width=3.3cm, minimum height=2.55cm, right=of f1] (f2) {
+      {\small\bfseries\color{ink} Frames $t{+}1 \dots t{+}k$}\\[5pt]
+      {\scriptsize GDScript animates NPC}\\
+      {\scriptsize smoothly at 60 FPS}\\[6pt]
+      {\scriptsize\color{muted} BDI polls flag in $\mathcal{O}(1)$}
+    };
+
+    \node[dbox=accentGreen, text width=3.3cm, minimum height=2.55cm, right=of f2] (f3) {
+      {\small\bfseries\color{accentGreen!85!black} Frame $t{+}k{+}1$}\\[5pt]
+      {\scriptsize GDScript invokes}\\
+      {\scriptsize \texttt{handle.complete()}}\\[6pt]
+      {\scriptsize\bfseries\color{accentGreen!85!black} Resume at \texttt{step + 1}}
+    };
+
+    \draw[darrow=accent] (f1) -- (f2);
+    \draw[darrow=accentGreen] (f2) -- (f3);
+  \end{tikzpicture}
+\end{frame}
+
+% SLIDE 17 — Editor Plugin
+\begin{frame}{Zero-Terminal Godot 4 Editor Plugin}{One-click \texttt{Transpile ASL} directly from the editor toolbar}
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.73\textheight,keepaspectratio]{../TEXsi/images/godot_editor_bdi_plugin.png}
+\end{frame}
+
+% SLIDE 18 — 2D Multi-Agent Case Study
+\begin{frame}{2D Multi-Agent Case Study}{Autonomous cleaning robots running natively in Godot 4 at 60 FPS}
+  \centering
+  \vspace{6pt}
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}
+    \node[dbox=accent, text width=3.8cm, minimum height=1.5cm] (r1) at (0,1.15) {
+      {\bfseries\color{accent} \texttt{cleaner\_robot.asl}}\\[4pt]
+      {\scriptsize\color{muted} Patrol $\to$ Detect $\to$ Clean}
+    };
+    \node[dbox=accentGreen, text width=3.8cm, minimum height=1.5cm] (r2) at (0,-1.15) {
+      {\bfseries\color{accentGreen!85!black} \texttt{smart\_robot.asl}}\\[4pt]
+      {\scriptsize\color{muted} Battery \& Auto-Recharge}
+    };
+
+    \node[sbox, text width=3.5cm, minimum height=3.5cm] (env) at (5.2,0) {
+      {\normalsize\bfseries\color{ink} 2D Godot Arena}\\[8pt]
+      {\scriptsize Rooms \& Dirt Spawner}\\
+      {\scriptsize Charging Station}\\
+      {\scriptsize Navigation2D}\\[8pt]
+      {\scriptsize\bfseries\color{accentGreen!85!black} Steady 60 FPS}
+    };
+
+    \node[tintbox=darkBg, text width=3.2cm, minimum height=1.9cm] (ins) at (10.2,0) {
+      {\bfseries White-Box BDI Inspector}\\[4pt]
+      {\scriptsize\color{muted} Live Beliefs, Events\\\& Active Intentions}
+    };
+
+    \draw[darrow=accent] (r1.east) -- (env.west |- r1.east);
+    \draw[darrow=accentGreen] (r2.east) -- (env.west |- r2.east);
+    \draw[darrow] (env.east) -- (ins.west);
+  \end{tikzpicture}}
+\end{frame}
+
+% =============================================================================
+% SECTION 5: EMPIRICAL EVALUATION (WB1-WB5)
+% =============================================================================
+\setsectionbadge{05 $\cdot$ BENCHMARKS}
+
+% SLIDE 19 — Experimental Setup & Conditions (Part 1: Environment & Protocol)
+\begin{frame}{Experimental Setup \& Conditions (1/2)}{Hardware, compilers, metrics, and the 3,400-run scaling suite}
+  \vspace{4pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \card[accent]{0.86\linewidth}{Hardware \& OS\\[2pt]{\normalfont\scriptsize\color{muted} Intel Core i7-12700H (14C / 20T)\\x86\_64 Linux}}\\[8pt]
+      \card[accentGreen]{0.86\linewidth}{VEsNA-ProC++ vs.\ Jason 3.3.0\\[2pt]{\normalfont\scriptsize\color{muted} GCC \texttt{-O3 -DNDEBUG -std=c++17}\\OpenJDK 25 LTS (HotSpot C2 JIT, G1GC)}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \card[accentCyan]{0.86\linewidth}{Scale \& Protocol (3,400 Runs)\\[2pt]{\normalfont\scriptsize\color{muted} 17 tests $\times$ 10 sizes ($N \le 5{,}000$)\\10 independent runs (+ 5 warm-up)}}\\[8pt]
+      \card[accentWarn]{0.86\linewidth}{Latency \& Live Heap Metrics\\[2pt]{\normalfont\scriptsize\color{muted} \texttt{high\_resolution\_clock} / \texttt{System.nanoTime()}\\Live delta: \texttt{mallinfo2()} vs.\ post-GC heap}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 20 — Experimental Setup & Conditions (Part 2: 1-to-1 Equivalence Protocol)
+\begin{frame}{Experimental Setup \& Conditions (2/2)}{Fair 1-to-1 equivalence protocol: VEsNA-ProC++ vs.\ Jason 3.3.0}
+  \centering
+  \vspace{2pt}
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}
+    % Left header: VEsNA-ProC++
+    \node[tintbox=accentGreen, text width=4.3cm, inner ysep=6pt] (h1) at (0,2.25) {
+      {\small\bfseries\color{accentGreen!85!black} VEsNA-ProC++}\\{\scriptsize\texttt{multi\_agent\_bench.cpp}}
+    };
+    % Right header: Jason 3.3.0
+    \node[tintbox=accent, text width=4.3cm, inner ysep=6pt] (h2) at (8.7,2.25) {
+      {\small\bfseries\color{accent} Jason 3.3.0 Core}\\{\scriptsize\texttt{MultiAgentBench.java}}
+    };
+
+    % Row 1: Single-thread loop
+    \node[sbox, text width=4.3cm, inner ysep=6pt] (l1) at (0, 0.85) {\textbf{Single-Thread Loop}\\{\scriptsize\color{muted} Sequential \texttt{agent.step()}}};
+    \node[sbox, text width=4.3cm, inner ysep=6pt] (r1) at (8.7, 0.85) {\textbf{No OS Thread Pool}\\{\scriptsize\color{muted} Direct \texttt{ts.reasoningCycle()}}};
+    \draw[darrow=accentCyan, <->] (l1.east) -- (r1.west) node[midway, above=3pt, dlabel=ink] {Sync Tick};
+
+    % Row 2: Zero parsing overhead
+    \node[sbox, text width=4.3cm, inner ysep=6pt] (l2) at (0, -0.50) {\textbf{AOT Compiled Plans}\\{\scriptsize\color{muted} Native C++17 classes}};
+    \node[sbox, text width=4.3cm, inner ysep=6pt] (r2) at (8.7, -0.50) {\textbf{Pre-Parsed AST Cloning}\\{\scriptsize\color{muted} \texttt{initTemplates()} + \texttt{clone()}}};
+    \draw[darrow=accentCyan, <->] (l2.east) -- (r2.west) node[midway, above=3pt, dlabel=ink] {Zero Disk I/O};
+
+    % Row 3: Zero-IPC mock
+    \node[sbox, text width=4.3cm, inner ysep=6pt] (l3) at (0, -1.85) {\textbf{\texttt{GameEnvironmentMock}}\\{\scriptsize\color{muted} In-memory instant action}};
+    \node[sbox, text width=4.3cm, inner ysep=6pt] (r3) at (8.7, -1.85) {\textbf{\texttt{FastEnvAgArch} (No IPC)}\\{\scriptsize\color{muted} No sockets, logs, or GUI}};
+    \draw[darrow=accentCyan, <->] (l3.east) -- (r3.west) node[midway, above=3pt, dlabel=ink] {Zero IPC};
+  \end{tikzpicture}}
+\end{frame}
+
+% SLIDE 20 — WB1 Frame Budget (Clean, no bottom labels!)
+\begin{frame}{WB1.5: Real-Time Frame Budget Scaling}{$N = 1 \dots 5{,}000$ — VEsNA-ProC++ vs.\ Jason 3.3.0}
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.73\textheight,keepaspectratio]{../TEXsi/images/wb1_frame_budget_scaling.pdf}
+\end{frame}
+
+% SLIDE 20 — WB1 Phases
+\begin{frame}{WB1.1--WB1.4: Isolated Reasoning Phases}{Per-phase latency scaling across agent populations}
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.73\textheight,keepaspectratio]{../TEXsi/images/wb1_phases_scaling.pdf}
+\end{frame}
+
+% SLIDE 21 — WB2 Memory
+\begin{frame}{WB2: Heap Memory Footprint \& RAII}{Deterministic C++17 memory vs.\ JVM heap overhead}
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.73\textheight,keepaspectratio]{../TEXsi/images/wb2_memory_scaling.pdf}
+\end{frame}
+
+% SLIDE 22 — WB3 Cognitive Stress
+\begin{frame}{WB3: Cognitive Stress Scaling}{25k beliefs, 6-hop SLD, 50-plan scan, and FIPA-KQML flooding}
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.73\textheight,keepaspectratio]{../TEXsi/images/wb3_cognitive_stress_scaling.pdf}
+\end{frame}
+
+% SLIDE 23 — WB4 & WB5
+\begin{frame}{WB4 \& WB5: Unification, Churn \& Multi-Intention}{Deep compound terms, recursive \texttt{[H|T]}, and round-robin scheduling}
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.69\textheight,keepaspectratio]{../TEXsi/images/wb4_wb5_unify_churn_scaling.pdf}
+\end{frame}
+
+% SLIDE 24 — Global Speedup
+\begin{frame}{Global Speedup Overview (WB1--WB5)}{Up to $67.1\times$ (plan step) and $147.2\times$ (multi-intention) over Jason 3.3.0}
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.73\textheight,keepaspectratio]{../TEXsi/images/global_speedup_by_workbench.pdf}
+\end{frame}
+
+% =============================================================================
+% SECTION 6: CONCLUSIONS & FUTURE WORK
+% =============================================================================
+\setsectionbadge{06 $\cdot$ OUTLOOK}
+
+% SLIDE 26 — Conclusions & Boundaries
+\begin{frame}{Conclusions \& Current Boundaries}{Answers to RQ1--RQ3 and engineering trade-offs}
+  \vspace{2pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries\color{accentGreen!85!black} Key Achievements}\\[6pt]
+      \card[accentGreen]{0.86\linewidth}{RQ1 — Full AOT Compilation\\[1pt]{\normalfont\scriptsize\color{muted} AgentSpeak(L) $\to$ C++17, zero VM}}\\[6pt]
+      \card[accentGreen]{0.86\linewidth}{RQ2 — Real-Time Frame Budget\\[1pt]{\normalfont\scriptsize\color{muted} 1.035 ms ($N{=}1000$), 4.718 ms ($N{=}5000$)}}\\[6pt]
+      \card[accentGreen]{0.86\linewidth}{RQ3 — Data-Oriented Speedups\\[1pt]{\normalfont\scriptsize\color{muted} 24-byte Union-Find, up to $147.2\times$}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\small\bfseries\color{accentWarn!90!black} Current Limitations}\\[6pt]
+      \card[accentWarn]{0.86\linewidth}{Static Build-Time Plan Library\\[1pt]{\normalfont\scriptsize\color{muted} No runtime \texttt{.add\_plan} or \texttt{tellHow}}}\\[6pt]
+      \card[accentWarn]{0.86\linewidth}{Explicit Action Completion\\[1pt]{\normalfont\scriptsize\color{muted} Host calls \texttt{handle.complete()/fail()}}}\\[6pt]
+      \card[accentWarn]{0.86\linewidth}{Evaluation Scope\\[1pt]{\normalfont\scriptsize\color{muted} Full VEsNA-Pro / Regia porting pending}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 27 — DARK HERO FUTURE WORK & Q&A SLIDE
+{
+\setbeamercolor{background canvas}{bg=darkBg}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[accentCyan] ([xshift=0pt]current page.north west) rectangle ([xshift=6pt]current page.south west);
+    \fill[accent] ([yshift=0pt]current page.south west) rectangle ([xshift=\paperwidth,yshift=3pt]current page.south west);
+  \end{tikzpicture}
+
+  \vspace*{0.25cm}
+  \begin{flushleft}
+    {\large\bfseries\color{white} Future Work}\\[-1pt]
+    {\footnotesize\color{accentCyan!80} Multi-core \texttt{WorkerThreadPool}, C++20 \texttt{co\_await}, and VEsNA-Pro / Regia end-to-end}
+  \end{flushleft}
+  \vspace{8pt}
+
+  \centering
+  \begin{tikzpicture}
+    \node[draw=accentCyan!60, fill=darkCard, text=white, rounded corners=6pt, line width=1pt,
+          text width=2.7cm, minimum height=1.5cm, align=center, inner xsep=9pt, inner ysep=7pt, font=\footnotesize] (main) at (0,0) {\textbf{Main Thread}\\{\scriptsize\color{border} Percept Sync}};
+
+    \node[draw=accent!80, fill=darkCard, text=white, rounded corners=6pt, line width=1pt,
+          text width=2.8cm, inner xsep=9pt, inner ysep=6pt, align=center, font=\footnotesize] (w1) at (4.4, 1.32) {\textbf{Worker 1}\\{\scriptsize\color{accentCyan} Agents $1\dots k$}};
+    \node[draw=accent!80, fill=darkCard, text=white, rounded corners=6pt, line width=1pt,
+          text width=2.8cm, inner xsep=9pt, inner ysep=6pt, align=center, font=\footnotesize] (w2) at (4.4, 0.00) {\textbf{Worker 2}\\{\scriptsize\color{accentCyan} Agents $k{+}1\dots 2k$}};
+    \node[draw=accent!80, fill=darkCard, text=white, rounded corners=6pt, line width=1pt,
+          text width=2.8cm, inner xsep=9pt, inner ysep=6pt, align=center, font=\footnotesize] (w3) at (4.4,-1.32) {\textbf{Worker $M$}\\{\scriptsize\color{accentCyan} Agents $\dots N$}};
+
+    \node[draw=accentGreen!80, fill=darkCard, text=white, rounded corners=6pt, line width=1pt,
+          text width=2.8cm, minimum height=1.5cm, align=center, inner xsep=9pt, inner ysep=7pt, font=\footnotesize] (sync) at (8.9,0) {\textbf{Barrier Sync}\\{\scriptsize\color{accentGreen} Apply Actions}};
+
+    \draw[darrow=accentCyan] (main.east) -- (w1.west);
+    \draw[darrow=accentCyan] (main.east) -- (w2.west);
+    \draw[darrow=accentCyan] (main.east) -- (w3.west);
+    \draw[darrow=accentGreen] (w1.east) -- (sync.west);
+    \draw[darrow=accentGreen] (w2.east) -- (sync.west);
+    \draw[darrow=accentGreen] (w3.east) -- (sync.west);
+  \end{tikzpicture}
+  \vspace{14pt}
+
+  {\Large\bfseries\color{white} Thank you for your attention! \quad\color{accentCyan} Questions?}
+\end{frame}
+}
+
+% =============================================================================
+% BACKUP SLIDES
+% =============================================================================
+\appendix
+\setsectionbadge{BACKUP}
+
+% BACKUP 1 — p95 vs mu + sigma
+\begin{frame}{[Backup 1] Tail Latency: Why \texttt{p95} Exceeds $\mu + \sigma$}{Sample standard deviation ($\mu \pm \sigma$) vs.\ 95th percentile ($R = 10$ runs)}
+  \vspace{4pt}
+  \centering
+  \card[accent]{0.88\linewidth}{Normal-Distribution Intuition\\[4pt]{\normalfont\normalsize\color{ink}
+    $\mu + 1\sigma \approx \mathbf{p84} \qquad\text{vs.}\qquad \mathbf{p95} \approx \mu + 1.645\sigma$
+  }}\\[8pt]
+  \card[accentGreen]{0.88\linewidth}{WB1.5 Verification ($N = 5{,}000$, C++17)\\[4pt]{\normalfont\normalsize\color{ink}
+    $\mu = 4.718\,\text{ms},\; \sigma = 0.208\,\text{ms} \;\implies\; \mu + \sigma = 4.926\,\text{ms} < \mathbf{p95 = 4.992\,\text{ms}}$
+  }}\\[8pt]
+  \pill[darkBg]{With $R=10$ runs, \texttt{p95} interpolates between the two slowest runs (near worst-case)}
+\end{frame}
+
+% BACKUP 2 — Comparative Taxonomy
+\begin{frame}{[Backup 2] Comparative Game AI Taxonomy}{Expressiveness, unification complexity, GC, and IPC overhead}
+  \vspace{8pt}
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{l l l l l l}
+    \toprule
+    \textbf{Paradigm} & \textbf{Logic} & \textbf{Unification} & \textbf{Decision Cost} & \textbf{GC} & \textbf{IPC} \\
+    \midrule
+    FSM / HFSM & Propositional & None & $\mathcal{O}(1)$ & None & Zero \\
+    Behavior Trees & Propositional & None & $\mathcal{O}(\text{depth})$ & None & Zero \\
+    GOAP / HTN & Propositional & None & $\mathcal{O}(b^d)$ / $\mathcal{O}(m)$ & None & Zero \\
+    Jason (JVM Bridge) & FOL (AgentSpeak(L)) & Syntactic ($\mathcal{O}(n^2)$) & $\mathcal{O}(|P|\cdot\text{Cost}(U))$ & Frequent & High \\
+    LightBDI (C++) & FOL (Dynamic) & Runtime ($\mathcal{O}(n)$) & $\mathcal{O}(|P|\cdot\text{Cost}(U))$ & None & Zero \\
+    \textbf{VEsNA-ProC++} & \textbf{FOL (AgentSpeak(L))} & \textbf{Union-Find ($\mathcal{O}(n\alpha(n))$)} & $\mathbf{\mathcal{O}(|P|\cdot n\alpha(n))}$ & \textbf{None (RAII)} & \textbf{Zero} \\
+    \bottomrule
+  \end{tabular}}
+\end{frame}
+
+\end{document}

@@ -377,10 +377,11 @@ Una volta ottenuto l'indice intero $i$, tutte le operazioni di Union-Find (\text
         \item Anche in una distribuzione gaussiana standard, $\mu + 1\sigma$ corrisponde solo all'\textbf{84° percentile} (\texttt{p84}), mentre il \textbf{95° percentile (\texttt{p95})} cade a circa $\mu + 1.645\sigma$.
         \item Esempio numerico a $N=5.000$ in C++: $\mu = 4.7177\,\text{ms}$, $\sigma = 0.2083\,\text{ms} \implies \mu + 1\sigma = 4.9260\,\text{ms}$, mentre $\text{p95} = 4.9915\,\text{ms}$ (coerente con $\mu + 1.645\sigma \approx 5.06\,\text{ms}$).
     \end{itemize}
-    \item \textbf{Perché si usano \texttt{p95} e \texttt{p99} (e quando l'uno o entrambi):}
+    \item \textbf{Come è calcolato \texttt{p95} e come va letto:}
     \begin{itemize}
-        \item Secondo la letteratura sui sistemi e sui game engine (\emph{The Tail at Scale} di Dean \& Barroso 2013, Hennessy \& Patterson 2017, Gregory 2018), \texttt{p95} e \texttt{p99} corrispondono alle metriche standard \textbf{5\% low} e \textbf{1\% low} del frame-time: a 60 FPS, anche solo l'1\% o il 5\% di frame fuori budget causa 1--3 micro-scatti visibili al secondo.
-        \item Nei test single-agent (Tabella 8.1) si eseguono \textbf{1.000 iterazioni}, sufficienti a calcolare sia \texttt{p95} sia \texttt{p99}; nei test multi-agente fino a $5.000$ agenti (Tabella 8.2) si eseguono \textbf{$R=10$ run} pesanti per configurazione, dove \texttt{p95} è significativo mentre \texttt{p99} coinciderebbe col semplice massimo del singolo run.
+        \item \texttt{p95} è calcolato sui $10$ tempi dei run indipendenti con interpolazione lineare (default di NumPy). Con soli $10$ campioni, il 95° percentile cade al $55\%$ del tratto tra il secondo run più lento e il più lento: è quindi un valore \emph{quasi-massimo}, non una stima precisa di percentile.
+        \item Si riportano percentili di coda e non solo la media perché, nei sistemi real-time, gli scatti visibili dipendono dalla latenza di coda (\emph{The Tail at Scale}, Dean \& Barroso 2013).
+        \item Nei test single-agent (Tabella 8.1) si eseguono da $10^4$ a $10^5$ iterazioni per fase e si riportano media, \texttt{p99} e massimo; nei test multi-agente (Tabella 8.2) si riporta \texttt{p95} su $R=10$ run.
     \end{itemize}
     \item \textbf{Risultati chiave da ricordare a memoria:}
     \begin{itemize}

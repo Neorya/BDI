@@ -1,7 +1,7 @@
 \chapter{Motivation and Problem Positioning}
 \label{ch:motivation}
 
-While \Cref{ch:background,ch:related} established the theoretical foundations of the Belief-Desire-Intention (BDI) paradigm, AgentSpeak(L), and existing game AI and multi-agent architectures, a critical engineering question remains: \emph{why have declarative BDI agents not yet been adopted in mainstream real-time video game development?} This chapter synthesizes the concrete runtime limitations of AgentSpeak(L) deployments, the reference Jason interpreter, and the VEsNA/VEsNA-Pro ecosystem, and defines the exact positioning of \textbf{VESNAPRO C++} within this research lineage.
+While \Cref{ch:background,ch:related} established the theoretical foundations of the Belief-Desire-Intention (BDI) paradigm, AgentSpeak(L), and existing game AI and multi-agent architectures, a critical engineering question remains: \emph{why have declarative BDI agents not yet been adopted in mainstream real-time video game development?} This chapter synthesizes the concrete runtime limitations of AgentSpeak(L) deployments, the reference Jason interpreter, and the VEsNA/VEsNA-Pro ecosystem, and defines the exact positioning of \textbf{VEsNA-ProC++} within this research lineage.
 
 \section{Real-Time Requirements for Cognitive Agents in Games}
 \label{sec:mot:realtime}
@@ -53,28 +53,28 @@ These shortcomings demonstrate that the barrier preventing declarative BDI agent
 \section{The VEsNA Ecosystem: VEsNA, VEsNA-Pro, and Regia}
 \label{sec:rw:bdi_in_games:vesna}
 
-Within the IPC-bridge paradigm, the work presented in this thesis, as reflected directly in the name \textbf{VESNAPRO C++}, descends from a multi-year research lineage developed at the University of Genoa in collaboration with the game studio \emph{Untold Games}:
+Within the IPC-bridge paradigm, the work presented in this thesis, as reflected directly in the name \textbf{VEsNA-ProC++}, descends from a multi-year research lineage developed at the University of Genoa in collaboration with the game studio \emph{Untold Games}:
 \begin{itemize}
     \item \textbf{VEsNA} (\emph{Virtual Environments via Natural language Agents}) \autocite{ferrando2026vesnafast} embodies cognitive BDI agents inside interactive 3D virtual environments and virtual reality applications, combining agent-oriented reasoning with natural language interaction (chatbots). VEsNA adopts a decoupled \emph{mind--body} architecture: the cognitive mind runs on the JVM (via Jason/JaCaMo), while the situated body executes inside a game engine (initially Unity, and subsequently Godot). Perceptions and action directives are exchanged asynchronously through JSON messages over a WebSocket channel.
     \item \textbf{VEsNA-Pro} \autocite{gatti2026vesnapro}, validated on emergent-narrative scenarios inspired by \emph{City 20}, extends VEsNA's AgentSpeak(L) plans with psychological propensities and personality traits. This addition enables NPCs to exhibit recognizable attitudes, identity permanence, and autonomous goal selection without rigid scripting.
     \item \textbf{Regia} \autocite{vassallo2026regia} lowers the authoring barrier for non-programmers by introducing a scenario-centric Domain-Specific Language (\emph{Plots}, \emph{Roles}, and \emph{Playbooks}) and visual editor tailored to game designers, transpiling high-level narrative specifications directly into AgentSpeak(L) code for VEsNA-ProC.
 \end{itemize}
 
-Together, VEsNA, VEsNA-Pro, and Regia successfully address \emph{embodied integration}, \emph{emergent-narrative expressiveness}, and \emph{designer accessibility}. However, because the entire stack still executes AgentSpeak(L) minds on the Java-based Jason interpreter communicating over WebSocket/JSON bridges, it inherits all four runtime bottlenecks analysed in \Cref{sec:mot:jason_bottlenecks}: JVM GC pauses, textual serialization latency, and lack of frame-tick synchronization. A structural contrast between this decoupled JVM/IPC architecture and the unified in-engine architecture introduced by \emph{VESNAPRO C++} is illustrated in \Cref{fig:rw:bridge_bottleneck}.
+Together, VEsNA, VEsNA-Pro, and Regia successfully address \emph{embodied integration}, \emph{emergent-narrative expressiveness}, and \emph{designer accessibility}. However, because the entire stack still executes AgentSpeak(L) minds on the Java-based Jason interpreter communicating over WebSocket/JSON bridges, it inherits all four runtime bottlenecks analysed in \Cref{sec:mot:jason_bottlenecks}: JVM GC pauses, textual serialization latency, and lack of frame-tick synchronization. A structural contrast between this decoupled JVM/IPC architecture and the unified in-engine architecture introduced by \emph{VEsNA-ProC++} is illustrated in \Cref{fig:rw:bridge_bottleneck}.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{images/BdiGameEngineBridgeBottleneck.pdf}
-    \caption{Decoupled IPC BDI integration (VEsNA / Jason) vs.\ unified in-engine \emph{VESNAPRO C++}.}
+    \caption{Decoupled IPC BDI integration (VEsNA / Jason) vs.\ unified in-engine \emph{VEsNA-ProC++}.}
     \label{fig:rw:bridge_bottleneck}
 \end{figure}
 
-\section{Positioning of VESNAPRO C++}
+\section{Positioning of VEsNA-ProC++}
 \label{sec:rw:positioning}
 
-\textbf{VESNAPRO C++} directly complements the VEsNA / VEsNA-Pro / Regia research line \autocite{ferrando2026vesnafast,gatti2026vesnapro,vassallo2026regia} by closing its execution gap: rather than replacing the declarative authoring layer (AgentSpeak(L) or high-level DSLs such as Regia that compile to it), \emph{VESNAPRO C++} replaces the interpreted JVM/IPC execution layer with a fully native C++17 compilation and runtime pipeline embedded directly inside Godot 4.
+\textbf{VEsNA-ProC++} directly complements the VEsNA / VEsNA-Pro / Regia research line \autocite{ferrando2026vesnafast,gatti2026vesnapro,vassallo2026regia} by closing its execution gap: rather than replacing the declarative authoring layer (AgentSpeak(L) or high-level DSLs such as Regia that compile to it), \emph{VEsNA-ProC++} replaces the interpreted JVM/IPC execution layer with a fully native C++17 compilation and runtime pipeline embedded directly inside Godot 4.
 
-Unlike traditional game AI architectures (FSM, BT, GOAP, HTN), the proposed solution preserves a principled first-order BDI deliberative cycle with belief annotations, Horn clause deduction, and dynamic intention-driven replanning. Unlike academic JVM-based BDI platforms and IPC-bridged frameworks such as VEsNA/Jason, \emph{VESNAPRO C++} adopts a \textbf{fully native architecture with zero external runtime dependencies}:
+Unlike traditional game AI architectures (FSM, BT, GOAP, HTN), the proposed solution preserves a principled first-order BDI deliberative cycle with belief annotations, Horn clause deduction, and dynamic intention-driven replanning. Unlike academic JVM-based BDI platforms and IPC-bridged frameworks such as VEsNA/Jason, \emph{VEsNA-ProC++} adopts a \textbf{fully native architecture with zero external runtime dependencies}:
 \begin{enumerate}
     \item \textbf{Dedicated AOT Transpiler:} An Ahead-Of-Time compiler translates declarative AgentSpeak(L) source files (\texttt{.asl}) directly into modern, strongly typed C++17 state-machine classes, retaining declarative clarity without manual C++ boilerplate or runtime AST interpretation.
     \item \textbf{Cache-Conscious Native Core and Union-Find Unification:} The C++17 inference engine pairs contiguous Data-Oriented layouts and RAII lifetime management with an optimized unification algorithm grounded in \textbf{Tarjan's Disjoint-Set (Union-Find)} data structure ($\mathcal{O}(n\alpha(n))$ \autocite{tarjan1975unionfind}, where $n$ is the term size) and iterative choice-point SLD resolution.
