@@ -112,6 +112,20 @@
   \end{tikzpicture}%
 }
 
+% Big KPI Stat Card (for Benchmark Takeaway slides!)
+\newcommand{\statcard}[4][accent]{%
+  \begin{tikzpicture}
+    \node[draw=border,fill=surface,rounded corners=6pt,inner xsep=10pt,inner ysep=14pt,
+          text width=3.55cm,minimum height=3.45cm,align=center,
+          drop shadow={shadow xshift=1.5pt,shadow yshift=-2pt,opacity=0.09,fill=ink}] (S) {%
+      {\fontsize{20}{22}\selectfont\bfseries\color{#1} #2}\\[10pt]
+      {\footnotesize\bfseries\color{ink} #3}\\[5pt]
+      {\scriptsize\color{muted} #4}%
+    };
+    \fill[#1, rounded corners=2pt] ([xshift=3pt,yshift=-1pt]S.north west) rectangle ([xshift=-3pt,yshift=-4.5pt]S.north east);
+  \end{tikzpicture}%
+}
+
 % Reusable TikZ styles for crisp 16:9 slide diagrams with soft elevation & generous padding
 \tikzset{
   dbox/.style={
@@ -463,7 +477,7 @@ ExecutionStatus execute_step(size_t& step,
 
     \node[dbox=accentGreen, text width=4.4cm, inner ysep=6pt] at (8.2,1.08) {\textbf{Zero-GC Deterministic RAII}\\{\scriptsize\color{muted} Contiguous C++17 memory}};
     \node[dbox=accent, text width=4.4cm, inner ysep=6pt] at (8.2,-0.32) {\textbf{24-Byte \texttt{bdi::UnionFind}}\\{\scriptsize\color{muted} Direct $\mathcal{O}(n\alpha(n))$ unification}};
-    \node[dbox=accentCyan, text width=4.4cm, inner ysep=6pt] at (8.2,-1.72) {\textbf{Header-First, Zero Deps}\\{\scriptsize\color{muted} Native Godot GDExtension}};
+    \node[dbox=accentCyan, text width=4.4cm, inner ysep=6pt] at (8.2,-1.72) {\textbf{Header-Only, Zero Deps}\\{\scriptsize\color{muted} Native Godot GDExtension}};
 
     % Center transition arrow
     \draw[darrow=accentGreen, line width=1.8pt] (2.95,0) -- (5.25,0)
@@ -472,35 +486,30 @@ ExecutionStatus execute_step(size_t& step,
 \end{frame}
 
 % SLIDE 11 — Key Engineering Challenges & Architectural Choices
-\begin{frame}{Engineering Challenges \& Architectural Choices}{Four core runtime problems and the design decisions that solved them}
+\begin{frame}{Engineering Challenges \& Architectural Choices}{Three core runtime problems and the design decisions that solved them}
   \centering
-  \vspace{2pt}
+  \vspace{4pt}
   \resizebox{0.96\linewidth}{!}{%
   \begin{tikzpicture}
     % Row 1
-    \node[tintbox=accentRed, text width=4.9cm, inner ysep=6pt] (p1) at (0, 1.95) {\textbf{Stack Overflow on Deep SLD}};
-    \node[dbox=accentGreen, text width=5.4cm, inner ysep=6pt] (s1) at (7.6, 1.95) {\textbf{Iterative \texttt{ChoicePoint} Stack}\\{\scriptsize\color{muted} Zero C++ recursion}};
+    \node[tintbox=accentRed, text width=4.9cm, inner ysep=7pt] (p1) at (0, 1.50) {\textbf{Stack Overflow on Deep SLD}};
+    \node[dbox=accentGreen, text width=5.4cm, inner ysep=7pt] (s1) at (7.6, 1.50) {\textbf{Iterative \texttt{ChoicePoint} Stack}\\{\scriptsize\color{muted} Zero C++ recursion}};
     \draw[darrow=accentGreen] (p1.east) -- (s1.west);
 
     % Row 2
-    \node[tintbox=accentRed, text width=4.9cm, inner ysep=6pt] (p2) at (0, 0.65) {\textbf{\texttt{unordered\_map} $>80$B + Churn}};
-    \node[dbox=accentGreen, text width=5.4cm, inner ysep=6pt] (s2) at (7.6, 0.65) {\textbf{24-Byte \texttt{bdi::UnionFind}}\\{\scriptsize\color{muted} Fits in 64-byte L1 cache line}};
+    \node[tintbox=accentRed, text width=4.9cm, inner ysep=7pt] (p2) at (0, 0.00) {\textbf{Multi-Frame Actions Block Loop}};
+    \node[dbox=accentGreen, text width=5.4cm, inner ysep=7pt] (s2) at (7.6, 0.00) {\textbf{\texttt{switch(step)} + \texttt{BDIActionHandle}}\\{\scriptsize\color{muted} Non-blocking \texttt{SUSPENDED} yield}};
     \draw[darrow=accentGreen] (p2.east) -- (s2.west);
 
     % Row 3
-    \node[tintbox=accentRed, text width=4.9cm, inner ysep=6pt] (p3) at (0, -0.65) {\textbf{Multi-Frame Actions Block Loop}};
-    \node[dbox=accentGreen, text width=5.4cm, inner ysep=6pt] (s3) at (7.6, -0.65) {\textbf{\texttt{switch(step)} + \texttt{BDIActionHandle}}\\{\scriptsize\color{muted} Non-blocking \texttt{SUSPENDED} yield}};
+    \node[tintbox=accentRed, text width=4.9cm, inner ysep=7pt] (p3) at (0, -1.50) {\textbf{OOP vtable \& Heap Churn}};
+    \node[dbox=accentGreen, text width=5.4cm, inner ysep=7pt] (s3) at (7.6, -1.50) {\textbf{Inline \texttt{std::variant} + RAII}\\{\scriptsize\color{muted} Value semantics, zero GC}};
     \draw[darrow=accentGreen] (p3.east) -- (s3.west);
-
-    % Row 4
-    \node[tintbox=accentRed, text width=4.9cm, inner ysep=6pt] (p4) at (0, -1.95) {\textbf{OOP vtable \& Heap Churn}};
-    \node[dbox=accentGreen, text width=5.4cm, inner ysep=6pt] (s4) at (7.6, -1.95) {\textbf{Inline \texttt{std::variant} + RAII}\\{\scriptsize\color{muted} Value semantics, zero GC}};
-    \draw[darrow=accentGreen] (p4.east) -- (s4.west);
   \end{tikzpicture}}
 \end{frame}
 
 % SLIDE 12 — Runtime Execution Layer
-\begin{frame}{Native C++17 Runtime — Execution Layer}{Header-first \texttt{CPP\_LIB} deliberation and intention stepping}
+\begin{frame}{Native C++17 Runtime — Execution Layer}{Header-only \texttt{CPP\_LIB} deliberation and intention stepping}
   \centering
   \vspace{2pt}
   \resizebox{0.96\linewidth}{!}{%
@@ -706,10 +715,59 @@ ExecutionStatus execute_step(size_t& step,
   \end{tikzpicture}
 \end{frame}
 
-% SLIDE 17 — Editor Plugin
-\begin{frame}{Zero-Terminal Godot 4 Editor Plugin}{One-click \texttt{Transpile ASL} directly from the editor toolbar}
+% SLIDE 19 — Editor Plugin (3 crisp close-up screenshots)
+\begin{frame}{Zero-Terminal Godot 4 Editor Plugin}{Toolbar button, custom \texttt{BDIAgentNode} type, and Inspector properties}
   \centering
-  \includegraphics[width=0.92\linewidth,height=0.73\textheight,keepaspectratio]{../TEXsi/images/godot_editor_bdi_plugin.png}
+  \vspace{4pt}
+  \begin{columns}[b]
+    \begin{column}{0.30\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{../TEXsi/images/godot1.png}\\[5pt]
+      {\scriptsize\bfseries\color{accent} 1. Toolbar \texttt{Transpile ASL}}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{../TEXsi/images/godot2.png}\\[5pt]
+      {\scriptsize\bfseries\color{accentGreen!85!black} 2. Custom \texttt{BDIAgentNode} Type}
+    \end{column}
+    \begin{column}{0.23\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{../TEXsi/images/godot3.png}\\[5pt]
+      {\scriptsize\bfseries\color{accentCyan!90!black} 3. Inspector Props}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 20 — Godot Developer API (Mind-Body Interface)
+\begin{frame}{Godot Developer API: Mind--Body Interface}{Godot-side structures and calls to interact with VEsNA-ProC++}
+  \vspace{4pt}
+  \centering
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \card[accent]{0.85\linewidth}{World $\to$ Brain (\texttt{BDIAgentNode})\\[8pt]
+        {\normalfont\scriptsize\color{ink}
+        \textbf{\texttt{add\_belief(functor, args)}}\\
+        {\color{muted}Push dynamic sensory percepts}\\[6pt]
+        \textbf{\texttt{remove\_belief(functor, args)}}\\
+        {\color{muted}Retract outdated world facts}\\[6pt]
+        \textbf{\texttt{check\_belief(functor, args)}}\\
+        {\color{muted}Query epistemic state from GDScript}\\[6pt]
+        \textbf{\texttt{post\_event(trigger, functor, args)}}\\
+        {\color{muted}Trigger exogenous goals or events}}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \card[accentGreen]{0.85\linewidth}{Brain $\to$ World (\texttt{BDIActionHandle})\\[8pt]
+        {\normalfont\scriptsize\color{ink}
+        \textbf{Signal: \texttt{environment\_action}}\\
+        {\color{muted}Emits \texttt{(name, args, handle)} to GDScript}\\[6pt]
+        \textbf{\texttt{handle.complete()}}\\
+        {\color{muted}Resume suspended plan at \texttt{step + 1}}\\[6pt]
+        \textbf{\texttt{handle.fail()}}\\
+        {\color{muted}Abort action \& signal failure}\\[6pt]
+        \textbf{Inspector Properties}\\
+        {\color{muted}\texttt{agent\_name}, \texttt{cycles\_per\_frame}, \texttt{active}}}}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % SLIDE 18 — 2D Multi-Agent Case Study
@@ -798,37 +856,79 @@ ExecutionStatus execute_step(size_t& step,
   \end{tikzpicture}}
 \end{frame}
 
-% SLIDE 20 — WB1 Frame Budget (Clean, no bottom labels!)
+% SLIDE 23 — WB1: Experiment Design & Key Results
+\begin{frame}{WB1: Experiment Design \& Key Results}{Real-time frame budget and isolated reasoning phase latency ($N = 1 \dots 5{,}000$)}
+  \centering
+  \vspace{2pt}
+  \begin{tikzpicture}
+    \node[tintbox=accent, text width=11.4cm, inner ysep=6pt] {%
+      {\footnotesize\textbf{\color{accent} Protocol:} 4 isolated phases (\texttt{WB1.1}--\texttt{1.4}) + realistic mixed frame tick (\texttt{WB1.5}: 20\% events, 30\% plan steps, 50\% idle) vs.\ 60/120 FPS budgets.}%
+    };
+  \end{tikzpicture}
+  \vspace{10pt}
+
+  \statcard[accentGreen]{1.035 ms}{$N = 1{,}000$ Mixed Tick}{Inside 1.50 ms AI slice\\(Jason: 1.748 ms)}\hspace{8pt}%
+  \statcard[accent]{4.992 ms}{$N = 5{,}000$ \texttt{p95} Tail}{2.5$\times$ tighter than Jason\\(Jason \texttt{p95}: 12.555 ms)}\hspace{8pt}%
+  \statcard[accentCyan]{4.7$\times$--67$\times$}{Plan Stepping (\texttt{WB1.3})}{Compiled \texttt{switch(step)}\\(\texttt{WB1.4}: $\sim$1$\times$ via C2 JIT)}
+\end{frame}
+
+% SLIDE 25 — WB1.5 Chart
 \begin{frame}{WB1.5: Real-Time Frame Budget Scaling}{$N = 1 \dots 5{,}000$ — VEsNA-ProC++ vs.\ Jason 3.3.0}
   \centering
   \includegraphics[width=0.92\linewidth,height=0.73\textheight,keepaspectratio]{../TEXsi/images/wb1_frame_budget_scaling.pdf}
 \end{frame}
 
-% SLIDE 20 — WB1 Phases
-\begin{frame}{WB1.1--WB1.4: Isolated Reasoning Phases}{Per-phase latency scaling across agent populations}
+% SLIDE 26 — WB2: Experiment Design & Key Results
+\begin{frame}{WB2: Experiment Design \& Key Results}{Live heap footprint, swarm instantiation, and deterministic RAII cleanup}
   \centering
-  \includegraphics[width=0.92\linewidth,height=0.73\textheight,keepaspectratio]{../TEXsi/images/wb1_phases_scaling.pdf}
+  \vspace{2pt}
+  \begin{tikzpicture}
+    \node[tintbox=accentGreen, text width=11.4cm, inner ysep=6pt] {%
+      {\footnotesize\textbf{\color{accentGreen!85!black} Protocol:} Live heap delta before/after instantiating idle and active swarms — \texttt{mallinfo2().uordblks} (C++) vs.\ post-GC live JVM heap (Jason).}%
+    };
+  \end{tikzpicture}
+  \vspace{10pt}
+
+  \statcard[accentGreen]{3.6$\times$ Less}{Idle Swarm Heap}{Contiguous \texttt{std::variant}\\vs.\ JVM object graphs}\hspace{8pt}%
+  \statcard[accent]{3.1$\times$ Less}{Active Swarm Heap}{Clean linear $\mathcal{O}(N)$\\memory growth}\hspace{8pt}%
+  \statcard[accentWarn]{15.5$\times$}{Faster $N{=}5{,}000$ Init}{Instant RAII release\\(zero GC stalls)}
 \end{frame}
 
-% SLIDE 21 — WB2 Memory
+% SLIDE 27 — WB2 Chart
 \begin{frame}{WB2: Heap Memory Footprint \& RAII}{Deterministic C++17 memory vs.\ JVM heap overhead}
   \centering
   \includegraphics[width=0.92\linewidth,height=0.73\textheight,keepaspectratio]{../TEXsi/images/wb2_memory_scaling.pdf}
 \end{frame}
 
-% SLIDE 22 — WB3 Cognitive Stress
+% SLIDE 28 — WB3-WB5: Experiment Design & Key Results
+\begin{frame}{WB3--WB5: Experiment Design \& Key Results}{Cognitive stress, deep unification, sensory churn, and multi-intention scheduling}
+  \centering
+  \vspace{2pt}
+  \begin{tikzpicture}
+    \node[tintbox=accentWarn, text width=11.4cm, inner ysep=6pt] {%
+      {\footnotesize\textbf{\color{accentWarn!90!black} Protocol:} 25k beliefs, 6-hop SLD, 50-plan scan \& KQML flooding (\texttt{WB3}); nested terms \& \texttt{[H|T]} lists (\texttt{WB4}); 10 percepts/frame \& 5-stack round-robin (\texttt{WB5}).}%
+    };
+  \end{tikzpicture}
+  \vspace{10pt}
+
+  \statcard[accent]{6.5$\times$}{Deep SLD (\texttt{WB3.2})}{Iterative \texttt{ChoicePoint}\\(4.1$\times$ on 50-plan scan)}\hspace{8pt}%
+  \statcard[accentCyan]{6.6$\times$}{Percept Churn (\texttt{WB5.1})}{Flat \texttt{BeliefBase} under\\10 sensor updates/frame}\hspace{8pt}%
+  \statcard[accentGreen]{13.7$\times$}{Multi-Intention (\texttt{WB5.2})}{Zero-copy round-robin\\(up to 147$\times$ at low $N$)}
+\end{frame}
+
+% SLIDE 29 — WB3 Chart
 \begin{frame}{WB3: Cognitive Stress Scaling}{25k beliefs, 6-hop SLD, 50-plan scan, and FIPA-KQML flooding}
   \centering
   \includegraphics[width=0.92\linewidth,height=0.73\textheight,keepaspectratio]{../TEXsi/images/wb3_cognitive_stress_scaling.pdf}
 \end{frame}
 
-% SLIDE 23 — WB4 & WB5
+% SLIDE 30 — WB4 & WB5 Chart
 \begin{frame}{WB4 \& WB5: Unification, Churn \& Multi-Intention}{Deep compound terms, recursive \texttt{[H|T]}, and round-robin scheduling}
   \centering
   \includegraphics[width=0.92\linewidth,height=0.69\textheight,keepaspectratio]{../TEXsi/images/wb4_wb5_unify_churn_scaling.pdf}
 \end{frame}
 
-% SLIDE 24 — Global Speedup
+% SLIDE 31 — Global Speedup Chart
 \begin{frame}{Global Speedup Overview (WB1--WB5)}{Up to $67.1\times$ (plan step) and $147.2\times$ (multi-intention) over Jason 3.3.0}
   \centering
   \includegraphics[width=0.92\linewidth,height=0.73\textheight,keepaspectratio]{../TEXsi/images/global_speedup_by_workbench.pdf}

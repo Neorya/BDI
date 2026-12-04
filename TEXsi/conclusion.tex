@@ -35,7 +35,7 @@ Grounding our conclusions on the 3,400-run comparative evaluation across Workben
 The primary engineering and scientific contributions accomplished in this thesis are summarized as follows:
 \begin{enumerate}
     \item \textbf{Ahead-of-Time AgentSpeak(L)-to-C++17 Transpiler:} We designed and implemented a modular compilation pipeline in Python using Lark's LALR(1) parser and Jinja2 templates that translates declarative AgentSpeak(L) (\texttt{.asl}) specifications into strongly typed C++17 plan classes \autocite{aho2006compilers}. This completely eliminates runtime parsing and AST interpretation overhead, unlocking aggressive inlining and branch optimization by native C++ compilers (\emph{GCC}, \emph{Clang}, \emph{MSVC}).
-    \item \textbf{Cache-Conscious Native BDI Core (\texttt{bdi\_core}):} We engineered an autonomous, header-first C++17 cognitive runtime supporting the operational semantics of AgentSpeak(L) \autocite{rao1996agentspeak}, integrating:
+    \item \textbf{Cache-Conscious Native BDI Core (\texttt{bdi\_core}):} We engineered an autonomous, header-only C++17 cognitive runtime supporting the operational semantics of AgentSpeak(L) \autocite{rao1996agentspeak}, integrating:
     \begin{itemize}
         \item First-order syntactic unification \autocite{martelli1982unification} backed by a contiguous, hash-free Disjoint-Set (\emph{Union-Find}) substitution structure \autocite{tarjan1975unionfind} with two-pass iterative path compression, union-by-rank, and rvalue move bindings;
         \item Zero-copy list inspection and move-based \texttt{[Head|Tail]} deconstruction across standard library internal actions;

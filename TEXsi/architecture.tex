@@ -62,7 +62,7 @@ These empirical findings demonstrated that embedding a general-purpose logic int
 Consequently, the architecture of \emph{VEsNA-ProC++} was completely reconceptualized around two foundational principles:
 \begin{enumerate}
     \item \textbf{AOT Plan Specialization:} Rather than interpreting AgentSpeak(L) plans dynamically through an external logic runtime, an offline Python transpiler compiles each declarative plan directly into native, strongly typed C++ classes. Rule parsing, AST normalization, and state-machine generation are executed once at build time.
-    \item \textbf{Autonomous, Header-First Native BDI Core:} The entire reasoning machinery was re-engineered in pure C++17 with zero external runtime dependencies. Epistemic memory is maintained in a functor-indexed associative container (\texttt{bdi::BeliefBase}), variable binding uses an iterative disjoint-set data structure (\texttt{bdi::UnionFind}) executing in near $\mathcal{O}(1)$ time \autocite{tarjan1975unionfind}, and SLD resolution is performed directly in-place without string allocations.
+    \item \textbf{Autonomous, Header-Only Native BDI Core:} The entire reasoning machinery was re-engineered in pure C++17 with zero external runtime dependencies. Epistemic memory is maintained in a functor-indexed associative container (\texttt{bdi::BeliefBase}), variable binding uses an iterative disjoint-set data structure (\texttt{bdi::UnionFind}) executing in near $\mathcal{O}(1)$ time \autocite{tarjan1975unionfind}, and SLD resolution is performed directly in-place without string allocations.
 \end{enumerate}
 
 \Cref{tab:arc:swi_vs_vesnapro} summarizes the architectural comparison between the initial exploratory SWI-Prolog prototype and the final \emph{VEsNA-ProC++} design.
@@ -83,7 +83,7 @@ Consequently, the architecture of \emph{VEsNA-ProC++} was completely reconceptua
         \midrule[0.2pt]
         Unification Engine   & Foreign WAM queries via string marshaling & In-memory Disjoint-Set (\texttt{bdi::UnionFind}, $\mathcal{O}(\alpha(n))$ \autocite{tarjan1975unionfind}, $n$ variables) \\
         \midrule[0.2pt]
-        External Dependencies& SWI-Prolog shared runtime (\texttt{libswipl}) & None (standalone, header-first C++17) \\
+        External Dependencies& SWI-Prolog shared runtime (\texttt{libswipl}) & None (standalone, header-only C++17) \\
         \midrule[0.2pt]
         Concurrency Model    & Global database locked across threads & Thread-isolated agent memory with mutex-guarded mailboxes \\
         \midrule[0.2pt]
@@ -119,7 +119,7 @@ In the third stage, \emph{Template-Driven Code Generation}, the normalized IR is
 \section{VEsNA-ProC++ Engine Architecture}
 \label{sec:arc:engine}
 
-The runtime engine of \emph{VEsNA-ProC++} is designed as an autonomous, header-first C++17 library organized around an object-oriented class hierarchy. Unlike classical cognitive architectures that require a JVM or an interpreted scripting runtime, the engine compiles directly into native machine code. This native design guarantees deterministic memory layouts, predictable instruction pipelines, and low-overhead in-process interoperation with modern game engines.
+The runtime engine of \emph{VEsNA-ProC++} is designed as an autonomous, header-only C++17 library organized around an object-oriented class hierarchy. Unlike classical cognitive architectures that require a JVM or an interpreted scripting runtime, the engine compiles directly into native machine code. This native design guarantees deterministic memory layouts, predictable instruction pipelines, and low-overhead in-process interoperation with modern game engines.
 
 To establish architectural clarity and engineering foundations, this section analyzes the engine across three structural dimensions: the core class hierarchy and domain responsibilities, the software design patterns governing agent state and concurrency, and the formal deductive algorithms powering first-order logic unification and SLD resolution.
 
@@ -178,7 +178,7 @@ The central orchestrator of the runtime is the \texttt{bdi::Agent} class, which 
         \item Compound terms (functor with nested argument terms);
         \item Inductive list structures (\texttt{[Head | Tail]}).
     \end{itemize}
-    To guarantee strict real-time performance and prevent heap allocations during matching, \texttt{bdi::Term} is implemented as an in-place tagged union (\texttt{std::variant}), using Small String Optimization (SSO)SSO for short symbols.
+    To guarantee strict real-time performance and prevent heap allocations during matching, \texttt{bdi::Term} is implemented as an in-place tagged union (\texttt{std::variant}), using Small String Optimization (SSO) for short symbols.
     
     \item \textbf{\texttt{bdi::Literal}:} Represents a formal first-order predicate atom, serving as the foundational semantic unit for beliefs in the \texttt{BeliefBase}, trigger events in the event queue, and sub-goals within plans. A \texttt{Literal} encapsulates a predicate functor name (\texttt{std::string}), an ordered vector of argument terms (\texttt{std::vector<Term>}), and an optional list of bracketed annotations (\texttt{std::vector<Term>}). These annotations enable epistemic meta-knowledge, such as tracking knowledge provenance (e.g., \texttt{[source(percept)]}) or confidence degrees, without altering the predicate's formal arity.
     

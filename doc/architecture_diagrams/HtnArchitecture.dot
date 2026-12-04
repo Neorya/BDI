@@ -1,9 +1,9 @@
 digraph HtnArchitecture {
-    rankdir=TB;
+    rankdir=LR;
     fontname="Helvetica";
     fontsize=13;
-    nodesep=0.3;
-    ranksep=0.42;
+    nodesep=0.35;
+    ranksep=0.55;
 
     node [fontname="Helvetica", fontsize=11, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
     edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
@@ -13,10 +13,11 @@ digraph HtnArchitecture {
 
     // Methods
     subgraph cluster_methods {
-        label = "«package» Domain Decomposition Methods (Conditional)";
+        label = "«package» Domain Decomposition\nMethods (Conditional)";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
 
         MethodAssault [label="{«method»\nMethod 1: DirectAssault|Precondition: Ammo &gt; 50% &amp; Dist &lt; 15m\l}"];
         MethodSnipe [label="{«method»\nMethod 2: RangedAmbush|Precondition: HasSniper &amp; Dist &gt; 30m\l}"];
@@ -31,8 +32,8 @@ digraph HtnArchitecture {
     TaskCover [label="{«primitive task»\nTakeHighGround|[executes in game]\l}"];
     TaskSnipeFire [label="{«primitive task»\nSnipeTarget|[executes in game]\l}"];
 
-    RootTask -> MethodAssault [label="decomposes"];
-    RootTask -> MethodSnipe [label="decomposes (alt)"];
+    RootTask -> MethodAssault [label=" decomposes"];
+    RootTask -> MethodSnipe [label=" decomposes (alt)"];
 
     MethodAssault -> TaskFlank;
     TaskFlank -> TaskAim;

@@ -1,9 +1,10 @@
 digraph GoapArchitecture {
     rankdir=TB;
+    compound=true;
     fontname="Helvetica";
     fontsize=13;
     nodesep=0.35;
-    ranksep=0.42;
+    ranksep=0.48;
 
     node [fontname="Helvetica", fontsize=11, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
     edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
@@ -15,6 +16,7 @@ digraph GoapArchitecture {
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
 
         ActWeapon [label="{«action» Action 1: FindWeapon|Pre: (none)  |  Eff: has_weapon = true\l}"];
         ActAmmo [label="{«action» Action 2: CollectAmmo|Pre: has_weapon  |  Eff: has_ammo = true\l}"];
@@ -26,6 +28,6 @@ digraph GoapArchitecture {
 
     GoalState [label="{«goal»\nGoal State|enemy_alive = false\l}", fillcolor="#e9ecef", penwidth=1.3];
 
-    CurrentState -> ActWeapon [label=" satisfies initial precondition"];
-    ActShoot -> GoalState [label=" satisfies goal"];
+    CurrentState -> ActWeapon [label="  satisfies initial precondition", lhead=cluster_actions];
+    ActShoot -> GoalState [label="  satisfies goal", ltail=cluster_actions];
 }

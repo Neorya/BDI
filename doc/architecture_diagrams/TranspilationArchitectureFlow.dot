@@ -1,9 +1,10 @@
 digraph TranspilationArchitectureFlow {
     rankdir=TB;
+    compound=true;
     fontname="Helvetica";
     fontsize=13;
     nodesep=0.35;
-    ranksep=0.45;
+    ranksep=0.52;
     node [shape=record, fontname="Helvetica", fontsize=11, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
     edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
@@ -12,14 +13,16 @@ digraph TranspilationArchitectureFlow {
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 12;
         ASL [label="{«artifact»\nAgentSpeak Source (*.asl)|Declarative Plans &amp; Rules\l}", fillcolor="#ffffff"];
     }
 
     subgraph cluster_transpiler {
-        label = "«subsystem» VESNAPRO Python AOT Compiler Pipeline";
+        label = "«subsystem» VEsNA-ProC++ Python AOT Compiler Pipeline";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
 
         GrammarPy    [label="{«component»\nGrammar.py|Lark LALR(1) Engine &amp; Grammar.lark\l}"];
         ASTData      [label="{«component»\nAgentSpeakToData.py|AST Data Normalizer &amp; Typed Nodes\l}"];
@@ -32,24 +35,26 @@ digraph TranspilationArchitectureFlow {
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
         GenPlans [label="{«artifact»\ngenerated_agent_plans.cpp|Static Plan Specializations\l}"];
         GenMain  [label="{«artifact»\nmain.cpp / register_types.cpp|Agent Initialization &amp; Hooks\l}"];
     }
 
     subgraph cluster_runtime {
         label = "«package» Runtime Execution Framework";
+        labelloc = "b";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
         BDICore [label="{«library»\nCPP_LIB/bdi_core.hpp|bdi::Agent, bdi::Plan, bdi::BeliefBase, bdi::UnionFind\l}", fillcolor="#e9ecef"];
     }
 
-    ASL -> GrammarPy [label=" Parse Raw Text"];
-    GrammarPy -> ASTData [label=" Concrete Parse Tree"];
-    ASTData -> TranspilerPy [label=" Structured AST"];
-    TranspilerPy -> TemplatePy [label=" Validated IR Dicts"];
-    TemplatePy -> GenPlans [label=" Render Plan Classes"];
-    TemplatePy -> GenMain [label=" Render Agent Setup"];
-    GenPlans -> BDICore [label=" «realize» bdi::Plan", arrowhead=empty, style=dashed];
-    GenMain -> BDICore [label=" «instantiate» bdi::Agent", arrowhead=vee];
+    ASL -> GrammarPy [label="  Parse Raw Text", ltail=cluster_input, lhead=cluster_transpiler];
+    GrammarPy -> ASTData [label="  Concrete Parse Tree"];
+    ASTData -> TranspilerPy [label="  Structured AST"];
+    TranspilerPy -> TemplatePy [label="  Validated IR Dicts"];
+    TemplatePy -> GenPlans [label="  Render Plan Classes & Agent Setup", ltail=cluster_transpiler, lhead=cluster_output];
+    GenPlans -> BDICore [label="  «realize» bdi::Plan", arrowhead=empty, style=dashed];
+    GenMain -> BDICore [label="  «instantiate» bdi::Agent", arrowhead=vee];
 }

@@ -1,18 +1,19 @@
 digraph UtilityAiArchitecture {
-    rankdir=TB;
+    rankdir=LR;
     fontname="Helvetica";
     fontsize=13;
     nodesep=0.35;
-    ranksep=0.45;
+    ranksep=0.65;
 
     node [fontname="Helvetica", fontsize=11, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
     edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_inputs {
-        label = "«package» Environmental Inputs";
+        label = "«package»\nEnvironmental Inputs";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
 
         InHealth [label="{«input»\nHealth Ratio|0.22 (Low)}"];
         InDist   [label="{«input»\nEnemy Distance|4.2m (Close)}"];
@@ -20,23 +21,25 @@ digraph UtilityAiArchitecture {
     }
 
     subgraph cluster_evaluators {
-        label = "«package» Utility Evaluators & Response Curves";
+        label = "«package»\nUtility Evaluators & Response Curves";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
 
-        EvalAttack [label="{«evaluator»\nAttack Evaluator|Linear Curve: u = f(Dist, Ammo)\l}"];
         EvalHeal   [label="{«evaluator»\nHeal Evaluator|Inverse Sigmoid: u = f(1 - Health)\l}"];
         EvalFlee   [label="{«evaluator»\nFlee Evaluator|Exponential: u = f(Dist, 1 - Health)\l}"];
+        EvalAttack [label="{«evaluator»\nAttack Evaluator|Linear Curve: u = f(Dist, Ammo)\l}"];
     }
 
     subgraph cluster_selection {
-        label = "«package» Action Arbitration";
+        label = "«package»\nAction Arbitration";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
 
-        Scores    [label="{«aggregator»\nNormalized Scores|Attack: 0.45  |  Heal: 0.91 (Winner)  |  Flee: 0.68\l}"];
+        Scores    [label="{«aggregator»\nNormalized Scores|Attack: 0.45\lHeal: 0.91 (Winner)\lFlee: 0.68\l}"];
         ActionWin [label="{«selected action»\nArgmax Selection|ApplyMedkit (u = 0.91)}", fillcolor="#e9ecef", penwidth=1.5];
 
         Scores -> ActionWin [label=" highest score", penwidth=1.3];
