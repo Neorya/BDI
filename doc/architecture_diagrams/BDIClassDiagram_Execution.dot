@@ -1,41 +1,43 @@
 digraph BDIClassDiagram_Execution {
     rankdir=TB;
+    compound=true;
     fontname="Helvetica";
-    fontsize=15;
-    nodesep=0.25;
-    ranksep=0.35;
+    fontsize=16;
+    nodesep=0.22;
+    ranksep=0.32;
 
-    node [shape=record, fontname="Helvetica", fontsize=14, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.4];
-    edge [fontname="Helvetica", fontsize=12, color="#212529", fontcolor="#000000"];
+    node [shape=record, fontname="Helvetica", fontsize=15, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.4];
+    edge [fontname="Helvetica", fontsize=13, color="#212529", fontcolor="#000000"];
 
     subgraph cluster_exec {
         label = "«package» CPP_LIB — Execution & Deliberation Layer";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 12;
 
-        Agent [label="{«class» bdi::Agent|- name : string\l- belief_base : BeliefBase\l- plan_library : vector\<unique_ptr\<Plan\>\>\l- intentions : vector\<unique_ptr\<Intention\>\>\l- event_queue : deque\<Event\>\l- mailbox : deque\<Message\>\l|+ reasoningCycle() : void\l+ registerPlan(p : Plan*) : void\l+ postEvent(e : Event) : void\l+ postMessage(msg : Message) : void\l}"];
+        Agent [label="{«class» bdi::Agent|- name : string\l- belief_base : BeliefBase\l- plan_library : vector\<unique_ptr\<Plan\>\>\l- intentions : vector\<unique_ptr\<Intention\>\>\l- event_queue / mailbox\l|+ reasoningCycle() : void\l+ registerPlan(p : Plan*) : void\l+ postEvent(e) / postMessage(m)\l}"];
 
-        Intention [label="{«class» bdi::Intention|- agent_name : string\l- plan : unique_ptr\<Plan\>\l- subst : Substitution (UnionFind)\l- action_started / completed : bool\l|+ step() : ExecutionStatus\l+ isSuspended() : bool\l+ complete_action() : void\l}"];
+        Intention [label="{«class» bdi::Intention|- agent_name : string\l- plan : unique_ptr\<Plan\>\l- subst : Substitution (UnionFind)\l- action_started / completed : bool\l|+ step() : ExecutionStatus\l+ isSuspended() / complete_action()\l}"];
 
-        EventMsg [label="{«struct» bdi::Event &amp; bdi::Message|Event: + type : TriggerType, + literal : Literal\lMessage: + sender / receiver : string\l+ performative : string, + content : Literal\l}"];
+        EventMsg [label="{«struct» bdi::Event &amp; bdi::Message|Event: + type, + literal : Literal\lMessage: + sender / receiver : string\l+ performative, + content : Literal\l}"];
 
         Plan [label="{«abstract» bdi::Plan|+ match(event, subst) : bool\l+ check_context(subst, bb) : bool\l+ execute_step(subst, ctx) : ExecutionStatus\l+ clone() : unique_ptr\<Plan\>\l}", fillcolor="#e9ecef"];
 
-        AgentContext [label="{«interface» bdi::AgentContext|+ act_on_environment(action, args) : void\l+ is_action_started() / completed() : bool\l+ post_event(e : Event) : void\l+ check_belief(q : Literal) : bool\l}", fillcolor="#e9ecef"];
+        AgentContext [label="{«interface» bdi::AgentContext|+ act_on_environment(action, args)\l+ is_action_started() / completed()\l+ post_event(e) / check_belief(q)\l}", fillcolor="#e9ecef"];
 
         PlanStatic [label="{«class» bdi::Plan_Static_X|- step : int\l|+ match(...) / check_context(...)\l+ execute_step(...) / clone()\l}"];
     }
 
-    ToLogic [label="To bdi::BeliefBase, bdi::ResolutionEngine,\nbdi::UnionFind, and bdi::Literal\n(shown in Part 2 — Logic Layer)", shape=note, style="filled", fillcolor="#fff3cd", color="#b45309", fontsize=13];
+    ToLogic [label="To bdi::BeliefBase, bdi::ResolutionEngine,\nbdi::UnionFind, and bdi::Literal (Part 2)", shape=note, style="filled", fillcolor="#fff3cd", color="#b45309", fontsize=14];
 
-    Agent -> Intention [label="schedules *", arrowhead="diamond"];
-    Agent -> EventMsg [label="queues / receives *", arrowhead="diamond"];
-    Intention -> Plan [label="executes step", arrowhead="vee"];
-    Intention -> AgentContext [label="«realize»", arrowhead="empty", style="dashed"];
-    Plan -> AgentContext [label="interacts via ctx", style="dashed", arrowhead="vee"];
-    PlanStatic -> Plan [arrowhead="empty", style="solid"];
+    Agent -> Intention [label="  schedules *", arrowhead="diamond"];
+    Agent -> EventMsg [label="  queues / receives *", arrowhead="diamond"];
+    Intention -> Plan [label="  executes step", arrowhead="vee"];
+    Intention -> AgentContext [label="  «realize»", arrowhead="empty", style="dashed"];
+    Plan -> AgentContext [label="  interacts via ctx", style="dashed", arrowhead="vee"];
+    Plan -> PlanStatic [dir=back, arrowtail="empty", style="solid", label="  «extends»"];
 
-    EventMsg -> ToLogic [label="wraps Literal", arrowhead="vee", style="dashed"];
-    Intention -> ToLogic [label="holds UnionFind", arrowhead="diamond", style="dashed"];
+    AgentContext -> ToLogic [label="  wraps Literal / holds UnionFind", arrowhead="vee", style="dashed", ltail=cluster_exec];
+    PlanStatic -> ToLogic [style=invis];
 }

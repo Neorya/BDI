@@ -1,47 +1,50 @@
 digraph TranspilerTheoryPipeline {
     rankdir=TB;
+    compound=true;
     fontname="Helvetica";
     fontsize=13;
     nodesep=0.35;
-    ranksep=0.42;
+    ranksep=0.48;
     node [shape=record, fontname="Helvetica", fontsize=11, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
     edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_source {
-        label = "«package» Input Declarative Source";
+        label = "«package» Input Source Program";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
-        ASL [label="{«artifact»\nAgentSpeak Source (*.asl)|Beliefs, Goals, Plans\l}"];
+        margin = 12;
+        Source [label="{«artifact»\nSource Program|High-Level Source Language\l}"];
     }
 
     subgraph cluster_stages {
-        label = "«subsystem» Ahead-Of-Time (AOT) Transpilation Pipeline Stages";
+        label = "«subsystem» Ahead-Of-Time (AOT) Transpilation Pipeline";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
 
-        Lexer    [label="{«stage 1» Lexical Analysis|DFA Tokenizer &amp; Whitespace Filtering\l}"];
-        Parser   [label="{«stage 2» Syntactic Analysis|LALR(1) Parser &amp; CFG Production Rules\l}"];
-        AST      [label="{«stage 3» AST Construction|Concrete to Abstract Term &amp; Literal Tree\l}"];
-        Semantic [label="{«stage 4» Semantic Analysis|Scope Checking &amp; Context Normalization\l}"];
-        Codegen  [label="{«stage 5» Template Code Generator|Jinja2 Engine &amp; C++17 Class Synthesizer\l}"];
+        Lexer    [label="{«stage 1» Lexical Analysis|DFA Tokenization &amp; Whitespace Filtering\l}"];
+        Parser   [label="{«stage 2» Syntactic Analysis|CFG Grammar Parsing &amp; Derivation Tree\l}"];
+        AST      [label="{«stage 3» AST Construction|Parse Tree to Abstract Syntax Tree\l}"];
+        Semantic [label="{«stage 4» Semantic Analysis|Scope, Arity &amp; Consistency Checking\l}"];
+        Codegen  [label="{«stage 5» Code Generation|AST / IR Lowering &amp; Target Code Emission\l}"];
     }
 
     subgraph cluster_target {
-        label = "«package» Target Native Output";
+        label = "«package» Target Source Output";
+        labelloc = "b";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
-        PlansCpp [label="{«artifact»\ngenerated_agent_plans.cpp|Static C++17 Plan Classes\l}"];
-        MainCpp  [label="{«artifact»\nmain.cpp / bindings.cpp|Agent Initialization\l}"];
+        margin = 12;
+        TargetCode [label="{«artifact»\nGenerated Target Code|Statically Typed Target Language\l}", fillcolor="#e9ecef"];
     }
 
-    ASL -> Lexer [label=" Character Stream"];
-    Lexer -> Parser [label=" Token Stream"];
-    Parser -> AST [label=" Derivation Tree"];
-    AST -> Semantic [label=" Abstract Tree"];
-    Semantic -> Codegen [label=" Decorated IR"];
-    Codegen -> PlansCpp [label=" Emit C++ Plan Bodies"];
-    Codegen -> MainCpp [label=" Emit Engine Bindings"];
+    Source -> Lexer [label="  Character Stream", ltail=cluster_source, lhead=cluster_stages];
+    Lexer -> Parser [label="  Token Stream"];
+    Parser -> AST [label="  Derivation Tree"];
+    AST -> Semantic [label="  Abstract Syntax Tree"];
+    Semantic -> Codegen [label="  Validated AST / IR"];
+    Codegen -> TargetCode [label="  Target Source Emission", ltail=cluster_stages, lhead=cluster_target];
 }

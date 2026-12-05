@@ -1,44 +1,45 @@
 digraph HtnArchitecture {
-    rankdir=LR;
+    rankdir=TB;
+    compound=true;
     fontname="Helvetica";
-    fontsize=13;
+    fontsize=14;
     nodesep=0.35;
-    ranksep=0.55;
+    ranksep=0.45;
 
-    node [fontname="Helvetica", fontsize=11, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
-    edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
+    node [fontname="Helvetica", fontsize=12, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
+    edge [fontname="Helvetica", fontsize=11, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
-    // Compound Tasks
+    // Compound Task
     RootTask [label="{«compound task»\nNeutralizeThreat}", fillcolor="#e9ecef", penwidth=1.3];
 
     // Methods
     subgraph cluster_methods {
-        label = "«package» Domain Decomposition\nMethods (Conditional)";
+        label = "«package» Domain Decomposition Methods (Conditional)";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
         margin = 14;
 
         MethodAssault [label="{«method»\nMethod 1: DirectAssault|Precondition: Ammo &gt; 50% &amp; Dist &lt; 15m\l}"];
-        MethodSnipe [label="{«method»\nMethod 2: RangedAmbush|Precondition: HasSniper &amp; Dist &gt; 30m\l}"];
+        MethodSnipe   [label="{«method»\nMethod 2: RangedAmbush|Precondition: HasSniper &amp; Dist &gt; 30m\l}"];
     }
 
-    // Subtasks
+    // Subtasks (Left branch)
     TaskFlank [label="{«compound task»\nFlankPosition}", fillcolor="#f8f9fa"];
-    TaskAim [label="{«primitive task»\nAimAtTarget|[executes in game]\l}"];
-    TaskFire [label="{«primitive task»\nFireWeapon|[executes in game]\l}"];
+    TaskAim   [label="{«primitive task»\nAimAtTarget|[executes in game]\l}"];
+    TaskFire  [label="{«primitive task»\nFireWeapon|[executes in game]\l}"];
 
-    // Primitive leaf tasks
-    TaskCover [label="{«primitive task»\nTakeHighGround|[executes in game]\l}"];
+    // Primitive leaf tasks (Right branch)
+    TaskCover     [label="{«primitive task»\nTakeHighGround|[executes in game]\l}"];
     TaskSnipeFire [label="{«primitive task»\nSnipeTarget|[executes in game]\l}"];
 
-    RootTask -> MethodAssault [label=" decomposes"];
-    RootTask -> MethodSnipe [label=" decomposes (alt)"];
+    RootTask -> MethodAssault [label="  decomposes (selects applicable method)", lhead=cluster_methods];
+    RootTask -> MethodSnipe [style=invis];
 
-    MethodAssault -> TaskFlank;
+    MethodAssault -> TaskFlank [label="  branch 1"];
     TaskFlank -> TaskAim;
     TaskAim -> TaskFire;
 
-    MethodSnipe -> TaskCover;
+    MethodSnipe -> TaskCover [label="  branch 2 (alt)"];
     TaskCover -> TaskSnipeFire;
 }

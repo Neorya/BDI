@@ -1,9 +1,10 @@
 digraph TranspilerPipeline {
     rankdir=TB;
+    compound=true;
     fontname="Helvetica";
     fontsize=13;
     nodesep=0.35;
-    ranksep=0.45;
+    ranksep=0.52;
     node [shape=record, fontname="Helvetica", fontsize=11, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
     edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
@@ -12,6 +13,7 @@ digraph TranspilerPipeline {
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 12;
         ASL [label="{«artifact»\nAgentSpeak Source (*.asl)|Declarative Beliefs, Rules &amp; Plans\l}"];
     }
 
@@ -20,10 +22,12 @@ digraph TranspilerPipeline {
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
 
-        Grammar  [label="{«component»\nGrammar.py|Lark CFG Grammar\l}"];
-        AST      [label="{«component»\nAgentSpeakToData.py|AST Data Transformer\l}"];
-        Template [label="{«component»\nCpp_template.py|Jinja2 Code Generator\l}"];
+        Grammar    [label="{«component»\nGrammar.py|Lark LALR(1) CFG Parser\l}"];
+        AST        [label="{«component»\nAgentSpeakToData.py|AST Data Transformer\l}"];
+        Normalizer [label="{«component»\nTranspiler.py|Semantic Normalization &amp; Logic Linking\l}"];
+        Template   [label="{«component»\nCpp_template.py|Jinja2 C++17 Code Generator\l}"];
     }
 
     subgraph cluster_output {
@@ -31,23 +35,26 @@ digraph TranspilerPipeline {
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
         GenPlans [label="{«artifact»\ngenerated_agent_plans.cpp|Static Plan Classes\l}"];
         GenMain  [label="{«artifact»\nmain.cpp|Agent Instantiation &amp; Boot\l}"];
     }
 
     subgraph cluster_runtime {
-        label = "«package» C++ Core Library (CPP_LIB)";
+        label = "«package» C++17 Core Library (CPP_LIB)";
+        labelloc = "b";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
         BDICore [label="{«library»\nbdi_core.hpp|Agent, Plan, BeliefBase, Intention, Term, Unify\l}", fillcolor="#e9ecef"];
     }
 
-    ASL -> Grammar [label=" Tokenize &amp; Parse"];
-    Grammar -> AST [label=" Parse Tree to AST"];
-    AST -> Template [label=" Intermediate Dicts"];
-    Template -> GenPlans [label=" Render Plans"];
-    Template -> GenMain [label=" Render Setup"];
-    GenPlans -> BDICore [label=" «realize» bdi::Plan", arrowhead=empty, style=dashed];
-    GenMain -> BDICore [label=" «instantiate» bdi::Agent"];
+    ASL -> Grammar [label="  Tokenize &amp; Parse", ltail=cluster_input, lhead=cluster_transpiler];
+    Grammar -> AST [label="  Parse Tree to AST"];
+    AST -> Normalizer [label="  Typed AST Dicts"];
+    Normalizer -> Template [label="  Normalized IR"];
+    Template -> GenPlans [label="  Render Plan Classes &amp; Setup", ltail=cluster_transpiler, lhead=cluster_output];
+    GenPlans -> BDICore [label="  «realize» bdi::Plan", arrowhead=empty, style=dashed];
+    GenMain -> BDICore [label="  «instantiate» bdi::Agent"];
 }

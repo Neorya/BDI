@@ -958,7 +958,7 @@ ExecutionStatus execute_step(size_t& step,
   \end{columns}
 \end{frame}
 
-% SLIDE 27 — DARK HERO FUTURE WORK & Q&A SLIDE
+% SLIDE 33 — DARK HERO: CURRENT GAPS, FUTURE WORK & Q&A SLIDE
 {
 \setbeamercolor{background canvas}{bg=darkBg}
 \begin{frame}[plain]
@@ -969,34 +969,32 @@ ExecutionStatus execute_step(size_t& step,
 
   \vspace*{0.25cm}
   \begin{flushleft}
-    {\large\bfseries\color{white} Future Work}\\[-1pt]
-    {\footnotesize\color{accentCyan!80} Multi-core \texttt{WorkerThreadPool}, C++20 \texttt{co\_await}, and VEsNA-Pro / Regia end-to-end}
+    {\large\bfseries\color{white} Current Gaps \& Future Directions}\\[-1pt]
+    {\footnotesize\color{accentCyan!80} Open limitations of the current prototype and next research steps}
   \end{flushleft}
-  \vspace{8pt}
+  \vspace{12pt}
 
   \centering
   \begin{tikzpicture}
-    \node[draw=accentCyan!60, fill=darkCard, text=white, rounded corners=6pt, line width=1pt,
-          text width=2.7cm, minimum height=1.5cm, align=center, inner xsep=9pt, inner ysep=7pt, font=\footnotesize] (main) at (0,0) {\textbf{Main Thread}\\{\scriptsize\color{border} Percept Sync}};
+    \node[draw=accentWarn!75, fill=darkCard, text=white, rounded corners=6pt, line width=1.1pt,
+          text width=3.45cm, minimum height=3.20cm, align=center, inner xsep=9pt, inner ysep=10pt, font=\footnotesize] (g1) at (0,0) {
+      {\small\bfseries\color{accentWarn} Partial\\AgentSpeak(L)}\\[8pt]
+      {\scriptsize\color{border} Static plans only (no \texttt{.add\_plan} / \texttt{tellHow}); subset of Jason internal actions}
+    };
 
-    \node[draw=accent!80, fill=darkCard, text=white, rounded corners=6pt, line width=1pt,
-          text width=2.8cm, inner xsep=9pt, inner ysep=6pt, align=center, font=\footnotesize] (w1) at (4.4, 1.32) {\textbf{Worker 1}\\{\scriptsize\color{accentCyan} Agents $1\dots k$}};
-    \node[draw=accent!80, fill=darkCard, text=white, rounded corners=6pt, line width=1pt,
-          text width=2.8cm, inner xsep=9pt, inner ysep=6pt, align=center, font=\footnotesize] (w2) at (4.4, 0.00) {\textbf{Worker 2}\\{\scriptsize\color{accentCyan} Agents $k{+}1\dots 2k$}};
-    \node[draw=accent!80, fill=darkCard, text=white, rounded corners=6pt, line width=1pt,
-          text width=2.8cm, inner xsep=9pt, inner ysep=6pt, align=center, font=\footnotesize] (w3) at (4.4,-1.32) {\textbf{Worker $M$}\\{\scriptsize\color{accentCyan} Agents $\dots N$}};
+    \node[draw=accentCyan!75, fill=darkCard, text=white, rounded corners=6pt, line width=1.1pt,
+          text width=3.45cm, minimum height=3.20cm, align=center, inner xsep=9pt, inner ysep=10pt, font=\footnotesize] (g2) at (4.35,0) {
+      {\small\bfseries\color{accentCyan} Host-Side Engine\\Wiring}\\[8pt]
+      {\scriptsize\color{border} Explicit \texttt{handle.complete()} / \texttt{fail()} and 3D line-of-sight left to Godot scripts}
+    };
 
-    \node[draw=accentGreen!80, fill=darkCard, text=white, rounded corners=6pt, line width=1pt,
-          text width=2.8cm, minimum height=1.5cm, align=center, inner xsep=9pt, inner ysep=7pt, font=\footnotesize] (sync) at (8.9,0) {\textbf{Barrier Sync}\\{\scriptsize\color{accentGreen} Apply Actions}};
-
-    \draw[darrow=accentCyan] (main.east) -- (w1.west);
-    \draw[darrow=accentCyan] (main.east) -- (w2.west);
-    \draw[darrow=accentCyan] (main.east) -- (w3.west);
-    \draw[darrow=accentGreen] (w1.east) -- (sync.west);
-    \draw[darrow=accentGreen] (w2.east) -- (sync.west);
-    \draw[darrow=accentGreen] (w3.east) -- (sync.west);
+    \node[draw=accentGreen!75, fill=darkCard, text=white, rounded corners=6pt, line width=1.1pt,
+          text width=3.45cm, minimum height=3.20cm, align=center, inner xsep=9pt, inner ysep=10pt, font=\footnotesize] (g3) at (8.70,0) {
+      {\small\bfseries\color{accentGreen} Next Milestones\\\& Scaling}\\[8pt]
+      {\scriptsize\color{border} Full VEsNA-Pro / Regia game port, multi-core threads \& C++20 coroutines}
+    };
   \end{tikzpicture}
-  \vspace{14pt}
+  \vspace{18pt}
 
   {\Large\bfseries\color{white} Thank you for your attention! \quad\color{accentCyan} Questions?}
 \end{frame}

@@ -1,15 +1,16 @@
 digraph UtilityAiArchitecture {
-    rankdir=LR;
+    rankdir=TB;
+    compound=true;
     fontname="Helvetica";
-    fontsize=13;
-    nodesep=0.35;
-    ranksep=0.65;
+    fontsize=14;
+    nodesep=0.30;
+    ranksep=0.52;
 
-    node [fontname="Helvetica", fontsize=11, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
-    edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
+    node [fontname="Helvetica", fontsize=12, shape=record, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
+    edge [fontname="Helvetica", fontsize=11, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
     subgraph cluster_inputs {
-        label = "«package»\nEnvironmental Inputs";
+        label = "«package» Environmental Inputs";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
@@ -21,37 +22,36 @@ digraph UtilityAiArchitecture {
     }
 
     subgraph cluster_evaluators {
-        label = "«package»\nUtility Evaluators & Response Curves";
+        label = "«package» Utility Evaluators & Response Curves";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
         margin = 14;
 
-        EvalHeal   [label="{«evaluator»\nHeal Evaluator|Inverse Sigmoid: u = f(1 - Health)\l}"];
-        EvalFlee   [label="{«evaluator»\nFlee Evaluator|Exponential: u = f(Dist, 1 - Health)\l}"];
-        EvalAttack [label="{«evaluator»\nAttack Evaluator|Linear Curve: u = f(Dist, Ammo)\l}"];
+        EvalHeal   [label="{«evaluator»\nHeal Evaluator|Inverse Sigmoid:\nu = f(1 - Health)}"];
+        EvalFlee   [label="{«evaluator»\nFlee Evaluator|Exponential:\nu = f(Dist, 1 - Health)}"];
+        EvalAttack [label="{«evaluator»\nAttack Evaluator|Linear Curve:\nu = f(Dist, Ammo)}"];
     }
 
     subgraph cluster_selection {
-        label = "«package»\nAction Arbitration";
+        label = "«package» Action Arbitration";
+        labelloc = "b";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
         margin = 14;
 
-        Scores    [label="{«aggregator»\nNormalized Scores|Attack: 0.45\lHeal: 0.91 (Winner)\lFlee: 0.68\l}"];
+        Scores    [label="{«aggregator»\nNormalized Scores|Heal: 0.91 (Winner)  |  Flee: 0.68  |  Attack: 0.45\l}"];
         ActionWin [label="{«selected action»\nArgmax Selection|ApplyMedkit (u = 0.91)}", fillcolor="#e9ecef", penwidth=1.5];
 
-        Scores -> ActionWin [label=" highest score", penwidth=1.3];
+        Scores -> ActionWin [label="  highest score", penwidth=1.3];
     }
 
-    InDist -> EvalAttack;
-    InAmmo -> EvalAttack;
-    InHealth -> EvalHeal;
-    InHealth -> EvalFlee;
-    InDist -> EvalFlee;
+    InDist -> EvalFlee [label="  normalized sensor inputs", ltail=cluster_inputs, lhead=cluster_evaluators];
+    InHealth -> EvalHeal [style=invis];
+    InAmmo -> EvalAttack [style=invis];
 
-    EvalAttack -> Scores [label=" 0.45"];
-    EvalHeal -> Scores [label=" 0.91", penwidth=1.3];
-    EvalFlee -> Scores [label=" 0.68"];
+    EvalHeal   -> Scores [label="  0.91", penwidth=1.3];
+    EvalFlee   -> Scores [label="  0.68"];
+    EvalAttack -> Scores [label="  0.45"];
 }

@@ -1,63 +1,60 @@
 digraph ParallelJobPipeline {
     rankdir=TB;
+    compound=true;
     fontname="Helvetica";
-    fontsize=13;
-    nodesep=0.25;
-    ranksep=0.38;
-    node [shape=record, fontname="Helvetica", fontsize=11, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
-    edge [fontname="Helvetica", fontsize=10, color="#212529", fontcolor="#000000", arrowhead="vee"];
+    fontsize=14;
+    nodesep=0.30;
+    ranksep=0.52;
+    node [shape=record, fontname="Helvetica", fontsize=12, style="filled", fillcolor="#ffffff", color="#212529", fontcolor="#000000", penwidth=1.2];
+    edge [fontname="Helvetica", fontsize=11, color="#212529", fontcolor="#000000", arrowhead="vee"];
 
-    Start [label="«initial»\nFrame Deliberation Phase (t)\nTask-Parallel Graph Dispatch", shape=oval, fillcolor="#e9ecef", style="filled"];
+    Start [label="«initial»\nFrame Tick (t): Parallel Task Dispatch", shape=box, style="rounded,filled", fillcolor="#e9ecef", penwidth=1.3];
 
     subgraph cluster_workers {
-        label = "«package» Phase 1: Worker Thread Pool Deliberation (Task Graph Partition)";
+        label = "«phase 1» Parallel Perception Ingestion (M Worker Threads)";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
 
-        Job1 [label="{«job»\nWorker Job 1|Agent Partition [0 .. N/4]\lPerception Ingestion\l}"];
-        Job2 [label="{«job»\nWorker Job 2|Agent Partition [N/4 .. N/2]\lPerception Ingestion\l}"];
-        Job3 [label="{«job»\nWorker Job 3|Agent Partition [N/2 .. 3N/4]\lPerception Ingestion\l}"];
-        Job4 [label="{«job»\nWorker Job 4|Agent Partition [3N/4 .. N]\lPerception Ingestion\l}"];
+        Job1 [label="{«worker 1»\nAgents [1 .. k]|Ingest Percepts\l&amp; KQML Mail\l}"];
+        Job2 [label="{«worker 2»\nAgents [k+1 .. 2k]|Ingest Percepts\l&amp; KQML Mail\l}"];
+        JobM [label="{«worker M»\nAgents [.. N]|Ingest Percepts\l&amp; KQML Mail\l}"];
     }
 
-    SyncBarrier1 [label="«synchronization barrier»\nSynchronization Barrier 1: Lock-Free Event Ingestion & Shared Queue Draining", shape=box, fillcolor="#e9ecef", style="filled,bold", width=8.0, penwidth=1.5];
+    SyncBarrier1 [label="«barrier 1»\nLock-Free Event &amp; Shared Queue Sync", shape=box, fillcolor="#e9ecef", style="filled,bold", width=5.6, penwidth=1.4];
 
     subgraph cluster_resolution {
-        label = "«package» Phase 2: Concurrent Deliberation & SLD Resolution";
+        label = "«phase 2» Concurrent Deliberation &amp; SLD Resolution";
         style = "filled";
         fillcolor = "#f8f9fa";
         color = "#212529";
+        margin = 14;
 
-        ResJob1 [label="{«job»\nJob 1|Trigger Matching &amp;\lSLD Context Resolution\l}"];
-        ResJob2 [label="{«job»\nJob 2|Trigger Matching &amp;\lSLD Context Resolution\l}"];
-        ResJob3 [label="{«job»\nJob 3|Trigger Matching &amp;\lSLD Context Resolution\l}"];
-        ResJob4 [label="{«job»\nJob 4|Trigger Matching &amp;\lSLD Context Resolution\l}"];
+        Res1 [label="{«worker 1»\nAgents [1 .. k]|Plan Match &amp;\lSLD Context\l}"];
+        Res2 [label="{«worker 2»\nAgents [k+1 .. 2k]|Plan Match &amp;\lSLD Context\l}"];
+        ResM [label="{«worker M»\nAgents [.. N]|Plan Match &amp;\lSLD Context\l}"];
     }
 
-    SyncBarrier2 [label="«synchronization barrier»\nSynchronization Barrier 2: Double-Buffered Belief Base Commit & Godot Main Thread Signal Dispatch", shape=box, fillcolor="#e9ecef", style="filled,bold", width=8.0, penwidth=1.5];
+    SyncBarrier2 [label="«barrier 2»\nDouble-Buffered Belief Commit &amp; Godot Main-Thread Dispatch", shape=box, fillcolor="#e9ecef", style="filled,bold", width=5.6, penwidth=1.4];
 
-    End [label="«final»\nDeliberation Frame Tick Complete\nEngine Processes Physics & Render Pass", shape=oval, fillcolor="#e9ecef", style="filled"];
+    End [label="«final»\nFrame Tick Complete — Physics &amp; Render Pass", shape=box, style="rounded,filled", fillcolor="#e9ecef", penwidth=1.3];
 
-    Start -> Job1;
-    Start -> Job2;
-    Start -> Job3;
-    Start -> Job4;
+    Start -> Job2 [label="  fan-out to M workers", lhead=cluster_workers];
+    Start -> Job1 [style=invis];
+    Start -> JobM [style=invis];
 
-    Job1 -> SyncBarrier1;
-    Job2 -> SyncBarrier1;
-    Job3 -> SyncBarrier1;
-    Job4 -> SyncBarrier1;
+    Job2 -> SyncBarrier1 [label="  join workers", ltail=cluster_workers];
+    Job1 -> SyncBarrier1 [style=invis];
+    JobM -> SyncBarrier1 [style=invis];
 
-    SyncBarrier1 -> ResJob1;
-    SyncBarrier1 -> ResJob2;
-    SyncBarrier1 -> ResJob3;
-    SyncBarrier1 -> ResJob4;
+    SyncBarrier1 -> Res2 [label="  parallel deliberation", lhead=cluster_resolution];
+    SyncBarrier1 -> Res1 [style=invis];
+    SyncBarrier1 -> ResM [style=invis];
 
-    ResJob1 -> SyncBarrier2;
-    ResJob2 -> SyncBarrier2;
-    ResJob3 -> SyncBarrier2;
-    ResJob4 -> SyncBarrier2;
+    Res2 -> SyncBarrier2 [label="  join workers", ltail=cluster_resolution];
+    Res1 -> SyncBarrier2 [style=invis];
+    ResM -> SyncBarrier2 [style=invis];
 
     SyncBarrier2 -> End;
 }
