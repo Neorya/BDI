@@ -1,43 +1,50 @@
-## AgentContext
+# `bdi::AgentContext` — Interfaccia Ponte tra Piano e Agente
+
+`bdi::AgentContext` (definita in `TRANSPILER/CPP_LIB/agent/AgentContext.hpp`) è l'interfaccia astratta passata ad ogni invocazione di `Plan::execute_step(size_t& step, AgentContext& ctx, Substitution& subst)`.
+
 ---
 
-Classe che viene usata solo come ponte tra il piano e l'agente, così da evitare: 
-- dipendenze circolari
-- che il piano acceda direttamente all'agente
+## 1. Perché Esiste (Pattern Architetturale)
+Invece di passare direttamente un puntatore a `bdi::Agent` dentro i piani generati dal transpiler, `bdi::Intention` implementa `AgentContext` per ottenere due vantaggi chiave:
+1. **Eliminare le dipendenze circolari C++** tra `Agent.hpp`, `Intention.hpp` e `Plan.hpp` (fondamentale in una libreria **header-only**).
+2. **Incapsulamento e isolamento:** ogni piano vede solo le operazioni sicure consentite durante uno step (query/update belief, invio sub-goal, azioni sull'ambiente e stato dell'azione durativa corrente), senza poter manipolare direttamente gli interni di `Agent`.
+
+---
+
+## 2. Dichiarazione Completa dell'Interfaccia (`AgentContext.hpp`)
 
 ```cpp
 class AgentContext {
 public:
     virtual ~AgentContext() = default;
 
-    /** @brief Esegue un'azione nell'ambiente esterno. */
+    // --- Azioni esterne durative (Bridge verso Godot / Ambiente) ---
     virtual void act_on_environment(const std::string& action, const std::vector<Term>& args) = 0;
-    /** @brief Verifica se l'azione corrente è iniziata. */
     virtual bool is_action_started() const = 0;
-    /** @brief Verifica se l'azione corrente è completata. */
     virtual bool is_action_completed() const = 0;
-    /** @brief Verifica se l'ultima azione nell'ambiente è fallita. */
     virtual bool environment_action_failed() const = 0;
-    /** @brief Resetta lo stato delle azioni per il prossimo passo. */
     virtual void reset_action_status() = 0;
-    /** @brief Restituisce il nome identificativo dell'agente. */
+
+    // --- Identità ed Eventi ---
     virtual std::string get_agent_name() const = 0;
-    /** @brief Inserisce un nuovo evento nella coda dell'agente (es: sotto-obiettivi). */
     virtual void post_event(const Event& e) = 0;
-    /** @brief Verifica se una credenza esiste nella Belief Base. */
+
+    // --- Accesso alla BeliefBase ---
     virtual bool check_belief(const Literal& query) const = 0;
-    /** 
-     * @brief Esegue una query complessa e restituisce tutte le possibili unificazioni.
-     * @return Vettore di mappe di sostituzione (una per ogni fatto che unifica).
-     */
     virtual std::vector<Substitution> query_beliefs(const Literal& query) const = 0;
-    /** @brief Aggiunge internamente una nuova credenza. */
     virtual void add_belief(const std::string& functor, const std::vector<Term>& args) = 0;
-    /** @brief Rimuove internamente una credenza esistente. */
     virtual void remove_belief(const std::string& functor, const std::vector<Term>& args) = 0;
-    /** @brief Esegue una funzione custom registrata dal programmatore. */
+
+    // --- Estensioni & Sospensione ---
     virtual bool execute_custom_action(const std::string& name, const std::vector<Term>& args, Substitution& subst) = 0;
-    /** @brief Sospende l'intenzione corrente per un certo numero di millisecondi. */
     virtual void suspend_for(long long ms) = 0;
 };
 ```
+
+---
+
+## 3. Ruolo nella Sospensione Non Bloccante (`SUSPENDED`)
+Quando un `case` nello `switch(step)` di un piano compilato incontra un'azione esterna (es. `move_to(kitchen)`):
+1. Controlla `ctx.is_action_started()`: se `false`, invoca `ctx.act_on_environment("move_to", args)` (che in Godot crea un `BDIActionHandle` ed emette `environment_action`) e ritorna `ExecutionStatus::SUSPENDED`.
+2. Nei frame successivi controlla `ctx.is_action_completed()` (in $\mathcal{O}(1)$): finché è `false`, resta `SUSPENDED`.
+3. Quando Godot chiama `handle.complete()`, `is_action_completed()` diventa `true` → il piano chiama `ctx.reset_action_status()`, incrementa `step++` e ritorna `ExecutionStatus::RUNNING`.

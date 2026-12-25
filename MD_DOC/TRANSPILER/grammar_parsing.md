@@ -1,38 +1,33 @@
-# Teoria della Transpilazione e Parsing
+# Pipeline di Transpilazione AOT: Da AgentSpeak(L) a C++17
 
-Il progetto si basa sulla trasformazione automatica di codice AgentSpeak in C++. Questo processo è noto come **Transpilazione** (o compilazione sorgente-sorgente).
-
-## 1. Il Transpiler
-A differenza di un compilatore tradizionale che genera codice macchina (o bytecode), un transpiler traduce un linguaggio ad alto livello in un altro linguaggio ad alto livello.
-- **Obiettivo**: Portare la logica dichiarativa di AgentSpeak su un runtime C++ ad alte prestazioni.
-- **Vantaggi**: Manutenibilità (si scrive in AgentSpeak) unita a performance native (si esegue in C++).
+In **VEsNA-ProC++**, la trasformazione da AgentSpeak(L) (`.asl`) a C++17 avviene interamente **Ahead-Of-Time (AOT)** a build-time, eliminando completamente il parsing e l'interpretazione dell'AST a runtime.
 
 ---
 
-## 2. Grammatiche e Parsing
-Per scomporre il codice AgentSpeak, è necessario definire una grammatica formale.
+## 1. I 4 Stadi della Pipeline Python (`TRANSPILER/`)
 
-### EBNF (Extended Backus-Naur Form)
-La sintassi di AgentSpeak viene definita tramite regole EBNF. Un esempio semplificato:
-```ebnf
-plan       ::= triggering_event ":" context "<-" body "."
-event      ::= "+" | "-" (belief | goal)
-context    ::= literal (("&" | "|") literal)*
-body       ::= action (";" action)*
+```
+*.asl  ──▶  [1. Grammar.py]  ──▶  [2. AgentSpeakToData.py]  ──▶  [3. Transpiler.py]  ──▶  [4. Cpp_template.py]  ──▶  C++17
+             Lark LALR(1)          Typed Python AST               Normalizer & IR           Jinja2 Synthesis          (Standalone / Godot)
 ```
 
-### Algoritmi di Parsing
-- **LL(k)**: Top-down, facile da implementare ma limitato.
-- **LALR**: Potente (usato da Yacc/Bison), gestisce grammatiche complesse.
-- **PEG (Parsing Expression Grammars)**: Deterministico, evita ambiguità ed è molto usato nei transpiler moderni.
+1. **Stadio 1 — `Grammar.py` + `Grammar.lark` (Parsing `LALR(1)` in $\mathcal{O}(n)$):**
+   * Usa la libreria **Lark** in modalità `LALR(1)` (bottom-up deterministico senza backtracking, tempo lineare $\mathcal{O}(n)$ sul numero $n$ di token).
+   * Riconosce credenze iniziali, regole di Horn (`Head :- Body.`), trigger (`+!g`, `-!g`, `+b`, `-b`, `+?g`), contesti booleani/relazionali con NAF (`not`), annotazioni `[source(...)]`, liste `[H|T]` e direttive `{ include("...") }`.
+2. **Stadio 2 — `AgentSpeakToData.py` (Abbassamento ad AST tipizzato):**
+   * Visita il parse tree di Lark tramite un `Transformer` e lo converte in dizionari Python strutturati e puliti (rimuovendo punteggiatura sintattica superflua).
+3. **Stadio 3 — `Transpiler.py` (Normalizzazione Semantica & IR):**
+   * **Espansione ricorsiva degli `include`:** risolve le direttive `{ include("file.asl") }` a build-time.
+   * **Rinomina delle wildcard `_`:** converte ogni variabile anonima `_` in un identificatore univoco (`__anon_k`) per evitare collisioni durante l'unificazione.
+   * **Iniezione `[source(self)]`:** timbra automaticamente le credenze iniziali dichiarate nel file `.asl`.
+   * **Appiattimento delle regole di Horn (`flatten_rule_body`):** normalizza congiunzioni annidate in liste lineari di `bdi::Literal` pronte per `bdi::ResolutionEngine`.
+4. **Stadio 4 — `Cpp_template.py` + Template Jinja2 (`templates/*.j2`):**
+   * Sintetizza sottoclassi C++17 di `bdi::Plan` (`Plan_template.j2`) con `match()`, `check_context()`, `execute_step()` (`switch(step)`) e `clone()`.
+   * Supporta due target di generazione:
+     * **Standalone (`Main_template.j2`):** eseguibile C++17 per simulazioni headless e benchmark.
+     * **Godot 4 (`--godot`, `GDAgent_template.j2` + `GDRegister_template.j2`):** sorgenti C++17 pronti per la compilazione SCons della GDExtension.
 
 ---
 
-## 3. L'Albero Sintattico Astratto (AST)
-L'AST è la rappresentazione intermedia del codice. In un sistema BDI, l'AST deve catturare:
-*   **Trigger**: L'evento che attiva il piano.
-*   **Context**: La condizione logica da valutare tramite unificazione.
-*   **Body**: La sequenza di istruzioni (azioni, update di credenze, nuovi obiettivi).
-*   **Annotazioni**: Metadati associati a letterali o piani.
-
-Nel tuo transpiler, l'AST viene poi visitato per generare le classi C++ corrispondenti ai piani.
+## 2. Compromesso Architetturale della Compilazione AOT
+Compilare i piani staticamente in classi C++17 elimina completamente l'interprete AST e porta speedup fino a **67.1×** nello stepping dei piani (`WB1.3`). Il compromesso consapevole è l'assenza di meta-programmazione dinamica a runtime (primitive come `.add_plan` o `tellHow`), accettabile nei videogiochi commerciali dove i comportamenti degli NPC sono definiti a design-time.

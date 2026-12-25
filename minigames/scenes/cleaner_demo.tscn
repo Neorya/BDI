@@ -1,19 +1,55 @@
-[gd_scene load_steps=4 format=3 uid="uid://bdi_2d_multiagent_demo"]
+[gd_scene load_steps=6 format=3 uid="uid://bdi_2d_multiagent_demo"]
 
 [ext_resource type="Script" path="res://scripts/cleaner_demo.gd" id="1_main_script"]
 [ext_resource type="Script" path="res://addons/bdi_agent/bdi_agent_node.gd" id="2_bdi_node_script"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.1, 0.12, 0.15, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.3, 0.4, 0.6, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+bg_color = Color(0.08, 0.11, 0.16, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.34, 0.52, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inspector_blue"]
+bg_color = Color(0.07, 0.10, 0.15, 0.95)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.62, 0.96, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inspector_green"]
+bg_color = Color(0.07, 0.10, 0.15, 0.95)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.20, 0.82, 0.48, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main_script")
@@ -29,155 +65,268 @@ agent_name = "smart_robot"
 [node name="Environment2D" type="Node2D" parent="."]
 
 [node name="Background" type="ColorRect" parent="Environment2D"]
-offset_right = 1152.0
-offset_bottom = 648.0
-color = Color(0.08, 0.09, 0.12, 1)
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.05, 0.07, 0.10, 1)
+
+[node name="Corridor" type="ColorRect" parent="Environment2D"]
+offset_left = 220.0
+offset_top = 248.0
+offset_right = 1060.0
+offset_bottom = 264.0
+color = Color(0.14, 0.18, 0.25, 1)
 
 [node name="Rooms" type="Node2D" parent="Environment2D"]
 
 [node name="Caricabatterie" type="Node2D" parent="Environment2D/Rooms"]
-position = Vector2(200, 220)
+position = Vector2(240, 256)
+
+[node name="Border" type="ColorRect" parent="Environment2D/Rooms/Caricabatterie"]
+offset_left = -98.0
+offset_top = -78.0
+offset_right = 98.0
+offset_bottom = 78.0
+color = Color(0.24, 0.44, 0.72, 0.85)
 
 [node name="Box" type="ColorRect" parent="Environment2D/Rooms/Caricabatterie"]
-offset_left = -70.0
-offset_top = -60.0
-offset_right = 70.0
-offset_bottom = 60.0
-color = Color(0.18, 0.22, 0.3, 1)
+offset_left = -95.0
+offset_top = -75.0
+offset_right = 95.0
+offset_bottom = 75.0
+color = Color(0.11, 0.16, 0.24, 1)
 
 [node name="Label" type="Label" parent="Environment2D/Rooms/Caricabatterie"]
-offset_left = -65.0
-offset_top = -50.0
-offset_right = 65.0
-offset_bottom = -25.0
-text = "BASE RICARICA"
+offset_left = -90.0
+offset_top = -68.0
+offset_right = 90.0
+offset_bottom = -44.0
+theme_override_colors/font_color = Color(0.68, 0.84, 1.0, 1)
+text = "CHARGING DOCK"
 horizontal_alignment = 1
 
 [node name="Cucina" type="Node2D" parent="Environment2D/Rooms"]
-position = Vector2(550, 220)
+position = Vector2(640, 256)
+
+[node name="Border" type="ColorRect" parent="Environment2D/Rooms/Cucina"]
+offset_left = -103.0
+offset_top = -78.0
+offset_right = 103.0
+offset_bottom = 78.0
+color = Color(0.76, 0.52, 0.24, 0.85)
 
 [node name="Box" type="ColorRect" parent="Environment2D/Rooms/Cucina"]
-offset_left = -80.0
-offset_top = -60.0
-offset_right = 80.0
-offset_bottom = 60.0
-color = Color(0.25, 0.2, 0.15, 1)
+offset_left = -100.0
+offset_top = -75.0
+offset_right = 100.0
+offset_bottom = 75.0
+color = Color(0.18, 0.14, 0.11, 1)
 
 [node name="Label" type="Label" parent="Environment2D/Rooms/Cucina"]
-offset_left = -75.0
-offset_top = -50.0
-offset_right = 75.0
-offset_bottom = -25.0
-text = "CUCINA"
+offset_left = -95.0
+offset_top = -68.0
+offset_right = 95.0
+offset_bottom = -44.0
+theme_override_colors/font_color = Color(1.0, 0.84, 0.62, 1)
+text = "KITCHEN"
 horizontal_alignment = 1
 
 [node name="DirtVisual" type="ColorRect" parent="Environment2D/Rooms/Cucina"]
-offset_left = -30.0
-offset_top = 0.0
-offset_right = 30.0
-offset_bottom = 40.0
-color = Color(0.6, 0.4, 0.2, 0.85)
+offset_left = -38.0
+offset_top = 18.0
+offset_right = 38.0
+offset_bottom = 52.0
+color = Color(0.68, 0.38, 0.14, 0.92)
 
 [node name="DirtLabel" type="Label" parent="Environment2D/Rooms/Cucina/DirtVisual"]
 layout_mode = 0
-offset_right = 60.0
-offset_bottom = 40.0
-text = "SPORCO"
+offset_right = 76.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
+text = "DIRT"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Soggiorno" type="Node2D" parent="Environment2D/Rooms"]
-position = Vector2(900, 220)
+position = Vector2(1040, 256)
+
+[node name="Border" type="ColorRect" parent="Environment2D/Rooms/Soggiorno"]
+offset_left = -103.0
+offset_top = -78.0
+offset_right = 103.0
+offset_bottom = 78.0
+color = Color(0.22, 0.64, 0.44, 0.85)
 
 [node name="Box" type="ColorRect" parent="Environment2D/Rooms/Soggiorno"]
-offset_left = -80.0
-offset_top = -60.0
-offset_right = 80.0
-offset_bottom = 60.0
-color = Color(0.15, 0.25, 0.2, 1)
+offset_left = -100.0
+offset_top = -75.0
+offset_right = 100.0
+offset_bottom = 75.0
+color = Color(0.10, 0.18, 0.15, 1)
 
 [node name="Label" type="Label" parent="Environment2D/Rooms/Soggiorno"]
-offset_left = -75.0
-offset_top = -50.0
-offset_right = 75.0
-offset_bottom = -25.0
-text = "SOGGIORNO"
+offset_left = -95.0
+offset_top = -68.0
+offset_right = 95.0
+offset_bottom = -44.0
+theme_override_colors/font_color = Color(0.66, 0.95, 0.80, 1)
+text = "LIVING ROOM"
 horizontal_alignment = 1
 
 [node name="DirtVisual" type="ColorRect" parent="Environment2D/Rooms/Soggiorno"]
-offset_left = -30.0
-offset_top = 0.0
-offset_right = 30.0
-offset_bottom = 40.0
-color = Color(0.6, 0.4, 0.2, 0.85)
+offset_left = -38.0
+offset_top = 18.0
+offset_right = 38.0
+offset_bottom = 52.0
+color = Color(0.68, 0.38, 0.14, 0.92)
 
 [node name="DirtLabel" type="Label" parent="Environment2D/Rooms/Soggiorno/DirtVisual"]
 layout_mode = 0
-offset_right = 60.0
-offset_bottom = 40.0
-text = "SPORCO"
+offset_right = 76.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
+text = "DIRT"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CleanerRobotVisual" type="Node2D" parent="Environment2D"]
-position = Vector2(170, 220)
+position = Vector2(202, 256)
+
+[node name="AvatarBorder" type="ColorRect" parent="Environment2D/CleanerRobotVisual"]
+offset_left = -22.0
+offset_top = -22.0
+offset_right = 22.0
+offset_bottom = 22.0
+color = Color(0.75, 0.90, 1.0, 1)
 
 [node name="Avatar" type="ColorRect" parent="Environment2D/CleanerRobotVisual"]
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
-color = Color(0.2, 0.6, 1.0, 1)
+offset_left = -19.0
+offset_top = -19.0
+offset_right = 19.0
+offset_bottom = 19.0
+color = Color(0.16, 0.56, 0.96, 1)
+
+[node name="Badge" type="Label" parent="Environment2D/CleanerRobotVisual"]
+offset_left = -19.0
+offset_top = -19.0
+offset_right = 19.0
+offset_bottom = 19.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "C"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Label" type="Label" parent="Environment2D/CleanerRobotVisual"]
-offset_left = -60.0
-offset_top = -45.0
-offset_right = 60.0
-offset_bottom = -20.0
-text = "Cleaner Robot"
+offset_left = -85.0
+offset_top = -46.0
+offset_right = 85.0
+offset_bottom = -24.0
+theme_override_colors/font_color = Color(0.72, 0.89, 1.0, 1)
+theme_override_font_sizes/font_size = 13
+text = "Cleaner (min 30%)"
+horizontal_alignment = 1
+
+[node name="ThoughtBubble" type="Label" parent="Environment2D/CleanerRobotVisual"]
+offset_left = -125.0
+offset_top = -72.0
+offset_right = 125.0
+offset_bottom = -48.0
+theme_override_colors/font_color = Color(1.0, 0.92, 0.58, 1)
+theme_override_font_sizes/font_size = 11
+text = ""
 horizontal_alignment = 1
 
 [node name="BatteryBar" type="ProgressBar" parent="Environment2D/CleanerRobotVisual"]
-offset_left = -35.0
-offset_top = 25.0
-offset_right = 35.0
-offset_bottom = 40.0
+offset_left = -36.0
+offset_top = 26.0
+offset_right = 36.0
+offset_bottom = 42.0
 value = 100.0
+show_percentage = false
+
+[node name="StatusLabel" type="Label" parent="Environment2D/CleanerRobotVisual"]
+offset_left = -85.0
+offset_top = 44.0
+offset_right = 85.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(0.78, 0.85, 0.95, 1)
+theme_override_font_sizes/font_size = 11
+text = "Idle"
+horizontal_alignment = 1
 
 [node name="SmartRobotVisual" type="Node2D" parent="Environment2D"]
-position = Vector2(230, 220)
+position = Vector2(278, 256)
+
+[node name="AvatarBorder" type="ColorRect" parent="Environment2D/SmartRobotVisual"]
+offset_left = -22.0
+offset_top = -22.0
+offset_right = 22.0
+offset_bottom = 22.0
+color = Color(0.76, 1.0, 0.86, 1)
 
 [node name="Avatar" type="ColorRect" parent="Environment2D/SmartRobotVisual"]
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
-color = Color(0.2, 0.9, 0.4, 1)
+offset_left = -19.0
+offset_top = -19.0
+offset_right = 19.0
+offset_bottom = 19.0
+color = Color(0.14, 0.76, 0.44, 1)
+
+[node name="Badge" type="Label" parent="Environment2D/SmartRobotVisual"]
+offset_left = -19.0
+offset_top = -19.0
+offset_right = 19.0
+offset_bottom = 19.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "S"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Label" type="Label" parent="Environment2D/SmartRobotVisual"]
-offset_left = -60.0
-offset_top = -45.0
-offset_right = 60.0
-offset_bottom = -20.0
-text = "Smart Robot"
+offset_left = -85.0
+offset_top = -46.0
+offset_right = 85.0
+offset_bottom = -24.0
+theme_override_colors/font_color = Color(0.72, 0.98, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+text = "Smart (min 20%)"
+horizontal_alignment = 1
+
+[node name="ThoughtBubble" type="Label" parent="Environment2D/SmartRobotVisual"]
+offset_left = -125.0
+offset_top = -72.0
+offset_right = 125.0
+offset_bottom = -48.0
+theme_override_colors/font_color = Color(0.68, 1.0, 0.80, 1)
+theme_override_font_sizes/font_size = 11
+text = ""
 horizontal_alignment = 1
 
 [node name="BatteryBar" type="ProgressBar" parent="Environment2D/SmartRobotVisual"]
-offset_left = -35.0
-offset_top = 25.0
-offset_right = 35.0
-offset_bottom = 40.0
+offset_left = -36.0
+offset_top = 26.0
+offset_right = 36.0
+offset_bottom = 42.0
 value = 80.0
+show_percentage = false
+
+[node name="StatusLabel" type="Label" parent="Environment2D/SmartRobotVisual"]
+offset_left = -85.0
+offset_top = 44.0
+offset_right = 85.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(0.78, 0.95, 0.86, 1)
+theme_override_font_sizes/font_size = 11
+text = "Idle"
+horizontal_alignment = 1
 
 [node name="UI" type="CanvasLayer" parent="."]
 
 [node name="HeaderPanel" type="Panel" parent="UI"]
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 30.0
-offset_top = 20.0
-offset_right = -30.0
-offset_bottom = 90.0
+offset_left = 24.0
+offset_top = 16.0
+offset_right = -24.0
+offset_bottom = 92.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
@@ -192,60 +341,162 @@ alignment = 1
 
 [node name="Title" type="Label" parent="UI/HeaderPanel/VBoxContainer"]
 layout_mode = 2
-text = "SIMULAZIONE 2D MULTI-AGENTE BDI (GODOT 4 + GDEXTENSION C++)"
+theme_override_colors/font_color = Color(0.92, 0.96, 1.0, 1)
+theme_override_font_sizes/font_size = 17
+text = "VEsNA-ProC++ — 2D Multi-Agent BDI Simulation (Godot 4 + C++17 GDExtension)"
 horizontal_alignment = 1
 
 [node name="BatteryInfoContainer" type="HBoxContainer" parent="UI/HeaderPanel/VBoxContainer"]
 layout_mode = 2
+theme_override_constants/separation = 18
 alignment = 1
+
+[node name="FpsLabel" type="Label" parent="UI/HeaderPanel/VBoxContainer/BatteryInfoContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.92, 0.68, 1)
+theme_override_font_sizes/font_size = 13
+text = "60 FPS"
+
+[node name="VSep0" type="VSeparator" parent="UI/HeaderPanel/VBoxContainer/BatteryInfoContainer"]
+layout_mode = 2
 
 [node name="CleanerBatteryLabel" type="Label" parent="UI/HeaderPanel/VBoxContainer/BatteryInfoContainer"]
 layout_mode = 2
-text = "Cleaner: 100%"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.68, 0.88, 1.0, 1)
+theme_override_font_sizes/font_size = 13
+text = "Cleaner: 100% (OK)"
 
 [node name="VSeparator" type="VSeparator" parent="UI/HeaderPanel/VBoxContainer/BatteryInfoContainer"]
 layout_mode = 2
 
 [node name="SmartBatteryLabel" type="Label" parent="UI/HeaderPanel/VBoxContainer/BatteryInfoContainer"]
 layout_mode = 2
-text = "Smart: 80%"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.68, 0.98, 0.82, 1)
+theme_override_font_sizes/font_size = 13
+text = "Smart: 80% (OK)"
+
+[node name="InspectorRow" type="HBoxContainer" parent="UI"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -275.0
+offset_right = -24.0
+offset_bottom = -82.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 14
+
+[node name="CleanerInspector" type="PanelContainer" parent="UI/InspectorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_inspector_blue")
+
+[node name="VBox" type="VBoxContainer" parent="UI/InspectorRow/CleanerInspector"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="UI/InspectorRow/CleanerInspector/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.84, 1.0, 1)
+theme_override_font_sizes/font_size = 12
+text = "CLEANER ROBOT — Prudent (min 30%) · Stateful + NAF"
+
+[node name="Body" type="RichTextLabel" parent="UI/InspectorRow/CleanerInspector/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Waiting for BDI runtime..."
+
+[node name="SmartInspector" type="PanelContainer" parent="UI/InspectorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_inspector_green")
+
+[node name="VBox" type="VBoxContainer" parent="UI/InspectorRow/SmartInspector"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="UI/InspectorRow/SmartInspector/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.96, 0.74, 1)
+theme_override_font_sizes/font_size = 12
+text = "SMART ROBOT — Aggressive (min 20%) · Sensor-Driven"
+
+[node name="Body" type="RichTextLabel" parent="UI/InspectorRow/SmartInspector/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Waiting for BDI runtime..."
+
+[node name="LogPanel" type="PanelContainer" parent="UI/InspectorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/InspectorRow/LogPanel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="UI/InspectorRow/LogPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.88, 0.94, 1)
+theme_override_font_sizes/font_size = 13
+text = "LIVE ACTION & EVENT LOG"
+
+[node name="LogTextEdit" type="TextEdit" parent="UI/InspectorRow/LogPanel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 11
+editable = false
+wrap_mode = 1
 
 [node name="ControlsContainer" type="HBoxContainer" parent="UI"]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = -90.0
-offset_right = -40.0
-offset_bottom = -30.0
+offset_left = 24.0
+offset_top = -66.0
+offset_right = -24.0
+offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 20
+theme_override_constants/separation = 10
 
 [node name="BtnDirtyCucina" type="Button" parent="UI/ControlsContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "+ Sporco Cucina"
+text = "+ Dirt Kitchen"
 
 [node name="BtnDirtySoggiorno" type="Button" parent="UI/ControlsContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "+ Sporco Soggiorno"
+text = "+ Dirt Living Room"
 
-[node name="BtnLowBatteryCleaner" type="Button" parent="UI/ControlsContainer"]
+[node name="BtnDrainCleaner" type="Button" parent="UI/ControlsContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Batteria Bassa Cleaner (15%)"
+text = "Drain Cleaner (5%)"
 
-[node name="BtnLowBatterySmart" type="Button" parent="UI/ControlsContainer"]
+[node name="BtnDrainSmart" type="Button" parent="UI/ControlsContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Batteria Bassa Smart (15%)"
+text = "Drain Smart (5%)"
+
+[node name="BtnBoth25" type="Button" parent="UI/ControlsContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Both 25% (30% vs 20%)"
+
+[node name="BtnPauseResume" type="Button" parent="UI/ControlsContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Pause Agents"
 
 [connection signal="pressed" from="UI/ControlsContainer/BtnDirtyCucina" to="." method="_on_btn_dirty_cucina_pressed"]
 [connection signal="pressed" from="UI/ControlsContainer/BtnDirtySoggiorno" to="." method="_on_btn_dirty_soggiorno_pressed"]
-[connection signal="pressed" from="UI/ControlsContainer/BtnLowBatteryCleaner" to="." method="_on_btn_low_battery_cleaner_pressed"]
-[connection signal="pressed" from="UI/ControlsContainer/BtnLowBatterySmart" to="." method="_on_btn_low_battery_smart_pressed"]
+[connection signal="pressed" from="UI/ControlsContainer/BtnDrainCleaner" to="." method="_on_btn_drain_cleaner_pressed"]
+[connection signal="pressed" from="UI/ControlsContainer/BtnDrainSmart" to="." method="_on_btn_drain_smart_pressed"]
+[connection signal="pressed" from="UI/ControlsContainer/BtnBoth25" to="." method="_on_btn_both_25_pressed"]
+[connection signal="pressed" from="UI/ControlsContainer/BtnPauseResume" to="." method="_on_btn_pause_resume_pressed"]

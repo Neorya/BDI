@@ -1,34 +1,22 @@
-\frametitle{Coroutine-Like Plan Compilation (1/2)}\framesubtitle {Declarative AgentSpeak(L) lowered into a C++17 \texttt {switch(step)} state machine}
+\frametitle{Host-Side Action Implementation in Godot (\texttt {main.gd})}\framesubtitle {User GDScript required to run physical animations and resume the BDI plan}
+  \vspace{2pt}
+\begin{lstlisting}[language=Python,basicstyle=\ttfamily\scriptsize]
+func _ready():
+    # 1. Connect the BDI brain signal to our Godot scene controller
+    cleaner_agent_node.environment_action.connect(_on_agent_action)
+
+func _on_agent_action(action_name: String, args: Array, handle: RefCounted):
+    match action_name:
+        "move_to":
+            var target_room = str(args[0])
+            _move_robot_tween(robot_visual, target_room, func():
+                handle.call("complete")  # 2. Explicitly resume BDI plan!
+            )
+        "clean_room":
+            _play_cleaning_effect(str(args[0]), func():
+                handle.call("complete")
+            )
+\end{lstlisting}
   \vspace{4pt}
-  \begin{columns}[T]
-    \begin{column}{0.41\textwidth}
-      \pill[accent]{AgentSpeak(L) Source (\texttt{.asl})}\\[6pt]
-\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
-+!clean : dirty(R) & battery(B) & B > 30 <-
-    move_to(R);
-    clean_room(R);
-    -dirty(R);
-    !inspect_rooms.
-\end{lstlisting}
-    \end{column}
-    \begin{column}{0.56\textwidth}
-      \pill[accentGreen]{Generated C++17 (\texttt{bdi::Plan} subclass)}\\[6pt]
-\begin{lstlisting}[language=C++,basicstyle=\ttfamily\fontsize{6.5}{8}\selectfont]
-ExecutionStatus execute_step(size_t& step,
-    AgentContext& ctx, Substitution& s) override {
-  switch (step) {
-    case 0: // Durative action: move_to(R)
-      if (!ctx.is_action_started()) {
-        ctx.act_on_environment("move_to", {s.apply(Var("R"))});
-        return ExecutionStatus::SUSPENDED;
-      }
-      if (!ctx.is_action_completed())
-        return ExecutionStatus::SUSPENDED;
-      ctx.reset_action_status();
-      step++; return ExecutionStatus::RUNNING;
-    case 1: /* clean_room(R) ... */
-  }
-}
-\end{lstlisting}
-    \end{column}
-  \end{columns}
+  \centering
+  \pill[accentWarn]{Note: if the Godot script forgets \texttt{handle.complete()} / \texttt{fail()}, the intention stays \texttt{SUSPENDED}.}

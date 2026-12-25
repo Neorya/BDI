@@ -1,42 +1,51 @@
-# Comunicazione tra Agenti: FIPA-ACL
+# Comunicazione tra Agenti: FIPA-ACL e FIPA-KQML in VEsNA-ProC++
 
-Nei Sistemi Multi-Agente (MAS), l'interazione è basata sulla teoria degli **Atti Linguistici** (Speech Acts). Lo standard più diffuso è il **FIPA-ACL** (Agent Communication Language).
+Nei Sistemi Multi-Agente (MAS), la comunicazione è modellata sulla teoria degli **Atti Linguistici (Speech Acts)**. Gli standard di riferimento sono **FIPA-ACL** (*Agent Communication Language*) e **FIPA-KQML** (*Knowledge Query and Manipulation Language*), quest'ultimo adottato storicamente da Jason e riprodotto nel runtime **VEsNA-ProC++**.
 
-## Struttura di un Messaggio FIPA
-Un messaggio non è solo "dati", ma contiene metadati che indicano l'intenzione del mittente.
+---
 
-```lisp
-(inform
-  :sender agent_A
-  :receiver agent_B
-  :content (temperatura 25)
-  :ontology meteo-ontology
-  :language agentspeak
-)
+## 1. Struttura di un Messaggio e Annotazione `[source(Origin)]`
+Un messaggio `bdi::Message` non trasporta solo dati grezzi, ma una **performativa** (l'intenzione comunicativa del mittente), il **mittente**, il **destinatario** e il **contenuto** (un `bdi::Literal`).
+
+```cpp
+struct Message {
+    std::string sender;
+    std::string receiver;
+    std::string performative; // es. "tell", "untell", "achieve", "askOne"
+    Literal content;
+};
 ```
 
-### Le Performative (Atti Comunicativi) principali:
-*   **inform**: Il mittente crede che il contenuto sia vero e vuole che anche il destinatario lo sappia.
-*   **request**: Il mittente chiede al destinatario di eseguire un'azione.
-*   **cfp (Call for Proposal)**: Il mittente chiede preventivi/offerte per un compito.
-*   **propose/refuse**: Risposte a un CFP.
-*   **accept-proposal/reject-proposal**: Decisione del mittente dopo aver ricevuto le proposte.
+Quando un agente riceve un messaggio nella propria `mailbox`, `Agent::reasoningCycle()` (Fase 1 — *Belief & Mail Ingestion*) timbra automaticamente il letterale con l'annotazione di provenienza **`[source(Sender)]`** (es. `dirty(kitchen)[source(smart_robot)]`), preservando l'epistemologia dell'agente:
+* `[source(self)]`: credenza generata internamente dall'agente stesso;
+* `[source(percept)]`: percezione sensoriale proveniente dall'ambiente (Godot);
+* `[source(NomeAgente)]`: informazione ricevuta da un altro agente tramite `.send(...)`.
 
 ---
 
-## Esempio di Coordinazione: Contract Net Protocol (CNP)
-Il CNP è usato per l'allocazione distribuita di compiti:
-1.  **Agente Iniziatore**: Invia un `cfp` a tutti i potenziali collaboratori.
-2.  **Collaboratori**: Valutano le proprie risorse e rispondono con un `propose` (es. "Posso farlo per 10€") o un `refuse`.
-3.  **Iniziatore**: Sceglie la proposta migliore e invia un `accept-proposal` al vincitore e `reject-proposal` agli altri.
-4.  **Vincitore**: Esegue il compito e invia un `inform` del risultato.
+## 2. Mappatura Performative: FIPA-ACL vs. FIPA-KQML
+
+| Categoria | FIPA-ACL | FIPA-KQML (Jason / VEsNA-ProC++) | Effetto sul destinatario |
+| :--- | :--- | :--- | :--- |
+| **Assertiva** | `inform` | `tell` | Aggiunge la credenza `+p[source(Sender)]` e genera l'evento corrispondente |
+| **Negazione / Ritrattazione** | `disconfirm` | `untell` | Rimuove la credenza `-p[source(Sender)]` |
+| **Direttiva** | `request` | `achieve` | Invia un obiettivo di raggiungimento `+!g[source(Sender)]` |
+| **Interrogativa (stato/valore)** | `query-if` / `query-ref` | `askOne` | Interroga la `BeliefBase` del destinatario per un fatto/binding |
+| **Interrogativa (piani)** | *(estensione)* | `askHow` | Richiede un piano (non supportata a runtime in VEsNA-ProC++ per via della compilazione AOT statica) |
 
 ---
 
-## Integrazione in AgentSpeak (Jason)
-In Jason, la ricezione di un messaggio genera automaticamente degli **eventi**:
-- Se ricevo un `inform(p)`, viene generato un evento di aggiunta credenza `+p[source(sender)]`.
-- Se ricevo un `request(g)`, viene generato un evento di nuovo obiettivo `+!g[source(sender)]`.
+## 3. Social Reasoning e Fiducia (Trust)
+Grazie alle annotazioni `[source(...)]`, un piano AgentSpeak(L) può decidere **di chi fidarsi** direttamente nel contesto del piano:
 
-### Vantaggi del Social Reasoning
-L'architettura BDI permette all'agente di decidere **se** fidarsi di un messaggio. L'agente non è obbligato a credere a un `inform` o eseguire una `request`; può filtrare i messaggi in base alle proprie intenzioni e credenze correnti.
+```prolog
++enemy_spotted(Pos)[source(scout)] : trusted(scout) <-
+    !move_to_intercept(Pos).
+```
+
+Se lo stesso fatto arriva da un agente non fidato, il contesto fallisce e l'agente può ignorarlo o verificarlo autonomamente.
+
+---
+
+## 4. Prestazioni in VEsNA-ProC++ (`WB3.4` Message Flooding)
+Nel runtime C++17, i messaggi tra agenti locali viaggiano in memoria tramite la `directory` statica di `bdi::Agent` (zero socket IPC per comunicazioni intra-processo). Nel benchmark **`WB3.4`** (*Message Flooding* fino a $N = 5{,}000$ agenti), VEsNA-ProC++ e Jason 3.3.0 (dopo warm-up HotSpot C2 JIT) raggiungono tempi paragonabili (~1× a $N=5{,}000$: $11.00\,\text{ms}$ vs $10.86\,\text{ms}$), con VEsNA-ProC++ privo di allocazioni GC e con memoria deterministica RAII.

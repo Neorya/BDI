@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VEsNA-ProC++ — Master's Thesis Defense (UniGe DIBRIS)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+
+      <!-- ===================================================================
+           SLIDE 1 — OFFICIAL UNIGE DIBRIS TITLE SLIDE
+           =================================================================== -->
+      <section class="slide title-slide" data-stage="0" data-sec="TITLE" data-say="Greet the committee | Read thesis title: VEsNA-ProC++ | Mention advisors &amp; examiner" data-bridge="Let me show you the roadmap of the talk.">
+        <div class="title-logos">
+          <img src="assets/dibris_logo.png" alt="DIBRIS UniGe" class="dibris">
+          <img src="assets/unige_logo.png" alt="University of Genoa" class="unige">
+        </div>
+
+        <div style="margin-top: 24px;">
+          <div style="font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px;">
+            MSc in Computer Science &nbsp;·&nbsp; Master's Thesis
+          </div>
+          <h1 style="font-size: 54px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; line-height: 1.05;">
+            VEsNA-ProC++
+          </h1>
+          <div style="font-size: 26px; color: var(--ink); margin-top: 14px; max-width: 920px; line-height: 1.3;">
+            Making AgentSpeak(L) Available to C++ Game Developers<br>via an Ahead-Of-Time Transpiler
+          </div>
+          <div style="width: 110px; height: 3px; background: var(--navy); margin-top: 28px;"></div>
+        </div>
+
+        <div>
+          <div style="font-size: 22px; font-weight: 700; color: var(--ink);">Francesco Matano</div>
+          <div style="font-size: 15px; color: var(--muted); margin-top: 8px;">
+            <strong style="color: var(--ink);">Advisors:</strong> Davide Ancona, Viviana Mascardi, Fabio Casale
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <strong style="color: var(--ink);">Examiner:</strong> Giovanni Lagorio
+          </div>
+          <div style="font-size: 13.5px; color: var(--muted); margin-top: 10px;">
+            University of Genoa — DIBRIS &nbsp;·&nbsp; Academic Year 2025/2026
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="0" data-sec="OVERVIEW" data-say="6 steps like a BDI agent: Perceive, Compile, Reason, Act, Verify, Evolve | From game AI limits to benchmarks vs Jason" data-bridge="Let&#x27;s start with classic game AI: Finite State Machines.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Agenda</div>
+            <div class="slide-subtitle">Talk roadmap following a BDI Agent Lifecycle (30–35 min)</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!present</span><span class="sec">OVERVIEW</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="roadmap">
+            <div class="road-item">
+              <div class="road-goal" style="color: var(--navy);">+!perceive</div>
+              <div class="road-circle">01</div>
+              <div class="road-title">Motivation</div>
+              <div class="road-sub">FSM &amp; BT vs. BDI<br>&amp; 60 FPS budget</div>
+            </div>
+            <div class="road-item">
+              <div class="road-goal" style="color: var(--steel);">+!compile</div>
+              <div class="road-circle" style="border-color: var(--steel); color: var(--steel);">02</div>
+              <div class="road-title">Transpiler</div>
+              <div class="road-sub">AgentSpeak(L)<br>to C++17 code</div>
+            </div>
+            <div class="road-item">
+              <div class="road-goal" style="color: var(--navy);">+!reason</div>
+              <div class="road-circle">03</div>
+              <div class="road-title">Runtime</div>
+              <div class="road-sub">Native <code>CPP_LIB</code><br>memory &amp; SLD</div>
+            </div>
+            <div class="road-item">
+              <div class="road-goal" style="color: var(--green);">+!act</div>
+              <div class="road-circle" style="border-color: var(--green); color: var(--green);">04</div>
+              <div class="road-title">Godot 4</div>
+              <div class="road-sub">GDExtension,<br>plugin &amp; demo</div>
+            </div>
+            <div class="road-item">
+              <div class="road-goal" style="color: var(--ochre);">+!verify</div>
+              <div class="road-circle" style="border-color: var(--ochre); color: var(--ochre);">05</div>
+              <div class="road-title">Benchmarks</div>
+              <div class="road-sub">3,400 runs vs.<br>Jason 3.3.0</div>
+            </div>
+            <div class="road-item">
+              <div class="road-goal" style="color: var(--ink);">+!evolve</div>
+              <div class="road-circle" style="border-color: var(--ink); color: var(--ink);">06</div>
+              <div class="road-title">Outlook</div>
+              <div class="road-sub">Takeaways,<br>gaps &amp; future</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="1" data-sec="01 · MOTIVATION" data-say="[Click 0] FSMs are simple, fast, good for small NPCs | [Click 1] States and transitions explode as AI grows | No explicit goals or memory" data-bridge="That&#x27;s why games mostly moved to Behavior Trees.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Classical Game AI (1/2): Finite State Machines</div>
+            <div class="slide-subtitle">Reactive state transitions — strengths and scaling limitations</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!perceive</span><span class="sec">01 · MOTIVATION</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div><img src="assets/fsm.png" alt="FSM Architecture" class="fig-img" style="max-height: 440px;"></div>
+            <div class="stack">
+              <div class="card green" data-step="0">
+                <h3>Strengths (Pros)</h3>
+                <p><strong style="color: var(--green);">+</strong> Simple, fast, predictable execution</p>
+                <p style="margin-top: 8px;"><strong style="color: var(--green);">+</strong> Easy to implement on small NPCs</p>
+              </div>
+              <div class="card red" data-step="1">
+                <h3>Limitations (Cons)</h3>
+                <p><strong style="color: var(--red);">–</strong> State &amp; transition explosion as complexity grows</p>
+                <p style="margin-top: 8px;"><strong style="color: var(--red);">–</strong> Tangled transitions; no explicit goals or memory</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="1" data-sec="01 · MOTIVATION" data-say="[Click 0] Behavior Trees are modular, visual, industry standard | [Click 1] Re-checked from root every frame | Hard to write long-term goals and interrupts" data-bridge="So why use BDI agents instead?">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Classical Game AI (2/2): Behavior Trees</div>
+            <div class="slide-subtitle">Hierarchical reactive control — strengths and cognitive limitations</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!perceive</span><span class="sec">01 · MOTIVATION</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div><img src="assets/bt.png" alt="Behavior Tree Architecture" class="fig-img" style="max-height: 440px;"></div>
+            <div class="stack">
+              <div class="card green" data-step="0">
+                <h3>Strengths (Pros)</h3>
+                <p><strong style="color: var(--green);">+</strong> Modular, visual, reusable sub-trees</p>
+                <p style="margin-top: 8px;"><strong style="color: var(--green);">+</strong> Industry standard for reactive game AI</p>
+              </div>
+              <div class="card red" data-step="1">
+                <h3>Limitations (Cons)</h3>
+                <p><strong style="color: var(--red);">–</strong> Re-traversed from the root on every tick</p>
+                <p style="margin-top: 8px;"><strong style="color: var(--red);">–</strong> Weak long-term goals, interrupts &amp; memory</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="1" data-sec="01 · MOTIVATION" data-say="1. Beliefs: clear world memory (e.g. battery 80%) | 2. Desires/Intentions: goals &amp; pause/resume on emergencies | 3. Plans &amp; messages: add rules easily | [Click 1] Not used yet: Java GC, interpreter, slow bridges" data-bridge="Why is Java too slow for games? Let&#x27;s look at the frame budget.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Why BDI NPCs — And Why Not Yet?</div>
+            <div class="slide-subtitle">Core practical benefits vs. real-time adoption barriers</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!perceive</span><span class="sec">01 · MOTIVATION</span></div>
+        </div>
+        <div class="slide-body" style="gap: 28px;">
+          <div class="grid-3">
+            <div class="card top-accent" style="padding: 26px 20px;">
+              <h3 style="font-size: 23px;">Beliefs</h3>
+              <p style="font-size: 15.5px; font-weight: 700; color: var(--ink); margin-top: 8px;">Structured world memory</p>
+              <p class="muted" style="font-size: 14px; margin-top: 6px;">Explicit facts (e.g. <code>battery(80)</code>) updated automatically</p>
+            </div>
+            <div class="card top-accent green" style="padding: 26px 20px;">
+              <h3 style="font-size: 23px;">Desires &amp; Intentions</h3>
+              <p style="font-size: 15.5px; font-weight: 700; color: var(--ink); margin-top: 8px;">Goals &amp; clean interrupts</p>
+              <p class="muted" style="font-size: 14px; margin-top: 6px;">Pause, switch, and resume plans on emergencies</p>
+            </div>
+            <div class="card top-accent steel" style="padding: 26px 20px;">
+              <h3 style="font-size: 23px;">Plans &amp; FIPA-ACL</h3>
+              <p style="font-size: 15.5px; font-weight: 700; color: var(--ink); margin-top: 8px;">Modular rules &amp; native MAS</p>
+              <p class="muted" style="font-size: 14px; margin-top: 6px;">Add behaviors as rules; coordinate via messages</p>
+            </div>
+          </div>
+
+          <div class="callout red" data-step="1" style="text-align: center; padding: 20px 24px;">
+            <div style="font-size: 19px; font-weight: 800; color: var(--red); margin-bottom: 6px;">Why Not Adopted Yet?</div>
+            <div style="font-size: 18px; color: var(--ink);">
+              JVM GC pauses &nbsp;|&nbsp; Runtime AST interpreter &nbsp;|&nbsp; External IPC bridges
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="1" data-sec="01 · MOTIVATION" data-say="60 FPS = only 16.66 ms per frame (8.33 ms at 120 FPS) | Graphics &amp; physics take almost everything | [Click 1] Mission: run BDI inside 1 to 2.5 ms with zero GC" data-bridge="This builds directly on previous UniGe research.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">The Real-Time Constraint: Game Frame Budgets</div>
+            <div class="slide-subtitle">Why even a few milliseconds of GC pause break 60 FPS gameplay</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!perceive</span><span class="sec">01 · MOTIVATION</span></div>
+        </div>
+        <div class="slide-body" style="gap: 28px;">
+          <div>
+            <div style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">
+              60 FPS Frame Budget (16.66 ms) &nbsp;&nbsp;<span style="font-weight: 400; color: var(--muted); font-size: 15px;">[120 FPS = 8.33 ms]</span>
+            </div>
+            <div class="budget-bar">
+              <div class="budget-seg" style="flex: 46; background: #1B4973;">Rendering (~8–10 ms)</div>
+              <div class="budget-seg" style="flex: 19; background: var(--steel);">Physics (~3 ms)</div>
+              <div class="budget-seg" style="flex: 13; background: #CBD5E1; color: var(--ink);">Engine</div>
+              <div class="budget-seg" style="flex: 22; background: var(--red);">AI: 1.0–2.5 ms</div>
+            </div>
+          </div>
+
+          <div class="callout green" data-step="1" style="text-align: center; font-size: 19px; padding: 20px;">
+            <strong style="color: var(--green);">Our Mission:</strong>
+            Run <strong>Cognitive BDI</strong> inside this <strong>1.0–2.5 ms</strong> AI window with <strong>zero GC stalls</strong>.
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="1" data-sec="01 · MOTIVATION" data-say="VEsNA &amp; VEsNA-Pro used Jason (JVM) + WebSockets | Regia compiles high-level narrative into AgentSpeak(L) | VEsNA-ProC++ replaces Java/sockets with native C++17 in Godot 4" data-bridge="Let&#x27;s see the exact 4 bottlenecks of the old JVM bridge.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">The UniGe Research Ecosystem</div>
+            <div class="slide-subtitle">Regia (Narrative DSL) → VEsNA-ProC++ (Native C++17 AOT) → Godot 4 (In-Process)</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!perceive</span><span class="sec">01 · MOTIVATION</span></div>
+        </div>
+        <div class="slide-body">
+          <img src="assets/ecosystem.png" alt="Regia VEsNA-ProC++ Godot" class="fig-img">
+        </div>
+      </section>
+
+<section class="slide" data-stage="1" data-sec="01 · MOTIVATION" data-say="1. Stop-The-World GC pauses | 2. Runtime AST interpreter | 3. OS threads clash with game loop | 4. Socket IPC delay every frame" data-bridge="This leads to our three Research Questions.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">The JVM &amp; IPC Bridge Bottleneck</div>
+            <div class="slide-subtitle">Why Jason cannot meet hard real-time game-loop constraints</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!perceive</span><span class="sec">01 · MOTIVATION</span></div>
+        </div>
+        <div class="slide-body">
+          <div style="display: grid; grid-template-columns: 1fr 160px 1fr; gap: 14px; align-items: center;">
+            <div class="dbox tint red" style="padding: 22px;">
+              <div style="font-size: 18px; font-weight: 800; color: var(--red); margin-bottom: 14px;">JVM Process (Jason)</div>
+              <div class="stack" style="gap: 12px;">
+                <div class="dbox red"><div class="dt">Stop-The-World GC</div><div class="ds">Too many small heap objects</div></div>
+                <div class="dbox ochre"><div class="dt">AST Interpreter</div><div class="ds">Runtime traversal</div></div>
+                <div class="dbox ochre"><div class="dt">OS Thread / Agent</div><div class="ds">Scheduler contention</div></div>
+              </div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--red);">TCP / JSON IPC</div>
+              <div style="font-size: 32px; color: var(--red); line-height: 1;">⇄</div>
+              <div style="font-size: 12px; color: var(--muted);">Latency &amp; jitter<br>every frame</div>
+            </div>
+            <div class="dbox tint" style="padding: 22px;">
+              <div style="font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 14px;">Native Game Engine (C++)</div>
+              <div class="stack" style="gap: 12px;">
+                <div class="dbox"><div class="dt">Main Render Loop</div><div class="ds">Single-threaded 60 FPS</div></div>
+                <div class="dbox steel"><div class="dt">Physics &amp; SceneTree</div><div class="ds">Deterministic frame step</div></div>
+                <div class="dbox green"><div class="dt">VEsNA-ProC++ Solution</div><div class="ds">In-process GDExtension · Zero IPC</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="1" data-sec="01 · MOTIVATION" data-say="RQ1: Compile AgentSpeak(L) to C++17 with no VM | RQ2: Zero GC inside the 1–2.5 ms AI budget | RQ3: Faster &amp; lighter than Jason up to 5,000 agents" data-bridge="Let&#x27;s move to Section 2: the AOT Transpiler.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Research Questions</div>
+            <div class="slide-subtitle">Three core goals addressed by VEsNA-ProC++</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!perceive</span><span class="sec">01 · MOTIVATION</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="stack" style="gap: 20px;">
+            <div class="num-card">
+              <div class="num">01</div>
+              <div>
+                <div class="ntitle">Semantic Fidelity &amp; AOT Compilation</div>
+                <div class="ndesc">Compile AgentSpeak(L) to C++17 state machines with zero runtime VM</div>
+              </div>
+            </div>
+            <div class="num-card green">
+              <div class="num">02</div>
+              <div>
+                <div class="ntitle">Real-Time Determinism &amp; Frame Budget</div>
+                <div class="ndesc">Eliminate GC stalls and stay inside the 1.0–2.5 ms AI frame slice</div>
+              </div>
+            </div>
+            <div class="num-card ochre">
+              <div class="num">03</div>
+              <div>
+                <div class="ntitle">Data-Oriented Scalability</div>
+                <div class="ndesc">Contiguous layouts &amp; 24-byte Union-Find vs. Jason 3.3.0 up to N = 5,000</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="2" data-sec="02 · TRANSPILER" data-say="[Click 0] Python build-time pipeline: Lark parser + typed AST | [Click 1] Normalizer + Jinja2 C++17 generator | [Click 2] Builds standalone binary or Godot 4 GDExtension" data-bridge="Let&#x27;s see a real example of the generated C++ code.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Ahead-Of-Time Transpiler Pipeline</div>
+            <div class="slide-subtitle">Build-time compilation from AgentSpeak(L) to native C++17</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!compile</span><span class="sec">02 · TRANSPILER</span></div>
+        </div>
+        <div class="slide-body" style="gap: 32px;">
+          <div class="row" style="justify-content: space-between;">
+            <div class="dbox soft" style="flex: 1;" data-step="0"><div class="dt"><code>.asl</code></div><div class="ds">AgentSpeak(L)</div></div>
+            <div class="arrow" data-step="0">→</div>
+            <div class="dbox" style="flex: 1.1;" data-step="0"><div class="dt" style="color: var(--navy);">1. Parser</div><div class="ds">Lark <code>LALR(1)</code></div></div>
+            <div class="arrow" data-step="0">→</div>
+            <div class="dbox" style="flex: 1.1;" data-step="0"><div class="dt" style="color: var(--navy);">2. AST</div><div class="ds">Typed Python</div></div>
+            <div class="arrow" data-step="1">→</div>
+            <div class="dbox steel" style="flex: 1.15;" data-step="1"><div class="dt" style="color: var(--steel);">3. Normalizer</div><div class="ds"><code>include</code> / Horn</div></div>
+            <div class="arrow" data-step="1">→</div>
+            <div class="dbox green" style="flex: 1.15;" data-step="1"><div class="dt" style="color: var(--green);">4. Synthesis</div><div class="ds">Jinja2 → C++17</div></div>
+          </div>
+
+          <div class="grid-2" data-step="2" style="padding: 0 70px;">
+            <div class="dbox tint" style="padding: 20px;"><div class="dt">Standalone C++17 Binary</div><div class="ds">Benchmarks &amp; headless simulations</div></div>
+            <div class="dbox tint green" style="padding: 20px;"><div class="dt" style="color: var(--green);">Godot 4 GDExtension</div><div class="ds">In-process native game engine plugin</div></div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="2" data-sec="02 · TRANSPILER" data-say="Left: normal AgentSpeak(L) plan | Right: generated C++17 switch(step) state machine | 1 step per frame, SUSPENDED on long actions, zero interpreter" data-bridge="Now this generated code needs a C++ runtime underneath it.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Coroutine-Like Plan Compilation (1/2)</div>
+            <div class="slide-subtitle">Declarative AgentSpeak(L) lowered into a C++17 <code>switch(step)</code> state machine</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!compile</span><span class="sec">02 · TRANSPILER</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2" style="grid-template-columns: 0.9fr 1.2fr; align-items: start;">
+            <div>
+              <div class="pill" style="margin-bottom: 12px;">AgentSpeak(L) Source (.asl)</div>
+              <pre class="code-block">+!clean : dirty(R) &amp; battery(B) &amp; B &gt; 30 &lt;-
+    move_to(R);
+    clean_room(R);
+    -dirty(R);
+    !inspect_rooms.</pre>
+            </div>
+            <div>
+              <div class="pill green" style="margin-bottom: 12px;">Generated C++17 (bdi::Plan subclass)</div>
+              <pre class="code-block"><span class="kw">switch</span> (current_step) {
+  <span class="kw">case</span> 0: <span class="cm">// Non-blocking durative action</span>
+    <span class="kw">if</span> (ctx.act(<span class="str">"move_to"</span>, {R}) == SUSPENDED)
+      <span class="kw">return</span> ExecutionStatus::SUSPENDED;
+    current_step = 1; <span class="kw">return</span> RUNNING;
+  <span class="kw">case</span> 1: ctx.act(<span class="str">"clean_room"</span>, {R}); ...
+  <span class="kw">case</span> 2: ctx.remove_belief(<span class="str">"dirty"</span>, {R}); ...
+  <span class="kw">case</span> 3: ctx.post_event(<span class="str">"+!"</span>, <span class="str">"inspect_rooms"</span>);
+          <span class="kw">return</span> ExecutionStatus::SUCCESS;
+}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="3" data-sec="03 · RUNTIME" data-say="First we tried embedding SWI-Prolog (libswipl) | Dropped it: external VM + Prolog GC + slow data conversion | Built our own header-only C++17 runtime: CPP_LIB" data-bridge="Let&#x27;s look inside CPP_LIB, starting from the Execution Layer.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Architectural Pivot: Why Not Embedded SWI-Prolog?</div>
+            <div class="slide-subtitle">Lessons learned from the initial <code>libswipl</code> C++ prototype</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!reason</span><span class="sec">03 · RUNTIME</span></div>
+        </div>
+        <div class="slide-body">
+          <div style="display: grid; grid-template-columns: 1fr 140px 1fr; gap: 14px; align-items: center;">
+            <div class="dbox tint red" style="padding: 22px;">
+              <div style="font-size: 18px; font-weight: 800; color: var(--red); margin-bottom: 14px;">SWI-Prolog (<code>libswipl</code>)</div>
+              <div class="stack" style="gap: 12px;">
+                <div class="dbox red"><div class="dt">External WAM + Prolog GC</div><div class="ds">Non-deterministic pauses</div></div>
+                <div class="dbox ochre"><div class="dt">C++ ↔ Prolog Marshaling</div><div class="ds">Slow C++ to Prolog data conversion</div></div>
+                <div class="dbox ochre"><div class="dt">Dynamic Dependency</div><div class="ds">External <code>libswipl.so / .dll</code></div></div>
+              </div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--green);">Full Re-Design</div>
+              <div style="font-size: 34px; color: var(--green);">⟶</div>
+            </div>
+            <div class="dbox tint green" style="padding: 22px;">
+              <div style="font-size: 18px; font-weight: 800; color: var(--green); margin-bottom: 14px;">Native C++17 (<code>CPP_LIB</code>)</div>
+              <div class="stack" style="gap: 12px;">
+                <div class="dbox green"><div class="dt">Zero-GC Deterministic RAII</div><div class="ds">Contiguous C++17 memory</div></div>
+                <div class="dbox"><div class="dt">24-Byte <code>bdi::UnionFind</code></div><div class="ds">Fast, cache-friendly unification</div></div>
+                <div class="dbox steel"><div class="dt">Header-Only, Zero Deps</div><div class="ds">Native Godot GDExtension</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="3" data-sec="03 · RUNTIME" data-say="[Click 0] Input: Percepts &amp; FIPA mail into bdi::Agent | [Click 1] Update Event Queue &amp; check Plan Library | [Click 2] Step Intention Stack once" data-bridge="Checking a plan&#x27;s context takes us into the Logic Layer.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Native C++17 Runtime — Execution Layer</div>
+            <div class="slide-subtitle">Per-frame Input → Deliberation → Output cycle inside <code>CPP_LIB</code></div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!reason</span><span class="sec">03 · RUNTIME</span></div>
+        </div>
+        <div class="slide-body">
+          <div style="display: grid; grid-template-columns: 230px 44px 280px 44px 1fr; gap: 6px; align-items: center;">
+            <!-- Col 1: INPUT -->
+            <div class="stack zoom-dim" data-step="0">
+              <div style="text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: 0.08em;">INPUT</div>
+              <div class="dbox soft"><div class="dt">Percepts</div><div class="ds">Sensor updates</div></div>
+              <div class="dbox soft"><div class="dt">FIPA-KQML Mail</div><div class="ds"><code>[source(Sender)]</code></div></div>
+            </div>
+
+            <div class="arrow zoom-dim" data-step="0">→</div>
+
+            <!-- Col 2: REASONING CYCLE -->
+            <div class="zoom-dim" data-step="0">
+              <div style="text-align: center; font-size: 12px; font-weight: 800; color: var(--navy); letter-spacing: 0.08em; margin-bottom: 10px;">REASONING CYCLE</div>
+              <div class="dbox tint" style="padding: 44px 20px;">
+                <div class="dt" style="font-size: 22px; color: var(--navy);"><code>bdi::Agent</code></div>
+                <div class="ds" style="font-size: 15px; margin-top: 10px;"><code>reasoningCycle()</code></div>
+                <div class="ds" style="margin-top: 14px;">Zero external deps<br>Deterministic RAII</div>
+              </div>
+            </div>
+
+            <div class="arrow navy zoom-dim" data-step="1">→</div>
+
+            <!-- Col 3: DELIBERATION & OUTPUT -->
+            <div class="stack" style="gap: 12px;">
+              <div class="zoom-dim" style="text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: 0.08em;" data-step="1">DELIBERATION &amp; OUTPUT</div>
+              <div class="dbox green zoom-dim" data-step="1">
+                <div class="dt">1. Update <code>Event</code> Queue</div>
+                <div class="ds"><code>+!g, +b, -b</code></div>
+              </div>
+              <div class="dbox steel zoom-target" data-step="1">
+                <div class="dt">2. Compiled <code>Plan</code> Library</div>
+                <div class="ds"><code>match()</code> &amp; <code>check_context()</code></div>
+              </div>
+              <div class="dbox ochre zoom-dim" data-step="2">
+                <div class="dt">3. Step <code>Intention</code> Stack</div>
+                <div class="ds">Execute 1 <code>switch(step)</code> → action</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="zoom-dim" data-step="2" style="text-align: center; margin-top: 22px; font-size: 14px; font-weight: 700; color: var(--muted);">
+            ↺ &nbsp; Emit action &amp; yield control back to next frame cycle
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="3" data-sec="03 · RUNTIME" data-transition="zoom" data-say="BeliefBase: fast indexed lookup | ResolutionEngine: iterative SLD (no C++ recursion) | ChoicePoint stack: safe backtracking" data-bridge="How do we store terms in memory with zero GC?">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Native C++17 Runtime — Logic &amp; Inference Layer</div>
+            <div class="slide-subtitle">Zoom-in on <code>check_context()</code>: <code>BeliefBase</code>, iterative SLD &amp; <code>ChoicePoint</code></div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!reason</span><span class="sec">03 · RUNTIME</span></div>
+        </div>
+        <div class="slide-body">
+          <div style="display: grid; grid-template-columns: 1fr 48px 1.1fr 78px 1.1fr; gap: 6px; align-items: center;">
+            <div class="stack" style="gap: 20px;">
+              <div class="dbox zoom-target" style="padding: 24px 16px;">
+                <div class="dt" style="color: var(--navy); font-size: 18px;"><code>bdi::BeliefBase</code></div>
+                <div class="ds">Indexed by functor/arity<br>Fast indexed lookup</div>
+              </div>
+              <div class="dbox soft zoom-dim" style="padding: 22px 16px;">
+                <div class="dt">Horn Rules &amp; NAF</div>
+                <div class="ds">Recursive rules, <code>not</code> (CWA)</div>
+              </div>
+            </div>
+
+            <div class="arrow zoom-dim">→</div>
+
+            <div class="dbox tint green zoom-dim" style="padding: 46px 18px;">
+              <div class="dt" style="color: var(--green); font-size: 20px;"><code>ResolutionEngine</code></div>
+              <div class="ds" style="margin-top: 12px; color: var(--ink); font-weight: 700;">Iterative SLD</div>
+              <div class="ds">(Zero C++ recursion)</div>
+              <div class="ds" style="margin-top: 14px;">Standardize Apart<br>Safe on deep graphs</div>
+            </div>
+
+            <div class="zoom-dim" style="text-align: center; font-size: 13px; font-weight: 700;">
+              <div style="color: var(--green);">push →</div>
+              <div style="margin-top: 18px; color: var(--ochre);">← backtrack</div>
+            </div>
+
+            <div class="dbox ochre zoom-dim" style="padding: 42px 18px;">
+              <div class="dt" style="color: var(--ochre); font-size: 20px;"><code>ChoicePoint</code> Stack</div>
+              <div class="ds" style="margin-top: 12px; color: var(--ink);"><code>next_clause_idx</code></div>
+              <div class="ds" style="color: var(--ink);"><code>goals</code> vector</div>
+              <div class="ds" style="color: var(--ink); font-weight: 700;">24-Byte <code>UnionFind</code></div>
+              <div class="ds" style="margin-top: 12px;">Instant <code>pop()</code> backtrack</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="3" data-sec="03 · RUNTIME" data-transition="zoom" data-say="Java/OOP scatters small objects on heap → GC pauses | bdi::Term uses std::variant: numbers, short strings, vars inline | Automatic RAII cleanup" data-bridge="How do we match variables fast during backtracking?">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Data-Oriented Memory Layout</div>
+            <div class="slide-subtitle">Zoom-in on <code>bdi::Term</code>: <code>std::variant</code> value semantics vs. OOP heaps</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!reason</span><span class="sec">03 · RUNTIME</span></div>
+        </div>
+        <div class="slide-body" style="gap: 26px;">
+          <div class="zoom-dim">
+            <div style="font-size: 15px; font-weight: 700; color: var(--red); margin-bottom: 10px;">Traditional OOP / JVM (Heap-Scattered)</div>
+            <div class="row">
+              <div class="dbox red" style="flex: 0.8;"><div class="dt"><code>Term*</code></div></div>
+              <div class="arrow" style="color: var(--red);">→</div>
+              <div class="dbox red" style="flex: 1;"><div class="dt">vtable + <code>Double</code></div></div>
+              <div class="arrow" style="color: var(--red);">⇢</div>
+              <div class="dbox red" style="flex: 1;"><div class="dt">vtable + <code>String</code></div></div>
+              <div class="arrow" style="color: var(--red);">⇢</div>
+              <div class="dbox tint red" style="flex: 1;"><div class="dt" style="color: var(--red);">GC Pauses</div></div>
+            </div>
+          </div>
+
+          <hr class="zoom-dim" style="border: none; border-top: 1.5px dashed var(--border);">
+
+          <div>
+            <div class="zoom-dim" style="font-size: 15px; font-weight: 700; color: var(--green); margin-bottom: 12px;">VEsNA-ProC++ (<code>bdi::Term</code> — Contiguous &amp; Zero-GC)</div>
+            <div class="row" style="align-items: stretch;">
+              <div style="flex: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; background: rgba(27, 107, 70, 0.06); border: 2px solid var(--green); border-radius: 6px; padding: 18px;">
+                <div class="dbox zoom-dim"><div class="dt"><code>double</code></div><div class="ds">Inline</div></div>
+                <div class="dbox zoom-dim"><div class="dt"><code>std::string</code></div><div class="ds">Inline (SSO)</div></div>
+                <div class="dbox zoom-target">
+                  <div class="dt"><code>Var</code> / Atom</div>
+                  <div class="ds">Inline</div>
+                </div>
+              </div>
+              <div class="arrow green zoom-dim">→</div>
+              <div class="dbox green zoom-dim" style="flex: 1.1; display: flex; flex-direction: column; justify-content: center;">
+                <div class="dt">Nested <code>Literal</code></div>
+                <div class="ds"><code>shared_ptr&lt;const&gt;</code><br>RAII (Zero GC)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="3" data-sec="03 · RUNTIME" data-transition="zoom" data-say="Hash map = &gt;80 bytes + heap copies on every ChoicePoint | Plans use only 1–8 variables | Our 24-byte UnionFind fits inside one 64-byte L1 cache line" data-bridge="Now let&#x27;s move to Section 4: connecting this brain to Godot 4.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">24-Byte <code>bdi::UnionFind</code> Unification</div>
+            <div class="slide-subtitle">Zoom-in on <code>Var</code> bindings: Disjoint-Set inside a single L1 cache line</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!reason</span><span class="sec">03 · RUNTIME</span></div>
+        </div>
+        <div class="slide-body" style="gap: 28px;">
+          <div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--red); margin-bottom: 10px;">
+              Prototype: <code>std::unordered_map&lt;string, size_t&gt;</code> (&gt;80 Bytes + Heap Buckets)
+            </div>
+            <div class="callout red" style="text-align: center; font-weight: 700; color: var(--red);">
+              Spills across multiple cache lines &nbsp;·&nbsp; Hashing + dynamic heap copy on every <code>ChoicePoint</code>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--green); margin-bottom: 10px;">
+              Final Design: 64-Byte CPU L1 Cache Line
+            </div>
+            <div style="display: flex; border: 2px solid #94A3B8; border-radius: 6px; padding: 10px; background: var(--surface); gap: 14px; align-items: center;">
+              <div style="flex: 38; background: var(--green); color: #fff; border-radius: 4px; padding: 26px 16px; text-align: center;">
+                <div style="font-family: var(--font-mono); font-size: 17px; font-weight: 700;">std::vector&lt;Node&gt;</div>
+                <div style="font-size: 14px; margin-top: 6px; opacity: 0.92;">24 Bytes (1–8 plan vars)</div>
+              </div>
+              <div style="flex: 62; text-align: center; color: var(--muted); font-size: 16px; line-height: 1.5;">
+                <strong>Remaining 40 Bytes of L1 Cache Line</strong><br>
+                Zero heap indirection on hot path
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="4" data-sec="04 · GODOT 4" data-say="Native GDExtension inside Godot&#x27;s _process(delta) | Same memory space, zero IPC | Clear split: C++ = brain, Godot = sensors &amp; animations" data-bridge="How do we run multi-frame animations without freezing Godot?">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Godot 4 Bridge via GDExtension</div>
+            <div class="slide-subtitle">In-process zero-IPC integration inside <code>_process(delta)</code></div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!act</span><span class="sec">04 · GODOT 4</span></div>
+        </div>
+        <div class="slide-body" style="gap: 24px;">
+          <div class="row">
+            <div class="dbox soft" style="flex: 1; padding: 26px;">
+              <div class="dt" style="font-size: 18px;">Godot 4 SceneTree</div>
+              <div class="ds" style="margin-top: 8px;">GDScript world sensors &amp; 2D/3D visuals<br>Calls <code>_process(delta)</code> at 60 FPS</div>
+            </div>
+            <div style="text-align: center; padding: 0 12px;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--green);">Direct C ABI</div>
+              <div style="font-size: 30px; color: var(--green);">⇄</div>
+              <div style="font-size: 12px; color: var(--muted);">Same memory space<br>Zero IPC</div>
+            </div>
+            <div class="dbox tint green" style="flex: 1; padding: 26px;">
+              <div class="dt" style="font-size: 18px; color: var(--green);"><code>BDIAgentNative</code> (C++17)</div>
+              <div class="ds" style="margin-top: 8px;">Owns <code>bdi::Agent</code> &amp; compiled plans<br>Emits <code>environment_action</code> signals</div>
+            </div>
+          </div>
+          <div class="callout" style="text-align: center;">
+            <strong>Clear Mind–Body Split:</strong> C++17 runtime = cognitive brain &nbsp;|&nbsp; Godot scripts = world sensors &amp; physical animations.
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="4" data-sec="04 · GODOT 4" data-say="[Click 0] Frame t: emit signal + handle, return SUSPENDED | [Click 1] Godot animates smoothly at 60 FPS | [Click 2] GDScript calls handle.complete() → resume at step + 1" data-bridge="Let&#x27;s see the exact GDScript code the developer writes.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Non-Blocking Durative Actions (<code>BDIActionHandle</code>)</div>
+            <div class="slide-subtitle">Multi-frame action lifecycle without stalling the game loop</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!act</span><span class="sec">04 · GODOT 4</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="row">
+            <div class="dbox" style="flex: 1; padding: 32px 20px;" data-step="0">
+              <div class="dt" style="color: var(--navy); font-size: 19px;">Frame <em>t</em></div>
+              <div class="ds" style="margin-top: 12px; color: var(--ink);">Emit <code>environment_action</code></div>
+              <div class="ds" style="color: var(--ink);">Attach <code>BDIActionHandle</code></div>
+              <div class="ds" style="margin-top: 14px; font-weight: 800; color: var(--ochre);">Return <code>SUSPENDED</code></div>
+            </div>
+            <div class="arrow navy" data-step="1">→</div>
+            <div class="dbox soft" style="flex: 1; padding: 32px 20px;" data-step="1">
+              <div class="dt" style="font-size: 19px;">Frames <em>t</em>+1 … <em>t</em>+<em>k</em></div>
+              <div class="ds" style="margin-top: 12px; color: var(--ink);">GDScript animates NPC</div>
+              <div class="ds" style="color: var(--ink);">smoothly at 60 FPS</div>
+              <div class="ds" style="margin-top: 14px;">BDI polls a single boolean flag</div>
+            </div>
+            <div class="arrow green" data-step="2">→</div>
+            <div class="dbox green" style="flex: 1; padding: 32px 20px;" data-step="2">
+              <div class="dt" style="color: var(--green); font-size: 19px;">Frame <em>t</em>+<em>k</em>+1</div>
+              <div class="ds" style="margin-top: 12px; color: var(--ink);">GDScript invokes</div>
+              <div class="ds" style="color: var(--ink);"><code>handle.complete()</code></div>
+              <div class="ds" style="margin-top: 14px; font-weight: 800; color: var(--green);">Resume at <code>step + 1</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="4" data-sec="04 · GODOT 4" data-say="Connect environment_action signal in _ready() | Match action name &amp; run Tween animation | Call handle.call(&#x27;complete&#x27;) in callback (or plan stays suspended)" data-bridge="And to avoid using the terminal, we built a Godot 4 editor plugin.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Host-Side Action Implementation in Godot (<code>main.gd</code>)</div>
+            <div class="slide-subtitle">User GDScript required to run physical animations and resume the BDI plan</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!act</span><span class="sec">04 · GODOT 4</span></div>
+        </div>
+        <div class="slide-body" style="gap: 18px;">
+          <pre class="code-block" style="font-size: 14.5px;"><span class="kw">func</span> _ready():
+    <span class="cm"># 1. Connect the BDI brain signal to our Godot scene controller</span>
+    cleaner_agent_node.environment_action.connect(_on_agent_action)
+
+<span class="kw">func</span> _on_agent_action(action_name: String, args: Array, handle: RefCounted):
+    <span class="kw">match</span> action_name:
+        <span class="str">"move_to"</span>:
+            <span class="kw">var</span> target_room = str(args[0])
+            _move_robot_tween(robot_visual, target_room, <span class="kw">func</span>():
+                handle.call(<span class="str">"complete"</span>)  <span class="cm"># 2. Explicitly resume BDI plan!</span>
+            )
+        <span class="str">"clean_room"</span>:
+            _play_cleaning_effect(str(args[0]), <span class="kw">func</span>():
+                handle.call(<span class="str">"complete"</span>)
+            )</pre>
+          <div style="text-align: center;">
+            <span class="pill ochre">Note: if the Godot script forgets <code>handle.complete()</code> / <code>fail()</code>, the intention stays <code>SUSPENDED</code>.</span>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="4" data-sec="04 · GODOT 4" data-say="1. Transpile ASL button in top toolbar | 2. Custom BDIAgentNode in Create Node menu | 3. Agent Name, Cycles per Frame &amp; Active in Inspector" data-bridge="Let&#x27;s see everything running together in our 2D robot demo.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Zero-Terminal Godot 4 Editor Plugin</div>
+            <div class="slide-subtitle">Toolbar button, custom <code>BDIAgentNode</code> type, and Inspector properties</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!act</span><span class="sec">04 · GODOT 4</span></div>
+        </div>
+        <div class="slide-body">
+          <div style="display: grid; grid-template-columns: 0.95fr 1.35fr 0.8fr; gap: 22px; align-items: end;">
+            <div style="text-align: center;">
+              <img src="assets/godot1.png" alt="Toolbar" style="max-width: 100%; max-height: 360px; border: 1px solid var(--border); border-radius: 4px;">
+              <div style="margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--navy);">1. Toolbar <code>Transpile ASL</code></div>
+            </div>
+            <div style="text-align: center;">
+              <img src="assets/godot2.png" alt="Create Node" style="max-width: 100%; max-height: 360px; border: 1px solid var(--border); border-radius: 4px;">
+              <div style="margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--green);">2. Custom <code>BDIAgentNode</code> Type</div>
+            </div>
+            <div style="text-align: center;">
+              <img src="assets/godot3.png" alt="Inspector" style="max-width: 100%; max-height: 360px; border: 1px solid var(--border); border-radius: 4px;">
+              <div style="margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--steel);">3. Inspector Props</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="4" data-sec="04 · GODOT 4" data-say="Two robots at 60 FPS: Cleaner (min 30%) &amp; Smart (min 20%) | Coordinate with real FIPA messages | Live White-Box BDI Inspector at the bottom" data-bridge="Now let&#x27;s move to Section 5 and benchmark it against Jason 3.3.0.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">2D Multi-Agent Case Study</div>
+            <div class="slide-subtitle">Autonomous cleaning robots running natively in Godot 4 at 60 FPS</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!act</span><span class="sec">04 · GODOT 4</span></div>
+        </div>
+        <div class="slide-body" style="gap: 16px;">
+          <!-- Embedded video slot: drop video_demo.mp4 into web_slides/ to play directly inside the slide! -->
+          <div id="demo-video-box" style="display: none; text-align: center;">
+            <video id="demo-video" controls style="max-width: 100%; max-height: 470px; border-radius: 6px; border: 1px solid var(--border);">
+              <source src="video_demo.mp4" type="video/mp4">
+            </video>
+          </div>
+
+          <div id="demo-fallback-box" class="grid-3" style="align-items: stretch;">
+            <div class="card">
+              <h3><code>cleaner_robot.asl</code></h3>
+              <p class="muted">Prudent (min 30% battery)<br>Stateful position + NAF<br><code>move_to</code>, <code>clean_room</code>, <code>recharge</code></p>
+            </div>
+            <div class="card green">
+              <h3><code>smart_robot.asl</code></h3>
+              <p class="muted">Aggressive (min 20% battery)<br>Sensor-driven <code>dirt_detected</code><br>FIPA-ACL task claiming</p>
+            </div>
+            <div class="card steel">
+              <h3>White-Box BDI Inspector</h3>
+              <p class="muted">Live beliefs, active intentions,<br>FIPA messages &amp; µs/cycle<br>Steady <strong>60 FPS</strong> in Godot 4</p>
+            </div>
+          </div>
+          <div id="demo-video-tip" style="text-align: center; font-size: 13px; color: var(--muted);">
+            Tip: save your recorded clip as <code>PRESENTAZIONE_35MIN/web_slides/video_demo.mp4</code> to play it directly inside this slide.
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="5" data-sec="05 · BENCHMARKS" data-say="Linux, Intel i7-12700H | VEsNA-ProC++ (GCC -O3) vs Jason 3.3.0 (OpenJDK 25) | 17 tests × 10 sizes (1..5,000) × 10 runs = 3,400 runs" data-bridge="To be completely fair, we followed three strict rules.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Experimental Setup &amp; Conditions (1/2)</div>
+            <div class="slide-subtitle">Hardware, compilers, metrics, and the 3,400-run scaling suite</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!verify</span><span class="sec">05 · BENCHMARKS</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2" style="align-items: stretch;">
+            <div class="card">
+              <h3>Hardware &amp; Toolchains</h3>
+              <p style="margin-top: 10px;"><strong>CPU:</strong> Intel Core i7-12700H (Linux)</p>
+              <p style="margin-top: 8px;"><strong>VEsNA-ProC++:</strong> C++17 compiled with <code>GCC -O3</code></p>
+              <p style="margin-top: 8px;"><strong>Baseline:</strong> Jason 3.3.0 on OpenJDK 25</p>
+            </div>
+            <div class="card steel">
+              <h3>Benchmark Scale &amp; Metrics</h3>
+              <p style="margin-top: 10px;"><strong>Suite:</strong> 17 head-to-head tests across 10 swarm sizes (1 → 5,000)</p>
+              <p style="margin-top: 8px;"><strong>Repetitions:</strong> 10 runs + 5 warm-ups = <strong>3,400 runs</strong></p>
+              <p style="margin-top: 8px;"><strong>Metrics:</strong> Mean ± std, <code>p95</code> tail latency, live heap delta</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="5" data-sec="05 · BENCHMARKS" data-say="We actually helped Jason: single-threaded sync ticks | Pre-parsed .asl files cloned in memory | Zero sockets, logs, or GUI + 5 JIT warm-ups" data-bridge="Let&#x27;s look at the Time Workbench results.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Experimental Setup &amp; Conditions (2/2)</div>
+            <div class="slide-subtitle">Fair 1-to-1 equivalence protocol: VEsNA-ProC++ vs. Jason 3.3.0</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!verify</span><span class="sec">05 · BENCHMARKS</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="stack" style="gap: 16px;">
+            <div style="display: grid; grid-template-columns: 1fr 160px 1fr; align-items: center;">
+              <div class="dbox soft"><div class="dt"><code>multi_agent_bench.cpp</code></div><div class="ds">Single-threaded sync tick</div></div>
+              <div style="text-align: center; font-weight: 700; color: var(--steel);">⇄ Sync Tick</div>
+              <div class="dbox soft"><div class="dt"><code>MultiAgentBench.java</code></div><div class="ds">No OS thread pools</div></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 160px 1fr; align-items: center;">
+              <div class="dbox soft"><div class="dt">Compiled C++17 Plans</div><div class="ds">Static in-memory setup</div></div>
+              <div style="text-align: center; font-weight: 700; color: var(--steel);">⇄ Zero Disk I/O</div>
+              <div class="dbox soft"><div class="dt">Pre-Parsed AST Cloning</div><div class="ds"><code>initTemplates()</code> + <code>clone()</code></div></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 160px 1fr; align-items: center;">
+              <div class="dbox soft"><div class="dt"><code>GameEnvironmentMock</code></div><div class="ds">In-memory instant action</div></div>
+              <div style="text-align: center; font-weight: 700; color: var(--steel);">⇄ Zero IPC</div>
+              <div class="dbox soft"><div class="dt"><code>FastEnvAgArch</code> (No IPC)</div><div class="ds">No sockets, logs, or GUI</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="5" data-sec="05 · BENCHMARKS" data-say="Mixed game frame (20% events, 30% steps, 50% idle) | ~1.0 ms at 1,000 agents (inside 1.5 ms budget) | ~5.0 ms p95 at 5,000 agents (2.5x tighter than Jason) | Up to 67x faster plan stepping" data-bridge="Let&#x27;s see this on the scaling chart.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Time Workbench — Key Results</div>
+            <div class="slide-subtitle">Real-time latency and tail stability vs. Jason 3.3.0</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!verify</span><span class="sec">05 · BENCHMARKS</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="stat-card green"><div class="big">~1.0 ms</div><div class="stitle">1,000 Agents (Mixed)</div><div class="sdesc">Inside the 1.5 ms AI budget<br>(Jason: ~1.7 ms)</div></div>
+            <div class="stat-card"><div class="big">~5.0 ms</div><div class="stitle">5,000 Agents (<code>p95</code>)</div><div class="sdesc">2.5× tighter tail than Jason<br>(Jason: ~12.6 ms)</div></div>
+            <div class="stat-card steel"><div class="big">Up to 67×</div><div class="stitle">Plan Stepping</div><div class="sdesc">Compiled <code>switch(step)</code><br>(no runtime AST traversal)</div></div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="5" data-sec="05 · BENCHMARKS" data-say="Same data, two views: log-log left (small swarms), linear right (up to 5,000) | Blue C++ line stays flat &amp; low | Orange Jason band widens with high variance" data-bridge="Next, let&#x27;s check RAM usage in the Memory Workbench.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Time Workbench — Frame Budget Scaling</div>
+            <div class="slide-subtitle">Left: small swarms (log-log) · Right: divergence &amp; variance up to 5,000 agents (linear)</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!verify</span><span class="sec">05 · BENCHMARKS</span></div>
+        </div>
+        <div class="slide-body">
+          <img src="assets/wb1.png" alt="Frame Budget Scaling" class="fig-img">
+        </div>
+      </section>
+
+<section class="slide" data-stage="5" data-sec="05 · BENCHMARKS" data-say="Live heap delta (mallinfo2 vs post-GC JVM heap) | Over 3x less RAM (3.6x idle, 3.1x active) | 15.5x faster startup at 5,000 agents + instant RAII cleanup" data-bridge="Let&#x27;s see the memory scaling chart.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Memory Workbench — Key Results</div>
+            <div class="slide-subtitle">Contiguous <code>std::variant</code> memory footprint and zero-GC lifecycle</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!verify</span><span class="sec">05 · BENCHMARKS</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="stat-card green"><div class="big">3.6× Less</div><div class="stitle">Idle Swarm Heap</div><div class="sdesc">Contiguous <code>std::variant</code><br>vs. JVM object graphs</div></div>
+            <div class="stat-card"><div class="big">3.1× Less</div><div class="stitle">Active Swarm Heap</div><div class="sdesc">Clean linear<br>memory growth</div></div>
+            <div class="stat-card ochre"><div class="big">15.5×</div><div class="stitle">Faster Startup</div><div class="sdesc">Instant RAII cleanup<br>(zero GC pauses)</div></div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="5" data-sec="05 · BENCHMARKS" data-say="Clean, predictable linear growth in C++ | Over 3x lighter than the JVM object graph | Zero GC pauses" data-bridge="We also ran Cognitive Stress and Dynamic Load tests.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Memory Workbench — Heap Footprint &amp; RAII</div>
+            <div class="slide-subtitle">Predictable linear C++ memory growth — over 3× lighter than the JVM</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!verify</span><span class="sec">05 · BENCHMARKS</span></div>
+        </div>
+        <div class="slide-body">
+          <img src="assets/wb2.png" alt="Heap Memory Scaling" class="fig-img">
+        </div>
+      </section>
+
+<section class="slide" data-stage="5" data-sec="05 · BENCHMARKS" data-say="At 5,000 agents: 6.5x faster recursive SLD | 6.6x faster continuous sensor updates | 13.7x faster concurrent multi-intention plans | All 17 tests in Thesis Ch. 8" data-bridge="Let&#x27;s see all workbenches together in one global overview.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Cognitive Stress &amp; Dynamic Load — Summary</div>
+            <div class="slide-subtitle">Key speedups at 5,000 agents (full 17-test breakdown in Thesis Ch. 8)</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!verify</span><span class="sec">05 · BENCHMARKS</span></div>
+        </div>
+        <div class="slide-body" style="gap: 24px;">
+          <div class="callout ochre">
+            <strong style="color: var(--ochre);">Tested Workloads:</strong> Large belief bases, recursive Horn rules, multi-plan libraries, sensory updates, and concurrent intentions.
+          </div>
+          <div class="grid-3">
+            <div class="stat-card"><div class="big">6.5×</div><div class="stitle">Recursive Logic (SLD)</div><div class="sdesc">Iterative <code>ChoicePoint</code><br>(no stack overflow)</div></div>
+            <div class="stat-card steel"><div class="big">6.6×</div><div class="stitle">Sensory Updates</div><div class="sdesc">Flat <code>BeliefBase</code><br>under continuous percepts</div></div>
+            <div class="stat-card green"><div class="big">13.7×</div><div class="stitle">Concurrent Plans</div><div class="sdesc">Zero-copy round-robin<br>across active intentions</div></div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="5" data-sec="05 · BENCHMARKS" data-say="Summary across all workbenches | Biggest wins where C++ removes JVM heap allocation and AST interpretation" data-bridge="Let&#x27;s wrap up with conclusions, open gaps, and future work.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Global Speedup Overview</div>
+            <div class="slide-subtitle">Biggest wins where C++ removes JVM heap allocation and AST interpretation</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!verify</span><span class="sec">05 · BENCHMARKS</span></div>
+        </div>
+        <div class="slide-body">
+          <img src="assets/global_speedup.png" alt="Global Speedup Overview" class="fig-img">
+        </div>
+      </section>
+
+<section class="slide" data-stage="6" data-sec="06 · OUTLOOK" data-say="Answered RQ1–RQ3: AOT C++17, real-time budget, big speed/RAM gains | Open gaps: static plans only, explicit Godot wiring | Next: full Regia game, multi-core, C++20 coroutines | Thank you, Questions?" data-bridge="End of talk — Press O to jump to Backup Slides 31–41 if asked.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Current Gaps &amp; Future Directions</div>
+            <div class="slide-subtitle">Open limitations of the current prototype and next research steps</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!evolve</span><span class="sec">06 · OUTLOOK</span></div>
+        </div>
+        <div class="slide-body" style="gap: 36px;">
+          <div class="grid-3">
+            <div class="card top-accent ochre" style="padding: 28px 20px;">
+              <h3>Partial AgentSpeak(L)</h3>
+              <p class="muted" style="margin-top: 10px;">Static plans only (no <code>.add_plan</code> / <code>tellHow</code>); subset of Jason internal actions</p>
+            </div>
+            <div class="card top-accent steel" style="padding: 28px 20px;">
+              <h3>Host-Side Engine Wiring</h3>
+              <p class="muted" style="margin-top: 10px;">Explicit <code>handle.complete()</code> / <code>fail()</code> and 3D line-of-sight left to Godot scripts</p>
+            </div>
+            <div class="card top-accent green" style="padding: 28px 20px;">
+              <h3>Next Milestones &amp; Scaling</h3>
+              <p class="muted" style="margin-top: 10px;">Full VEsNA-Pro / Regia game port, multi-core threads &amp; C++20 coroutines</p>
+            </div>
+          </div>
+
+          <div style="text-align: center; font-size: 30px; font-weight: 800; color: var(--navy);">
+            Thank you for your attention! &nbsp;&nbsp;<span style="color: var(--muted); font-weight: 500;">Questions?</span>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="7" data-sec="BACKUP" data-say="Backup slide — explain this extra detail if asked by the committee." data-bridge="Press O to return to the overview grid.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">[Backup 1] Tail Latency: Why <code>p95</code> Exceeds μ + σ</div>
+            <div class="slide-subtitle">Sample standard deviation (μ ± σ) vs. 95th percentile (R = 10 runs)</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!answer</span><span class="sec">BACKUP</span></div>
+        </div>
+        <div class="slide-body" style="gap: 20px;">
+          <div class="card">
+            <h3>Normal Distribution Baseline</h3>
+            <p>μ + σ covers ~84.1% of samples, whereas <code>p95</code> ≈ μ + 1.645σ.</p>
+          </div>
+          <div class="card green">
+            <h3>Time Workbench Verification (N = 5,000, C++17)</h3>
+            <p>μ = 4.718 ms, &nbsp; σ = 0.214 ms &nbsp;→&nbsp; μ + σ = 4.932 ms &nbsp;&lt;&nbsp; <strong><code>p95</code> = 4.992 ms</strong></p>
+          </div>
+          <div style="text-align: center;">
+            <span class="pill">With R = 10 runs, <code>p95</code> interpolates between the two slowest runs (near worst-case)</span>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="7" data-sec="BACKUP" data-say="Backup slide — explain this extra detail if asked by the committee." data-bridge="Press O to return to the overview grid.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">[Backup 2] Cognitive Stress — Scaling Chart</div>
+            <div class="slide-subtitle">N = 5,000: 6.5× on 6-hop SLD and 4.1× on 50-plan scan</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!answer</span><span class="sec">BACKUP</span></div>
+        </div>
+        <div class="slide-body">
+          <img src="assets/wb3.png" alt="Cognitive Stress Scaling" class="fig-img">
+        </div>
+      </section>
+
+<section class="slide" data-stage="7" data-sec="BACKUP" data-say="Backup slide — explain this extra detail if asked by the committee." data-bridge="Press O to return to the overview grid.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">[Backup 3] Dynamic Load — Churn &amp; Multi-Intention</div>
+            <div class="slide-subtitle">N = 5,000: 6.6× on Percept Churn and 13.7× on Multi-Intention</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!answer</span><span class="sec">BACKUP</span></div>
+        </div>
+        <div class="slide-body">
+          <img src="assets/wb4_wb5.png" alt="Dynamic Load Scaling" class="fig-img">
+        </div>
+      </section>
+
+<section class="slide" data-stage="7" data-sec="BACKUP" data-say="Backup slide — explain this extra detail if asked by the committee." data-bridge="Press O to return to the overview grid.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">[Backup 4] Comparative Game AI Taxonomy</div>
+            <div class="slide-subtitle">Expressiveness, unification strategy, execution model, GC, and IPC overhead</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!answer</span><span class="sec">BACKUP</span></div>
+        </div>
+        <div class="slide-body">
+          <table class="acad">
+            <thead>
+              <tr><th>Paradigm</th><th>Logic</th><th>Unification</th><th>Execution Model</th><th>GC</th><th>IPC</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>FSM / HFSM</td><td>Propositional</td><td>None</td><td>Direct state jump</td><td>None</td><td>Zero</td></tr>
+              <tr><td>Behavior Trees</td><td>Propositional</td><td>None</td><td>Full tree tick</td><td>None</td><td>Zero</td></tr>
+              <tr><td>GOAP / HTN</td><td>Propositional</td><td>None</td><td>Runtime planning</td><td>None</td><td>Zero</td></tr>
+              <tr><td>Jason (JVM Bridge)</td><td>FOL (AgentSpeak(L))</td><td>Syntactic (JVM)</td><td>AST interpreter</td><td>Frequent</td><td>High</td></tr>
+              <tr><td>LightBDI (C++)</td><td>FOL (Dynamic)</td><td>Runtime map</td><td>Dynamic C++ runtime</td><td>None</td><td>Zero</td></tr>
+              <tr class="highlight"><td>VEsNA-ProC++</td><td>FOL (AgentSpeak(L))</td><td>24B Union-Find</td><td>AOT C++17 state machine</td><td>None (RAII)</td><td>Zero</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+<section class="slide" data-stage="7" data-sec="BACKUP" data-say="Backup slide — explain this extra detail if asked by the committee." data-bridge="Press O to return to the overview grid.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Coroutine-Like Plan Compilation (2/2)</div>
+            <div class="slide-subtitle">Key execution properties of generated state machines</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!compile</span><span class="sec">02 · TRANSPILER</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="stack" style="gap: 20px;">
+            <div class="num-card">
+              <div class="num">01</div>
+              <div>
+                <div class="ntitle">1 Step per Tick</div>
+                <div class="ndesc">Bounded, deterministic per-frame execution cost with no unpredictable loops</div>
+              </div>
+            </div>
+            <div class="num-card green">
+              <div class="num">02</div>
+              <div>
+                <div class="ntitle">Non-Blocking <code>SUSPENDED</code> Yield</div>
+                <div class="ndesc">Multi-frame animations and movement pause the plan without stalling the 60 FPS game loop</div>
+              </div>
+            </div>
+            <div class="num-card steel">
+              <div class="num">03</div>
+              <div>
+                <div class="ntitle">Zero Runtime Interpreter</div>
+                <div class="ndesc">No AST traversal or bytecode VM — native C++17 compiled with <code>-O3</code></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="7" data-sec="BACKUP" data-say="Backup slide — explain this extra detail if asked by the committee." data-bridge="Press O to return to the overview grid.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Deterministic <code>Agent::reasoningCycle()</code></div>
+            <div class="slide-subtitle">Three bounded phases executed synchronously per game frame</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!reason</span><span class="sec">03 · RUNTIME</span></div>
+        </div>
+        <div class="slide-body" style="gap: 28px;">
+          <div class="row">
+            <div class="dbox" style="flex: 1; padding: 28px 18px;">
+              <div class="dt" style="color: var(--navy); font-size: 18px;">1. Ingestion</div>
+              <div class="ds" style="margin-top: 10px; color: var(--ink);">Percepts &amp; FIPA Mail</div>
+              <div class="ds">Update <code>BeliefBase</code></div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="dbox steel" style="flex: 1; padding: 28px 18px;">
+              <div class="dt" style="color: var(--steel); font-size: 18px;">2. Deliberation</div>
+              <div class="ds" style="margin-top: 10px; color: var(--ink);">Pop <code>Event</code></div>
+              <div class="ds"><code>match()</code> &amp; <code>check_context()</code></div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="dbox green" style="flex: 1; padding: 28px 18px;">
+              <div class="dt" style="color: var(--green); font-size: 18px;">3. Bounded Step</div>
+              <div class="ds" style="margin-top: 10px; color: var(--ink);">Active <code>Intention</code></div>
+              <div class="ds"><code>execute_step()</code> (1 step)</div>
+            </div>
+          </div>
+          <div style="text-align: center; font-size: 15px; font-weight: 700; color: var(--muted);">
+            ↺ &nbsp; Yield control to Godot 4 — Resume on next <code>_process(delta)</code> frame
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="7" data-sec="BACKUP" data-say="Backup slide — explain this extra detail if asked by the committee." data-bridge="Press O to return to the overview grid.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Runtime Recap: Engineering Challenges Solved</div>
+            <div class="slide-subtitle">How our <code>CPP_LIB</code> design decisions solve three real-time BDI bottlenecks</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!reason</span><span class="sec">03 · RUNTIME</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="stack" style="gap: 18px;">
+            <div style="display: grid; grid-template-columns: 1fr 60px 1.15fr; align-items: center;">
+              <div class="dbox tint red"><div class="dt">Stack Overflow on Deep SLD</div></div>
+              <div class="arrow green">→</div>
+              <div class="dbox green"><div class="dt">Iterative <code>ChoicePoint</code> Stack</div><div class="ds">Zero C++ recursion</div></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 60px 1.15fr; align-items: center;">
+              <div class="dbox tint red"><div class="dt">Too Many Small Heap Objects (OOP)</div></div>
+              <div class="arrow green">→</div>
+              <div class="dbox green"><div class="dt">Inline <code>std::variant</code> + RAII</div><div class="ds">Value semantics, 24B <code>UnionFind</code>, zero GC</div></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 60px 1.15fr; align-items: center;">
+              <div class="dbox tint red"><div class="dt">Multi-Frame Actions Block Loop</div></div>
+              <div class="arrow green">→</div>
+              <div class="dbox green"><div class="dt"><code>switch(step)</code> + <code>BDIActionHandle</code></div><div class="ds">Non-blocking <code>SUSPENDED</code> yield → Godot 4</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="7" data-sec="BACKUP" data-say="Backup slide — explain this extra detail if asked by the committee." data-bridge="Press O to return to the overview grid.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Godot Developer API: Mind–Body Interface</div>
+            <div class="slide-subtitle">Godot-side structures and calls to interact with VEsNA-ProC++</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!act</span><span class="sec">04 · GODOT 4</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2" style="align-items: stretch;">
+            <div class="card">
+              <h3>World → Brain (<code>BDIAgentNode</code>)</h3>
+              <p style="margin-top: 12px;"><strong><code>add_belief(functor, args)</code></strong><br><span class="muted">Push dynamic sensory percepts</span></p>
+              <p style="margin-top: 10px;"><strong><code>remove_belief(functor, args)</code></strong><br><span class="muted">Retract outdated world facts</span></p>
+              <p style="margin-top: 10px;"><strong><code>check_belief(functor, args)</code></strong><br><span class="muted">Check what the agent knows from GDScript</span></p>
+              <p style="margin-top: 10px;"><strong><code>post_event(trigger, functor, args)</code></strong><br><span class="muted">Send new goals or events from Godot</span></p>
+            </div>
+            <div class="card green">
+              <h3>Brain → World (<code>BDIActionHandle</code>)</h3>
+              <p style="margin-top: 12px;"><strong>Signal: <code>environment_action</code></strong><br><span class="muted">Emits <code>(name, args, handle)</code> to GDScript</span></p>
+              <p style="margin-top: 10px;"><strong><code>handle.complete()</code></strong><br><span class="muted">Resume suspended plan at <code>step + 1</code></span></p>
+              <p style="margin-top: 10px;"><strong><code>handle.fail()</code></strong><br><span class="muted">Abort action &amp; signal failure</span></p>
+              <p style="margin-top: 10px;"><strong>Inspector Properties</strong><br><span class="muted"><code>agent_name</code>, <code>cycles_per_frame</code>, <code>active</code></span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="7" data-sec="BACKUP" data-say="Backup slide — explain this extra detail if asked by the committee." data-bridge="Press O to return to the overview grid.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Time Workbench — What We Measure</div>
+            <div class="slide-subtitle">Real-time frame budget and isolated reasoning phases (N = 1 … 5,000)</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!verify</span><span class="sec">05 · BENCHMARKS</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="stack" style="gap: 18px;">
+            <div class="num-card"><div class="num">01</div><div><div class="ntitle">Isolated Reasoning Phases</div><div class="ndesc">Idle tick, event selection, plan stepping, and deductive SLD measured separately</div></div></div>
+            <div class="num-card steel"><div class="num">02</div><div><div class="ntitle">Realistic Mixed Game Frame</div><div class="ndesc">20% new events, 30% active plan steps, 50% idle agents in a single frame</div></div></div>
+            <div class="num-card green"><div class="num">03</div><div><div class="ntitle">Target Frame Thresholds</div><div class="ndesc">Stay inside the 1.50 ms AI slice (60 FPS = 16.66 ms; 120 FPS = 8.33 ms) with tight <code>p95</code> tail</div></div></div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="7" data-sec="BACKUP" data-say="Backup slide — explain this extra detail if asked by the committee." data-bridge="Press O to return to the overview grid.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Memory Workbench — What We Measure</div>
+            <div class="slide-subtitle">Live heap footprint, swarm startup speed, and deterministic memory release</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!verify</span><span class="sec">05 · BENCHMARKS</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="stack" style="gap: 18px;">
+            <div class="num-card green"><div class="num">01</div><div><div class="ntitle">Live Heap Delta (Idle &amp; Active Swarms)</div><div class="ndesc"><code>mallinfo2().uordblks</code> in C++ vs. post-GC live JVM heap in Jason</div></div></div>
+            <div class="num-card"><div class="num">02</div><div><div class="ntitle">Swarm Instantiation Time</div><div class="ndesc">Time to spawn up to N = 5,000 independent agents in memory</div></div></div>
+            <div class="num-card ochre"><div class="num">03</div><div><div class="ntitle">Memory Cleanup Determinism</div><div class="ndesc">Instant RAII deallocation vs. JVM Garbage Collector cycles</div></div></div>
+          </div>
+        </div>
+      </section>
+
+<section class="slide" data-stage="7" data-sec="BACKUP" data-say="Backup slide — explain this extra detail if asked by the committee." data-bridge="Press O to return to the overview grid.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Conclusions &amp; Current Boundaries</div>
+            <div class="slide-subtitle">Answers to RQ1–RQ3 and engineering trade-offs</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!evolve</span><span class="sec">06 · OUTLOOK</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2" style="align-items: start;">
+            <div class="stack" style="gap: 14px;">
+              <div style="font-size: 16px; font-weight: 800; color: var(--green);">Key Achievements</div>
+              <div class="card green"><h3>RQ1 — Full AOT Compilation</h3><p class="muted">AgentSpeak(L) → C++17, zero VM</p></div>
+              <div class="card green"><h3>RQ2 — Real-Time Frame Budget</h3><p class="muted">~1.0 ms (1k agents), ~4.7 ms (5k agents)</p></div>
+              <div class="card green"><h3>RQ3 — Data-Oriented Speedups</h3><p class="muted">3× less RAM, zero GC, up to 14× at 5k</p></div>
+            </div>
+            <div class="stack" style="gap: 14px;">
+              <div style="font-size: 16px; font-weight: 800; color: var(--ochre);">Current Limitations</div>
+              <div class="card ochre"><h3>Static Build-Time Plan Library</h3><p class="muted">No runtime <code>.add_plan</code> or <code>tellHow</code></p></div>
+              <div class="card ochre"><h3>Explicit Action Completion</h3><p class="muted">Host calls <code>handle.complete()/fail()</code></p></div>
+              <div class="card ochre"><h3>Evaluation Scope</h3><p class="muted">Full VEsNA-Pro / Regia porting pending</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           PERSISTENT FOOTLINE WITH LIVE ANIMATED BDI AGENT PIPELINE
+           =================================================================== -->
+      <footer id="footline" class="hidden">
+        <div>F. Matano · <strong>UniGe DIBRIS</strong></div>
+        <div class="bdi-pipeline">
+          <div class="bdi-stage"><span class="dot"></span>Perceive</div><div class="bdi-edge"></div>
+          <div class="bdi-stage"><span class="dot"></span>Compile</div><div class="bdi-edge"></div>
+          <div class="bdi-stage"><span class="dot"></span>Reason</div><div class="bdi-edge"></div>
+          <div class="bdi-stage"><span class="dot"></span>Act</div><div class="bdi-edge"></div>
+          <div class="bdi-stage"><span class="dot"></span>Verify</div><div class="bdi-edge"></div>
+          <div class="bdi-stage"><span class="dot"></span>Evolve</div>
+        </div>
+        <div id="slide-counter">1 / 41</div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Overview Grid Modal ('O') -->
+  <div id="overview">
+    <div class="ov-header">
+      <div style="font-size: 20px; font-weight: 700;">Slide Overview — Click any slide to jump (Press Esc or O to close)</div>
+    </div>
+    <div id="ov-grid" class="ov-grid"></div>
+  </div>
+
+  <div id="hud-hint">← / → or Space: Navigate &nbsp;|&nbsp; S: Speaker Notes &nbsp;|&nbsp; F: Fullscreen &nbsp;|&nbsp; O: Overview</div>
+
+  <script src="deck.js"></script>
+  <script>
+    // Auto-show embedded demo video if video_demo.mp4 exists in web_slides/
+    (function () {
+      const vid = document.getElementById("demo-video");
+      if (!vid) return;
+      vid.addEventListener("loadeddata", () => {
+        document.getElementById("demo-video-box").style.display = "block";
+        document.getElementById("demo-fallback-box").style.display = "none";
+        document.getElementById("demo-video-tip").style.display = "none";
+      });
+    })();
+  </script>
+</body>
+</html>

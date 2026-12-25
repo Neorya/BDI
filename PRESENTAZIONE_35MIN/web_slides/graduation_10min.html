@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VEsNA-ProC++ — Final Graduation Presentation (10 Min · UniGe DIBRIS)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div id="viewport">
+    <div id="stage">
+
+      <!-- ===================================================================
+           SLIDE 1 — OFFICIAL UNIGE DIBRIS TITLE SLIDE
+           =================================================================== -->
+      <section class="slide title-slide" data-stage="0" data-sec="TITLE"
+        data-say="Good morning everyone! I'm Francesco Matano, and today I present my Master's thesis: VEsNA-ProC++ — Making AgentSpeak(L) Available to C++ Game Developers via an Ahead-Of-Time Transpiler | Advisors: Davide Ancona, Viviana Mascardi, Fabio Casale; Examiner: Giovanni Lagorio"
+        data-bridge="Let's start with a problem every gamer knows well.">
+        <div class="title-logos">
+          <img src="assets/dibris_logo.png" alt="DIBRIS UniGe" class="dibris">
+          <img src="assets/unige_logo.png" alt="University of Genoa" class="unige">
+        </div>
+
+        <div style="margin-top: 24px;">
+          <div
+            style="font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px;">
+            MSc in Computer Science &nbsp;·&nbsp; Final Graduation Defense
+          </div>
+          <h1
+            style="font-size: 54px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; line-height: 1.05;">
+            VEsNA-ProC++
+          </h1>
+          <div style="font-size: 26px; color: var(--ink); margin-top: 14px; max-width: 920px; line-height: 1.3;">
+            Making AgentSpeak(L) Available to C++ Game Developers<br>via an Ahead-Of-Time Transpiler
+          </div>
+          <div style="width: 110px; height: 3px; background: var(--navy); margin-top: 28px;"></div>
+        </div>
+
+        <div>
+          <div style="font-size: 22px; font-weight: 700; color: var(--ink);">Francesco Matano</div>
+          <div style="font-size: 15px; color: var(--muted); margin-top: 8px;">
+            <strong style="color: var(--ink);">Advisors:</strong> Davide Ancona, Viviana Mascardi, Fabio Casale
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <strong style="color: var(--ink);">Examiner:</strong> Giovanni Lagorio
+          </div>
+          <div style="font-size: 13.5px; color: var(--muted); margin-top: 10px;">
+            University of Genoa — DIBRIS &nbsp;·&nbsp; Academic Year 2025/2026
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 2 — THE NPC PROBLEM (CRASHED CAR + SPEECH BUBBLE!)
+           =================================================================== -->
+      <section class="slide" data-stage="1" data-sec="01 · THE PROBLEM"
+        data-say="Every gamer has seen this classic moment: an NPC gets completely stuck in an absurd situation and still calmly asks: 'You need something?' | Why do modern video games still have NPCs that break immersion the moment something unexpected happens?"
+        data-bridge="Let's look at how game AI is built today.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">The NPC Problem</div>
+            <div class="slide-subtitle">When scripted characters meet the unexpected…</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!perceive</span><span class="sec">01 · MOTIVATION</span></div>
+        </div>
+        <div class="slide-body" style="justify-content: center; align-items: center; gap: 16px;">
+          <div style="position: relative; display: inline-block; max-width: 820px; width: 100%;">
+            <img src="assets/auto_schiantata.webp" alt="NPC crashed car sticking out of wall"
+              style="width: 100%; max-height: 430px; object-fit: cover; border-radius: 12px; border: 2px solid var(--border); box-shadow: 0 12px 28px rgba(0,51,102,0.16); display: block;">
+            <!-- Comic speech bubble pointing to the car -->
+            <div
+              style="position: absolute; top: 22px; left: 26px; background: #ffffff; color: #0f172a; padding: 14px 24px; border-radius: 26px; border: 3px solid #0f172a; font-size: 24px; font-weight: 800; letter-spacing: -0.01em; box-shadow: 4px 5px 0 rgba(15,23,42,0.85);">
+              "You need something?"
+              <svg width="34" height="28" viewBox="0 0 34 28"
+                style="position: absolute; bottom: -25px; right: 28px; overflow: visible;">
+                <polygon points="4,0 28,24 18,0" fill="#ffffff" stroke="#0f172a" stroke-width="3"
+                  stroke-linejoin="round" />
+                <line x1="5" y1="0" x2="17" y2="0" stroke="#ffffff" stroke-width="4" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 3 — CLASSICAL NPC MODELS (FSM & BEHAVIOR TREES)
+           =================================================================== -->
+      <section class="slide" data-stage="1" data-sec="01 · THE PROBLEM"
+        data-say="Today, most video games rely on two classical AI architectures | Finite State Machines (FSMs) switch between explicit states like Patrol, Chase, and Attack | Behavior Trees (BTs) organize behaviors hierarchically using selectors and sequences."
+        data-bridge="They are industry standards — so what are their real pros and cons?">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Classical Game AI Models</div>
+            <div class="slide-subtitle">How NPCs are built in most video games today</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!perceive</span><span class="sec">01 · MOTIVATION</span></div>
+        </div>
+        <div class="slide-body" style="justify-content: center;">
+          <div class="grid-2" style="gap: 28px; align-items: stretch;">
+            <div class="card"
+              style="padding: 20px 22px; display: flex; flex-direction: column; align-items: center; gap: 14px;">
+              <h3 style="font-size: 21px; color: var(--navy);">Finite State Machines (FSM)</h3>
+              <img src="assets/fsm.png" alt="Finite State Machine"
+                style="max-width: 100%; max-height: 250px; object-fit: contain; border-radius: 6px;">
+              <p class="muted" style="font-size: 15px; text-align: center;">Explicit states connected by hand-crafted
+                transition rules (<code>Patrol → Chase → Attack</code>).</p>
+            </div>
+            <div class="card"
+              style="padding: 20px 22px; display: flex; flex-direction: column; align-items: center; gap: 14px;">
+              <h3 style="font-size: 21px; color: var(--navy);">Behavior Trees (BT)</h3>
+              <img src="assets/bt.png" alt="Behavior Tree"
+                style="max-width: 100%; max-height: 250px; object-fit: contain; border-radius: 6px;">
+              <p class="muted" style="font-size: 15px; text-align: center;">Hierarchical decision trees built with
+                <strong>Selectors</strong>, <strong>Sequences</strong>, and leaf actions.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 4 — CLASSICAL MODELS: PROS & CONS
+           =================================================================== -->
+      <section class="slide" data-stage="1" data-sec="01 · THE PROBLEM"
+        data-say="Classical models have clear strengths: they are super fast in native C++, deterministic, and easy to debug for simple combat or patrol loops | However, as soon as we want social or narrative characters, transitions explode, scripts stay rigid, and NPCs lack real awareness of the world or other characters."
+        data-bridge="This is exactly where the BDI model shines.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Classical Models: Pros &amp; Cons</div>
+            <div class="slide-subtitle">Great for combat loops — brittle for social, adaptive characters</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!perceive</span><span class="sec">01 · MOTIVATION</span></div>
+        </div>
+        <div class="slide-body" style="justify-content: center;">
+          <div class="grid-2" style="gap: 28px; align-items: stretch;">
+            <div class="card top-accent green" style="padding: 28px 26px;">
+              <h3 style="font-size: 23px; color: var(--green);">Pros</h3>
+              <p style="margin-top: 16px; font-size: 17px;">• <strong>Fast &amp; deterministic</strong> — runs natively
+                in C++.</p>
+              <p style="margin-top: 12px; font-size: 17px;">• <strong>Easy to debug</strong> for simple patrol &amp;
+                combat loops.</p>
+              <p style="margin-top: 12px; font-size: 17px;">• <strong>Battle-tested</strong> industry standard in every
+                engine.</p>
+            </div>
+            <div class="card top-accent red" style="padding: 28px 26px;">
+              <h3 style="font-size: 23px; color: var(--red);">Cons</h3>
+              <p style="margin-top: 16px; font-size: 17px;">• <strong>State / node explosion</strong> as behaviors get
+                complex.</p>
+              <p style="margin-top: 12px; font-size: 17px;">• <strong>Rigid scripts</strong> — poor reaction to
+                unexpected events.</p>
+              <p style="margin-top: 12px; font-size: 17px;">• <strong>No native social reasoning</strong> or multi-agent
+                coordination.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 5 — WHY THE BDI MODEL? (PROS OF BDI)
+           =================================================================== -->
+      <section class="slide" data-stage="1" data-sec="01 · THE PROBLEM"
+        data-say="The BDI model — Belief-Desire-Intention, written in AgentSpeak(L) — flips the paradigm | Instead of hard-coding every transition, NPCs hold explicit Beliefs about the world, pursue high-level Desires via modular Plans, and talk to each other natively using FIPA-KQML messages | So the natural question is: why don't video games use BDI yet?"
+        data-bridge="The answer comes down to a brutal real-time wall: 16 milliseconds.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Why the BDI Model? (<code>AgentSpeak(L)</code>)</div>
+            <div class="slide-subtitle">Giving NPCs a real cognitive brain instead of rigid scripts</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!perceive</span><span class="sec">01 · MOTIVATION</span></div>
+        </div>
+        <div class="slide-body" style="gap: 26px; justify-content: center;">
+          <div class="grid-3" style="gap: 20px;">
+            <div class="card top-accent green" style="padding: 24px 20px;">
+              <h3 style="font-size: 20px;">Explicit Beliefs</h3>
+              <p class="muted" style="margin-top: 10px; font-size: 15.5px; line-height: 1.5;">NPCs reason over live
+                <strong>world knowledge</strong> (e.g. <code>battery(low)</code>, <code>suspect(player)</code>) instead
+                of blind states.
+              </p>
+            </div>
+            <div class="card top-accent steel" style="padding: 24px 20px;">
+              <h3 style="font-size: 20px;">Modular Plans</h3>
+              <p class="muted" style="margin-top: 10px; font-size: 15.5px; line-height: 1.5;">Declarative <strong>event
+                  → context → body</strong> rules adapt dynamically without state explosion.</p>
+            </div>
+            <div class="card top-accent ochre" style="padding: 24px 20px;">
+              <h3 style="font-size: 20px;">Built-in Social AI</h3>
+              <p class="muted" style="margin-top: 10px; font-size: 15.5px; line-height: 1.5;">Native
+                <strong>FIPA-KQML</strong> messaging lets NPCs share beliefs, delegate tasks, and coordinate.
+              </p>
+            </div>
+          </div>
+
+          <div style="text-align: center;">
+            <span class="pill red" style="font-size: 16px; padding: 8px 20px;">So why don't video games use BDI
+              yet?</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 3 — THE 16-MILLISECOND WALL (60 FPS)
+           =================================================================== -->
+      <section class="slide" data-stage="1" data-sec="01 · THE PROBLEM"
+        data-say="So why don't video games use BDI yet? Because at 60 FPS, an entire frame lasts only 16.66 milliseconds | Rendering and physics take most of it, leaving just 1.0 to 2.5 ms for the entire AI | Existing BDI platforms like Jason run on the JVM: Garbage Collector pauses, external network bridges, and runtime plan interpretation immediately cause frame drops"
+        data-bridge="That is exactly the wall VEsNA-ProC++ was built to break.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">The 16-Millisecond Wall</div>
+            <div class="slide-subtitle">Why existing JVM-based BDI platforms (like Jason) stall real-time 60 FPS games
+            </div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!perceive</span><span class="sec">01 · MOTIVATION</span></div>
+        </div>
+        <div class="slide-body" style="gap: 28px; justify-content: center;">
+          <div>
+            <div style="font-size: 17px; font-weight: 700; margin-bottom: 10px;">
+              60 FPS Frame Budget (16.66 ms) &nbsp;·&nbsp; <span style="color: var(--red);">Only 1.0–2.5 ms for all
+                AI</span>
+            </div>
+            <div class="budget-bar">
+              <div class="budget-seg" style="flex: 46; background: #1B4973;">Rendering (~8–10 ms)</div>
+              <div class="budget-seg" style="flex: 19; background: var(--steel);">Physics (~3 ms)</div>
+              <div class="budget-seg" style="flex: 13; background: #CBD5E1; color: var(--ink);">Engine</div>
+              <div class="budget-seg" style="flex: 22; background: var(--red);">AI Slice: 1.0–2.5 ms</div>
+            </div>
+          </div>
+
+          <div class="grid-3" style="gap: 18px;">
+            <div class="card top-accent red" style="padding: 20px 18px;">
+              <h3>GC Pauses</h3>
+              <p class="muted" style="margin-top: 8px; font-size: 15px;">JVM Garbage Collection stalls frames
+                unpredictably.</p>
+            </div>
+            <div class="card top-accent ochre" style="padding: 20px 18px;">
+              <h3>Slow Bridges</h3>
+              <p class="muted" style="margin-top: 8px; font-size: 15px;">External processes + WebSockets/JSON
+                serialization.</p>
+            </div>
+            <div class="card top-accent steel" style="padding: 20px 18px;">
+              <h3>Interpreted Plans</h3>
+              <p class="muted" style="margin-top: 8px; font-size: 15px;">Plans are interpreted at runtime instead of
+                compiled C++.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 4 — OUR SOLUTION: VESNA-PROC++ IN THE UNIGE ECOSYSTEM
+           =================================================================== -->
+      <section class="slide" data-stage="1" data-sec="01 · SOLUTION"
+        data-say="This thesis builds on UniGe's VEsNA and Regia research line | Regia lets game designers write narrative behaviors that compile to AgentSpeak(L) | VEsNA-ProC++ replaces the Java and WebSocket layer with native, zero-GC C++17 running directly inside Godot 4"
+        data-bridge="Let's see how VEsNA-ProC++ works in three simple steps.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Our Solution: VEsNA-ProC++</div>
+            <div class="slide-subtitle">Replacing JVM + WebSockets with native, zero-GC C++17 inside the game engine
+            </div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!compile</span><span class="sec">02 · SOLUTION</span></div>
+        </div>
+        <div class="slide-body" style="gap: 16px; justify-content: center;">
+          <img src="assets/ecosystem.png" alt="Regia VEsNA-ProC++ Godot" class="fig-img" style="max-height: 390px;">
+          <div style="text-align: center;">
+            <span class="pill green">Write NPCs declaratively in <code>AgentSpeak(L)</code> &nbsp;·&nbsp; Run natively
+              in <strong>C++17</strong> with <strong>zero GC</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 5 — HOW IT WORKS (THE 3-STEP RECIPE — ZERO CODE WALLS!)
+           =================================================================== -->
+      <section class="slide" data-stage="2" data-sec="02 · ARCHITECTURE" data-transition="push"
+        data-say="How does it work under the hood? Three clean stages | 1. Our Python AOT Transpiler (Lark + Jinja2) compiles .asl plans ahead-of-time into non-blocking C++17 switch state machines — zero VM | 2. Our custom C++17 runtime (CPP_LIB) runs iterative SLD backtracking with a 24-byte L1-cache UnionFind and inline std::variant Terms — zero Garbage Collector | 3. A thin direct C ABI bridge plugs the exact same core into any game engine"
+        data-bridge="Let's see how the brain meets the body inside Godot 4.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">How It Works: The 3-Step Recipe</div>
+            <div class="slide-subtitle">From declarative <code>.asl</code> rules to 60 FPS native execution — zero VM,
+              zero GC</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!reason</span><span class="sec">02 · ARCHITECTURE</span></div>
+        </div>
+        <div class="slide-body" style="gap: 24px; justify-content: center;">
+          <div class="row" style="align-items: stretch;">
+            <div class="card top-accent" style="flex: 1; padding: 26px 20px;">
+              <h3 style="font-size: 20px;">1. AOT Transpiler</h3>
+              <p class="muted" style="font-weight: 700; margin-top: 6px;">Python · Lark · Jinja2</p>
+              <p style="margin-top: 12px; font-size: 15px;">Compiles <code>.asl</code> plans into native C++17
+                <code>switch</code> state machines — <strong>1 step per frame</strong>, zero runtime interpreter.
+              </p>
+            </div>
+            <div class="arrow navy">→</div>
+            <div class="card top-accent green" style="flex: 1; padding: 26px 20px;">
+              <h3 style="font-size: 20px;">2. Zero-GC Runtime</h3>
+              <p class="muted" style="font-weight: 700; margin-top: 6px;">Custom <code>CPP_LIB</code> (C++17)</p>
+              <p style="margin-top: 12px; font-size: 15px;">Iterative SLD checkpoints, <strong>24-byte
+                  <code>UnionFind</code></strong> in L1 cache, and inline <code>std::variant</code> with
+                <strong>RAII</strong>.
+              </p>
+            </div>
+            <div class="arrow green">→</div>
+            <div class="card top-accent steel" style="flex: 1; padding: 26px 20px;">
+              <h3 style="font-size: 20px;">3. In-Process Bridge</h3>
+              <p class="muted" style="font-weight: 700; margin-top: 6px;">Direct C ABI (<code>.so / .dll</code>)</p>
+              <p style="margin-top: 12px; font-size: 15px;">Same memory space as the game engine — <strong>zero
+                  sockets</strong>, zero JSON, 100% engine-agnostic core.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 6 — BRAIN MEETS BODY IN GODOT 4 (MIND-BODY + BDIActionHandle)
+           =================================================================== -->
+      <section class="slide" data-stage="4" data-sec="03 · GODOT 4" data-transition="push"
+        data-say="In Godot 4, our GDExtension splits Mind and Body inside the same process | Godot (the Body) handles 60 FPS visuals, physics, and sensors, pushing beliefs and events into C++ | BDIAgentNative (the Brain) steps reasoningCycle() every frame and emits environment_action signals with a BDIActionHandle | That handle lets animations like walking span multiple frames at 60 FPS without ever freezing the game loop"
+        data-bridge="And to make it effortless for game designers, we also built a Godot 4 Editor plugin.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Brain Meets Body in Godot 4</div>
+            <div class="slide-subtitle">In-process GDExtension bridge with non-blocking multi-frame actions</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!act</span><span class="sec">03 · GODOT 4</span></div>
+        </div>
+        <div class="slide-body" style="gap: 20px; justify-content: center;">
+          <div style="display: grid; grid-template-columns: 1fr 270px 1fr; gap: 16px; align-items: stretch;">
+            <div class="card"
+              style="padding: 24px 22px; display: flex; flex-direction: column; justify-content: center;">
+              <h3 style="font-size: 21px;">Godot 4 — The Body</h3>
+              <p class="muted" style="font-weight: 700; margin-bottom: 10px;">SceneTree &amp; 60 FPS Animations</p>
+              <p>• Renders 2D/3D world &amp; physics</p>
+              <p style="margin-top: 8px;">• Reads sensors &amp; player input</p>
+              <p style="margin-top: 8px;">• Calls <code>handle.complete()</code> when done</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; justify-content: center; gap: 16px; text-align: center;">
+              <div
+                style="background: rgba(0, 51, 102, 0.06); border: 1px solid rgba(0, 51, 102, 0.25); border-radius: 5px; padding: 10px 8px;">
+                <div style="font-size: 12px; font-weight: 800; color: var(--navy);">WORLD → BRAIN &nbsp;⟶</div>
+                <div style="font-size: 13px; color: var(--ink); margin-top: 5px;"><code>add_belief()</code> ·
+                  <code>post_event()</code>
+                </div>
+              </div>
+              <div
+                style="background: rgba(27, 107, 70, 0.07); border: 1px solid rgba(27, 107, 70, 0.3); border-radius: 5px; padding: 10px 8px;">
+                <div style="font-size: 12px; font-weight: 800; color: var(--green);">⟵ &nbsp; BRAIN → WORLD</div>
+                <div style="font-size: 13px; color: var(--ink); margin-top: 5px;"><code>environment_action</code> +
+                  <code>BDIActionHandle</code>
+                </div>
+              </div>
+            </div>
+
+            <div class="card green"
+              style="padding: 24px 22px; display: flex; flex-direction: column; justify-content: center;">
+              <h3 style="font-size: 21px;"><code>BDIAgentNative</code> — The Brain</h3>
+              <p class="muted" style="font-weight: 700; margin-bottom: 10px;">C++17 GDExtension (Same Process)</p>
+              <p>• Runs <code>reasoningCycle()</code> in <code>_process()</code></p>
+              <p style="margin-top: 8px;">• Yields smoothly during <code>Tween</code>s</p>
+              <p style="margin-top: 8px;">• Feeds live White-Box Inspector</p>
+            </div>
+          </div>
+
+          <div style="text-align: center;">
+            <span class="pill green">Same memory space &nbsp;·&nbsp; Direct C ABI &nbsp;·&nbsp; Zero sockets or
+              JSON</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 7 — GODOT 4 EDITOR PLUGIN & 2D ROBOT DEMO
+           =================================================================== -->
+      <section class="slide" data-stage="4" data-sec="03 · GODOT 4"
+        data-say="Developers never need to touch a terminal: our Godot 4 plugin adds a 1-click Transpile ASL button in the toolbar, a custom BDIAgentNode, and Inspector properties | We validated the full pipeline in a 2D multi-agent demo at 60 FPS with two distinct BDI personalities: a prudent Cleaner Robot (30% battery) and an aggressive Smart Robot (20%, Horn rules + not), cooperating via FIPA-KQML"
+        data-bridge="Now let's test how fast and light VEsNA-ProC++ really is against Jason 3.3.0.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Zero-Terminal Godot 4 Plugin &amp; 2D Robot Case Study</div>
+            <div class="slide-subtitle">1-click workflow validated with two autonomous BDI robots at 60 FPS</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!act</span><span class="sec">03 · GODOT 4</span></div>
+        </div>
+        <div class="slide-body" style="gap: 18px; justify-content: center;">
+          <div class="grid-3" style="gap: 16px;">
+            <div style="text-align: center;">
+              <img src="assets/godot1.png" alt="Transpile ASL Toolbar"
+                style="width: 100%; height: 265px; object-fit: contain; background: #1e293b; border-radius: 6px; border: 1px solid var(--border);">
+              <div style="margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--navy);">1. 1-Click
+                <code>Transpile ASL</code>
+              </div>
+            </div>
+            <div style="text-align: center;">
+              <img src="assets/godot2.png" alt="BDIAgentNode in Create Node"
+                style="width: 100%; height: 265px; object-fit: contain; background: #1e293b; border-radius: 6px; border: 1px solid var(--border);">
+              <div style="margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--green);">2. Custom
+                <code>BDIAgentNode</code>
+              </div>
+            </div>
+            <div style="text-align: center;">
+              <img src="assets/godot3.png" alt="Inspector Properties"
+                style="width: 100%; height: 265px; object-fit: contain; background: #1e293b; border-radius: 6px; border: 1px solid var(--border);">
+              <div style="margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--steel);">3. Inspector
+                Properties</div>
+            </div>
+          </div>
+
+          <div style="text-align: center;">
+            <span class="pill">Validated in 2D Godot Demo: <strong>Cleaner Robot</strong> (30%) vs. <strong>Smart
+                Robot</strong> (20%, Horn rules) · FIPA-KQML · Steady <strong>60 FPS</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 8 — SHOWDOWN VS. JASON: SPEED (WB1)
+           =================================================================== -->
+      <section class="slide" data-stage="5" data-sec="04 · BENCHMARKS" data-transition="push"
+        data-say="We ran 3,400 fair 1-to-1 benchmark runs against Jason 3.3.0 on OpenJDK 25 — giving Jason its best possible conditions: no OS threads, zero sockets, and 5 warm-ups so Java's C2 JIT compiled hot loops to native code | Results on a realistic mixed game frame: ~1.0 ms for 1,000 agents (right inside the 1.5 ms AI slice!), ~5.0 ms at 5,000 agents (2.5x tighter than Jason), and up to 67x faster plan stepping"
+        data-bridge="And what about RAM and scaling up to 5,000 agents?">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Showdown vs. Jason 3.3.0 — Speed (<code>WB1</code>)</div>
+            <div class="slide-subtitle">Fair 1-to-1 protocol (OpenJDK 25 C2 JIT warmed up, zero IPC/threads · 3,400
+              runs)</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!verify</span><span class="sec">04 · BENCHMARKS</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2" style="grid-template-columns: 0.72fr 1.28fr; gap: 20px; align-items: center;">
+            <div class="stack" style="gap: 16px;">
+              <div class="stat-card green" style="padding: 18px 16px;">
+                <div class="big" style="font-size: 34px;">~1.0 ms</div>
+                <div class="stitle">1,000 Agents (Mixed)</div>
+                <div class="sdesc">Inside the 1.5 ms AI slice<br>(Jason: ~1.7 ms)</div>
+              </div>
+              <div class="stat-card steel" style="padding: 18px 16px;">
+                <div class="big" style="font-size: 34px;">Up to 67×</div>
+                <div class="stitle">Plan Stepping</div>
+                <div class="sdesc">Compiled <code>switch</code> · <code>p95</code> 2.5× tighter at 5k</div>
+              </div>
+            </div>
+            <div>
+              <img src="assets/wb1.png" alt="Frame Budget Scaling" class="fig-img" style="max-height: 400px;">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 9 — SHOWDOWN VS. JASON: MEMORY & 5,000 AGENTS!
+           =================================================================== -->
+      <section class="slide" data-stage="5" data-sec="04 · BENCHMARKS"
+        data-say="On Memory and Scale: VEsNA-ProC++ uses over 3x less live heap RAM than Jason (3.6x idle, 3.1x active) and spawns 5,000 agents 15.5x faster with instant RAII cleanup and zero GC pauses | Across our stress tests at 5,000 agents, we also reach 6.5x on recursive logic and 13.7x on multi-intention scheduling"
+        data-bridge="Before I conclude, I have one more surprise to prove our core is truly engine-agnostic...">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Showdown vs. Jason 3.3.0 — Memory &amp; Scale</div>
+            <div class="slide-subtitle">Live heap delta (<code>mallinfo2()</code> vs. post-GC JVM) up to 5,000
+              concurrent agents</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!verify</span><span class="sec">04 · BENCHMARKS</span></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2" style="grid-template-columns: 0.68fr 1.32fr; gap: 22px; align-items: center;">
+            <div style="text-align: center;">
+              <img src="assets/pigeons_mtg.jpg" alt="5,000 Very Educated Pigeons MTG Card"
+                style="max-width: 100%; max-height: 430px; object-fit: contain; border-radius: 10px;">
+            </div>
+            <div class="stack" style="gap: 12px;">
+              <img src="assets/wb2.png" alt="Heap Memory Scaling" class="fig-img" style="max-height: 315px;">
+              <div class="grid-2" style="gap: 12px;">
+                <div class="stat-card green" style="padding: 10px 10px;">
+                  <div class="big" style="font-size: 25px;">&gt;3× Less</div>
+                  <div class="stitle" style="font-size: 13px;">Live Heap RAM</div>
+                </div>
+                <div class="stat-card ochre" style="padding: 10px 10px;">
+                  <div class="big" style="font-size: 25px;">15.5×</div>
+                  <div class="stitle" style="font-size: 13px;">Faster Startup</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 13 — FUTURE WORK PREVIEW: LÖVE FAKE-OUT!
+           =================================================================== -->
+      <section class="slide" data-stage="6" data-sec="FUTURE WORK PREVIEW" data-transition="push"
+        data-say="In the thesis we designed CPP_LIB to be 100% engine-agnostic and listed other engines as future work. As a quick post-thesis proof of concept, we even brought VEsNA-ProC++ to... LÖVE!"
+        data-bridge="(Pause 1 second for the laugh, then click!)">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Future Work Preview: VEsNA-ProC++ meets LÖVE…</div>
+            <div class="slide-subtitle">Proving our C++17 core works outside Godot 4</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!port</span><span class="sec">FUTURE WORK PREVIEW</span></div>
+        </div>
+        <div class="slide-body" style="justify-content: center; align-items: center;">
+          <img src="assets/love_is_war.jpg" alt="Love Is War"
+            style="max-height: 430px; max-width: 100%; border-radius: 12px; border: 2px solid var(--border); box-shadow: 0 12px 28px rgba(0,51,102,0.18);">
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 14 — NOT THAT LÖVE → LÖVE2D LOGO!
+           =================================================================== -->
+      <section class="slide" data-stage="6" data-sec="FUTURE WORK PREVIEW" data-transition="push"
+        data-say="...not that love — LÖVE2D, the Lua 2D game engine!"
+        data-bridge="Here is how the exact same C++17 core runs inside Lua.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Not That LÖVE — <strong>LÖVE2D</strong>!</div>
+            <div class="slide-subtitle">The fast, open-source Lua 2D game framework</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!port</span><span class="sec">FUTURE WORK PREVIEW</span></div>
+        </div>
+        <div class="slide-body" style="justify-content: center; align-items: center;">
+          <div style="display: flex; align-items: center; justify-content: center; gap: 44px; width: 100%;">
+            <!-- Crossed-out love_is_war.jpg -->
+            <div style="position: relative; display: inline-block;">
+              <img src="assets/love_is_war.jpg" alt="Not that Love"
+                style="max-height: 360px; border-radius: 12px; border: 2px solid var(--border); filter: grayscale(35%) brightness(0.88); display: block;">
+              <svg viewBox="0 0 200 260" preserveAspectRatio="none"
+                style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;">
+                <line x1="16" y1="16" x2="184" y2="244" stroke="#dc2626" stroke-width="14" stroke-linecap="round" />
+                <line x1="184" y1="16" x2="16" y2="244" stroke="#dc2626" stroke-width="14" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <!-- Big Arrow -->
+            <svg width="96" height="64" viewBox="0 0 96 64" style="flex-shrink: 0;">
+              <line x1="6" y1="32" x2="72" y2="32" stroke="#003366" stroke-width="9" stroke-linecap="round" />
+              <polyline points="52,12 80,32 52,52" fill="none" stroke="#003366" stroke-width="9" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+
+            <!-- LÖVE2D Logo (crisp vector emblem) -->
+            <div
+              style="display: flex; flex-direction: column; align-items: center; gap: 16px; background: #ffffff; border: 2px solid var(--border); border-radius: 16px; padding: 28px 36px; box-shadow: 0 12px 28px rgba(0,51,102,0.12);">
+              <svg width="190" height="190" viewBox="0 0 200 200">
+                <!-- Classic LÖVE2D pink & sky-blue split circle + white heart -->
+                <defs>
+                  <clipPath id="loveCircle">
+                    <circle cx="100" cy="100" r="90" />
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#loveCircle)">
+                  <rect x="0" y="0" width="200" height="200" fill="#27aae1" />
+                  <polygon points="0,0 200,0 200,200" fill="#e74a99" />
+                </g>
+                <circle cx="100" cy="100" r="90" fill="none" stroke="#0f172a" stroke-width="5" />
+                <path
+                  d="M100 150 C96 146, 46 112, 46 78 C46 58, 62 46, 78 46 C89 46, 97 53, 100 61 C103 53, 111 46, 122 46 C138 46, 154 58, 154 78 C154 112, 104 146, 100 150 Z"
+                  fill="#ffffff" />
+              </svg>
+              <div style="text-align: center;">
+                <div style="font-size: 38px; font-weight: 900; letter-spacing: 0.04em; color: #e74a99; line-height: 1;">
+                  LÖVE<span style="color: #27aae1;">2D</span></div>
+                <div style="font-size: 15px; font-weight: 600; color: var(--muted); margin-top: 6px;">LuaJIT Game
+                  Framework</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 15 — HOW LUA CALLS VESNA-PROC++ (4-STEP PIPELINE)
+           =================================================================== -->
+      <section class="slide" data-stage="6" data-sec="FUTURE WORK PREVIEW" data-transition="push"
+        data-say="Because CPP_LIB has zero Godot dependencies, we compiled the exact same C++17 core and transpiled plans into a standard .so shared library behind a thin extern 'C' interface and loaded it in-process inside LÖVE2D via LuaJIT FFI — zero sockets, zero JVM."
+        data-bridge="And here it is running live in LÖVE2D!">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">How Lua Calls VEsNA-ProC++</div>
+            <div class="slide-subtitle">Post-thesis proof of portability · Zero Godot, zero JVM, direct in-process C ABI
+            </div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!port</span><span class="sec">FUTURE WORK PREVIEW</span></div>
+        </div>
+        <div class="slide-body" style="gap: 28px; justify-content: center;">
+          <div
+            style="display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 14px; align-items: center;">
+            <div class="card top-accent steel" style="padding: 24px 16px; text-align: center;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase;">1 · Plans
+              </div>
+              <h3 style="font-size: 20px; margin-top: 8px;"><code>.asl</code></h3>
+              <p class="muted" style="font-size: 14px; margin-top: 8px;">AOT transpiled to C++17</p>
+            </div>
+            <div style="font-size: 28px; font-weight: 800; color: var(--navy);">→</div>
+            <div class="card top-accent green" style="padding: 24px 16px; text-align: center;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase;">2 · Core
+              </div>
+              <h3 style="font-size: 20px; margin-top: 8px;"><code>CPP_LIB</code></h3>
+              <p class="muted" style="font-size: 14px; margin-top: 8px;">Zero-GC BDI + FIPA-KQML</p>
+            </div>
+            <div style="font-size: 28px; font-weight: 800; color: var(--navy);">→</div>
+            <div class="card top-accent ochre" style="padding: 24px 16px; text-align: center;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase;">3 · Bridge
+              </div>
+              <h3 style="font-size: 20px; margin-top: 8px;"><code>extern "C"</code></h3>
+              <p class="muted" style="font-size: 14px; margin-top: 8px;">Thin shared library (<code>.so</code>)</p>
+            </div>
+            <div style="font-size: 28px; font-weight: 800; color: var(--navy);">→</div>
+            <div class="card top-accent" style="padding: 24px 16px; text-align: center; border-top-color: #e74a99;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase;">4 · Engine
+              </div>
+              <h3 style="font-size: 20px; margin-top: 8px; color: #e74a99;">LÖVE2D</h3>
+              <p class="muted" style="font-size: 14px; margin-top: 8px;">In-process <code>LuaJIT FFI</code></p>
+            </div>
+          </div>
+
+          <div style="text-align: center;">
+            <span class="pill green">Same C++17 core &nbsp;·&nbsp; Ready for Godot, Lua, Unreal, Unity, or custom
+              engines</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 16 — LIVE PROOF OF CONCEPT: BDI CAFÉ IN LÖVE2D
+           =================================================================== -->
+      <section class="slide" data-stage="6" data-sec="FUTURE WORK PREVIEW" data-transition="push"
+        data-say="Here you see our 6-agent BDI Café proof of concept — 1 Chef, 2 Waiters, and 3 Customers coordinating via FIPA-KQML at 144 FPS with just 3 microseconds per C++ step, proving our runtime works cleanly outside Godot."
+        data-bridge="Let's wrap up with our conclusions and next milestones.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Proof of Concept: BDI Café in LÖVE2D</div>
+            <div class="slide-subtitle">6 autonomous C++17 BDI agents (Chef, Waiters, Customers) coordinating via
+              FIPA-KQML</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!port</span><span class="sec">FUTURE WORK PREVIEW</span></div>
+        </div>
+        <div class="slide-body" style="gap: 14px; justify-content: center; align-items: center;">
+          <img src="assets/lua_demo.png" alt="VEsNA-ProC++ BDI Café in LÖVE2D"
+            style="max-width: 100%; max-height: 410px; border-radius: 10px; border: 1.5px solid var(--border); box-shadow: 0 10px 26px rgba(0,51,102,0.16);">
+
+          <div style="text-align: center;">
+            <span class="pill green">144 FPS &nbsp;·&nbsp; ~3.2 µs C++ Step &nbsp;·&nbsp; Zero Godot · Zero JVM</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 11 — CONCLUSIONS & NEXT MILESTONES
+           =================================================================== -->
+      <section class="slide" data-stage="6" data-sec="05 · OUTLOOK" data-transition="push"
+        data-say="To conclude: VEsNA-ProC++ brings declarative AgentSpeak(L) natively to C++ game engines with ~1 ms latency at 1,000 agents, 3x less RAM, and zero GC — proven in both Godot 4 and Lua | Current gaps: static build-time plans and explicit Godot action wiring | Next milestones: full Regia game port, full AOT from ASL to C++, and C++20 coroutines."
+        data-bridge="Move to the final Thank You slide.">
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">Conclusions &amp; Future Work</div>
+            <div class="slide-subtitle">Bringing cognitive BDI agents natively to real-time video games</div>
+          </div>
+          <div class="slide-badge"><span class="goal">+!evolve</span><span class="sec">05 · OUTLOOK</span></div>
+        </div>
+        <div class="slide-body" style="gap: 26px; justify-content: center;">
+          <div class="grid-3" style="gap: 20px;">
+            <div class="card top-accent green" style="padding: 26px 22px;">
+              <h3 style="font-size: 20px;">What We Achieved</h3>
+              <p class="muted" style="margin-top: 12px; font-size: 16px; line-height: 1.55;">AOT <code>.asl</code> →
+                C++17, Godot 4 + Lua bridges, <strong>~1 ms @ 1k</strong>, <strong>&gt;3× less RAM</strong>, zero GC.
+              </p>
+            </div>
+            <div class="card top-accent ochre" style="padding: 26px 22px;">
+              <h3 style="font-size: 20px;">Current Gaps</h3>
+              <p class="muted" style="margin-top: 12px; font-size: 16px; line-height: 1.55;">Static build-time plans
+                only (no <code>.add_plan</code>) &amp; explicit <code>handle.complete()</code>.</p>
+            </div>
+            <div class="card top-accent steel" style="padding: 26px 22px;">
+              <h3 style="font-size: 20px;">Next Milestones</h3>
+              <p class="muted" style="margin-top: 12px; font-size: 16px; line-height: 1.55;">Full Regia game port, full
+                AOT from ASL to C++, and C++20 coroutines.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 12 — THANK YOU & QUESTIONS
+           =================================================================== -->
+      <section class="slide title-slide" data-stage="0" data-sec="END" data-transition="push"
+        data-say="Thank you for your attention! I am happy to answer any questions."
+        data-bridge="End of 10-minute graduation presentation.">
+        <div class="title-logos">
+          <img src="assets/dibris_logo.png" alt="DIBRIS UniGe" class="dibris">
+          <img src="assets/unige_logo.png" alt="University of Genoa" class="unige">
+        </div>
+
+        <div style="text-align: center; margin: auto 0;">
+          <h1 style="font-size: 58px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; line-height: 1.1;">
+            Thank you for your attention!
+          </h1>
+          <div style="font-size: 32px; font-weight: 700; color: var(--green); margin-top: 18px;">
+            Questions?
+          </div>
+          <div style="width: 110px; height: 3px; background: var(--navy); margin: 28px auto 0;"></div>
+        </div>
+
+        <div style="text-align: center;">
+          <div style="font-size: 18px; font-weight: 700; color: var(--ink);">VEsNA-ProC++ · Francesco Matano</div>
+          <div style="font-size: 13.5px; color: var(--muted); margin-top: 6px;">
+            University of Genoa — DIBRIS &nbsp;·&nbsp; Academic Year 2025/2026
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           PERSISTENT FOOTLINE
+           =================================================================== -->
+      <footer id="footline" class="hidden">
+        <div>F. Matano · <strong>UniGe DIBRIS</strong></div>
+        <div class="bdi-pipeline">
+          <div class="bdi-stage"><span class="dot"></span>Perceive</div>
+          <div class="bdi-edge"></div>
+          <div class="bdi-stage"><span class="dot"></span>Compile</div>
+          <div class="bdi-edge"></div>
+          <div class="bdi-stage"><span class="dot"></span>Reason</div>
+          <div class="bdi-edge"></div>
+          <div class="bdi-stage"><span class="dot"></span>Act</div>
+          <div class="bdi-edge"></div>
+          <div class="bdi-stage"><span class="dot"></span>Verify</div>
+          <div class="bdi-edge"></div>
+          <div class="bdi-stage"><span class="dot"></span>Evolve</div>
+        </div>
+        <div id="slide-counter">1 / 18</div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Overview Grid Modal ('O') -->
+  <div id="overview">
+    <div class="ov-header">
+      <div style="font-size: 20px; font-weight: 700;">Slide Overview — Click any slide to jump (Press Esc or O to close)
+      </div>
+    </div>
+    <div id="ov-grid" class="ov-grid"></div>
+  </div>
+
+  <div id="hud-hint">← / → or Space: Navigate &nbsp;|&nbsp; S: Speaker Notes &nbsp;|&nbsp; F: Fullscreen &nbsp;|&nbsp;
+    O: Overview</div>
+
+  <script src="deck.js"></script>
+  <script>
+    (function () {
+      const img = document.getElementById("lua-shot-img");
+      if (!img) return;
+      img.addEventListener("load", () => {
+        if (img.naturalWidth > 0) {
+          document.getElementById("lua-shot-box").style.display = "block";
+          document.getElementById("lua-fallback-box").style.display = "none";
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>
